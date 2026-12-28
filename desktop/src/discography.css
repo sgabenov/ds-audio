@@ -1,0 +1,36 @@
+.section-title.artist-album-heading {justify-content:flex-start;gap:14px;flex-wrap:wrap}
+.artist-album-heading .album-year-order {margin-left:auto}
+.online-toggle {display:inline-flex;align-items:center;gap:8px;font-size:12px;min-height:26px;color:var(--text)}
+.online-toggle input {appearance:none;display:inline-block;width:29px;height:17px;border-radius:12px;background:var(--muted);margin:0;border:0;padding:2px}
+.online-toggle input:checked {background:var(--accent)}
+.online-toggle input::before {content:"";display:block;width:13px;height:13px;background:var(--surface);border-radius:50%}
+.online-toggle input:checked::before {transform:translateX(12px)}
+.discography-message,.discography-bar,.discography-bar>div,.discography-bar button,.release-heading,.disc-source,.missing-art>span {display:flex;align-items:center;gap:7px}
+.discography-message,.discography-bar,.discography-bar>div {flex-wrap:wrap}
+.discography-message {margin:10px 0 18px;font-size:13px;color:var(--muted)}
+.discography-bar {justify-content:space-between;margin-bottom:6px}
+.discography-bar>div {border-bottom:1px solid var(--line);gap:4px}
+.discography-bar button {font-size:13px;padding:8px 11px;color:var(--muted);border-bottom:2px solid transparent}
+.discography-bar button[aria-pressed=true] {border-color:var(--accent);color:var(--accent);font-weight:600}
+.discography-bar [data-disc-settings] {font-size:12px;padding-inline:0;color:var(--accent)}
+.discography svg {width:15px;height:15px}
+.discography-group+.discography-group {border-top:1px solid var(--line)}
+.discography-group .release-heading {width:100%;font-size:15px;text-align:left;font-weight:600;min-height:48px;color:var(--text)}
+.discography-group .release-heading:hover,.discography-bar button:hover,.discography-group .missing-release:hover strong {color:var(--accent)}
+.release-heading :is(small,span),.disc-source {font-size:12px;color:var(--muted);font-weight:400}
+.release-heading span {margin-left:auto}
+.disc-controls {display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.disc-controls:empty {display:none}
+.disc-controls .disc-source {border-inline-start:1px solid var(--line);padding-inline-start:12px;gap:6px;line-height:15px;white-space:nowrap}
+.disc-source svg {width:14px;height:14px;stroke-width:1.7}
+#app .content .artist-album-heading ~ .album-grid,
+#app .content .discography .album-grid {margin:0 0 21px;padding:0;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:20px 16px}
+.discography .album-card {width:100%;min-width:0;padding:0;border:0;align-items:stretch}
+.discography .album-cover {flex:none;display:block;position:relative;aspect-ratio:1;overflow:hidden}
+.discography .album-card .album-cover img {transform:none;display:block;width:100%;height:100%;object-fit:cover}
+.discography .missing-art {display:grid;place-items:center;background:var(--soft)}
+.missing-art>svg {width:36%;height:36%;opacity:.4;stroke-width:1.3}
+.discography .missing-release .missing-art img {position:absolute;inset:0;opacity:.56;filter:saturate(.6);transform:none}
+.missing-art:has(img)>svg {visibility:hidden}
+.missing-art>span {position:absolute;bottom:7px;left:7px;gap:4px;font-size:11px;color:var(--text);font-weight:600;background:var(--surface);padding:3px 7px;border-radius:4px;box-shadow:0 1px 5px #0001}
+.missing-art>span svg {width:13px;height:13px}

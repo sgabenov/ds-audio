@@ -1,0 +1,35 @@
+{
+  "name": "ds-audio-desktop",
+  "version": "0.1.0",
+  "publisher": "Stanito",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "mygo dev",
+    "build": "node scripts-build.mjs",
+    "generate": "mygo generate",
+    "dev:web": "vite --host 127.0.0.1",
+    "build:web": "tsc --noEmit && vite build",
+    "test": "node --test \"tests/*.test.mjs\" \"../tests/*.test.mjs\"",
+    "check": "npm run typecheck && npm test && go test ./...",
+    "typecheck": "tsc --noEmit",
+    "build:native": "bash scripts-build-native.sh",
+    "build:windows": "node scripts-build.mjs windows",
+    "build:mac": "node scripts-build.mjs darwin",
+    "build:linux": "node scripts-build.mjs linux"
+  },
+  "dependencies": {
+    "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
+    "mygo-runtime": "0.8.3",
+    "quickjs-emscripten-core": "0.32.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "^24.19.2",
+    "lucide": "^0.468.0",
+    "mygo-cli": "0.8.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  }
+}

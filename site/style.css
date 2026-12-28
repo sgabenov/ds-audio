@@ -1,0 +1,148 @@
+:root {
+  --ink:#122630;
+  --muted:#506471;
+  --accent:#007e73;
+  --line:#dce6e7;
+}
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:white; font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased }
+a { color:inherit; text-decoration:none }
+a:hover { color:var(--accent) }
+:focus-visible { outline:3px solid #008c82; outline-offset:4px }
+button { cursor:pointer; font:inherit }
+h1,h2,h3,p,figure,ul { margin:0 }
+img { display:block; height:auto }
+.wrap { width:min(1080px,89%); margin:auto }
+header { background:#f8fbfb }
+nav,.brand,.repo,footer,.switch,.switch button,.action,.release,.products,.station { display:flex; align-items:center }
+nav { height:84px; gap:30px; font-weight:550; font-size:15px }
+.brand { margin-right:auto; gap:10px; letter-spacing:-.8px; font-size:24px; font-weight:730 }
+.repo { gap:8px }
+.repo svg { width:19px; height:19px }
+.repo span { color:var(--muted) }
+.action { gap:8px; padding:10px 19px; border-radius:24px; background:var(--accent); color:white; font-weight:600; font-size:15px }
+.action:hover { color:white; background:#00685e }
+.action svg,.switch svg,article svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round }
+
+.hero {
+  padding:42px 0 0;
+  text-align:center;
+  background:
+    linear-gradient(transparent 70%,white),
+    radial-gradient(ellipse at 18% 63%,#b8e9fa 0%,transparent 49%),
+    radial-gradient(ellipse at 85% 65%,#a3f2de,transparent 50%),
+    linear-gradient(#f8fbfb,#ecfaf7 70%,white);
+}
+h1 { font-size:clamp(32px,3.4vw,50px); font-weight:660; line-height:1.12; padding:0 14px; letter-spacing:-.04em; text-wrap:balance }
+h1 span { display:block; margin-top:5px; font-size:clamp(48px,5.6vw,80px); font-weight:730; letter-spacing:-.047em; color:var(--accent) }
+.intro { color:var(--muted); font-size:clamp(17px,1.4vw,20px); letter-spacing:-.018em; max-width:min(90%,650px); margin:17px auto 26px; text-wrap:balance }
+.switch { margin:0 auto 28px; padding:4px; width:fit-content; border-radius:40px; background:#e2efef; gap:2px }
+.switch button { gap:8px; font-weight:600; font-size:14px; color:#455c64; border:none; background:transparent; border-radius:40px; padding:8px 18px }
+.switch button[aria-pressed=true] { color:#006f65; background:white; box-shadow:0 1px 4px #17403828 }
+.switch button:hover { color:var(--accent) }
+.screen { display:block; width:min(1050px,89%); margin:auto; cursor:zoom-in; border-radius:15px; box-shadow:0 20px 48px -25px #0a554e50,0 4px 12px #11333e12,0 0 0 1px #21303d17; overflow:hidden }
+.screen img { width:100% }
+figcaption { color:#596e78; font-size:14px; margin:25px auto 0; max-width:90%; text-wrap:balance }
+
+.features { padding:20px 0 78px }
+h2 { font-size:clamp(27px,2.25vw,34px); font-weight:700; line-height:1.15; letter-spacing:-.04em; text-wrap:balance }
+.features p { margin-top:12px; color:var(--muted); text-wrap:pretty }
+.connection,.highlights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px }
+.connection { align-items:center; padding:56px 0 64px }
+.products { justify-content:center; gap:28px }
+.synology img { width:174px; margin:-49px -26px -49px -26px }
+.station { padding-left:28px; border-left:1px solid var(--line); gap:12px; font-size:21px; font-weight:650; letter-spacing:-.04em }
+.highlights article { display:flex; flex-direction:column; padding:clamp(24px,3vw,40px) 0 0; border-radius:22px; overflow:hidden }
+.highlights h2,.highlights p { padding-inline:clamp(24px,3vw,40px) }
+.resume { background:#e6f7f4 }
+.browse { background:#172b34; color:white }
+.browse p { color:#c7d9de }
+.detail { aspect-ratio:2.15; margin-top:auto; overflow:hidden; padding-top:30px }
+.highlights p { padding-bottom:8px }
+.detail img { width:145%; margin-left:8%; border-radius:10px 0 0; box-shadow:0 5px 28px #041e2922 }
+.browse img { width:117% }
+.tools { display:grid; grid-template-columns:repeat(4,1fr); gap:34px; margin-top:62px }
+.tools svg { height:28px; width:28px; color:var(--accent); margin-bottom:10px; stroke-width:1.65 }
+h3 { font-size:20px; line-height:1.25; letter-spacing:-.035em }
+.tools p { margin-top:9px; font-size:15px }
+
+.platforms { padding:58px 0; background:#f3f8f8; border-block:1px solid var(--line) }
+.release { justify-content:space-between; margin-bottom:30px }
+.release h2 { font-size:clamp(30px,3vw,40px) }
+.release a { color:var(--accent); font-size:15px; font-weight:600 }
+.release a:hover { text-decoration:underline; text-underline-offset:3px }
+.systems { list-style:none; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,2vw,24px) }
+.systems li { padding:clamp(15px,2vw,26px); background:white; border:1px solid var(--line); border-radius:18px }
+.system { display:flex; align-items:center; gap:15px }
+.platform-icon { display:grid; place-items:center; width:42px; height:44px; border-radius:10px }
+.platform-icon:hover { background:#e6f7f4; color:var(--ink) }
+.system h3 { font-size:22px }
+.system p { margin-top:3px; font-size:14px; color:var(--muted) }
+.packages { display:flex; gap:8px; margin-top:22px }
+.packages a { display:flex; flex:1; align-items:center; justify-content:center; gap:7px; min-height:44px; border-radius:10px; font-weight:600; font-size:15px; color:white; background:var(--accent) }
+.packages svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round }
+.packages a:hover,.packages a:focus-visible { background:#00685e }
+.packages a + a { background:#e6f7f4; color:#00685e }
+.packages a + a:hover,.packages a + a:focus-visible { background:#c9eee7 }
+footer { flex-wrap:wrap; padding:30px 0; gap:16px; font-size:14px }
+footer .brand { font-size:18px; gap:7px }
+.community { display:flex; gap:22px; font-weight:550 }
+.origin { width:100%; color:var(--muted) }
+.origin a { color:var(--accent); font-weight:600 }
+.origin a:hover { text-decoration:underline }
+.credit { width:100%; color:#5d707a; font-size:12px }
+
+@media(max-width:950px) {
+  .switch button { padding-inline:12px }
+  .system { gap:8px }
+  .system p,.packages a { font-size:13px }
+  .packages a { gap:4px }
+  .tools { grid-template-columns:repeat(2,1fr) }
+  .connection { grid-template-columns:1fr; text-align:center; max-width:620px; margin:auto; gap:18px }
+  .features { padding-bottom:54px }
+  .highlights { gap:16px }
+  .detail { aspect-ratio:1.7 }
+  .detail img { width:160% }
+  .browse img { width:138% }
+}
+@media(max-width:720px) {
+  nav { height:68px; gap:16px }
+  .section-link,.repo span { display:none }
+  .brand { font-size:20px; gap:7px }
+  .brand img { width:31px }
+  .action { font-size:14px; padding:9px 15px }
+  .hero { padding-top:28px }
+  h1 { font-size:clamp(25px,6.7vw,32px) }
+  h1 span { font-size:clamp(37px,10.7vw,54px); line-height:1.03 }
+  .intro { margin:18px auto 24px; font-size:16px; max-width:88% }
+  .switch { display:grid; grid-template-columns:repeat(3,1fr); width:min(94%,440px); border-radius:22px; margin-bottom:22px }
+  .switch button { justify-content:center; font-size:13px; padding:8px 4px; gap:5px }
+  .screen { width:94%; border-radius:7px }
+  figcaption { margin-top:18px; font-size:13px }
+  .connection { padding:32px 0 40px }
+  .products { gap:18px }
+  .station { font-size:17px; gap:7px; padding-left:18px }
+  .station img { width:34px }
+  .synology img { width:134px; margin:-39px -21px }
+  .highlights,.systems { grid-template-columns:1fr }
+  .detail { padding-top:20px; aspect-ratio:2 }
+  .tools { margin-top:40px }
+  .platforms { padding:40px 0 }
+  .release { align-items:flex-start; flex-direction:column; gap:10px; margin-bottom:20px }
+  .systems li { padding:20px }
+  .packages { margin-top:16px }
+  footer .brand img { width:26px }
+}
+@media(max-width:520px) {
+  .tools { grid-template-columns:1fr; gap:24px }
+  .tools article { display:grid; grid-template-columns:28px 1fr; gap:0 14px; align-items:center }
+  .tools svg { margin:0 }
+  .tools p { grid-column:2 }
+  .repo { font-size:0; gap:0 }
+  .repo svg { width:21px; height:21px }
+}
+@media(max-width:360px) {
+  .switch button { padding:7px 10px }
+  .switch svg,.action svg { display:none }
+  .station { font-size:15px }
+}

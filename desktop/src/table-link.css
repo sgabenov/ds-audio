@@ -1,0 +1,23 @@
+.table-link {
+ display:inline-flex; align-items:center; vertical-align:middle;
+ max-width:100%; min-width:0; cursor:default;
+}
+.table-link > span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.table-link .table-jump {
+ display:flex; align-items:center; justify-content:flex-start; flex:none;
+ width:27px; height:24px; padding:0 0 0 8px; border:0; background:none;
+ color:#83939f; cursor:pointer; opacity:0; pointer-events:none;
+ transition:opacity .1s ease,color .1s ease;
+}
+[data-tone=dark] .table-link .table-jump { color:#a6b4bf; }
+.table-link .table-jump svg {
+ display:block; width:13px; height:13px; fill:none; stroke:currentColor;
+ stroke-linecap:round; stroke-linejoin:round;
+}
+.table-link:is(:hover,:focus-within) .table-jump { opacity:1; pointer-events:auto; }
+.table-link .table-jump:is(:hover,:focus-visible) { color:#00966b; }
+[data-tone=dark] .table-link .table-jump:is(:hover,:focus-visible) { color:#59d7aa; }
+.table-link .table-jump:focus-visible { outline:1px solid currentColor; outline-offset:-1px; }
+@media (hover:none) {
+ .table-link .table-jump { opacity:1; pointer-events:auto; }
+}

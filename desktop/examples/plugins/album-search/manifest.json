@@ -1,0 +1,9 @@
+{
+  "apiVersion": 1,
+  "id": "example.album-search",
+  "name": "Album Search",
+  "version": "1.0.0",
+  "description": "Look up a missing album on MusicBrainz.",
+  "permissions": ["album.read", "links.open"],
+  "commands": [{"id": "lookup", "target": "missingAlbum", "title": "Search MusicBrainz"}]
+}

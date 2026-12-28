@@ -1,0 +1,19 @@
+name: Improvement
+description: Refine an existing control, screen or playback feature.
+type: Feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: current
+    attributes:
+      label: What could work better?
+      description: Name the feature and describe what gets in your way today.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Suggested improvement
+      description: How would the change help you use DS Audio?
+    validations:
+      required: true

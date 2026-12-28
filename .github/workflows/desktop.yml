@@ -1,0 +1,214 @@
+name: Desktop
+on:
+  pull_request:
+    paths-ignore: ['docs/**', 'site/**', '**/*.md']
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      intel_runner:
+        description: Use an Intel Mac if Apple Silicon runners are busy
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Validate release tag and source before packaging
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test "$GITHUB_REF_NAME" = "$(node -p "require('./desktop/package.json').version")"
+          test "$GITHUB_REF_NAME" = "$(node -p "require('./desktop/package-lock.json').version")"
+          test "$GITHUB_REF_NAME" = "$(node -p "require('./desktop/package-lock.json').packages[''].version")"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$(git rev-parse HEAD)"
+      - name: Check portable desktop code
+        working-directory: desktop
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          go vet ./...
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.sum
+      - name: Run native Windows tests
+        working-directory: desktop
+        env:
+          CGO_ENABLED: '0'
+        run: go test ./...
+
+  build:
+    if: github.event_name != 'pull_request'
+    needs: [checks, windows]
+    runs-on: ${{ inputs.intel_runner && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Check TypeScript, frontend logic and Go
+        run: |
+          npm --prefix desktop ci --no-audit --no-fund
+          npm --prefix desktop run check
+      - name: Build application binaries, DMG, DEBs and update archives
+        run: |
+          bash scripts/package.sh --defer-nsis
+          mkdir packages
+          cp desktop/build/artifacts/{macOS/*.dmg,Linux/*.deb} packages/
+          bash scripts/package-updates.sh
+      - name: Transfer build outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-binaries
+          path: packages/
+          if-no-files-found: error
+          retention-days: 1
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-binaries
+          path: packages
+      - name: Package the same Windows binaries used for in-app updates
+        run: |
+          VERSION=$(node -p "require('./desktop/package.json').version")
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nsis
+          npm --prefix desktop ci --ignore-scripts --no-audit --no-fund
+          for arch in amd64 arm64; do
+            dir="desktop/build/windows-$arch"
+            mkdir -p "$dir"
+            tar -xzf "packages/dsaudio-$VERSION-windows-$arch.tar.gz" -C "$dir"
+            cp "$dir/DS Audio License.txt" "$dir/LICENSE"
+          done
+          (cd desktop && node installers/package.mjs windows)
+          for arch in amd64 arm64; do
+            installer="desktop/build/windows-$arch/dsaudio-setup-$VERSION-$arch.exe"
+            file "$installer" | grep -q 'PE32'
+            cp "$installer" packages/
+          done
+          cd packages
+          sha256sum "dsaudio-$VERSION.dmg" dsaudio-setup-"$VERSION"-{amd64,arm64}.exe \
+            dsaudio_"${VERSION}"_{amd64,arm64}.deb > SHA256SUMS
+      - name: Package the optional skin separately from all installers
+        run: |
+          zip -X -j packages/dsaudio.syno-music.dsplugin desktop/skins/syno-music/manifest.json
+          (cd packages && sha256sum dsaudio.syno-music.dsplugin >> SHA256SUMS)
+      - name: Sign and verify desktop updates
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+        run: node scripts/sign-updates.mjs
+      - name: Checksum update files
+        working-directory: packages
+        run: |
+          sha256sum *.tar.gz >> SHA256SUMS
+          if [[ -f update-darwin-universal.json ]]; then sha256sum update-*.json >> SHA256SUMS; fi
+      - name: Keep verified packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ds-audio
+          path: packages/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    concurrency: desktop-release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Collect changes since the last stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' > "$RUNNER_TEMP/stable"
+          previous=$(git tag --merged HEAD --sort=-v:refname | grep -Ex '[0-9]+[.][0-9]+[.][0-9]+' | grep -Fxf "$RUNNER_TEMP/stable" | sed -n '1p' || true)
+          python3 .github/release_notes.py "$previous" "$VERSION" > "$RUNNER_TEMP/notes.md"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ds-audio
+          path: packages
+      - name: Publish installers and signed desktop updates
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          sha256sum --check --strict SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 16
+          commit=$(git rev-parse HEAD)
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$commit"
+          test "$(gh api "repos/$GH_REPO/commits/$VERSION" --jq .sha)" = "$commit"
+          gh release create "$VERSION" --verify-tag --latest --title "DS Audio $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" SHA256SUMS *.dmg *.exe *.deb *.tar.gz update-*.json *.dsplugin
+
+  website:
+    name: Refresh Pages from main after a tagged release
+    needs: release
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy matching stable downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main -f publish=true -f expected_version="$GITHUB_REF_NAME"

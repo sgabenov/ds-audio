@@ -1,0 +1,24 @@
+dialog.sleep-panel {
+ position:fixed; inset:0; margin:auto; width:min(360px,calc(100vw - 24px)); padding:22px;
+ max-height:calc(100vh - 24px); overflow:auto; color:var(--text); background:var(--surface);
+ border:1px solid var(--line); border-radius:14px; box-shadow:0 14px 52px #0003; font-size:13px;
+}
+.sleep-panel::backdrop {background:#12253545}
+.sleep-panel form,.sleep-panel label {display:grid; gap:14px}
+.sleep-panel header,.timer-active,.timer-amount:not([hidden]),.timer-amount div {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sleep-panel h2 {margin:0;font-size:18px;letter-spacing:-.03em}
+.sleep-panel .timer-close {font:22px/1 sans-serif;color:var(--muted);background:none;border:0}
+.sleep-panel label {gap:6px;font-weight:600}
+.sleep-panel select,.sleep-panel input {padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:400;width:100%;height:34px}
+.sleep-panel input {width:78px;text-align:center}
+.sleep-panel .timer-amount button {font-size:13px;background:var(--soft);color:inherit;border-radius:5px;padding:0;width:36px;height:32px}
+.sleep-panel .timer-amount button[aria-pressed=true] {color:var(--on-accent);background:var(--accent)}
+.sleep-panel p {line-height:1.45;color:var(--muted)}
+.sleep-panel form p {margin:-6px 0 0}
+.sleep-panel .timer-risk {color:var(--text)}
+.sleep-panel .button {width:100%;justify-content:center}
+.timer-active {padding:10px;background:var(--soft);border-radius:7px;font-variant-numeric:tabular-nums}
+.timer-active button {color:var(--accent);white-space:nowrap;font-weight:600}
+.power-clock {display:block;text-align:center;font-size:36px;font-weight:600;font-variant-numeric:tabular-nums;margin:16px}
+.player-bar [data-action=sleep-timer] {position:relative}
+.player-bar [data-action=sleep-timer][aria-pressed=true]::after {content:"";position:absolute;right:1px;top:0;width:6px;height:6px;border-radius:50%;background:currentColor}

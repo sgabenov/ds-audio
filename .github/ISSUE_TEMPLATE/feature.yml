@@ -1,0 +1,19 @@
+name: Feature request
+description: Request a new capability with a specific use case.
+type: Feature
+labels: [feature]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do?
+      description: Describe a task you cannot complete in DS Audio today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How should it work?
+      description: Give an example of what you would do and what the player should do next.
+    validations:
+      required: true

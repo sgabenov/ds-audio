@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS Audio · User guide</title>
+<style>
+  :root { color-scheme:light dark; --paper:#fff; --soft:#f5f8fa; --line:#dce6ec; --text:#273b4d; --sub:#516779; --ink:#00786f; --tint:#e1f5f2 }
+  @media (prefers-color-scheme:dark) {
+    :root { --paper:#182229; --soft:#121b21; --line:#334650; --text:#edf5fa; --sub:#acc1cd; --ink:#63d9cc; --tint:#183e3c }
+  }
+  * { box-sizing:border-box }
+  [hidden] { display:none }
+  body { margin:0; color:var(--text); background:var(--paper); font:16px/1.6 system-ui,sans-serif }
+  a { color:var(--ink); text-underline-offset:3px }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:3px }
+  button,select,input { font:inherit; color:inherit; background:var(--paper); border:1px solid var(--line); border-radius:7px; padding:7px 10px }
+  button,select,summary { cursor:pointer }
+  button:hover,nav a:hover,.cards a:hover { background:var(--tint); color:var(--ink) }
+  header { border-bottom:1px solid var(--line) }
+  header div,.layout { max-width:1200px; margin:auto }
+  header div { display:flex; align-items:center; gap:10px; padding:15px 26px; font-size:15px; color:var(--sub) }
+  header a { display:flex; align-items:center; gap:9px; font-size:18px; font-weight:700; color:var(--text); text-decoration:none }
+  header svg { width:32px; height:32px }
+  header label { margin-left:auto; font-size:14px }
+  select { font-size:14px }
+  aside[hidden] + main { grid-column:1 / -1 }
+  .layout { display:grid; grid-template-columns:285px minmax(0,1fr) }
+  aside { position:sticky; top:0; max-height:100vh; align-self:start; overflow:auto; padding:20px; background:var(--soft); border-radius:0 0 12px 12px }
+  .search { display:flex; align-items:center; gap:5px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding-right:8px }
+  .search:focus-within { border-color:var(--ink) }
+  input { font-size:15px; min-width:0; width:100%; border:0 }
+  nav a { display:block; padding:7px 10px; font-size:14px; text-decoration:none; color:var(--text); border-radius:6px }
+  nav a[aria-current] { color:var(--ink); background:var(--tint); font-weight:650 }
+  nav h2,.group { text-transform:uppercase; font-weight:700; font-size:11px; letter-spacing:.11em; color:var(--sub) }
+  nav h2 { margin:20px 10px 4px }
+  main { padding:clamp(22px,5vw,62px); max-width:870px; overflow-wrap:anywhere }
+  h1,h2,h3 { line-height:1.25; letter-spacing:-.02em }
+  h1 { margin:8px 0 12px; font-size:clamp(30px,4vw,40px); outline:none }
+  h2 { font-size:21px; margin:32px 0 12px }
+  h1+p { font-size:18px; color:var(--sub); margin-top:0 }
+  p { margin:12px 0 }
+  li { margin:7px 0; padding-left:4px }
+  ol,ul { padding-left:24px }
+  li::marker { color:var(--ink); font-weight:650 }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)); gap:12px; margin-top:24px }
+  .cards a,.demo { border:1px solid var(--line); border-radius:10px; padding:17px 20px; text-decoration:none }
+  .cards a { font-weight:650 }
+  .cards span,small { display:block; font-size:14px; font-weight:400; color:var(--sub); margin-top:4px }
+  .note { border-left:3px solid var(--ink); background:var(--tint); padding:12px 18px; margin:22px 0; font-size:15px }
+  details { border-bottom:1px solid var(--line); padding:13px 0 }
+  summary { color:var(--ink); font-weight:650 }
+  kbd,code { font: .9em/1.6 ui-monospace,monospace; background:var(--soft); padding:2px 6px; border-radius:4px }
+  kbd { border:1px solid var(--line); white-space:nowrap; font-size:13px }
+  .demo { background:var(--soft); margin:24px 0 }
+  .demo h2 { margin-top:0 }
+  .demo button { font-size:14px; margin:3px 4px 3px 0; font-weight:600 }
+  .demo output { display:block; margin-top:14px; color:var(--ink); font-weight:600 }
+  dl { display:grid; grid-template-columns:1fr auto; margin:18px 0 }
+  dt,dd { border-bottom:1px solid var(--line); margin:0; padding:9px 0 }
+  dd { text-align:right }
+  footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:14px; font-size:14px }
+  #topics { display:none }
+  @media(max-width:780px) {
+    header div { padding:12px; font-size:13px; gap:6px }
+    header a { font-size:16px }
+    header label { font-size:0 }
+    .layout { display:block }
+    aside { position:static; padding:12px; max-height:none }
+    nav { display:none }
+    #topics { display:block; width:100%; margin-top:8px }
+    dd kbd { white-space:normal }
+  }
+  @media print {
+    aside,header label,.demo,footer,#results { display:none }
+    .layout { display:block }
+    article[hidden],details > * { display:block }
+    article { break-before:page }
+    article:first-of-type { break-before:auto }
+    main { padding:0 }
+  }
+</style>
+</head>
+<body>
+<header><div>
+  <a href="#start"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="green" x1="0.35" y1="0" x2="0.62" y2="1">
+      <stop stop-color="#83df3b"/>
+      <stop offset="0.56" stop-color="#44c431"/>
+      <stop offset="1" stop-color="#16a539"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="28" fill="url(#green)"/>
+  <path d="M25 81V63a39 39 0 0 1 78 0v18" fill="none" stroke="#fff" stroke-width="9"/>
+  <g fill="#fff">
+    <path d="M41 62h3a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6h-3a20 20 0 0 1 0-40Z"/>
+    <path d="M87 62h-3a6 6 0 0 0-6 6v28a6 6 0 0 0 6 6h3a20 20 0 0 0 0-40Z"/>
+  </g>
+</svg> DS Audio</a> / User guide
+  <label hidden id="platform">Shortcut keys
+    <select aria-label="Shortcut keys" id="os">
+      <option value="mac">macOS</option>
+      <option value="pc">Windows / Linux</option>
+    </select>
+  </label>
+</div></header>
+<div class="layout">
+<aside hidden>
+  <div class="search"><input id="query" type="search" placeholder="Search the guide" aria-label="Search the guide"><kbd>/</kbd></div>
+  <select id="topics" aria-label="Browse topics"></select>
+  <nav aria-label="Guide topics"></nav>
+</aside>
+<main>
+<section id="results" hidden><h1>Search results</h1><p role="status"></p><div class="cards"></div><button type="button">Clear search</button></section>
+<article id="start" data-group="Get started" data-title="Your first album">
+  <h1>Play your first album</h1>
+  <p>Start with a folder on your computer or connect to a music server. Both use the same player and queue.</p>
+  <div class="cards">
+    <a href="#connect">Connect a server →<span>Synology Audio Station, Plex, Jellyfin, Emby, WebDAV or SMB</span></a>
+    <a href="#local">Use local files →<span>Import a folder or choose individual audio files.</span></a>
+  </div>
+  <h2>From the library to the speakers</h2>
+  <ol>
+    <li>Open <b>My Music → By Album</b> for your server, or <b>Local music</b> for imported files.</li>
+    <li>In the album list, double-click an album to see its tracks. Leave the tracks unselected to play the whole album.</li>
+    <li>Choose <b>Play all</b> to start at the beginning. To keep anything already queued, use <a href="#queue">Add to queue</a> instead.</li>
+    <li>Open <a href="#queue">Playing Queue</a> in the bottom bar to see what comes next. Choose <b>Show current track</b> to find the song in your library.</li>
+  </ol>
+  <h2>Where to go next</h2>
+  <div class="cards">
+    <a href="#browse">Find a track<span>Search, filter and select music.</span></a>
+    <a href="#queue">Try the queue<span>See how playback actions change the order.</span></a>
+    <a href="#lyrics">Follow the words<span>Check the source and adjust timing.</span></a>
+    <a href="#keys">Keyboard shortcuts<span>Choose your operating system above.</span></a>
+  </div>
+  <p><a href="https://github.com/sgabenov/ds-audio/wiki">Open the DS Audio Wiki</a> for installation, plugin development and the playback API.</p>
+  <p><small>This guide follows the current desktop source and uses the English Audio Station layout. Your release or skin may have different controls. DS Audio is an independent client for Synology Audio Station.</small></p>
+</article>
+
+<article id="connect" data-group="Get started" data-title="Server connections">
+  <h1>Connect to a music server</h1>
+  <p>Have your server address and an account with access to the music library ready.</p>
+  <ol>
+    <li>Open the gear menu and go to <b>Settings → Connections → Add connection</b>. In the Syno Music layout, look for <b>Add server</b>.</li>
+    <li>Choose the music source. For a Synology NAS, select <b>Synology Audio Station</b> and give the connection a name.</li>
+    <li>Enter the server address, for example <code>https://nas.example.com:5001</code>, or use your QuickConnect ID. Use the actual address and port configured on your NAS.</li>
+    <li>Enter the username and password. If prompted, provide the current one-time code. Connect and open <b>By Album</b> when the library appears.</li>
+  </ol>
+  <details><summary>Which fields do other sources need?</summary>
+    <p>For Plex, Jellyfin or Emby, use the server URL and the credentials or token requested by that source. Supply a library ID if you want to restrict the library. For WebDAV, use the music directory URL. For SMB, specify the share and folder your account can read.</p>
+  </details>
+  <details><summary>How do I check or switch servers?</summary>
+    <p>Click the server name in the top bar to inspect the active connection and track count. In <b>Connections</b>, select a saved entry and choose <b>Switch</b> or <b>Connect</b>. Signing out removes that server’s tracks from the queue. <a href="#queue">Save the queue</a> first if you need it later.</p>
+  </details>
+  <details><summary>How do I move connections to another computer?</summary>
+    <p>Choose <b>Export servers</b> and use <b>Import servers</b> on the other computer. Enter your credentials again. The JSON file excludes passwords but can reveal server addresses and account names. Keep it private.</p>
+  </details>
+  <p><a href="#fix">Troubleshoot an empty library or a failed connection</a></p>
+</article>
+
+<article id="local" data-group="Get started" data-title="Local music &amp; downloads">
+  <h1>Listen offline</h1>
+  <p>Use files already on your computer or download tracks from a connected library.</p>
+  <h2>Import your own files</h2>
+  <ol>
+    <li>Open <b>Sources → Local music</b>.</li>
+    <li>Choose <b>Import music</b> to pick a folder or <b>Import audio files</b> to select individual songs. Common formats include MP3, FLAC, AAC, ALAC, Ogg and Opus.</li>
+    <li>Keep the original folder accessible, including any external drive. To hide a track from the library while keeping the file, choose <b>Remove from library</b>.</li>
+  </ol>
+  <h2>Take server tracks with you</h2>
+  <p>Select the tracks and choose <b>Action → Download selected song(s)</b> where available. Open <b>Sources → Downloads</b> and check that the songs have finished downloading before disconnecting.</p>
+  <p class="note"><b>Remove download</b> deletes the downloaded copy on this computer. The original stays on the server.</p>
+</article>
+
+<article id="browse" data-group="Library" data-title="Browse, search &amp; select">
+  <h1>Find music and select tracks</h1>
+  <p>Use the sidebar to choose a collection. Search within it or across the library.</p>
+  <h2>Find a song by title</h2>
+  <ol>
+    <li>Press <kbd data-key="Primary + K">Ctrl + K</kbd> or click the search field.</li>
+    <li>Open the menu by the magnifying glass. Choose <b>Title</b> for songs, <b>All categories</b> for a broader search or <b>Current view</b> to stay within the open list.</li>
+    <li>Enter the words you remember. If the results look incomplete, clear the rating filter and check the active source.</li>
+  </ol>
+  <h2>Explore My Music</h2>
+  <p><b>All Music</b> lists songs. Choose <b>By Album</b>, <b>By Artist</b>, <b>By Composer</b> or <b>By Genre</b> to start with a collection. <b>By Folder</b> follows the server’s directory tree. Use the path above the list to move up a level.</p>
+  <p>Switch between <b>List</b> and <b>Artwork</b> where offered. Click a column heading to sort, click again to reverse, or use the column menu at the right to choose visible fields. Drag column headings to reorder them.</p>
+  <h2>Build a selection</h2>
+  <ul>
+    <li>Click a row to select it. Hold <kbd data-key="Primary">Ctrl</kbd> and click to add or remove individual rows. Use <kbd>Shift</kbd> and click for a range.</li>
+    <li>Press <kbd data-key="Primary + A">Ctrl + A</kbd> to select all in the active list. Choose <a href="#queue">a playback action</a> for the selection.</li>
+    <li>To visit a linked artist or album, hover over the name and click the small icon after it. Use the first column to start playback directly.</li>
+  </ul>
+</article>
+
+<article id="artists" data-group="Library" data-title="Online discography">
+  <h1>Find missing albums</h1>
+  <p>Artist pages start with albums from your library. Online discography adds release information for comparison.</p>
+  <ol>
+    <li>Open <b>By Artist</b> and choose an artist. Turn on <b>Online discography</b> beside <b>Albums</b>.</li>
+    <li>Check the artist match and the source next to the switch. In automatic mode DS Audio tries MusicBrainz and can fall back to Deezer.</li>
+    <li>Choose <b>All releases</b>, <b>In library</b> or <b>Missing</b>. Expand a release group or use the filter button to include more types.</li>
+  </ol>
+  <p class="note">A <b>Missing</b> cover represents a catalog entry. It does not add audio to the library. An enabled <a href="#plugins">plugin</a> can offer an action for that release.</p>
+  <h2>Choose what appears by default</h2>
+  <p>Open <b>Settings → Online discography → Default release types</b>. Select all types or a combination of studio albums, live albums, compilations, EPs, singles, remixes and archival or other releases. Save your changes.</p>
+  <p>For artist photos, choose local photos only or allow Deezer lookups with online discography or for visible artists. To stop browsing online releases on this page, turn off the switch above the albums.</p>
+</article>
+
+<article id="lists" data-group="Library" data-title="Favorites &amp; playlists">
+  <h1>Keep music close at hand</h1>
+  <p>Pin collections for quick access, like individual tracks or save a specific running order.</p>
+  <h2>Return to music you like</h2>
+  <p>Pin an album, artist or folder from its menu and open <b>Home → My Pins</b>. Synology pins sync with Audio Station. Use the heart on a song to find it under <b>Favorites</b>. Use <b>Continue listening</b> on Home to resume recent music.</p>
+  <p>Use stars to rate a song. Check <b>Settings → General → Save ratings to Audio Station</b> before changing ratings if you share a server account.</p>
+  <h2>Create a playlist</h2>
+  <ol>
+    <li>Open <b>All Playlist → Action → Create playlist</b>. Choose an available destination and enter a name.</li>
+    <li>Select songs in your library. Choose <b>Add to playlist</b> and pick the list. You can also <a href="#queue">save the current queue</a>.</li>
+    <li>Return to <b>All Playlist</b> to open it. Check <b>Server playlists</b> for lists from the active server and <b>Shared songs</b> for shared items.</li>
+  </ol>
+  <details><summary>Build a smart mix that updates automatically</summary>
+    <p>Open <b>Smart mixes → New smart playlist</b>. Pick a field, condition and value, for example a rating greater than 3. Choose whether all rules or any rule should match, set the order and limit, then save. The mix follows the available library.</p>
+    <p>For a quick selection, try <b>Random100</b> or <b>Recently Added</b>.</p>
+  </details>
+  <details><summary>Import or export a playlist</summary>
+    <p>Use <b>Import playlist</b> for M3U, M3U8 or DS Audio JSON. Use <b>Export playlist</b> to save M3U8 or JSON. These files reference tracks. Keep the referenced files or server accessible on the destination computer.</p>
+  </details>
+</article>
+
+<article id="queue" data-group="Playback" data-title="Playing Queue">
+  <h1>Choose what plays next</h1>
+  <p>Open <b>Playing Queue</b> in the bottom bar or press <kbd data-key="Primary + Shift + U">Ctrl + Shift + U</kbd>. The highlighted row is the current track.</p>
+  <ul>
+    <li><b>Play</b> starts the chosen music immediately and replaces the queue. <b>Play all</b> and <b>Shuffle</b> use the selection in My Music, or the open list when nothing is selected. Shuffle randomizes the order.</li>
+    <li><b>Play next</b> inserts music immediately after the current track. The rest of the queue follows it.</li>
+    <li><b>Add to queue</b> puts music at the end. Both insert actions keep the current track playing.</li>
+  </ul>
+  <div class="demo" hidden>
+    <h2>Try it with a sample queue</h2>
+    <p>First Light is playing. Choose what to do with <b>Home Again</b>. Each choice starts from the same two songs.</p>
+    <button data-order="Home Again">Play</button>
+    <button data-order="First Light|Home Again|Blue Hour">Play next</button>
+    <button data-order="First Light|Blue Hour|Home Again">Add to queue</button>
+    <button data-order="First Light|Blue Hour">Reset</button>
+    <output aria-live="polite">Playing First Light → Blue Hour</output>
+    <small>This example stays in the guide. It makes no sound and leaves your player untouched.</small>
+  </div>
+  <h2>Control a queued track</h2>
+  <p>Hover over a small cover and click <b>Play</b> to jump to that track. On the playing track, click <b>Pause</b> and then <b>Play</b> to resume in place. The queue keeps its order.</p>
+  <p>Click an artist or album name to open it. The name is underlined when you point to it. On Home, the same links appear in <b>Continue listening</b>.</p>
+  <h2>Reorder and save</h2>
+  <p>Drag the grip at the left of a row to move it. Hover and click the × at the right to remove one track. <b>Remove all</b> clears the queue. To return to the playing song in the library, use <b>Show current track</b> in the bottom bar.</p>
+  <p>Choose <b>Action → Save playing queue</b>. Use a local list for mixed sources. Personal or group playlists require compatible tracks on the same server and permission to save there.</p>
+  <p>To recover an earlier list, open <b>History → Queue history</b> and choose <b>Restore queue</b>. Save the current order first if you need both.</p>
+  <p><a href="#lyrics">Show lyrics alongside the queue →</a></p>
+</article>
+
+<article id="player" data-group="Playback" data-title="Player &amp; mini player">
+  <h1>Control playback</h1>
+  <p>Use the bottom bar to play, pause, skip, stop or adjust volume. Drag the progress bar to seek within a track that supports seeking.</p>
+  <h2>Choose a view</h2>
+  <ul>
+    <li>In Audio Station, hover over the cover in the bottom bar and click the heart to add or remove a favorite. With nothing selected, <b>Action</b> applies to the current track.</li>
+    <li>Press <kbd data-key="Primary + Shift + F">Ctrl + Shift + F</kbd> for <b>Show current track</b> in Audio Station. In Syno Music, the same shortcut opens <b>Now playing</b>. Press <kbd>Esc</kbd> to close it.</li>
+    <li>Click <b>Switch to mini player</b> or press <kbd data-key="Primary + Shift + M">Ctrl + Shift + M</kbd>. Open its queue to see upcoming tracks. Use the pin to keep the mini player above other windows. Use the shortcut again to return.</li>
+  </ul>
+  <h2>Repeat a track or a passage</h2>
+  <p>Cycle the repeat control through off, queue and single-track repeat. Toggle the shuffle control to change playback order.</p>
+  <p>For a short loop in Syno Music, open <b>Now playing</b>. Click <b>A–B</b> at the start of the passage and again more than half a second later at the end. Click once more to clear the loop.</p>
+  <p>When you reopen DS Audio, check the restored queue, track and position. Press Play to resume.</p>
+</article>
+
+<article id="lyrics" data-group="Playback" data-title="Lyrics &amp; timing">
+  <h1>Follow lyrics while you listen</h1>
+  <p>Click <b>Lyrics</b> on the bottom bar or press <kbd data-key="Primary + Shift + L">Ctrl + Shift + L</kbd>. In Audio Station you can keep Lyrics open beside <a href="#queue">Playing Queue</a>.</p>
+  <h2>Check where the words came from</h2>
+  <p>Check the title and artist at the top and the source below the lyrics. <b>Saved in DS Audio</b> means a saved edit takes priority. For a local file the player checks a matching LRC file, then embedded lyrics. Server tracks may use Audio Station, Jellyfin or Emby. Online results from LRCLIB can be cached.</p>
+  <p>In <b>Settings → Lyrics</b>, enable <b>Find online lyrics</b> if you want online lookup. Searches send track details including title, artist, album and duration.</p>
+  <h2>Adjust timing and text</h2>
+  <ol>
+    <li>With synced lyrics, click a timed line to jump to it. After scrolling manually, click <b>Follow lyrics</b> to return to the current line.</li>
+    <li>Open <b>Settings → Lyrics</b> to adjust <b>Follow lyrics</b>, <b>Text size</b> and <b>Lyric offset</b> in seconds. A positive offset shows lines earlier. Plain text has no timestamps.</li>
+    <li>For the wrong song, check the source and track tags first. For example, <code>First Light.flac</code> should have <code>First Light.lrc</code> beside it. Correct any mismatched file or saved edit.</li>
+    <li>Right-click a single song and choose <b>Edit lyrics</b>. Use <b>Export lyrics</b> to keep a copy before making changes. Import a timed LRC or plain TXT file, check the result, then save.</li>
+  </ol>
+</article>
+
+<article id="audio" data-group="Playback" data-title="Sound &amp; sleep timer">
+  <h1>Adjust sound and set a timer</h1>
+  <p>Start in <b>Settings → Playback</b>. Change one setting at a time while listening to a familiar track.</p>
+  <h2>Shape the sound</h2>
+  <ul>
+    <li>Choose <b>Customize audio</b>. Pick an equalizer preset or use <b>Custom</b> to adjust individual bands. Lower the preamp if boosted frequencies distort. Check <b>Prevent clipping</b> and center the balance for even output.</li>
+    <li>Use <b>ReplayGain</b> for tracks that carry loudness tags. Adjust playback speed and enable pitch preservation to keep voices at their original pitch.</li>
+    <li>Choose a crossfade of 2, 4, 6 or 8 seconds for overlapping transitions. Choose <b>Off</b> to avoid overlap. Enable the audio visualizer to show a spectrum in Now playing.</li>
+  </ul>
+  <h2>Stop after the last song</h2>
+  <ol>
+    <li>Click <b>Sleep timer</b> in the player bar. Choose minutes, a number of completed tracks or the end of the queue. Use minutes for live radio.</li>
+    <li>Choose <b>Stop playback</b> to leave the computer running. Sleep and shutdown affect the whole computer. Save your work before choosing either.</li>
+    <li>Start the timer. Reopen it and choose <b>Cancel timer</b> if your plans change.</li>
+  </ol>
+</article>
+
+<article id="radio" data-group="Discover" data-title="Radio &amp; podcasts">
+  <h1>Find a station or podcast</h1>
+  <p>Use the radio directory to discover a stream or add a station address you already know.</p>
+  <h2>Find metal stations at 192 kbps or above</h2>
+  <ol>
+    <li>Open <b>Internet Radio → User-defined radio → Radio Browser</b>. Click <b>Reset</b> to start with empty filters.</li>
+    <li>Enter <code>metal</code> in <b>Tag</b> or choose the tag in the list. Set <b>Minimum bitrate</b> to 192 kbps and leave <b>Codec</b> at <b>Any</b>. Click <b>Search</b>.</li>
+    <li>Sort stations by popularity, name or highest bitrate. Choose <b>Load more</b> if available. If no stations match, lower the minimum or clear the station name.</li>
+    <li>Play a station and use its heart to keep it in <b>My favorite radio</b>. Use <b>Save as playlist</b> for a list of stations.</li>
+  </ol>
+  <details><summary>Browse tags or add a station manually</summary>
+    <p>Return to <b>Tags</b> and sort by station count or A–Z. For a known stream, use <b>Settings → Internet radio → Add station</b>. Enter the direct stream URL. Use <b>Import playlist</b> for M3U, M3U8 or PLS station lists. A connected Synology server can also provide SHOUTcast.</p>
+  </details>
+  <details><summary>Play a podcast episode</summary>
+    <p>Open <b>Podcasts</b>, enter the show name in <b>Search podcasts</b>, select a show and choose an episode to play.</p>
+  </details>
+</article>
+
+<article id="history" data-group="Discover" data-title="History &amp; duplicates">
+  <h1>Find something you heard</h1>
+  <p>Open <b>Activity</b> in the sidebar to explore previous listening and check similar tracks.</p>
+  <ul>
+    <li>Open <b>History</b> to find a recently played song. To revisit several songs in their previous order, use <a href="#queue">Queue history</a>.</li>
+    <li>Open <b>Listening stats</b> to see what you listen to most often.</li>
+    <li>Use <b>Possible duplicates</b> to compare songs with matching artist and title and similar duration. Check the album, edition and source before removing anything. The scan does not delete tracks.</li>
+  </ul>
+</article>
+
+<article id="settings" data-group="Personalize" data-title="Settings &amp; updates">
+  <h1>Make DS Audio your own</h1>
+  <p>Open the gear menu at the top right and choose <b>Settings</b>.</p>
+  <h2>Change the language or layout</h2>
+  <p>Choose your language in <b>General</b>. In <b>Appearance</b>, switch between Audio Station and Syno Music, pick a color palette and choose light, dark or system appearance. You can also <a href="#plugins">install a skin</a>.</p>
+  <p>With <b>Close to tray</b> enabled, closing the window can keep playback running. Quit DS Audio explicitly to stop the app and any remote session.</p>
+  <h2>Sync settings on Mac</h2>
+  <p>Where iCloud sync is available, enable it on the Macs you use and choose <b>Sync now</b>. Audio files, cached downloads and queue history stay on each computer.</p>
+  <h2>Install an update</h2>
+  <ol>
+    <li>In <b>General</b>, find <b>Software updates</b>. Enable <b>Check for updates at startup</b> or choose <b>Check for updates</b> manually.</li>
+    <li>Review the version and changes. When ready to interrupt playback, choose <b>Update and restart</b> or <b>Open installer</b>, depending on your platform.</li>
+    <li>Reopen the gear menu and check the version in <b>About DS Audio</b>.</li>
+  </ol>
+  <p>For a manual installation, choose the package for your operating system and processor from the <a href="https://github.com/sgabenov/ds-audio/releases/latest">latest release</a>. Use the universal DMG on macOS, EXE on Windows or DEB on supported Linux systems.</p>
+</article>
+
+<article id="plugins" data-group="Personalize" data-title="Plugins &amp; skins">
+  <h1>Install a plugin or skin</h1>
+  <p>Open <b>Settings → Plugins</b> to install extensions as individual packages. Each new package starts disabled.</p>
+  <ol>
+    <li>Choose <b>Add plugin</b> or drop one <code>.dsplugin</code> or <code>.zip</code> archive into the panel.</li>
+    <li>Check its ID, version and requested permissions. DS Audio does not verify publisher signatures. Install only packages you trust, then switch the package on.</li>
+    <li>For track tools, select songs in <b>All Music</b> and click the puzzle button. For missing album actions, click a missing release in <a href="#artists">Online discography</a>. For skins, open <b>Settings → Appearance</b>.</li>
+    <li>Switch a plugin off to disable it. Removing it with the trash button deletes the package. When replacing an archive, review the new file and enable it again.</li>
+  </ol>
+  <p>For manual installation and package examples, see <a href="https://github.com/sgabenov/ds-audio/wiki/Plugins-and-skins">Plugins and skins</a> in the Wiki.</p>
+</article>
+
+<article id="remote" data-group="Personalize" data-title="Phone &amp; terminal">
+  <h1>Control playback from your phone</h1>
+  <p>Sound stays on your computer. Remote control starts off and requires a running build with <b>Settings → Remote control</b>.</p>
+  <ol>
+    <li>Connect both devices to the same trusted private network. Select <b>Local network</b> and the computer’s address on that network. Click <b>Start remote control</b>.</li>
+    <li>Open the displayed HTTPS address on the phone. Before entering the code, compare the certificate’s SHA-256 fingerprint with the one in Settings. Stop if they differ or you cannot check it.</li>
+    <li>Enter the eight-digit code and tap <b>Connect</b>. A code works once, lasts five minutes and locks after five failed attempts. Restart remote control for a new code.</li>
+    <li>Choose <b>Stop remote control</b> or quit the desktop app to revoke access.</li>
+  </ol>
+  <h2>Use the command line</h2>
+  <p>Choose <b>This computer only</b> and start remote control. Run the same desktop executable as the same user. For a standard Mac installation, check the current track with this command.</p>
+  <p><code>"/Applications/DS Audio.app/Contents/MacOS/DS Audio" remote status</code></p>
+  <p>Replace <code>status</code> with <code>next</code> to skip a song. See <a href="https://github.com/sgabenov/ds-audio/wiki/Playback-API">CLI and playback API</a> in the Wiki for the full command list.</p>
+</article>
+
+<article id="keys" data-group="Reference" data-title="Keyboard shortcuts">
+  <h1>Keyboard shortcuts</h1>
+  <p>These are the defaults when DS Audio has focus. Choose your platform at the top of the guide. Click outside text fields before using playback keys.</p>
+  <dl>
+    <dt>Search music</dt><dd><kbd data-key="Primary + K">Ctrl + K</kbd></dd>
+    <dt>Show or hide sidebar</dt><dd><kbd data-key="Primary + B">Ctrl + B</kbd></dd>
+    <dt>Select all</dt><dd><kbd data-key="Primary + A">Ctrl + A</kbd></dd>
+    <dt>Play or pause</dt><dd><kbd>Space</kbd> or <kbd data-key="Primary + P">Ctrl + P</kbd></dd>
+    <dt>Previous or next track</dt><dd><kbd data-key="Primary + ← / →">Ctrl + ← / →</kbd></dd>
+    <dt>Seek 10 seconds</dt><dd><kbd>← / →</kbd></dd>
+    <dt>Volume up or down</dt><dd><kbd data-key="Alt + ↑ / ↓">Alt + ↑ / ↓</kbd></dd>
+    <dt>Mute</dt><dd><kbd data-key="Primary + Shift + V">Ctrl + Shift + V</kbd></dd>
+    <dt>Mini player</dt><dd><kbd data-key="Primary + Shift + M">Ctrl + Shift + M</kbd></dd>
+    <dt>Show current track (Audio Station) or Now playing (Syno Music)</dt><dd><kbd data-key="Primary + Shift + F">Ctrl + Shift + F</kbd></dd>
+    <dt>Playing Queue</dt><dd><kbd data-key="Primary + Shift + U">Ctrl + Shift + U</kbd></dd>
+    <dt>Lyrics</dt><dd><kbd data-key="Primary + Shift + L">Ctrl + Shift + L</kbd></dd>
+    <dt>Leave an overlay</dt><dd><kbd>Esc</kbd></dd>
+  </dl>
+  <p>Open the gear menu and choose <b>Keyboard shortcuts</b> to change a playback shortcut or restore the defaults. The platform selector here only changes the labels in this guide. Press <kbd>/</kbd> to search this guide, <kbd>Enter</kbd> to open the first result and <kbd>Esc</kbd> to cancel a search.</p>
+</article>
+
+<article id="fix" data-group="Reference" data-title="Troubleshooting">
+  <h1>Troubleshooting</h1>
+  <p>Choose the symptom that best matches what you see.</p>
+  <details><summary>My server will not connect</summary>
+    <p>Check the scheme, address and port in <a href="#connect">Connections</a>. Check the network and confirm that the account can open the library on the server. For a certificate warning, check the hostname and certificate before signing in.</p>
+  </details>
+  <details><summary>I see an empty list or a missing album</summary>
+    <p>Clear search and rating filters. Verify the selected server, its library and your permissions. For local files, reconnect the original drive. For an online release, check the artist match, release type and <a href="#artists">In library</a> filter.</p>
+  </details>
+  <details><summary>My queue changed unexpectedly</summary>
+    <p>Play all and Shuffle replace the queue. Try <b>History → Queue history → Restore queue</b>. Next time use <a href="#queue">Play next or Add to queue</a>.</p>
+  </details>
+  <details><summary>The lyrics belong to another track</summary>
+    <p>Compare the title and artist at the top with the player bar. Check saved edits and the adjacent LRC file. For an online match, check the track title and artist in Song information. <a href="#lyrics">Import a corrected file</a> if needed.</p>
+  </details>
+  <details><summary>I cannot find a control in this guide</summary>
+    <p>Check the active source, layout and installed version in <b>About DS Audio</b>. A feature in the source tree may be newer than your release. <a href="#settings">Check for updates</a> or switch to the Audio Station layout.</p>
+  </details>
+  <p>If you can reproduce a problem, <a href="https://github.com/sgabenov/ds-audio/issues">report it</a> with the app version, operating system, source type and steps. Remove private library details, server names, credentials and pairing codes from screenshots and logs.</p>
+</article>
+<footer hidden><a id="previous"></a><a id="next"></a></footer>
+</main>
+</div>
+<script>
+  const find = selector => document.querySelector(selector);
+  const articles = [...document.querySelectorAll('article')];
+  const query = find('#query');
+  const results = find('#results');
+  const topics = find('#topics');
+  const os = find('#os');
+  const nav = find('nav');
+  const links = new Map();
+
+  function topicLink(article) {
+    const link = document.createElement('a');
+    link.href = '#' + article.id;
+    link.textContent = article.dataset.title;
+    return link;
+  }
+
+  const placeholder = new Option('Browse all topics…', '');
+  placeholder.disabled = true;
+  topics.append(placeholder);
+  let group;
+  for (const article of articles) {
+    const title = article.dataset.group;
+    if (group?.label !== title) {
+      group = document.createElement('optgroup');
+      group.label = title;
+      topics.append(group);
+      const heading = document.createElement('h2');
+      heading.textContent = title;
+      nav.append(heading);
+    }
+    const label = document.createElement('div');
+    label.className = 'group';
+    label.textContent = title;
+    article.prepend(label);
+    const link = topicLink(article);
+    links.set(article, link);
+    nav.append(link);
+    group.append(new Option(article.dataset.title, article.id));
+  }
+
+  function showTopic(focus = true) {
+    const current = articles.find(item => '#' + item.id === location.hash) || articles[0];
+    results.hidden = true;
+    query.value = '';
+    topics.value = current.id;
+    for (const article of articles) {
+      article.hidden = article !== current;
+      links.get(article).removeAttribute('aria-current');
+    }
+    const link = links.get(current);
+    link.setAttribute('aria-current', 'page');
+    if (nav.offsetWidth) link.scrollIntoView({block:'nearest'});
+    const index = articles.indexOf(current);
+    const prev = articles[index - 1];
+    const next = articles[index + 1] || articles[0];
+    find('#previous').hidden = !prev;
+    if (prev) {
+      find('#previous').href = '#' + prev.id;
+      find('#previous').textContent = '← ' + prev.dataset.title;
+    }
+    find('#next').href = '#' + next.id;
+    find('#next').textContent = next.dataset.title + ' →';
+    find('footer').hidden = false;
+    document.title = current.dataset.title + ' · DS Audio guide';
+    if (focus) {
+      const heading = current.querySelector('h1');
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function searchGuide() {
+    const input = query.value.toLowerCase().trim();
+    if (!input) return showTopic(false);
+    topics.value = '';
+    const words = input.split(/\s+/);
+    const cards = results.querySelector('.cards');
+    cards.replaceChildren();
+    for (const article of articles) {
+      article.hidden = true;
+      const text = (article.dataset.title + ' ' + article.textContent).toLowerCase();
+      if (!words.every(word => text.includes(word))) continue;
+      const link = topicLink(article);
+      const excerpt = document.createElement('span');
+      const match = [...article.querySelectorAll('li,p,summary,dt')].find(node =>
+        words.every(word => node.textContent.toLowerCase().includes(word)));
+      excerpt.textContent = (match || article.querySelector('p')).textContent;
+      link.append(excerpt);
+      link.addEventListener('click', () => {
+        if (match?.closest('details')) match.closest('details').open = true;
+      });
+      cards.append(link);
+    }
+    const count = cards.childElementCount;
+    results.querySelector('p').textContent = count
+      ? count + (count === 1 ? ' topic' : ' topics') + ' found'
+      : 'No matches. Try a shorter search such as “queue”, “radio” or “server”.';
+    find('footer').hidden = true;
+    results.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  function updateKeys() {
+    const mac = os.value === 'mac';
+    for (const key of document.querySelectorAll('[data-key]')) {
+      key.textContent = key.dataset.key.replace('Primary', mac ? '⌘' : 'Ctrl').replace('Alt', mac ? 'Option' : 'Alt');
+    }
+    if (query.value) searchGuide();
+  }
+
+  os.value = /Mac/.test(navigator.platform) ? 'mac' : 'pc';
+  os.onchange = updateKeys;
+  updateKeys();
+  query.oninput = searchGuide;
+  results.querySelector('button').onclick = () => showTopic();
+  topics.onchange = () => { location.hash = topics.value; };
+  window.addEventListener('hashchange', () => showTopic());
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link && link.hash === location.hash && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      showTopic();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && !event.metaKey && !event.ctrlKey && event.target !== query) {
+      event.preventDefault();
+      query.focus();
+      query.select();
+    } else if (event.target === query && event.key === 'Escape') {
+      event.preventDefault();
+      showTopic();
+    } else if (event.target === query && event.key === 'Enter' && !results.hidden) {
+      results.querySelector('a')?.click();
+    }
+  });
+  for (const button of document.querySelectorAll('[data-order]')) {
+    button.onclick = () => {
+      find('output').textContent = 'Playing ' + button.dataset.order.split('|').join(' → ');
+    };
+  }
+  for (const element of document.querySelectorAll('aside, #platform, .demo')) element.hidden = false;
+  showTopic(false);
+</script>
+</body>
+</html>

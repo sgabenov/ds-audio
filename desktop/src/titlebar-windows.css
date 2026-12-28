@@ -1,0 +1,77 @@
+/* MyGo reports the actual button bounds in CSS pixels, including zoom and
+   fullscreen changes. Keep the existing drag regions and interactive tools. */
+:root[data-platform=windows] {
+  --caption-width: var(--mygo-titlebar-inset-right, 0px);
+  --caption-height: max(38px, var(--mygo-titlebar-height, 0px));
+}
+
+:root[data-platform=windows][data-skin=station] {
+  --station-inset: var(--caption-height);
+}
+[data-platform=windows] .window-strip {
+  padding-right: calc(var(--caption-width) + 10px);
+}
+/* Reserve the same scrollbar space even when a tall window fits every row. */
+[data-platform=windows] .station-brand,
+[data-platform=windows][data-skin=station] .sidebar nav {
+  scrollbar-gutter: stable;
+}
+/* Match the sidebar icons and counts inside the strip's 12px inset.
+   The 18px glyph has 6px of hit area on each side. */
+[data-platform=windows] .window-strip .station-brand {
+  overflow: hidden;
+  justify-content: space-between;
+  padding-inline: 7px 2px;
+}
+/* Keep the original SVGs in Windows contrast themes, which override backgrounds. */
+@media (forced-colors: none) {
+  [data-platform=windows] #toggle-sidebar svg,
+  [data-platform=windows] .station-connection.local-source .source-icon svg {
+    display: none;
+  }
+  [data-platform=windows] #toggle-sidebar::before,
+  [data-platform=windows] .station-connection.local-source .source-icon::before {
+    content: "";
+    height: 14px;
+    background: var(--muted);
+    opacity: .84;
+  }
+  [data-platform=windows] #toggle-sidebar::before {
+    width: 18px;
+    mask: url("./sidebar-windows.svg") center / contain no-repeat;
+  }
+  [data-platform=windows] #toggle-sidebar:is(:hover, [aria-expanded=false])::before {
+    background: currentColor;
+    opacity: 1;
+  }
+  [data-platform=windows] .station-connection.local-source .source-icon::before {
+    width: 17px;
+    mask: url("./folder-windows.svg") center / contain no-repeat;
+  }
+}
+[data-platform=windows] .window-strip .preferences {
+  padding-right: 10px;
+  border-right: min(1px, var(--caption-width)) solid var(--line);
+}
+
+/* Classic layouts and Now Playing use their own top row. */
+[data-platform=windows][data-skin=classic] .workspace .toolbar,
+[data-platform=windows] .expanded-heading {
+  padding-right: calc(var(--caption-width) + 14px);
+  min-height: var(--caption-height);
+  height: var(--caption-height);
+}
+[data-platform=windows] .expanded-heading { flex-basis: auto; }
+[data-platform=windows][data-skin=classic] .toolbar .search-field {
+  min-width: 0;
+}
+[data-platform=windows][data-skin=classic] .toolbar .account {
+  max-width: 20%;
+}
+[data-platform=windows] .mini-mode > .mini-heading {
+  height: max(44px, var(--caption-height));
+  padding-right: calc(var(--caption-width) + 6px);
+}
+[data-platform=windows][data-skin=classic] .mini-mode > .player-bar {
+  height: calc(100dvh - max(44px, var(--caption-height)));
+}

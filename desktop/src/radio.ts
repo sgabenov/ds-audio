@@ -1,0 +1,188 @@
+import {t} from "./i18n";
+import type {RadioCategory, RadioFilter, Song} from "./mygo";
+import type {ViewContext} from "./main";
+
+export type RadioQuery = {
+ source:"SHOUTcast"|"browser"|"Favorite"|"UserDefined"|"favorites"|"local";
+ category?:RadioCategory;
+ keyword?:string;
+ filters?:RadioFilter;
+ draft?:RadioFilter;
+ tagOrder?:string;
+ letter?:string;
+ tagLimit?:number;
+};
+
+export function radioRoute(source:RadioQuery["source"]){
+ if(source==="SHOUTcast")return "radio";
+ return source==="favorites"||source==="Favorite"?"favorite-radio":"user-radio";
+}
+
+export function radioContent(c:ViewContext,table:(songs:Song[])=>string){
+ const {radioQuery:q,radioCategories,shownSongs,h,icon,busy,error,radioMore}=c;
+ const shout=q.source==="SHOUTcast", browser=q.source==="browser";
+ const favorite=radioRoute(q.source)==="favorite-radio";
+ const server=q.source==="Favorite"||q.source==="UserDefined";
+ const active=browser?"browser":favorite?"favorites":"local";
+ const tabs=[["browser","Radio Browser"],["favorites",t("My favorite radio")],["local",t("User-defined radio")]];
+ const label=t(browser||shout?"Search radio":"Filter");
+ const search=`<form id="radio-search" role="search">
+  <input type="search" name="keyword" placeholder="${h(label)}" aria-label="${h(label)}" value="${h(q.keyword)}" minlength="${shout?3:1}">
+  <button aria-label="${h(t("Search"))}">${icon("search")}</button></form>`;
+ const bar=shout?`<div class="radio-bar shout-search">${search}</div>`:`<div class="radio-bar">
+  <div class="radio-sources radio-tabs" role="group" aria-label="${t("Internet radio")}">
+   ${tabs.map(([id,text])=>`<button data-radio-source="${id}" aria-pressed="${active===id}">${h(text)}</button>`).join("")}
+  </div>${browser?"":search}</div>`;
+ const count=`<span>${shownSongs.length}${radioMore?"+":""}</span>`;
+ const status=shout?"":browser?browserPanel(c):stationTools(c,favorite,server,count);
+ const heading=bar+status;
+ if(busy)return heading+`<p class="muted" role="status">${t("Loading…")}</p>`;
+ const retry=error?`<p class="form-error" role="alert">${h(error)}</p><button class="button" data-action="refresh">${t("Retry")}</button>`:"";
+ if(radioCategories.length){
+  if(shout)return heading+`<div class="shout-genres"><div>${t("Name")}<span>${t("Description")}</span></div>
+   ${radioCategories.map((entry,i)=>`<button data-category="${i}">${icon("folder")}${h(entry.name)}</button>`).join("")}</div>`;
+  return heading+'<div id="tag-catalog"></div>';
+ }
+ const empty=favorite&&!server&&!q.keyword?t("Select the heart next to a station to save it here."):t("No results");
+ return heading+(shownSongs.length?table(shownSongs):retry?"":`<p class="muted">${empty}</p>`)+retry;
+}
+
+function browserPanel(c:ViewContext){
+ const {h,icon,radioQuery:q,shownSongs,radioMore,busy,updatingFeed}=c;
+ const f=q.draft||q.filters;
+ const option=(value:string|number,text:string,selected?:number|string)=>
+  `<option value="${h(value)}" ${selected===value?"selected":""}>${h(text)}</option>`;
+ const filters=`<form id="directory-search" role="search" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label>${t("Station name")}<input type="search" name="station" placeholder="${h(t("Search radio"))}" value="${h(f?.name)}"></label>
+  <label>${t("Tag")}<input type="search" name="tag" placeholder="rock" value="${h(f?.tag)}"></label>
+  <label>${t("Minimum bitrate")}<select name="bitrate">
+    ${option(0,t("Any"))}${[64,96,128,160,192,256,320].map(n=>option(n,n+" kbps",f?.bitrateMin)).join("")}
+  </select></label>
+  <label>${t("Codec")}<select name="codec">
+    ${option("",t("Any"))}${["MP3","AAC","AAC+","OGG","OPUS","FLAC","MP4"].map(v=>option(v,v,f?.codec)).join("")}
+  </select></label>
+  <div><button type="submit" class="button primary">${icon("search")}${t("Search")}</button>
+   <button type="button" class="button subtle" data-radio-source="browser">${t("Reset")}</button></div>
+ </form>`;
+ if(!q.filters)return filters+`<div class="radio-heading directory-heading">
+  <strong>${t("Tags")}</strong><span id="tag-count"></span>
+  <div class="tag-orders" role="group" aria-label="${t("Sort by")}">
+   <button data-tag-order="count">${t("Station count")}</button><button data-tag-order="name">A–Z</button>
+  </div></div>`;
+ const order=q.filters.order;
+ return filters+`<div class="radio-heading directory-heading">
+  <button id="browse-tags">${icon("chevron-left")}${t("Tags")}</button>
+  <strong>${t("Stations")}</strong>${busy?"":`<span>${shownSongs.length}${radioMore?"+":""}</span>`}
+  ${radioMore?`<button id="more-stations">${t("Load more")}</button>`:""}
+  <label>${t("Sort by")}<select id="station-order">
+   ${option("clickcount",t("Popularity"),order)}${option("name","A–Z",order)}${option("bitrate",t("Highest bitrate"),order)}
+  </select></label>
+  ${shownSongs.length&&feedTitle(q.filters)?`<button data-action="save-radio-query" ${updatingFeed?"disabled":""}>${icon("plus")}${t(updatingFeed?"Loading…":"Save as playlist")}</button>`:""}
+ </div>`;
+}
+
+export function feedTitle(f:RadioFilter){
+ return [f.name,f.tag&&"#"+f.tag,f.bitrateMin&&"≥ "+f.bitrateMin+" kbps",f.codec].filter(Boolean).join(" · ");
+}
+
+export function bindDirectory(c:ViewContext,root:HTMLElement,go:(q:RadioQuery)=>void,more:()=>Promise<void>){
+ const form=root.querySelector<HTMLFormElement>("#directory-search");
+ if(!form)return;
+ const {radioQuery:q,radioCategories:tags,h}=c;
+ const order=root.querySelector<HTMLSelectElement>("#station-order");
+ function read():RadioFilter {
+  const data=new FormData(form!);
+  const tag=String(data.get("tag")).trim();
+  // Only picking a catalog entry requests an exact tag. Typing also finds related tags.
+  const exact=!!q.filters?.exact&&q.filters.tag.toLowerCase()===tag.toLowerCase();
+  return {name:String(data.get("station")).trim(),tag,exact,
+   bitrateMin:Number(data.get("bitrate")),codec:String(data.get("codec")),order:order?.value||"clickcount"};
+ }
+ const search=(filters:RadioFilter)=>go({source:"browser",filters,tagOrder:q.tagOrder});
+ form.onsubmit=e=>{e.preventDefault();search(read());};
+ form.oninput=e=>{
+  q.draft=read();
+  if((e.target as HTMLInputElement).name==="tag"){q.letter="";q.tagLimit=undefined;draw();}
+ };
+ if(order){
+  order.onchange=()=>search(read());
+  root.querySelector<HTMLButtonElement>("#browse-tags")!.onclick=()=>go({source:"browser",tagOrder:q.tagOrder,draft:{...read(),exact:false}});
+  const next=root.querySelector<HTMLButtonElement>("#more-stations");
+  if(next)next.onclick=async()=>{
+   next.disabled=true;next.textContent=t("Loading…");
+   try{await more();}finally{next.disabled=false;next.textContent=t("Load more");}
+  };
+ }
+ const list=root.querySelector<HTMLElement>("#tag-catalog");
+ if(!list)return;
+ const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
+ const alpha=tags.map((_,i)=>i).sort((a,b)=>collator.compare(tags[a].name,tags[b].name));
+ const initials=tags.map(tag=>{
+  const first=tag.name.normalize("NFD").charAt(0).toUpperCase();
+  return /^[A-Z]$/.test(first)?first:/[0-9]/.test(first)?"0–9":"#";
+ });
+ const letters=["0–9",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ","#"];
+ const byCount=tags.map((_,i)=>i);
+ const sortButtons=root.querySelectorAll<HTMLButtonElement>("[data-tag-order]");
+ sortButtons.forEach(b=>b.onclick=()=>{
+  q.tagOrder=b.dataset.tagOrder;q.letter="";q.tagLimit=undefined;draw();
+ });
+ function draw(){
+  if(!list)return;
+  const sorted=q.tagOrder==="name";
+  sortButtons.forEach(b=>b.setAttribute("aria-pressed",String((q.tagOrder||"count")===b.dataset.tagOrder)));
+  const term=q.draft?.tag.toLowerCase()||"";
+  const matches=(sorted?alpha:byCount).filter(i=>!term||tags[i].name.toLowerCase().includes(term));
+  const available=new Set(matches.map(i=>initials[i]));
+  const rows=q.letter?matches.filter(i=>initials[i]===q.letter):matches;
+  const limit=q.tagLimit||180;
+  root.querySelector("#tag-count")!.textContent=rows.length.toLocaleString();
+  const index=sorted?`<div class="tag-index">${["",...letters].map(letter=>
+   `<button data-letter="${letter}" aria-pressed="${letter===(q.letter||"")}" ${letter&&!available.has(letter)?"disabled":""}>${letter||t("All")}</button>`).join("")}</div>`:"";
+  list.innerHTML=index+`<div class="radio-categories">${rows.slice(0,limit).map(i=>
+   `<button data-tag-index="${i}" title="${h(tags[i].name)}"><strong>${h(tags[i].name)}</strong><span>${tags[i].count?.toLocaleString()}</span></button>`).join("")}</div>`+
+   (rows.length>limit?`<button class="button more-tags">${t("Load more")}</button>`:rows.length?"":`<p class="muted">${t("No results")}</p>`);
+ }
+ list.onclick=e=>{
+  const b=(e.target as HTMLElement).closest("button");
+  if(!b)return;
+  if(b.dataset.tagIndex!==undefined)return search({...read(),tag:tags[Number(b.dataset.tagIndex)].id,exact:true});
+  if(b.dataset.letter!==undefined){q.letter=b.dataset.letter;q.tagLimit=undefined;}
+  else if(b.classList.contains("more-tags"))q.tagLimit=(q.tagLimit||180)+180;
+  draw();
+ };
+ draw();
+}
+
+function stationTools(c:ViewContext,favorite:boolean,server:boolean,count:string){
+ const {h,icon,state,radioFeed,updatingFeed,radioProfile}=c;
+ const feeds=state.radioFeeds||[];
+ const active=!server&&!favorite?feeds.find(feed=>feed.id===radioFeed):undefined;
+ const action=(id:string,label:string,glyph:string,disabled=false)=>`<button data-action="${id}" class="button subtle" ${disabled?"disabled":""}>${icon(glyph)}${h(label)}</button>`;
+ const option=(id:string,label:string)=>`<option value="${h(id)}" ${(server?"server":radioFeed)===id?"selected":""}>${h(label)}</option>`;
+ return `<div class="radio-bar station-tools">
+  <select id="radio-feed" aria-label="${t("Music source")}">
+   ${option("",favorite?t("On this device"):t("All local stations"))}
+   ${!favorite&&feeds.length?option("manual",t("Added manually"))+feeds.map(f=>option(f.id,f.name+" ("+f.stations.length+")")).join(""):""}
+   ${radioProfile?option("server",t("Server")+" · "+state.profiles.find(p=>p.id===radioProfile)?.name):""}
+  </select>${count}
+  ${server?`<span class="muted">${t("Read only")}</span>${action("refresh",t("Refresh"),"refresh-cw")}`:""}
+  ${active?`<span class="muted">${h(new Date(active.updated).toLocaleString())}</span>
+   ${action("refresh-feed",updatingFeed?t("Loading…"):t("Refresh"),"refresh-cw",updatingFeed)}
+   ${action("remove-feed",t("Remove"),"trash-2",updatingFeed)}`:""}
+  ${!favorite&&!active&&!server?`<div class="radio-sources">
+   ${action("add-station",t("Add station"),"plus")}
+   ${action("subscribe-radio","M3U / PLS · URL","link")}
+   ${action("import-radio",t("Import playlist"),"folder-open")}</div>`:""}
+ </div>`;
+}
+
+export function stationRowMenu(c:ViewContext,song:Song){
+ if(song.profileID!=="radio")return "";
+ const {icon,radioQuery,view,state,radioFeed}=c;
+ const editable=view==="user-radio"&&radioQuery.source==="local"&&["","manual"].includes(radioFeed)
+  &&state.radioStations?.some(s=>s.id===song.id);
+ return editable?`<button data-station-command="edit-station">${icon("pencil")}${t("Edit")}</button>
+  <button data-station-command="remove-station">${icon("trash-2")}${t("Remove")}</button>`:
+  `<button data-station-command="copy-station">${icon("plus")}${t("Save to user-defined radio")}</button>`;
+}

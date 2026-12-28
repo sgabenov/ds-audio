@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in DS Audio is not working as expected.
+type: Bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove server addresses, usernames, tokens and private file paths from logs and screenshots.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: DS Audio and operating system versions
+      placeholder: "DS Audio 0.1.0 on macOS 15.6, Apple silicon"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Music source
+      options:
+        - Synology Audio Station
+        - Local files
+        - Internet radio
+        - Other or unrelated
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with the screen you opened and list the steps that led to the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: What did you expect to happen? What happened instead?
+    validations:
+      required: true

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4faf9">
+<title>DS Audio · Remote</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--accent:light-dark(#007f77,#54dac9);--paper:light-dark(#fff,#233538);--muted:light-dark(#596e77,#b1c6cb)}
+body{margin:auto;max-width:480px;background:light-dark(#f4faf9,#152025);color:light-dark(#253946,#f7fafa);font:16px system-ui;padding:clamp(18px,6vw,32px)}
+header,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin:12px 0 clamp(28px,9vh,100px);color:var(--accent);font-weight:700}
+header span,p,#clock{color:var(--muted);font-size:14px;font-weight:450}
+h1,h2,p{overflow-wrap:anywhere;margin:10px 0}
+h1{font-size:30px;letter-spacing:-.7px}h2{font-size:19px;font-weight:500;color:var(--accent)}
+input,button{font:inherit;border:0;border-radius:14px;background:var(--paper);color:inherit;min-height:54px}
+input{display:block;width:100%;margin:24px 0 12px;text-align:center;letter-spacing:.28em;font-size:23px;border:1px solid var(--accent)}
+button{cursor:pointer;touch-action:manipulation;flex:1;font-weight:600;display:grid;place-items:center}
+button:active{transform:scale(.94)}button:disabled{opacity:.5}
+.primary{background:var(--accent);color:light-dark(white,#142325);width:100%}
+progress{accent-color:var(--accent);width:100%;height:7px;display:block;margin:28px 0 8px}
+#clock{font-variant-numeric:tabular-nums}
+.controls{margin:14px 0}
+.transport{margin:28px 0}
+.transport button{height:66px}
+svg{width:26px;height:26px;fill:currentColor}
+#notice{min-height:20px}
+</style>
+</head>
+<body>
+<header>DS Audio <span>Remote control</span></header>
+<form id="pair">
+<h1>Connect to player</h1>
+<label>Enter the code shown in DS Audio.
+<input aria-label="Pairing code" type="text" inputmode="numeric" pattern="[0-9]{8}" required maxlength="8" autocomplete="one-time-code"></label>
+<button class="primary">Connect</button>
+</form>
+<main hidden>
+<h1 id="title"></h1><h2 id="artist"></h2><p id="album"></p>
+<progress max="1" value="0"></progress><div id="clock"></div>
+<div class="controls transport">
+<button data-cmd="previous" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zm14 0L8 12l11 7z"/></svg></button>
+<button data-cmd="toggle" aria-label="Play or pause" class="primary"><svg viewBox="0 0 24 24"><path id="play"/></svg></button>
+<button data-cmd="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z"/></svg></button>
+</div>
+<div class="controls"><button data-cmd="seek-backward">−10 s</button><button data-cmd="stop">Stop</button><button data-cmd="seek-forward">+10 s</button></div>
+<div class="controls"><button data-cmd="volume-down">Vol −</button><button data-cmd="mute">Mute</button><button data-cmd="volume-up">Vol +</button></div>
+</main>
+<p role="status" id="notice"></p>
+<script>
+const $=s=>document.querySelector(s), form=$("form"), notice=$("#notice");
+let token=sessionStorage.getItem("remote"),poll;
+function showPlayer(connected){form.hidden=connected;$("main").hidden=!connected}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const res=await fetch("/api/v1/pair",{method:"POST",body:$("input").value});
+  $("input").value="";
+  if(!res.ok)throw Error();
+  token=(await res.json()).token;sessionStorage.setItem("remote",token);
+  refresh();
+ }catch{notice.textContent="Check the code or restart Remote control on the computer."}
+};
+function time(t){return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")}
+async function refresh(){
+ clearTimeout(poll);
+ if(!token)return;
+ try{
+  const res=await fetch("/api/v1/status",{headers:{Authorization:"Bearer "+token}});
+  if(res.status===401){token="";sessionStorage.removeItem("remote");showPlayer(false);return}
+  if(!res.ok)throw Error();
+  const s=await res.json();
+  showPlayer(true);notice.textContent="";
+  $("#title").textContent=s.title||"Nothing playing";$("#artist").textContent=s.artist;$("#album").textContent=s.album;
+  $("#play").setAttribute("d",s.playing?"M5 4h5v16H5zm9 0h5v16h-5z":"M6 3l15 9-15 9z");
+  $("progress").value=s.duration>0?s.position/s.duration:0;
+  $("#clock").textContent=time(s.position)+(s.duration>0?" / "+time(s.duration):"");
+ }catch{notice.textContent="Player unavailable"}
+ clearTimeout(poll);poll=setTimeout(refresh,document.hidden?10000:1800);
+}
+document.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=async()=>{
+ b.disabled=true;
+ try{
+  const res=await fetch("/api/v1/commands/"+b.dataset.cmd,{method:"POST",headers:{Authorization:"Bearer "+token}});
+  if(!res.ok)throw Error();
+  setTimeout(refresh,200);
+ }catch{notice.textContent="Command failed"}finally{b.disabled=false}
+});
+document.onvisibilitychange=()=>{if(!document.hidden)refresh()};
+refresh();
+</script>
+</body></html>

@@ -1,0 +1,169 @@
+{
+  "apiVersion": 1,
+  "id": "dsaudio.syno-music",
+  "name": "Syno Music",
+  "version": "0.1.0",
+  "description": "Classic layout with six color schemes for light and dark mode.",
+  "skin": {
+    "base": "classic",
+    "radius": 6,
+    "schemes": [
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "light": [
+          "#f3f5f6",
+          "#fcfdfd",
+          "#e9edef",
+          "#d7dfe3",
+          "#28343c",
+          "#5c6973",
+          "#3e505d",
+          "#e2e8ec",
+          "#ffffff"
+        ],
+        "dark": [
+          "#191e22",
+          "#222a30",
+          "#1d2429",
+          "#39444c",
+          "#ecf0f3",
+          "#a7b2ba",
+          "#c1d1dc",
+          "#303e49",
+          "#1d2b35"
+        ]
+      },
+      {
+        "id": "studio",
+        "name": "Studio",
+        "light": [
+          "#f7f6f3",
+          "#fffefa",
+          "#efeee8",
+          "#e1ddd5",
+          "#2d302b",
+          "#656b61",
+          "#984b36",
+          "#ede3d6",
+          "#fffaf3"
+        ],
+        "dark": [
+          "#1a1d1a",
+          "#252a24",
+          "#20251f",
+          "#394036",
+          "#f0f1e9",
+          "#a1aa9f",
+          "#dd997d",
+          "#373b30",
+          "#26241c"
+        ]
+      },
+      {
+        "id": "evergreen",
+        "name": "Evergreen",
+        "light": [
+          "#f4f6ef",
+          "#fdfef8",
+          "#e9eee1",
+          "#d9e0cf",
+          "#30392d",
+          "#606d59",
+          "#3d6546",
+          "#e3ecd8",
+          "#ffffff"
+        ],
+        "dark": [
+          "#192119",
+          "#242f23",
+          "#1d281c",
+          "#3b4a36",
+          "#eef3e7",
+          "#a9b7a0",
+          "#b1cc99",
+          "#34452c",
+          "#202d18"
+        ]
+      },
+      {
+        "id": "seaglass",
+        "name": "Sea glass",
+        "light": [
+          "#f1f6f4",
+          "#fbfefc",
+          "#e2eeea",
+          "#d1e0dc",
+          "#293c37",
+          "#566d65",
+          "#326a60",
+          "#dcece4",
+          "#ffffff"
+        ],
+        "dark": [
+          "#182320",
+          "#23312c",
+          "#1d2a26",
+          "#374c43",
+          "#e9f2ec",
+          "#a3b9ad",
+          "#a0d0be",
+          "#2e473d",
+          "#1a3026"
+        ]
+      },
+      {
+        "id": "rosewood",
+        "name": "Rosewood",
+        "light": [
+          "#faf4f5",
+          "#fffafb",
+          "#f1e7eb",
+          "#e5d7dd",
+          "#43333c",
+          "#75616d",
+          "#89455f",
+          "#f0dfe7",
+          "#fffafd"
+        ],
+        "dark": [
+          "#261d23",
+          "#342831",
+          "#2d222b",
+          "#51404c",
+          "#f5edf1",
+          "#c1aab8",
+          "#e0aac3",
+          "#4b3343",
+          "#38202e"
+        ]
+      },
+      {
+        "id": "amber",
+        "name": "Amber",
+        "light": [
+          "#fbf5e9",
+          "#fffbf1",
+          "#f0e7d5",
+          "#e4d6bb",
+          "#42372a",
+          "#77654c",
+          "#85501e",
+          "#f1dfbc",
+          "#fffbf3"
+        ],
+        "dark": [
+          "#251f18",
+          "#332c21",
+          "#2d261c",
+          "#51442f",
+          "#f4eddc",
+          "#c1b195",
+          "#e1bb79",
+          "#493b25",
+          "#35270f"
+        ]
+      }
+    ]
+  }
+}

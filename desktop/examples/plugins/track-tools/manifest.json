@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "id": "example.track-tools",
+  "name": "Track Tools",
+  "version": "1.0.0",
+  "description": "Check for missing tags or queue the selected tracks in reverse order.",
+  "permissions": ["tracks.read", "queue.write"],
+  "commands": [
+    {"id": "audit", "target": "tracks", "title": "Check tags"},
+    {"id": "reverse", "target": "tracks", "title": "Queue in reverse"}
+  ]
+}

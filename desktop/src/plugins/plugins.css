@@ -1,0 +1,18 @@
+.plugin-manager .actions {margin:0;gap:6px}
+.plugin-manager h2 {font-size:16px}
+.plugin-manager .setting-row {display:flex;align-items:center;gap:12px;padding:14px 0}
+.plugin-manager .setting-row>svg {width:19px;color:var(--muted);flex:none}
+.plugin-info {display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere;line-height:1.4;margin:0}
+.plugin-info small,.plugin-choices small {color:var(--muted);font-size:12px;font-weight:400}
+.plugin-info strong small {margin-left:5px}
+.plugin-manager .setting-row .plugin-info {display:flex}
+.plugin-manager .setting-row .online-toggle input {width:29px;height:17px;cursor:pointer}
+.plugin-drop {display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;border:1px dashed var(--muted);border-radius:8px;padding:24px 12px;color:var(--muted);font-size:12px;margin:12px 0}
+.plugin-drop.over {background:var(--soft);border-color:var(--accent)}
+.plugin-choices {display:grid;max-height:46vh;overflow:auto}
+.plugin-choices button {display:flex;gap:10px;text-align:left;align-items:center;overflow-wrap:anywhere;padding:12px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.plugin-choices small {margin-left:auto}
+.plugin-choices button:hover {background:var(--soft);color:var(--accent)}
+.plugin-choices svg {width:16px;height:16px;flex:none}
+.plugin-output {white-space:pre-wrap;overflow-wrap:anywhere;max-height:48vh;overflow:auto;font-size:13px;line-height:1.6;margin-block:12px;user-select:text;-webkit-user-select:text}
+.plugin-manager [role=alert] {font-size:13px;overflow-wrap:anywhere}

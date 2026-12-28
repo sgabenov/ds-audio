@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/
+.mygo/
+resources/dsaudio-bridge
+resources/native/*.dylib
+mygo_windows_*.syso

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 550 233" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="base" x1="0%" y1="0%" x2="95%" y2="90%"><stop stop-color="#14baff"/><stop offset=".48" stop-color="#30d9e3"/><stop offset="1" stop-color="#09d5a6"/></linearGradient>
+  <linearGradient id="shade" x1="0%" y1="100%" x2="100%" y2="0%"><stop stop-color="#008ebc" stop-opacity=".08"/><stop offset=".55" stop-color="#008fbe" stop-opacity=".025"/><stop offset="1" stop-color="#00abbe" stop-opacity="0"/></linearGradient>
+ </defs>
+ <rect fill="url(#base)" width="550" height="233"/>
+ <path fill="#00deff" opacity=".34" d="M0 0H201L101 100Z"/>
+ <path fill="#a7efff" opacity=".22" d="M0 0L183 183 133 233H0Z"/>
+ <path fill="#00a394" opacity=".34" d="M0 101L132 233H0Z"/>
+ <path fill="#002a7e" opacity=".14" d="M-1 67L67 -1H155L0 155Z"/>
+ <path fill="#003778" opacity=".16" d="M66 0H191L402 211 380 233H299Z"/>
+ <path fill="#0dffcf" opacity=".2" d="M464 0L231 233H94L327 0Z"/>
+ <path fill="#99fff9" opacity=".16" d="M550 0L317 233H234L467 0Z"/>
+ <path fill="#003673" opacity=".19" d="M550 53L370 233H550Z"/>
+ <path fill="#5effcd" opacity=".35" d="M550 163L480 233H386L550 69Z"/>
+ <path fill="#19eb83" opacity=".26" d="M550 233H207L379 61Z"/>
+ <path fill="#002f62" opacity=".12" d="M550 233L317 0H550Z"/>
+ <path fill="#009594" opacity=".25" d="M0 233L172 61 344 233Z"/>
+ <rect fill="url(#shade)" width="550" height="233"/>
+</svg>

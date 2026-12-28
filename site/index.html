@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DS Audio — Desktop client for Synology Audio Station</title>
+  <meta name="description" content="DS Audio is a desktop client for Synology Audio Station on macOS, Windows and Linux. Play music from your NAS, local folders and internet radio.">
+  <meta name="theme-color" content="#f8fbfb">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="gallery.js" defer></script>
+</head>
+<body id="top">
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="#top"><img src="assets/icon.png" width="38" height="38" alt=""> DS Audio</a>
+      <a class="section-link" href="#features">Features</a>
+      <a class="repo" href="https://github.com/sgabenov/ds-audio">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.58.1.79-.25.79-.56v-2.12c-3.21.7-3.89-1.36-3.89-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.96a2.47 2.47 0 0 1 .73-1.54c-2.57-.29-5.27-1.29-5.27-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.07 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.6.24 2.78.12 3.07.74.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.4-5.28 5.69.42.36.79 1.06.79 2.15v3.11c0 .32.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        GitHub <span aria-hidden="true">↗</span>
+      </a>
+      <a class="action" href="#platforms">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        Download
+      </a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">A desktop client for <span>Synology Audio Station</span></h1>
+      <p class="intro">Play your NAS library, local music and internet radio on macOS, Windows and Linux.</p>
+      <div class="switch" role="group" aria-label="Explore DS Audio">
+        <button type="button" aria-pressed="false" data-view="home" data-alt="Home with pinned artists, recent tracks and recommended genres">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3Z"/></svg>Home
+        </button>
+        <button type="button" aria-pressed="false" data-view="songs" data-alt="All Music with track titles, artists, albums, years and ratings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="15" rx="3" ry="2.6"/></svg>All Music
+        </button>
+        <button type="button" aria-pressed="true" data-view="library" data-alt="Album library with records by Arctic Monkeys, Muse, Daft Punk and Pink Floyd">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3"/></svg>Albums
+        </button>
+        <button type="button" aria-pressed="false" data-view="artist" data-alt="Pink Floyd’s artist page with albums in the library and the online discography switch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>Artists
+        </button>
+        <button type="button" aria-pressed="false" data-view="playlists" data-alt="On the road playlist with ten songs and controls to rename or export the playlist">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M3 10h10M3 15h5m9 2V5l5 2"/><ellipse cx="14" cy="17" rx="3" ry="2.6"/></svg>Playlists
+        </button>
+        <button type="button" aria-pressed="false" data-view="queue" data-alt="Playing queue with One More Time by Daft Punk highlighted and the album cover on the left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h9M3 19h7M16 11v10l6-5z"/></svg>Queue
+        </button>
+      </div>
+      <figure>
+        <a class="screen" href="assets/library.png" aria-label="Open the library screenshot at full size">
+          <img id="player" src="assets/library.png" width="1890" height="1193" alt="Album library with records by Arctic Monkeys, Muse, Daft Punk and Pink Floyd" fetchpriority="high">
+        </a>
+        <figcaption>DS Audio is an unofficial client developed independently of Synology Inc.</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap features" id="features" aria-label="Features">
+      <div class="connection">
+        <div class="products">
+          <a class="synology" href="https://www.synology.com/" aria-label="Synology website">
+            <img src="assets/synology.png" width="500" height="500" alt="Synology">
+          </a>
+          <a class="station" href="https://www.synology.com/en-global/dsm/packages/AudioStation">
+            <img src="assets/audio-station.png" width="44" height="44" alt="">Audio Station
+          </a>
+        </div>
+        <div>
+          <h2>Connect to your NAS</h2>
+          <p>Sign in with your NAS account to browse albums, artists and playlists. Pins and ratings sync between DS Audio and the Audio Station web player.</p>
+        </div>
+      </div>
+      <div class="highlights">
+        <article class="resume">
+          <h2>Pick up where you left off</h2>
+          <p>Drag songs into order and add whole albums to your queue. After a restart, DS Audio restores your queue, current track and playback position.</p>
+          <div class="detail"><img src="assets/queue.png" width="1890" height="1193" alt="Playing queue with the current song highlighted and drag handles for reordering tracks" loading="lazy"></div>
+        </article>
+        <article class="browse">
+          <h2>Start with your favorites</h2>
+          <p>Pin artists, albums and folders to Home. Find them next to your recent tracks and keep your pins in sync with Audio Station.</p>
+          <div class="detail"><img src="assets/home.png" width="1890" height="1193" alt="Home with recently played tracks and five artists in My Pins" loading="lazy"></div>
+        </article>
+      </div>
+
+      <div class="tools">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7V5a1 1 0 0 1 1-1h6l2 3h10a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7ZM2 10h20"/></svg>
+          <h3>Local music</h3>
+          <p>Browse music on your computer and add entire folders to the queue, even when your NAS is offline.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M5.5 12A6.5 6.5 0 0 1 12 5.5M18.5 12a6.5 6.5 0 0 1-6.5 6.5"/></svg>
+          <h3>Artist discographies</h3>
+          <p>Compare your collection with an artist’s online catalog to spot missing albums, EPs and singles.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></svg>
+          <h3>Internet radio</h3>
+          <p>Browse by genre or filter stations by codec and bitrate. Save favorites or import a radio playlist.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-3"/></svg>
+          <h3>Sleep timer</h3>
+          <p>Stop after a set time, a chosen number of tracks or the last song in the queue. Optionally put your computer to sleep.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="platforms" id="platforms" aria-labelledby="download-title" data-release="0.1.0">
+      <div class="wrap">
+        <div class="release">
+          <h2 id="download-title">Download DS Audio</h2>
+          <a href="https://github.com/sgabenov/ds-audio/releases/latest">Release notes <span aria-hidden="true">↗</span></a>
+        </div>
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+          <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+        </svg>
+        <ul class="systems">
+          <li>
+            <div class="system">
+              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-0.1.0.dmg" title="Download DS Audio 0.1.0 for macOS, Apple silicon &amp; Intel (DMG)" tabindex="-1"><img src="assets/apple.svg" width="34" height="34" alt=""></a>
+              <div><h3>macOS</h3><p>Version 0.1.0 · DMG</p></div>
+            </div>
+            <div class="packages">
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-0.1.0.dmg" aria-label="Download DS Audio 0.1.0 for macOS, Apple silicon &amp; Intel (DMG)">
+                <svg aria-hidden="true"><use href="#download-icon"/></svg>Apple silicon &amp; Intel
+              </a>
+            </div>
+          </li>
+          <li>
+            <div class="system">
+              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-setup-0.1.0-amd64.exe" title="Download DS Audio 0.1.0 for Windows, x64 (EXE)" tabindex="-1"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M0 0h11.4v11.4H0zm12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zm12.6 0H24V24H12.6z"/></svg></a>
+              <div><h3>Windows</h3><p>Version 0.1.0 · EXE</p></div>
+            </div>
+            <div class="packages">
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-setup-0.1.0-amd64.exe" aria-label="Download DS Audio 0.1.0 for Windows, x64 (EXE)">
+                <svg aria-hidden="true"><use href="#download-icon"/></svg>x64
+              </a>
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-setup-0.1.0-arm64.exe" aria-label="Download DS Audio 0.1.0 for Windows, ARM64 (EXE)">
+                <svg aria-hidden="true"><use href="#download-icon"/></svg>ARM64
+              </a>
+            </div>
+          </li>
+          <li>
+            <div class="system">
+              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio_0.1.0_amd64.deb" title="Download DS Audio 0.1.0 for Linux, x64 (DEB)" tabindex="-1"><img src="assets/linux.svg" width="36" height="36" alt=""></a>
+              <div><h3>Linux</h3><p>Version 0.1.0 · DEB</p></div>
+            </div>
+            <div class="packages">
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio_0.1.0_amd64.deb" aria-label="Download DS Audio 0.1.0 for Linux, x64 (DEB)">
+                <svg aria-hidden="true"><use href="#download-icon"/></svg>x64
+              </a>
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio_0.1.0_arm64.deb" aria-label="Download DS Audio 0.1.0 for Linux, ARM64 (DEB)">
+                <svg aria-hidden="true"><use href="#download-icon"/></svg>ARM64
+              </a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" width="26" height="26" alt=""> DS Audio</a>
+    <div class="community">
+      <a href="https://github.com/sgabenov/ds-audio">GitHub ↗</a>
+      <a href="https://github.com/sgabenov/ds-audio/issues/new/choose">Issues ↗</a>
+      <a href="https://github.com/sgabenov/ds-audio/discussions">Discussions ↗</a>
+    </div>
+    <p class="origin">Based on <a href="https://github.com/ZanwingMak/SynoMusic">SynoMusic</a>.</p>
+    <p class="credit">The Synology name and logo are trademarks of Synology, Inc., registered in the Republic of China (Taiwan) and other regions.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "apiVersion": 1,
+  "id": "example.midnight",
+  "name": "Midnight",
+  "version": "1.0.0",
+  "description": "A violet and ink color palette for the Audio Station layout.",
+  "skin": {
+    "base": "station",
+    "radius": 9,
+    "bar": ["#6941bb", "#483386"],
+    "light": ["#faf9ff", "#ffffff", "#f3f0fc", "#e0dbef", "#302744", "#6a637a", "#643db1", "#efe8ff", "#ffffff"],
+    "dark": ["#171521", "#201d30", "#1a1828", "#3b354e", "#f6f2ff", "#bab2ce", "#c5a6ff", "#362a51", "#201435"]
+  }
+}

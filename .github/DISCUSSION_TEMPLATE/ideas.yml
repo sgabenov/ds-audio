@@ -1,0 +1,13 @@
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you change?
+      description: Tell us about a moment when you wished the player worked differently.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: What options should we consider?
+      description: Share any examples or trade-offs you would like others to weigh in on.
