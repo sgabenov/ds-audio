@@ -44,9 +44,40 @@ export function stationView(context:StationContext) {
 
  let collectionOrder:string[]=[];
 
+ function sortSelect(){
+  return `<select id="sort-library">${[["default","Default order"],...Object.entries(fields)].map(([value,label])=>`<option value="${value}" ${(state.settings["station.librarySort"]||"default")===value?"selected":""}>${t(label)}</option>`).join("")}</select>`;
+ }
+
+ function localImport(){
+  return `<div class="music-actions local-import"><details class="track-menu">
+   <summary>${icon("download")}${t("Import")}</summary><div>
+    <button data-action="import-files">${icon("file-audio")}${t("Import files")}</button>
+    <button data-action="import">${icon("folder-open")}${t("Import folder")}</button>
+   </div>
+  </details></div>`;
+ }
+
+ function localMusic(){
+  if(!shownSongs.length)return `<div class="empty-state">${icon("disc-3")}<h1>${t("No music yet")}</h1>
+   <div class="actions"><button class="button" data-action="server">${icon("plus")}${t("Connect a server")}</button>${localImport()}</div></div>`;
+  const descending=state.settings["station.sortDescending"]==="true";
+  return `<div class="local-controls">
+   ${localImport()}
+   <div class="local-sort">
+    <label>${t("Sort by")}<span>${sortSelect()}</span></label>
+    <button data-action="sort-direction" title="${h(t(descending?"Descending":"Ascending"))}" aria-label="${h(t("Reverse sort"))}" aria-pressed="${descending}">${icon(descending?"arrow-down-wide-narrow":"arrow-up-wide-narrow")}</button>
+   </div>
+   <div class="local-selection">
+    <span class="selection-count" aria-live="polite">${selected.size?`${selected.size} ${t("Selected")}`:""}</span>
+    <button data-action="select-all" ${context.allShownSelected()?"hidden":""}>${t("Select all")}</button>
+    <button data-action="clear-selection" ${selected.size?"":"hidden"}>${t("Clear selection")}</button>
+   </div>
+  </div>${songTable(shownSongs)}`;
+ }
+
  function libraryControls(): string {
   const smart=customTrackOrder();
-  return `<div class="library-controls">${smart?`<span class="smart-badge">${icon("sparkles")}${t("Smart playlist")}</span><span class="smart-sort-hidden">`:""}<label>${t("Sort by")}<select id="sort-library">${[["default","Default order"],...Object.entries(fields)].map(([value,label])=>`<option value="${value}" ${(state.settings["station.librarySort"]||"default")===value?"selected":""}>${t(label)}</option>`).join("")}</select></label><button class="icon-button" data-action="sort-direction" title="${h(t(state.settings["station.sortDescending"]==="true"?"Descending":"Ascending"))}" aria-label="${h(t("Reverse sort"))}">${icon(state.settings["station.sortDescending"]==="true"?"arrow-down-wide-narrow":"arrow-up-wide-narrow")}</button>${smart?"</span>":""}<span class="selection-count">${selected.size?`${selected.size} ${t("Selected")}`:""}</span><button class="button subtle" data-action="select-all">${t("Select all")}</button><button class="button subtle" data-action="clear-selection" ${selected.size?"":"hidden"}>${t("Clear selection")}</button></div>`;
+  return `<div class="library-controls">${smart?`<span class="smart-badge">${icon("sparkles")}${t("Smart playlist")}</span><span class="smart-sort-hidden">`:""}<label>${t("Sort by")}${sortSelect()}</label><button class="icon-button" data-action="sort-direction" title="${h(t(state.settings["station.sortDescending"]==="true"?"Descending":"Ascending"))}" aria-label="${h(t("Reverse sort"))}">${icon(state.settings["station.sortDescending"]==="true"?"arrow-down-wide-narrow":"arrow-up-wide-narrow")}</button>${smart?"</span>":""}<span class="selection-count">${selected.size?`${selected.size} ${t("Selected")}`:""}</span><button class="button subtle" data-action="select-all">${t("Select all")}</button><button class="button subtle" data-action="clear-selection" ${selected.size?"":"hidden"}>${t("Clear selection")}</button></div>`;
  }
 
  function statisticsContent():string {
@@ -105,6 +136,7 @@ export function stationView(context:StationContext) {
   if(globalSearch())return searchResults();
   if(family||view==="genres")return genreContent(family);
   if(ratings.size&&view==="library"&&!search)return libraryControls()+songTable(shownSongs);
+  if(view==="local")return localMusic();
   if(isFolder(view))return folderContent();
   if(view==="mixes")return mixesContent();
   if(view==="history")return historyContent();
@@ -140,7 +172,7 @@ export function stationView(context:StationContext) {
    return artists.html;
   }
   if(view.startsWith("album:")||view.startsWith("artist:"))return `${collectionHeader(title,albumCard)}${libraryControls()}${songTable(shownSongs)}`;
-  return `<div class="page-heading"><p class="eyebrow">${view==="history"?t("Recently played"):t("Browse your own collection")}</p><h1>${h(title())} <small>${shownSongs.length}</small></h1><div class="actions">${view==="local"?`<button class="button" data-action="import-files">${icon("file-audio")}${t("Import audio files")}</button><button class="button" data-action="import">${icon("folder-open")}${t("Import music")}</button>`:""}<button class="button primary" data-action="play-all">${icon("play")}${t("Play all")}</button><button class="button" data-action="shuffle-all">${icon("shuffle")}${t("Shuffle")}</button>${selected.size?`<button class="button" data-action="add-selected">${icon("list-plus")}${t("Add selected to playlist")} (${selected.size})</button>`:""}${view==="history"?`<button class="button" data-action="clear-history">${t("Clear history")}</button>`:""}${view.startsWith("playlist:")?`<button class="button" data-action="rename-playlist">${icon("pencil")}${t("Rename playlist")}</button><button class="button" data-action="export-playlist">${icon("export")}${t("Export playlist")}</button>${state.playlists.find(item=>item.id===view.slice(9))?.smart?`<button class="button" data-action="edit-smart-playlist">${icon("sparkles")}${t("Edit smart playlist")}</button>`:""}<button class="button" data-action="delete-playlist">${icon("trash-2")}${t("Remove")}</button>`:""}</div></div>${libraryControls()}${songTable(shownSongs)}`;
+  return `<div class="page-heading"><p class="eyebrow">${view==="history"?t("Recently played"):t("Browse your own collection")}</p><h1>${h(title())} <small>${shownSongs.length}</small></h1><div class="actions"><button class="button primary" data-action="play-all">${icon("play")}${t("Play all")}</button><button class="button" data-action="shuffle-all">${icon("shuffle")}${t("Shuffle")}</button>${selected.size?`<button class="button" data-action="add-selected">${icon("list-plus")}${t("Add selected to playlist")} (${selected.size})</button>`:""}${view==="history"?`<button class="button" data-action="clear-history">${t("Clear history")}</button>`:""}${view.startsWith("playlist:")?`<button class="button" data-action="rename-playlist">${icon("pencil")}${t("Rename playlist")}</button><button class="button" data-action="export-playlist">${icon("export")}${t("Export playlist")}</button>${state.playlists.find(item=>item.id===view.slice(9))?.smart?`<button class="button" data-action="edit-smart-playlist">${icon("sparkles")}${t("Edit smart playlist")}</button>`:""}<button class="button" data-action="delete-playlist">${icon("trash-2")}${t("Remove")}</button>`:""}</div></div>${libraryControls()}${songTable(shownSongs)}`;
  }
 
  function libraryHome(albums: Song[]): string {

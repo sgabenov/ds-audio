@@ -578,6 +578,7 @@ function albumTracks(list:Song[]){
  return [...list].sort((a,b)=>(a.discNumber||0)-(b.discNumber||0)||(a.trackNumber||0)-(b.trackNumber||0));
 }
 function orderSongs(list: Song[],key=state.settings[libraryPreference("librarySort")]||"default",descending=state.settings[libraryPreference("sortDescending")]==="true"): Song[] {
+ if(key==="default"&&descending&&view==="local"&&stationActive()&&!globalSearch())return [...list].reverse();
  if(key==="default")return view.startsWith("album:")||familyRoute(view)?.album?albumTracks(list):list;
  const direction=descending?-1:1;
  return [...list].sort((a,b)=>{
@@ -1045,6 +1046,7 @@ function savePins(entries:StationPin[]){
  pinCache.set(source,entries);
  render();
 }
+function allShownSelected(){return selected.size>=shownSongs.length&&shownSongs.every(song=>selected.has(song.id));}
 function chosenFolders(){return directory.children.filter(child=>selectedFolders.has(child.id));}
 function selectedPins(tracks:Song[]):StationPin[]{
  const browsing=!globalSearch()&&!stationQueue();
@@ -1265,6 +1267,8 @@ function syncStationSelection(){
    if(tracks)syncCollectionBox(box,tracks);
   });
   app.querySelectorAll<HTMLElement>(".selection-count").forEach(count=>count.textContent=selected.size?`${selected.size} ${t("Selected")}`:"");
+  const selectAll=app.querySelector<HTMLButtonElement>('.local-selection [data-action="select-all"]');
+  if(selectAll)selectAll.hidden=allShownSelected();
   app.querySelectorAll<HTMLElement>('[data-action="clear-selection"]').forEach(button=>button.hidden=!selected.size);
  }
  const old=app.querySelector(".music-actions .action-menu");
@@ -1617,7 +1621,7 @@ function viewContext() {
 }
 export type ViewContext = ReturnType<typeof viewContext>;
 function stationContext(){
- return {...viewContext(), artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
+ return {...viewContext(), allShownSelected, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
   pins, sourceCounts, nav, stationTitles, serverGenres, matches, title,
   miniMode, miniQueue, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, menuTarget,

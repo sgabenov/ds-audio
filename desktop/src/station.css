@@ -3,6 +3,7 @@
 
 :root[data-skin=station] {
   --station-header: 46px;
+  --station-toolbar-inset: 16px;
   --station-content-inset: 24px;
   --station-inset: 48px;
   --station-sidebar: 214px;
@@ -561,7 +562,7 @@
   --row-hover:#193a3c;
   --row-selection:#20514f;
 }
-:root[data-skin=station] .toolbar { gap:6px; padding-inline:16px; }
+:root[data-skin=station] .toolbar { gap:6px; padding-inline:var(--station-toolbar-inset); }
 [data-skin=station][data-tone=light] .breadcrumbs strong { color:#007e76; }
 [data-skin=station] .layout-picker { background:var(--station-control); border-radius:5px; }
 [data-skin=station] .layout-picker button { color:var(--station-ink); }
@@ -574,7 +575,8 @@
   order:1;
   flex:none;
 }
-.music-actions .track-menu summary, [data-skin=station] .toolbar .music-actions > button {
+.music-actions .track-menu summary, [data-skin=station] .toolbar .music-actions > button,
+[data-skin=station] .local-controls :is(.local-sort,.local-selection) :is(button,select) {
   display:flex;
   align-items:center;
   justify-content:center;
@@ -595,13 +597,15 @@
   background:var(--accent); color:var(--on-accent);
 }
 [data-skin=station] .toolbar .music-actions > button:hover:enabled,
-.music-actions .track-menu:is([open],:hover) summary {
+.music-actions .track-menu:is([open],:hover) summary,
+[data-skin=station] .local-controls :is(.local-sort,.local-selection) :is(button,select):hover {
   border-color:rgba(124,138,152,.4);
 }
 .music-actions .rating-filter.filtered summary { color:#057feb; background:var(--station-hover); }
 .music-actions .button svg { width:20px; height:20px; }
 .music-actions .action-menu summary { min-width:82px; gap:4px; }
-.music-actions .action-menu summary::after, .station-search summary::after {
+.music-actions .action-menu summary::after, .station-search summary::after,
+.local-import summary::after, .local-sort label span::after {
   content:""; border:3px solid transparent; border-bottom:0; border-top:3px solid currentColor;
 }
 .music-actions .rating-filter summary { width:36px; padding:0; }
@@ -753,7 +757,7 @@
 [data-skin=station] .content > .album-grid .album-card strong { font:var(--station-font); margin-top:7px; }
 [data-skin=station] .content > .album-grid .album-card img { border-radius:0; }
 @media(max-width:1100px){
-  :root[data-skin=station] .toolbar { padding-inline:10px; }
+  :root[data-skin=station] { --station-toolbar-inset:10px; }
   [data-skin=station] .toolbar .music-actions > .button { padding-inline:6px; }
 }
 @media(max-width:980px){
@@ -1165,7 +1169,27 @@ div.catalog-open { cursor:default; }
   display:flex; flex-direction:column; padding:0; overflow:auto;
 }
 [data-skin=station] .table-page > :not(.fixed-table) { flex:none; margin-inline:var(--station-content-inset); }
-[data-skin=station] .table-page > :first-child:not(.fixed-table,.page-heading) { margin-top:12px; }
+[data-skin=station] .table-page > :first-child:not(.fixed-table,.page-heading,.local-controls) { margin-top:12px; }
+/* Keep the Local Music toolbar on the same edges in both table and artwork views. */
+[data-skin=station] .content:not(.table-page):has(> .local-controls) { padding-top:0; }
+[data-skin=station] .content > .local-controls {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px;
+  margin-inline:calc(var(--station-toolbar-inset) - var(--station-content-inset)); padding-block:10px;
+}
+[data-skin=station] .table-page > .local-controls { margin-inline:var(--station-toolbar-inset); }
+.local-controls .local-import { order:0; margin-right:auto; }
+.local-import svg, .local-controls button svg { width:15px; height:15px; }
+.local-sort,.local-selection,.local-sort label { display:flex; align-items:center; gap:6px; }
+.local-sort label { gap:8px; color:var(--muted); font-size:12px; }
+.local-sort label span { position:relative; color:var(--station-ink); }
+.local-sort label span::after { position:absolute; right:12px; top:calc(50% - 1px); pointer-events:none; }
+[data-skin=station] .local-controls .local-sort label select {
+  appearance:none; padding-right:29px; min-width:126px; cursor:pointer;
+}
+[data-skin=station] .local-controls .local-sort button { width:32px; padding:0; }
+.local-selection::before { content:""; height:18px; border-left:1px solid var(--station-border); margin-right:6px; }
+.local-selection .selection-count:empty { display:none; }
+[data-skin=station] .local-controls .local-selection button[hidden] { display:none; }
 [data-skin=station] .fixed-table {
   position:relative; display:flex; flex-direction:column; overflow:visible;
   flex:1 1 0; width:100%; min-height:122px; min-width:0; margin-bottom:0;
