@@ -230,7 +230,7 @@ let modalFocus:HTMLElement|null=null;
 let randomMix:Song[]=[],recentMix:Song[]=[],queueTitle="";
 const builtInMixes=[["recent","Recently played","Continue from your listening history.","history"],["frequent","Most played","Your most played tracks, based on recorded listening.","chart-no-axes-combined"],["random","Random discovery","Rediscover your library in a new order.","shuffle"],["rated","Highly rated","Tracks you rated four stars or higher.","star"],["added","Recently added","Explore the latest additions to your music source.","sparkles"],["downloaded","Downloaded","Music available from your offline cache.","download"]];
 let queueFind:ReturnType<typeof bindQueueFind>|undefined;
-let mountedQueue:{items:Song[];index:number;upcoming:number|null}|undefined;
+let mountedQueue:{items:Song[];index:number;upcoming:ReturnType<typeof queueTime>}|undefined;
 let rendered = { content: "", queueOpen:false, lyricsOpen:false, expanded: false, song: "", playing: false };
 const nav = [["library","Library","library"],["favorites","Favorites","heart"],["playlists","Playlists","list-music"],["albums","Albums","disc-3"],["artists","Artists","mic-2"],["songs","All songs","music-2"],["mixes","Smart mixes","sparkles"],["folders","Folders","folders"],["composers","Composers","pencil"],["genres","Genres","tags"],["local","Local music","folder-open"],["downloads","Downloads","download"],["history","History","history"],["statistics","Listening stats","chart-no-axes-combined"],["duplicates","Possible duplicates","copy"],["radio","Radio","radio"],["podcasts","Podcasts","podcast"]];
 
@@ -2112,7 +2112,14 @@ function render(): void {
   if(queueList&&stationQueue()){
    if(oldQueue&&previous.queueOpen===queueOpen&&previous.song===rendered.song){
     queueList.scrollTop=queueTop;refreshLists();
-   }else if(queue[current])centerItem(queueList,current);
+   }else if(queue[current]){
+    centerItem(queueList,current);
+    // WebKit can reset scrollTop on the first layout of a virtual list.
+    const index=current;
+    requestAnimationFrame(()=>{
+     if(queueList.isConnected&&current===index&&!queueList.scrollTop)centerItem(queueList,index);
+    });
+   }
   }
   bindStationTrackMenus();
  }else if(previous.content===rendered.content)app.querySelector(".content")?.scrollTo(0,scroll);
@@ -2584,7 +2591,7 @@ function updateProgress(): void {
  const elapsed=playhead();
  if(mountedQueue){
   const counter=app.querySelector<HTMLElement>(".queue-remaining time");
-  const value=timeLeft(mountedQueue.upcoming,queue[current]?.profileID==="radio"?0:total,elapsed);
+  const value=timeLeft(queue[current]?.profileID==="radio"?null:mountedQueue.upcoming,total,elapsed);
   if(counter&&counter.textContent!==value)counter.textContent=value;
  }
  const progress=document.querySelector<HTMLInputElement>("#progress");

@@ -452,7 +452,9 @@ export function stationView(context:StationContext) {
  }
 
  function queueSummary(){
-  return `${context.queueTitle||t("Queue")} · ${Math.max(0,current+1).toLocaleString()} / ${queue.length.toLocaleString()} · ${collectionDuration(queue)}`;
+  const partial=queue.some(song=>!(song.duration>0));
+  const length=queue.some(song=>song.duration>0)?(partial?"≥ ":"")+collectionDuration(queue):"";
+  return `${context.queueTitle||t("Queue")} · ${Math.max(0,current+1).toLocaleString()} / ${queue.length.toLocaleString()}${length?" · "+length:""}`;
  }
 
  function queueRow(song:Song,i:number){
@@ -467,7 +469,7 @@ export function stationView(context:StationContext) {
     ${queueOpen?"":`<span class="queue-number">${i+1}</span>`}
     <div class="queue-entry">${context.queueItem(song,i)}${entry}</div>
     ${queueOpen?"":trackCell(song,"artist",false)+trackCell(song,"album",false)}
-    ${active?playingMeter:""}<time>${duration(song.duration)}</time>
+    ${active?playingMeter:""}<time>${song.duration>0?duration(song.duration):"—"}</time>
     <div class="queue-actions"><button class="icon-button" data-queue-edit="remove" data-index="${i}" aria-label="${h(t("Remove from queue"))}">${icon("x")}</button></div></div>`;
  }
 
