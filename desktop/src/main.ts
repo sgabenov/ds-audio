@@ -630,7 +630,7 @@ async function stationHistory(back:boolean){
 async function navigate(destination: string, history=true, query?:RadioQuery, feed=""): Promise<void> {
  if(destination!==view)resetDiscography();
  if(destination==="library")refreshPins();
- if(destination==="radio"&&!radioProfile())destination="user-radio";
+ if(destination==="radio"&&(!query||!radioProfile()))destination="user-radio";
  const smart=destination.startsWith("playlist:")?state.playlists.find(item=>item.id===destination.slice(9))?.smart:undefined;
  if(smart&&smart.sourceID!==source){if(reconnectIfNeeded(smart.sourceID))return;await loadSource(smart.sourceID);}
  const generation=++navigationGeneration,profile=source;
@@ -983,6 +983,7 @@ function queryMatches(song:Song) {
 }
 function layoutKey() {
  if(globalSearch())return "search";
+ if(view==="radio"&&radioCategories.length&&!search)return "shoutcast";
  const family=familyRoute(view);
  if(family)return family.album!==undefined?"album":"genres";
  if(isFolder(view))return "folders";

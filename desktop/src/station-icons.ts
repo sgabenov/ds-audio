@@ -45,7 +45,7 @@ const menu:Record<string,string> = {
  server:"M8.5 2H15v2.5h-4V11a3.5 3 0 1 1-2.5-2.87ZM13 7h8v2.2h-8Zm0 4h6v2.2h-6ZM3 16h18a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm2 2v2h9v-2Zm12 0v2h2v-2Z",
  folders:"M2 4h8l2 2h10v2H2zm0 5h20v11H2z",
  tags:"M2 2h9v9H2zm2 2v5h5V4zm9-2h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z",
- radio:"M3 6l16-5 .6 2L8 6h14v15H2V6zm2 3v2h14V9zm0 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0m9-2v1.5h5V14zm0 3v1.5h5V17z",
+ radio:"M1 1l21 4v1L1 3zm2 5h18q2 0 2 2v12q0 2-2 2H3q-2 0-2-2V8q0-2 2-2zm1 8a4.25 4.25 0 1 0 8.5 0 4.25 4.25 0 1 0-8.5 0m11-4h5v1.4h-5zm0 3.3h5v1.4h-5zm0 3.3h5V18h-5z",
  download:"M10 2h4v10h4l-6 6-6-6h4zM3 16h2v4h14v-4h2v6H3z",
  history:"M3 9V2l2.4 2.4A10 10 0 1 1 2 14h3a7 7 0 1 0 2.5-7.5L10 9zm8-2h2v5l4 2-1 2-5-3z",
  "chart-no-axes-combined":"M2 13h5v9H2zm7-6h5v15H9zm7-5h5v20h-5z",

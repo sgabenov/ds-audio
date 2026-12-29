@@ -98,7 +98,7 @@ export function stationView(context:StationContext) {
  }
 
  function content(): string {
-  if(isRadioView(view)&&!search)return radioContent(context,songTable);
+  if(isRadioView(view)&&!search)return radioContent(context,songTable,artworkMode());
   if(view==="settings"&&!search)return settings();
   if(busy)return `<div class="page-heading"><p class="eyebrow">DS / AUDIO</p><h1>${h(title())}</h1></div><div class="loading-grid" role="status" aria-label="${h(t("Fetching your music…"))}">${Array(8).fill('<div class="skeleton"></div>').join("")}</div>`;
   if(error)return `<div class="empty-state">${icon("wifi-off")}<h2>${t("Unable to load music")}</h2><p>${h(error)}</p><button class="button primary" data-action="refresh">${t("Retry")}</button></div>`;

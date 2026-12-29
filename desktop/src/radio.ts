@@ -1,4 +1,6 @@
 import {t} from "./i18n";
+import folderIcon from "./icon_folder_24.png";
+import folderArtwork from "./shout-folder.svg";
 import type {RadioCategory, RadioFilter, Song} from "./mygo";
 import type {ViewContext} from "./main";
 
@@ -23,15 +25,16 @@ export function radioRoute(source:RadioQuery["source"]){
  return source==="favorites"||source==="Favorite"?"favorite-radio":"user-radio";
 }
 
-export function radioContent(c:ViewContext,table:(songs:Song[])=>string){
+export function radioContent(c:ViewContext,table:(songs:Song[])=>string,artwork=false){
  const {radioQuery:q,radioCategories,shownSongs,h,icon,busy,error,radioMore}=c;
  const shout=q.source==="SHOUTcast", browser=q.source==="browser";
  const favorite=radioRoute(q.source)==="favorite-radio";
  const server=q.source==="Favorite"||q.source==="UserDefined";
  const active=shout||browser?q.source:favorite?"favorites":"local";
  const tabs=[
+  ["browser","Radio Browser"],
   ...(c.radioProfile?[["SHOUTcast","SHOUTcast"]]:[]),
-  ["browser","Radio Browser"],["local",t("User-defined radio")],["favorites",t("My favorite radio")]
+  ["local",t("User-defined radio")],["favorites",t("My favorite radio")]
  ];
  const label=t(browser||shout?"Search radio":"Filter");
  const search=`<form id="radio-search" role="search">
@@ -47,8 +50,13 @@ export function radioContent(c:ViewContext,table:(songs:Song[])=>string){
  if(busy)return heading+`<p class="muted" role="status">${t("Loading…")}</p>`;
  const retry=error?`<p class="form-error" role="alert">${h(error)}</p><button class="button" data-action="refresh">${t("Retry")}</button>`:"";
  if(radioCategories.length){
-  if(shout)return heading+`<div class="shout-genres"><div>${t("Name")}<span>${t("Description")}</span></div>
-   ${radioCategories.map((entry,i)=>`<button data-category="${i}">${icon("folder")}${h(entry.name)}</button>`).join("")}</div>`;
+  if(shout){
+   const header=artwork?"":`<div>${t("Name")}<span>${t("Description")}</span></div>`;
+   return heading+`<div class="shout-genres ${artwork?"shout-grid":"shout-list"}">${header}
+    ${radioCategories.map((entry,i)=>`<button data-category="${i}" title="${h(entry.name)}">
+     <img draggable="false" alt="" src="${artwork?folderArtwork:folderIcon}"><span>${h(entry.name)}</span>
+    </button>`).join("")}</div>`;
+  }
   return heading+'<div id="tag-catalog"></div>';
  }
  const empty=favorite&&!server&&!q.keyword?t("Select the heart next to a station to save it here."):t("No results");
