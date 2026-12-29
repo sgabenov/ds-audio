@@ -190,6 +190,60 @@ func (s *Service) StartMusicIndexing() {
 	}
 	s.localIndex.notify = func(changed bool) { musicFoldersChanged.Broadcast(changed) }
 	s.scheduleScanLocked(s.localIndex.Interval != 0)
+	// Unchanged files are skipped by the folder scan. Include manual imports too.
+	missing := make(map[string]string)
+	for _, song := range s.state.Imports {
+		if song.ProfileID == "local" && song.Duration <= 0 && strings.EqualFold(filepath.Ext(song.Path), ".mp3") {
+			missing[song.ID] = song.Path
+		}
+	}
+	if len(missing) > 0 {
+		go s.fillMP3Durations(missing, s.localIndex.notify)
+	}
+}
+
+// Read files without holding the service lock. A concurrent scan, removal or
+// playback may have changed the library by the time the results are applied.
+func (s *Service) fillMP3Durations(paths map[string]string, notify func(bool)) {
+	durations := make(map[string]float64)
+	for id, path := range paths {
+		s.mu.Lock()
+		closed := s.localIndex.closed
+		s.mu.Unlock()
+		if closed {
+			return
+		}
+		file, err := os.Open(path)
+		if err != nil {
+			continue
+		}
+		seconds := library.MP3Duration(file)
+		file.Close()
+		if seconds > 0 {
+			durations[id] = seconds
+		}
+	}
+	s.mu.Lock()
+	if s.localIndex.closed {
+		s.mu.Unlock()
+		return
+	}
+	changed := false
+	for i := range s.state.Imports {
+		song := &s.state.Imports[i]
+		if seconds := durations[song.ID]; seconds > 0 && song.Duration <= 0 && song.Path == paths[song.ID] {
+			song.Duration = seconds
+			s.songs[song.ID] = *song
+			changed = true
+		}
+	}
+	if changed && s.saveLocked() != nil {
+		s.localIndex.Failed = true
+	}
+	s.mu.Unlock()
+	if changed && notify != nil {
+		notify(true)
+	}
 }
 
 func (s *Service) ScanMusicFolders() {

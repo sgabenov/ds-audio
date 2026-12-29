@@ -20,11 +20,13 @@ type Sizing = [number,number];
 
 // Each kind of list owns its preferences. Repeated sections can share a layout.
 export function columnSet<K extends string>(kind:string,labels:Record<K,string>,initial:K[],sizes:Record<K,Sizing>) {
+ const queue=kind==="queue";
+ const songList=kind==="track"||queue;
  const keys=Object.keys(labels) as K[];
  const previousKey=`dsaudio.${kind}Columns.v1`;
  const storageKey=kind==="track"?"dsaudio.trackColumns.v2":previousKey;
  const selector=`.track-list[data-columns="${kind}"]`;
- function defaultLayout():Layout<K> { return {order:[...keys],visible:[...initial],widths:{}}; }
+ function defaultLayout():Layout<K> { return {order:queue?[...initial,...keys.filter(key=>!initial.includes(key))]:[...keys],visible:[...initial],widths:{}}; }
  function readLayout():Layout<K> {
    try {
      const current=localStorage.getItem(storageKey);
@@ -63,20 +65,20 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
  }
  function columns() { return layout.order.filter(k=>layout.visible.includes(k)); }
  function clamp(key:K,width:number){
-   const min=kind==="track"&&key==="rating"?sizes[key][0]:30;
+   const min=songList&&key==="rating"?sizes[key][0]:30;
    return Math.max(min,Math.min(1600,Math.round(width)));
  }
- const trackList=kind.startsWith("statistics")||["track","radio","shoutcast"].includes(kind);
+ const trackList=queue||kind.startsWith("statistics")||["track","radio","shoutcast"].includes(kind);
  function leading(scope:string):Leading{
    if(!scope)return {playback:false,index:false};
    // Previously all track lists shared the All Music switches.
    const previous=scope==="songs"?layout.tracks:scope==="folders"?layout.folders:undefined;
-   return layout.leading?.[scope]??previous??{playback:true,index:scope==="songs"};
+   return layout.leading?.[scope]??previous??{playback:true,index:queue||scope==="songs"};
  }
  function grid(scope:string) {
    const visible=columns();
    // Fit even the full metadata set in the minimum desktop window.
-   const compact=kind==="track"&&visible.length>=10;
+   const compact=songList&&visible.length>=10;
    const widths=visible.map(k=>{
      const [min,weight]=sizes[k],width=layout.widths[k];
      // Shrink text fields first. A saved width is the preferred size, not a hard minimum.
@@ -94,14 +96,14 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
      return weight?`minmax(${floor}px,${weight}fr)`:`minmax(${floor}px,${min}px)`;
    });
    const {playback,index}=leading(scope);
-   const start=(playback?"34px ":"")+(index?"var(--index-width,32px) ":"");
+   const start=(queue?"28px ":"")+(playback?"34px ":"")+(index?"var(--index-width,32px) ":"");
    return start+(trackList?"":"42px ")+widths.join(" ")+(trackList?" var(--song-actions-width,70px)":" var(--catalog-actions,36px)");
  }
  function header(sort:string,descending:boolean,scope:string) {
    const flags=leading(scope);
-   const start=(flags.playback?`<span class="station-control-slot">${trackSpeaker}</span>`:"")+
+   const start=(queue?'<span aria-hidden="true"></span>':"")+(flags.playback?`<span class="station-control-slot">${trackSpeaker}</span>`:"")+
      (flags.index?'<span class="station-index">#</span>':"")+(trackList?"":"<span></span>");
-   const switches=scope&&(kind==="track"||!trackList)?([["playback","Playback indicator"],["index","Row number"]] as const).map(([key,label])=>
+   const switches=scope&&(songList||!trackList)?([["playback","Playback indicator"],["index","Row number"]] as const).map(([key,label])=>
      `<div class="column-option"><label><input type="checkbox" data-leading="${key}" ${flags[key]?"checked":""}>${t(label)}</label></div>`
    ).join("")+"<hr>":"";
    return `<div class="song-row table-header">${start}${columns().map(k=>
@@ -114,7 +116,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    layout.order.splice(layout.order.indexOf(from),1);
    layout.order.splice(layout.order.indexOf(to)+Number(after),0,from);
  }
- function bind(render:()=>void,sort:(key:K)=>void) {
+ function bind(render:()=>void,sort?:(key:K)=>void) {
   document.querySelectorAll<HTMLElement>(selector).forEach((table,index)=>{
    const scope=table.dataset.columnScope||"";
    const scroller=table.querySelector<HTMLElement>(".table-scroll")||table;
@@ -180,7 +182,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
        document.querySelectorAll<HTMLElement>(selector)[index]?.querySelector<HTMLElement>(`[data-sort="${key}"]`)?.focus();
      };
      let dragged=false;
-     label.onclick=e=>{if(!dragged||!e.detail)sort(key);dragged=false;};
+     label.onclick=e=>{if(!dragged||!e.detail)sort?.(key);dragged=false;};
      head.onpointerdown=e=>{
        if(e.button!==0||!e.isPrimary)return;
        const resizing=e.target===grip, start=e.clientX, rect=head.getBoundingClientRect();
@@ -214,7 +216,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
            dragged=true;
            document.body.append(marker);
            marker.style.top=rect.top+"px";
-           const bottom=table.closest(".content")!.getBoundingClientRect().bottom;
+           const bottom=(table.closest(".content")??table).getBoundingClientRect().bottom;
            marker.style.height=(resizing?Math.min(table.getBoundingClientRect().bottom,bottom)-rect.top:rect.height)+"px";
            if(!resizing)document.body.append(ghost);
          }
@@ -248,6 +250,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
  return {columns,leading,grid,header,bind,showSource};
 }
 export const trackColumns=columnSet("track",fields,defaults,sizing);
+export const queueColumns=columnSet("queue",fields,["title","artist","album","duration"],sizing);
 
 const statSizes={playCount:[160,1.6],lastPlayed:[138,0],tracks:[98,0],albums:[90,0]} satisfies Record<string,Sizing>;
 export const artistStatsColumns=columnSet("statistics-artists",

@@ -827,7 +827,7 @@
 #app.station-queue .queue-summary { display:flex; align-items:center; justify-content:space-between; margin:0 12px 0 0; padding:0 12px 8px; border:0; }
 #app.station-queue .queue-list { overflow:auto; border-top:1px solid var(--line); }
 #app.station-queue .queue-row { display:flex; align-items:center; padding:0 12px; height:46px; box-shadow:none; border-radius:0; }
-#app.station-queue .queue-row:has(.queue-selected) { background:var(--row-selection); }
+#app.station-queue .queue-row.queue-selected { background:var(--row-selection); }
 #app.station-queue .queue-entry { flex:1; min-width:0; height:100%; display:flex; align-items:center; gap:10px; }
 #app.station-queue .queue-row .queue-item { flex:none; width:30px; height:30px; padding:0; }
 #app.station-queue .queue-item img { width:30px; height:30px; }
@@ -852,29 +852,19 @@
 }
 #app.station-queue .queue-row.current .queue-entry { padding-right:6px; }
 #app.station-queue.queue-page .queue-panel {
- grid-template-columns:minmax(0,1fr);padding:12px 0 0;min-width:0;container:queuepage / inline-size;
- --queue-columns:28px 50px minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr) 24px 86px 28px;
+ grid-template-columns:minmax(0,1fr);padding:12px 0 0;min-width:0;
 }
 #app.queue-page .queue-summary {padding-left:16px}
-#app.queue-page .queue-row,#app.queue-page .queue-columns {display:grid;align-items:center;grid-template-columns:var(--queue-columns);padding:0 12px;gap:0;font:var(--station-font)}
-#app.queue-page .queue-columns {height:29px;color:var(--muted);border-top:1px solid var(--line)}
-#app.queue-page .queue-columns span {display:flex;align-items:center;border-left:1px solid var(--line);padding-left:8px;height:100%;min-width:0;overflow:hidden}
-#app.queue-page .queue-columns span:first-child {grid-column:2}
-#app.queue-page .queue-columns span:nth-child(4) {grid-column:5/7}
-#app.queue-page .queue-columns span:last-child {grid-column:7}
-#app.queue-page .queue-row {height:36px;border-bottom:1px solid var(--line)}
-#app.queue-page .queue-row :is(.queue-number,.track-value,.queue-entry) {min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.queue-page .track-list {--song-actions-width:32px;min-height:0}
+#app.queue-page .queue-list {border-top:0;overflow:auto scroll}
+#app.queue-page .queue-row {display:grid;height:29px;padding:0;gap:0;font:var(--station-font)}
+#app.queue-page .queue-grip {width:100%;margin:0;cursor:grab}
+#app.queue-page .queue-row :is(.track-value,.song-info) {padding-inline:8px}
 #app.queue-page .queue-row .queue-track {font-weight:400;overflow:hidden;text-overflow:ellipsis}
-#app.queue-page .queue-row .queue-item,#app.queue-page .queue-row .queue-item img {width:24px;height:24px}
-#app.queue-page .queue-row time {grid-column:7;text-align:left;padding-left:8px}
 #app.queue-page .queue-row.current {background:var(--row-selection)}
 #app.queue-page .queue-row.current .queue-track {font-weight:600}
-#app.queue-page .queue-number {color:var(--muted);font-variant-numeric:tabular-nums}
-@container queuepage (max-width:680px) {
- #app.queue-page .queue-row,#app.queue-page .queue-columns {grid-template-columns:20px 44px minmax(0,1.6fr) minmax(0,1fr) 0 20px 64px 26px;padding:0 5px}
- #app.queue-page .queue-columns span:nth-child(4),#app.queue-page .queue-row>.track-value+.track-value {display:none}
- #app.queue-page .queue-row .station-status {grid-column:6}
-}
+#app.queue-page .column button {cursor:grab}
+#app.queue-page .column button::after {content:none}
 .action-menu .action-current {
  padding:5px 12px; max-width:245px; white-space:nowrap; text-overflow:ellipsis;
  overflow:hidden; color:var(--muted); font-size:12px;
@@ -1551,7 +1541,7 @@ div.catalog-open { cursor:default; }
 }
 
 /* Use the space left after Lyrics and the cover, including during a drag. */
-#app.station-queue .queue-list {container:queue / inline-size}
+#app.station-queue:not(.queue-page) .queue-list {container:queue / inline-size}
 @container queue (max-width:550px) {
  #app.station-queue .queue-row {padding:0 6px}
  #app.station-queue .queue-grip {margin-right:3px}

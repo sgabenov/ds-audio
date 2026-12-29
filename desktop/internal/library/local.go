@@ -63,6 +63,9 @@ func LocalSong(path string) (Song, error) {
 		}
 	}
 	ReadLocalAudioInfo(f, &song)
+	if song.Codec == "mp3" && song.Duration <= 0 {
+		song.Duration = MP3Duration(f)
+	}
 	song.Artwork = "music://localhost/artwork/" + url.PathEscape(song.ID)
 	return song, nil
 }

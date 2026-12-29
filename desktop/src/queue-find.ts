@@ -4,7 +4,7 @@ import {centerItem} from "./continuous";
 // Search the entire queue, including rows outside the virtualized viewport.
 // Keep actual positions so a move or removal always affects the visible slot.
 export function bindQueueFind(list:HTMLElement,queue:Song[],select:(index:number)=>void){
- const bar=list.parentElement!.querySelector<HTMLElement>(".queue-find")!;
+ const bar=list.closest(".queue-panel")!.querySelector<HTMLElement>(".queue-find")!;
  const input=bar.querySelector("input")!;
  const output=bar.querySelector("output")!;
  const [prev,next,close]=bar.querySelectorAll("button");

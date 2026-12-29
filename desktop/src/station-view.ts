@@ -13,7 +13,7 @@ import { smartSongs } from "./collection";
 import appIcon from "./icon.svg";
 import {continuous} from "./continuous";
 import {defaultGenres,familyRoute,genrePath,type GenreRoute} from "./genres";
-import {fields,trackColumns,statsColumns,artistStatsColumns,albumStatsColumns,radioColumns,shoutColumns,type Field} from "./columns";
+import {fields,trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,radioColumns,shoutColumns,type Field} from "./columns";
 import {catalog,type Entry} from "./catalog";
 import {isFolder,trail,folderView,type Child} from "./folders";
 import genreIcon from "./icon_genre_24.png";
@@ -457,20 +457,33 @@ export function stationView(context:StationContext) {
   return `${context.queueTitle||t("Queue")} · ${Math.max(0,current+1).toLocaleString()} / ${queue.length.toLocaleString()}${length?" · "+length:""}`;
  }
 
- function queueRow(song:Song,i:number){
-  // Virtual rows may be mounted after playback has moved to another track.
-  const active=context.isCurrentQueueRow(i);
-  const caption=queueOpen?linkedLines(song,"queue"):null;
-  const entry=caption?`<span class="queue-copy"><strong class="queue-track track-line scroll-label" title="${h(caption.first.text)}"><i>${caption.first.html}</i></strong>
-   ${caption.second.text?`<small class="track-line scroll-label" title="${h(caption.second.text)}"><i>${caption.second.html}</i></small>`:""}</span>`
-   :`<strong class="queue-track" title="${h(song.title)}">${h(song.title)}</strong>`;
-  return `<div class="queue-row ${context.needsServer(song)?"needs-server":""} ${active?"current":context.beforeCurrent(i)?"past":""}" data-queue-row="${i}">
-    <span class="queue-grip" title="${h(t("Reorder"))}" aria-hidden="true">${icon("grip-vertical")}</span>
-    ${queueOpen?"":`<span class="queue-number">${i+1}</span>`}
-    <div class="queue-entry">${context.queueItem(song,i)}${entry}</div>
-    ${queueOpen?"":trackCell(song,"artist",false)+trackCell(song,"album",false)}
-    ${active?playingMeter:""}<time>${song.duration>0?duration(song.duration):"—"}</time>
-    <div class="queue-actions"><button class="icon-button" data-queue-edit="remove" data-index="${i}" aria-label="${h(t("Remove from queue"))}">${icon("x")}</button></div></div>`;
+ function playingQueueList(){
+  const visible=queueColumns.columns(),flags=queueColumns.leading("queue");
+  function queueRow(song:Song,i:number){
+   // Queue positions distinguish repeated tracks even when the viewport is recycled.
+   const active=context.isCurrentQueueRow(i);
+   const grip=`<span class="queue-grip" title="${h(t("Reorder"))}" aria-hidden="true">${icon("grip-vertical")}</span>`;
+   const remove=`<div class="queue-actions"><button class="icon-button" data-queue-edit="remove" data-index="${i}" aria-label="${h(t("Remove from queue"))}">${icon("x")}</button></div>`;
+   const classes=`queue-row ${context.needsServer(song)?"needs-server":""} ${active?"current playing":context.beforeCurrent(i)?"past":""}`;
+   if(!queueOpen){
+    const cell=(key:typeof visible[number])=>key==="title"
+     ?`<div class="song-info" title="${h(song.title)}"><img loading="lazy" src="${h(cover(song))}" data-cover="${h(song.album)}" alt=""><strong class="queue-track">${h(song.title)}</strong></div>`
+     :trackCell(song,key,false);
+    return `<div role="row" class="song-row ${classes}" data-queue-row="${i}">${grip}
+     ${flags.playback?playbackSlot(song.title,`data-queue-index="${i}"`,active):""}
+     ${flags.index?`<span class="station-index">${i+1}</span>`:""}
+     ${visible.map(cell).join("")}${remove}</div>`;
+   }
+   const caption=linkedLines(song,"queue");
+   return `<div class="${classes}" data-queue-row="${i}">${grip}
+    <div class="queue-entry">${context.queueItem(song,i)}<span class="queue-copy"><strong class="queue-track track-line scroll-label" title="${h(caption.first.text)}"><i>${caption.first.html}</i></strong>
+    ${caption.second.text?`<small class="track-line scroll-label" title="${h(caption.second.text)}"><i>${caption.second.html}</i></small>`:""}</span></div>
+    ${active?playingMeter:""}<time>${song.duration>0?duration(song.duration):"—"}</time>${remove}</div>`;
+  }
+  const rows=queue.length?continuous(queue,queueRow):`<p class="muted">${t("Queue is empty")}</p>`;
+  if(queueOpen)return `<div class="queue-list" tabindex="-1">${rows}</div>`;
+  const width=Math.max(32,10+String(queue.length).length*8);
+  return `<div class="track-list" role="grid" data-columns="queue" data-column-scope="queue" style="--columns:${queueColumns.grid("queue")};--index-width:${width}px">${queueColumns.header("",false,"queue")}${rows}</div>`;
  }
 
  function sidePanel(): string {
@@ -488,9 +501,8 @@ export function stationView(context:StationContext) {
      <output aria-live="polite"></output>
      ${findButton("Previous match","chevron-up",true)}${findButton("Next match","chevron-down",true)}${findButton("Close","x")}
     </div>
-    ${queueOpen?"":`<div class="queue-columns"><span>#</span><span>${t("Title")}</span><span>${t("Artist")}</span><span>${t("Album")}</span><span>${t("Duration")}</span></div>`}
    </div>
-   <div class="queue-list" tabindex="-1">${queue.length?continuous(queue,queueRow):`<p class="muted">${t("Queue is empty")}</p>`}</div>
+   ${playingQueueList()}
   </aside>`;
  }
 
@@ -804,7 +816,7 @@ export function stationView(context:StationContext) {
     `<button type="button" data-star="${n}" aria-label="${n}/5" title="${n}/5" aria-pressed="${score===n}" class="${score>=n?"filled":""}"></button>`
    ).join("")}</div>`;
   }
-  const value=key==="duration"?(song.profileID==="radio"?t("Live"):duration(song.duration)):key==="codec"?song.profileID==="radio"?[song.codec,song.bitrate?`${song.bitrate} kbps`:""].filter(Boolean).join(" · "):song.codec?.toUpperCase():song[key];
+  const value=key==="duration"?(song.profileID==="radio"?t("Live"):view==="playing-queue"&&!song.duration?"—":duration(song.duration)):key==="codec"?song.profileID==="radio"?[song.codec,song.bitrate?`${song.bitrate} kbps`:""].filter(Boolean).join(" · "):song.codec?.toUpperCase():song[key];
   return `<span class="track-value ${key==="codec"?"format":key}" title="${h(value||"")}">${h(value||"")}</span>`;
  }
 
@@ -1003,8 +1015,8 @@ export function stationView(context:StationContext) {
   if(results?.querySelector(":scope > .track-list:last-child")&&results.querySelectorAll(".section-title").length===1)
    results.replaceWith(...results.childNodes);
   // Single-list pages have a fixed heading and one scrollable viewport for the rows.
-  const table=app.querySelector<HTMLElement>(".content > .track-list:last-child");
-  if(table&&!inQueue&&!app.querySelector(".content .artist-detail,.content .track-list:not(:last-child)")){
+  const table=app.querySelector<HTMLElement>(inQueue?".queue-panel > .track-list":".content > .track-list:last-child");
+  if(table&&(inQueue||!app.querySelector(".content .artist-detail,.content .track-list:not(:last-child)"))){
    const header=table.querySelector<HTMLElement>(".table-header")!;
    const head=document.createElement("div"),body=document.createElement("div");
    head.className="table-head";body.className="table-scroll";
@@ -1012,7 +1024,8 @@ export function stationView(context:StationContext) {
    body.append(...table.childNodes);
    table.append(head,body,header.querySelector(".column-menu")!);
    table.classList.add("fixed-table");
-   table.parentElement!.classList.add("table-page");
+   if(inQueue){body.classList.add("queue-list");body.tabIndex=-1;}
+   else table.parentElement!.classList.add("table-page");
    body.addEventListener("scroll",()=>{head.scrollLeft=body.scrollLeft;},{passive:true});
   }
   return collectionOrder;
