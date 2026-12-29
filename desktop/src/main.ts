@@ -1,6 +1,7 @@
 import {initialSource,librarySongs,serverName,recentTracks,combinedSource,includesSource} from "./library-sources";
 import {shuffled as randomizedSongs, nextPosition, insertTracks} from "./queue-order";
 import {version,publisher} from "../package.json";
+import appIcon from "./icon.svg";
 import {playbackTimer} from "./sleep-timer";
 import {desktopUpdates} from "./updates";
 import {playbackStore} from "./playback";
@@ -2377,6 +2378,29 @@ function closeModal(): void {
  backdrop.querySelector(".modal")?.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"translateY(8px) scale(.98)"}],{duration:160,fill:"forwards"});
  void backdrop.animate([{opacity:1},{opacity:0}],{duration:180,fill:"forwards"}).finished.finally(()=>{backdrop.remove();modalFocus?.focus();}).catch(()=>{});
 }
+const projectURL="https://github.com/sgabenov/ds-audio";
+const wikiURL=projectURL+"/wiki";
+function showAbout(){
+ const system=platform==="darwin"?"macOS":platform==="windows"?"Windows":"Linux";
+ modal(`<div class="about-main">
+   <button type="button" class="about-close" data-action="close-modal" aria-label="${h(t("Close"))}">${icon("x")}</button>
+   <img src="${appIcon}" width="64" height="64" alt="" draggable="false">
+   <div>
+    <h2>DS Audio</h2>
+    <div class="about-description">${h(t("Desktop client for Synology Audio Station"))}</div>
+    <div class="about-version">${h(t("Version"))} ${h(version)} <span aria-hidden="true">·</span> ${system}</div>
+    <div class="about-credit">${h(t("Design by"))} <strong>${h(publisher)}</strong></div>
+   </div>
+  </div>
+  <nav class="about-links" aria-label="DS Audio">
+   <a href="https://sgabenov.github.io/ds-audio/" target="_blank" rel="noopener noreferrer">${h(t("Website"))}</a>
+   <a href="${projectURL}" target="_blank" rel="noopener noreferrer">GitHub</a>
+   <a href="${wikiURL}" target="_blank" rel="noopener noreferrer">Wiki</a>
+  </nav>`);
+ if(!demo)for(const link of document.querySelectorAll<HTMLAnchorElement>("#modal-root .about-links a")){
+  link.onclick=event=>{event.preventDefault();void run(()=>Service.openLink(link.href));};
+ }
+}
 function rememberDeviceOption(): string {
  return `<label class="checkbox-label"><input type="checkbox" name="rememberDevice">Remember this device for DSM sign-in</label>`;
 }
@@ -2625,20 +2649,11 @@ async function action(name:string):Promise<void>{
   return;
  }
  if(name==="help"){
-  const wiki="https://github.com/sgabenov/ds-audio/wiki";
-  if(demo)window.open(wiki,"_blank","noopener,noreferrer");
-  else await Service.openLink(wiki);
+  if(demo)window.open(wikiURL,"_blank","noopener,noreferrer");
+  else await Service.openLink(wikiURL);
   return;
  }
- if(name==="about"){
-  modal(`<h2>${t("About DS Audio")}</h2><p>DS Audio · ${version} · ${platform==="darwin"?"macOS":platform==="windows"?"Windows":"Linux"}</p>
-   <p>${t("Publisher")} — ${h(publisher)}</p>
-   <div class="actions"><a class="text-link" id="project-link" href="https://github.com/sgabenov/ds-audio" target="_blank" rel="noopener noreferrer">GitHub</a>
-    <button class="button" data-action="close-modal">${t("Close")}</button></div>`);
-  const link=document.querySelector<HTMLAnchorElement>("#project-link")!;
-  if(!demo)link.onclick=event=>{event.preventDefault();void run(()=>Service.openLink(link.href));};
-  return;
- }
+ if(name==="about")return showAbout();
  if(name==="sign-out"){
   if(!stationActive())return signOut();
   const profile=state.profiles.find(p=>p.id===source);
