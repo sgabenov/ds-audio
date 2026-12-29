@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/gogo/protobuf/proto"
+	"github.com/sgabenov/ds-audio/desktop/internal/library"
 	pb "github.com/vishen/go-chromecast/cast/proto"
 )
 
@@ -200,18 +201,37 @@ func (r *Receiver) media(cmd message) (Status, error) {
 	return Status{v.PlayerState, v.CurrentTime, v.Media.Duration}, nil
 }
 
-func (r *Receiver) Load(url, mime, title, artist, album string, position float64, live bool) (Status, error) {
-	stream := "BUFFERED"
-	if live {
-		stream = "LIVE"
+func (r *Receiver) Load(url, mime, coverURL string, song library.Song, position float64) (Status, error) {
+	// Only send display tags and the scoped artwork URL, never the provider's URL.
+	tags := message{"metadataType": 3, "title": song.Title, "artist": song.Artist, "albumName": song.Album}
+	if coverURL != "" {
+		tags["images"] = []message{{"url": coverURL}}
+	}
+	if song.AlbumArtist != "" {
+		tags["albumArtist"] = song.AlbumArtist
+	}
+	if song.Composer != "" {
+		tags["composer"] = song.Composer
+	}
+	if song.Year >= 1000 && song.Year <= 9999 {
+		tags["releaseDate"] = strconv.Itoa(song.Year)
+	}
+	if song.Track > 0 {
+		tags["trackNumber"] = song.Track
+	}
+	if song.Disc > 0 {
+		tags["discNumber"] = song.Disc
+	}
+	media := message{"contentId": url, "contentType": mime, "streamType": "BUFFERED", "metadata": tags}
+	if song.ProfileID == "radio" {
+		media["streamType"] = "LIVE"
 		position = 0
+	} else if song.Duration > 0 {
+		media["duration"] = song.Duration
 	}
 	r.session = 0
 	r.finished = false
-	return r.media(message{"type": "LOAD", "autoplay": true, "currentTime": position, "media": message{
-		"contentId": url, "contentType": mime, "streamType": stream,
-		"metadata": message{"metadataType": 3, "title": title, "artist": artist, "albumName": album},
-	}})
+	return r.media(message{"type": "LOAD", "autoplay": true, "currentTime": position, "media": media})
 }
 func (r *Receiver) Control(op string, value float64) (Status, error) {
 	cmd := message{"type": op}

@@ -3,8 +3,11 @@ package cast
 import (
 	"encoding/json"
 	"net"
+	"reflect"
 	"testing"
 	"time"
+
+	"github.com/sgabenov/ds-audio/desktop/internal/library"
 )
 
 func TestReceiverPlayback(t *testing.T) {
@@ -51,6 +54,15 @@ func TestReceiverPlayback(t *testing.T) {
 				}
 				status := message{"playerState": "PLAYING", "mediaSessionId": 9, "currentTime": 30}
 				if want == "LOAD" {
+					media := req["media"].(message)
+					wantTags := message{
+						"metadataType": 3.0, "title": "Demo", "artist": "Test", "albumName": "Album",
+						"albumArtist": "Group", "composer": "Writer", "releaseDate": "2005",
+						"trackNumber": 4.0, "discNumber": 2.0, "images": []any{message{"url": "http://example.invalid/track/cover"}},
+					}
+					if !reflect.DeepEqual(media["metadata"], wantTags) || media["duration"] != 120.5 {
+						t.Error("unexpected Cast track metadata or duration")
+					}
 					status["playerState"] = "IDLE"
 					status["extendedStatus"] = message{"playerState": "LOADING"}
 				}
@@ -74,7 +86,9 @@ func TestReceiverPlayback(t *testing.T) {
 	if err := r.connect(); err != nil {
 		t.Fatal(err)
 	}
-	if status, err := r.Load("http://example.invalid/track", "audio/mpeg", "Demo", "Test", "Album", 0, false); err != nil || status.State != "BUFFERING" {
+	song := library.Song{Title: "Demo", Artist: "Test", Album: "Album", AlbumArtist: "Group", Composer: "Writer",
+		Year: 2005, Track: 4, Disc: 2, Duration: 120.5, Artwork: "music://localhost/artwork/demo"}
+	if status, err := r.Load("http://example.invalid/track", "audio/mpeg", "http://example.invalid/track/cover", song, 0); err != nil || status.State != "BUFFERING" {
 		t.Fatalf("loading stream: %+v, %v", status, err)
 	}
 	for _, step := range [][2]string{{"PAUSE", "PAUSED"}, {"SEEK", "PLAYING"}, {"PLAY", "PLAYING"}, {"GET_STATUS", "FINISHED"}} {

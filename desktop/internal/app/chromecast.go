@@ -95,12 +95,13 @@ func castMime(song Song) string {
 	return "audio/mpeg"
 }
 
-// Give only the selected receiver a one-track URL. Do not forward its path,
+// Give only the selected receiver the current track and its cover. Do not forward its path,
 // query, cookies or authorization to the music provider.
 func (s *Service) castHandler(peer net.IP, route string, song Song) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, _, err := net.SplitHostPort(r.RemoteAddr)
-		if err != nil || !peer.Equal(net.ParseIP(host)) || r.URL.Path != route {
+		artwork := r.URL.Path == route+"/cover"
+		if err != nil || !peer.Equal(net.ParseIP(host)) || (!artwork && r.URL.Path != route) {
 			http.NotFound(w, r)
 			return
 		}
@@ -116,11 +117,16 @@ func (s *Service) castHandler(peer net.IP, route string, song Song) http.Handler
 			w.WriteHeader(http.StatusMethodNotAllowed)
 			return
 		}
-		req, _ := http.NewRequestWithContext(r.Context(), r.Method, "music://localhost/stream/"+url.PathEscape(url.PathEscape(song.ID)), nil)
+		kind := "stream"
+		if artwork {
+			kind = "artwork"
+		} else {
+			w.Header().Set("Content-Type", castMime(song))
+		}
+		req, _ := http.NewRequestWithContext(r.Context(), r.Method, "music://localhost/"+kind+"/"+url.PathEscape(url.PathEscape(song.ID)), nil)
 		if value := r.Header.Get("Range"); value != "" {
 			req.Header.Set("Range", value)
 		}
-		w.Header().Set("Content-Type", castMime(song))
 		s.serveMedia(w, req)
 	})
 }
@@ -173,7 +179,12 @@ func (s *Service) CastTrack(deviceID, songID string, position float64) (cast.Sta
 	route := "/" + rand.Text()
 	c.server = &http.Server{Handler: s.castHandler(peer, route, song), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
 	go c.server.Serve(listener)
-	status, err := c.receiver.Load("http://"+listener.Addr().String()+route, castMime(song), song.Title, song.Artist, song.Album, position, song.ProfileID == "radio")
+	streamURL := "http://" + listener.Addr().String() + route
+	coverURL := streamURL + "/cover"
+	if (song.ProfileID == "radio" || song.ProfileID == "podcast") && song.Artwork == "" {
+		coverURL = ""
+	}
+	status, err := c.receiver.Load(streamURL, castMime(song), coverURL, song, position)
 	if err != nil {
 		c.close()
 	}
