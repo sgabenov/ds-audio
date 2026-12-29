@@ -26,12 +26,12 @@ export function pluginSettings(icon:Icon,h:Escape){
  </div>`).join("");
  return `<section class="plugin-manager">
   <div class="skin-settings-heading"><h2>${t("Plugins")}</h2>
-   <div class="actions"><button class="button" data-plugins-folder>${icon("folder-open")}${t("Open folder")}</button>
+   <div class="actions"><button class="button" data-preference="Open folder" data-plugins-folder>${icon("folder-open")}${t("Open folder")}</button>
    <button class="button" aria-label="${t("Refresh")}" title="${t("Refresh")}" data-plugins-refresh>${icon("refresh-cw")}</button></div>
   </div>
   <div class="plugin-drop">
    <input type="file" accept=".dsplugin,.zip" hidden>
-   <button class="button primary" data-plugin-add>${icon("plus")}${t("Add plugin")}</button>
+   <button class="button primary" data-preference="Add plugin" data-plugin-add>${icon("plus")}${t("Add plugin")}</button>
    <span>${t("Drop a plugin or skin here")} · .dsplugin / .zip</span>
   </div>
   ${rows}

@@ -18,15 +18,17 @@ const sections = [
  ["remote","Remote control","smartphone"],
  ["plugins","Plugins","puzzle"],
  ["cloud","iCloud","cloud"],
+ ["advanced","Advanced","wrench"],
 ] as const;
 export type SettingsSection = typeof sections[number][0];
 type Icon = (name:string)=>string;
 
 export function settingsNavigation(section:SettingsSection,cloud:boolean,icon:Icon) {
- return `<h2 class="settings-heading">${t("Settings")}</h2>
+ return `<div class="catalog-search preferences-search"><label class="search-field">${icon("search")}<input type="search" id="settings-search" aria-label="${t("Search settings")}" placeholder="${t("Search settings")}" autocomplete="off" aria-controls="settings-results"></label></div>
+  <nav id="settings-results" class="settings-navigation" aria-label="${t("Search results")}" hidden></nav>
   <nav class="settings-navigation" aria-label="${t("Settings")}">
    ${sections.filter(([id])=>id!=="cloud"||cloud).map(([id,label,glyph])=>
-    `<button type="button" class="nav-item ${section===id?"selected":""}" data-section="${id}" ${section===id?'aria-current="page"':""}>
+    `<button type="button" class="nav-item ${section===id?"selected":""}" data-section="${id}" data-section-label="${label}" ${section===id?'aria-current="page"':""}>
       ${icon(glyph)}<span>${t(label)}</span></button>`).join("")}
   </nav>`;
 }
@@ -41,7 +43,7 @@ function appearance(prefs:Record<string,string>,icon:Icon,h:(s:string)=>string) 
     ${["system","light","dark"].map(mode=>`<option value="${mode}" ${(prefs.appearance||"system")===mode?"selected":""}>${t(mode[0].toUpperCase()+mode.slice(1))}</option>`).join("")}
    </select></label>
   </div>
-  <div class="skin-grid" role="radiogroup" aria-label="${t("Skins")}">
+  <div class="skin-grid" data-preference="Skins" role="radiogroup" aria-label="${t("Skins")}">
    ${skins.map(skin=>`<label class="skin-card">
     <input type="radio" name="skin" value="${skin.key}" ${skin===active?"checked":""}>
     <span class="skin-preview" data-skin-preview="${skin.key}" data-layout-preview="${skin.id}" style="${previewStyle(skin,prefs)}" aria-hidden="true">
@@ -54,7 +56,7 @@ function appearance(prefs:Record<string,string>,icon:Icon,h:(s:string)=>string) 
    </label>`).join("")}
   </div>
   <h2 id="scheme-heading">${t("Color scheme")}</h2>
-  <div class="scheme-grid" role="radiogroup" aria-labelledby="scheme-heading">
+  <div class="scheme-grid" data-preference="Color scheme" role="radiogroup" aria-labelledby="scheme-heading">
    ${active.schemes.map(scheme=>`<label class="scheme-option">
     <input type="radio" name="scheme" value="${scheme.id}" ${scheme===current?"checked":""}>
     <span class="swatch" aria-hidden="true" data-skin-preview="${active.key}" data-swatch="${scheme.id}" style="${previewStyle(active,prefs,scheme)}"></span>
@@ -73,7 +75,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
  function content(key:SettingsSection) {
   const setting=(label:string,control:string)=>{
    const tag=control.startsWith("<button")?"div":"label";
-   return `<${tag} class="setting-row"><span>${t(label)}</span>${control}</${tag}>`;
+   return `<${tag} class="setting-row" data-preference="${label}"><span>${t(label)}</span>${control}</${tag}>`;
   };
   switch(key){
    case "remote": return remotePanel();
@@ -88,7 +90,21 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
     ${setting("Software updates",`<button class="button" data-action="check-updates">${t("Check for updates")}</button>`)}
     <div class="update-controls"><span role="status" data-update-status></span><button class="button primary" data-action="install-update" hidden></button></div>
     <p class="version-label">DS Audio · ${platform==="windows"?"Windows":platform==="linux"?"Linux":"macOS"} · ${version}</p>`;
-   case "playback": return `${setting("Crossfade",`<select data-setting="crossfade"><option value="0">${t("Off")}</option>${[2,4,6,8].map(n=>`<option value="${n}" ${Number(state.settings.crossfade)===n?"selected":""}>${n} s</option>`).join("")}</select>`)}
+   case "advanced": return `<h2>${t("Diagnostics")}</h2>
+    <p class="setting-note">${t("Preview a local report without names, paths, addresses or credentials. Nothing is sent automatically.")}</p>
+    <form id="diagnostics">
+     ${setting("App and system",'<input type="checkbox" name="system" checked>')}
+     ${setting("Playback and library",'<input type="checkbox" name="library" checked>')}
+     ${setting("Recent error codes",'<input type="checkbox" name="errors">')}
+     <div class="actions"><button type="submit" class="button primary" data-preference="Diagnostics">${t("Preview report")}</button></div>
+    </form>`;
+   case "playback": return `<div class="setting-row" data-preference="Output device">
+     <span><label for="audio-output">${t("Output device")}</label></span>
+     <div class="actions"><select id="audio-output" disabled><option value="">${t("System default")}</option></select>
+     ${platform==="darwin"?`<button class="button" id="system-sound" data-action="system-sound" hidden>${t("Sound settings")}</button>`:""}</div></div>
+    ${setting("Gapless playback",`<input type="checkbox" data-setting="gapless" ${state.settings.gapless==="true"?"checked":""}>`)}
+    <p class="setting-note">${t("Preload the next track to minimize pauses. Timing depends on the source and device.")}</p>
+    ${setting("Crossfade",`<select data-setting="crossfade" ${state.settings.gapless==="true"?"disabled":""}><option value="0">${t("Off")}</option>${[2,4,6,8].map(n=>`<option value="${n}" ${state.settings.gapless!=="true"&&Number(state.settings.crossfade)===n?"selected":""}>${n} s</option>`).join("")}</select>`)}
     ${setting("Audio settings",`<button class="button" data-action="audio-settings">${icon("sliders-horizontal")}${t("Customize audio")}</button>`)}
     ${setting("Equalizer",`<select data-setting="equalizer">${["Flat","Bass","Acoustic","Vocal","Electronic","Custom"].map(v=>`<option value="${v}" ${(state.settings.equalizer||"Flat")===v?"selected":""}>${t(v)}</option>`).join("")}</select>`)}
     ${setting("Sleep timer",`<button class="button" data-action="sleep-timer">${icon("timer")}<span data-timer-status></span></button>`)}`;
@@ -99,7 +115,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
     ${setting("Find online lyrics",`<input data-setting="onlineLyrics" type="checkbox" ${state.settings.onlineLyrics!=="false"?"checked":""}>`)}
     <p class="audio-note muted">${t("When lyrics are missing, send song title, artist, album and duration to LRCLIB. Server credentials are never shared.")}</p>`;
    case "cloud": return `${setting("iCloud sync",`<input data-setting="icloud" type="checkbox" ${state.settings.icloud==="true"?"checked":""}>`)}
-    <div class="actions"><button class="button" data-action="sync-cloud" ${state.settings.icloud==="true"?"":"disabled"}>${icon("cloud")}${t("Sync now")}</button></div>${state.settings.lastCloudSync?`<p class="version-label">${h(new Date(state.settings.lastCloudSync).toLocaleString())}</p>`:""}`;
+    <div class="actions"><button class="button" data-preference="Sync now" data-action="sync-cloud" ${state.settings.icloud==="true"?"":"disabled"}>${icon("cloud")}${t("Sync now")}</button></div>${state.settings.lastCloudSync?`<p class="version-label">${h(new Date(state.settings.lastCloudSync).toLocaleString())}</p>`:""}`;
    case "servers": {
     const switchTo=(id:string)=>id===source
      ?`<span class="active-connection" role="img" aria-label="${h(t("Current source"))}">${icon("check")}</span>`
@@ -114,10 +130,10 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
     }).join("");
     return `${rows}
      ${station?`<div class="setting-row"><span>${t("Local music")}</span><span class="active-connection" role="img" aria-label="${h(t("Local music"))}">${icon("check")}</span></div>`:""}
-     <div class="actions"><button class="button" data-action="server">${icon("plus")}${t(station?"Add connection":"Add server")}</button>
-      <button class="button" data-action="export">${icon("upload")}${t("Export servers")}</button>
-      <button class="button" data-action="import-profiles">${icon("download")}${t("Import servers")}</button></div>
-     ${station&&source!=="local"?`<button class="button subtle disconnect" data-action="sign-out">${icon("log-out")}${t("Sign out")}…</button>`:""}`;
+     <div class="actions"><button class="button" data-preference="Add connection" data-action="server">${icon("plus")}${t(station?"Add connection":"Add server")}</button>
+      <button class="button" data-preference="Export servers" data-action="export">${icon("upload")}${t("Export servers")}</button>
+      <button class="button" data-preference="Import servers" data-action="import-profiles">${icon("download")}${t("Import servers")}</button></div>
+     ${station&&source!=="local"?`<button class="button subtle disconnect" data-preference="Sign out" data-action="sign-out">${icon("log-out")}${t("Sign out")}…</button>`:""}`;
    }
    case "appearance": return appearance(state.settings,icon,h);
   }

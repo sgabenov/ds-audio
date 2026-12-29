@@ -55,7 +55,7 @@ func LocalSong(path string) Song {
 			}
 		}
 	}
-	readLocalAudioInfo(f, &song)
+	ReadLocalAudioInfo(f, &song)
 	song.Artwork = "music://localhost/artwork/" + url.PathEscape(song.ID)
 	return song
 }
@@ -74,8 +74,8 @@ func replayGainValue(value any) *float64 {
 	return &number
 }
 
-// readLocalAudioInfo 从 WAV 与 FLAC 文件头读取时长和采样率，不解码整首音频。
-func readLocalAudioInfo(file *os.File, song *Song) {
+// ReadLocalAudioInfo 从 WAV 与 FLAC 文件头读取时长和采样率，不解码整首音频。
+func ReadLocalAudioInfo(file *os.File, song *Song) (channels, bits int) {
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return
 	}
@@ -93,6 +93,8 @@ func readLocalAudioInfo(file *os.File, song *Song) {
 		}
 		value := binary.BigEndian.Uint64(info[10:18])
 		song.SampleRate = int(value >> 44)
+		channels = int((value>>41)&7) + 1
+		bits = int((value>>36)&31) + 1
 		if song.SampleRate > 0 {
 			song.Duration = float64(value&((1<<36)-1)) / float64(song.SampleRate)
 		}
@@ -121,6 +123,10 @@ func readLocalAudioInfo(file *os.File, song *Song) {
 				return
 			}
 			song.SampleRate = int(binary.LittleEndian.Uint32(format[4:8]))
+			channels = int(binary.LittleEndian.Uint16(format[2:4]))
+			if kind := binary.LittleEndian.Uint16(format[:2]); kind == 1 || kind == 3 {
+				bits = int(binary.LittleEndian.Uint16(format[14:16]))
+			}
 			byteRate = binary.LittleEndian.Uint32(format[8:12])
 			song.Bitrate = int(byteRate) * 8
 		}
@@ -132,4 +138,5 @@ func readLocalAudioInfo(file *os.File, song *Song) {
 			return
 		}
 	}
+	return
 }

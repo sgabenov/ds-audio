@@ -1,0 +1,102 @@
+import {t} from "./i18n";
+import type {SettingsSection} from "./settings";
+
+type Result={section:SettingsSection;title:string;label:string;target?:string;audio?:string;aliases:string[]};
+const audioOptions={
+ replayGain:"ReplayGain",preamp:"Preamp",balance:"Balance",playbackSpeed:"Playback speed",
+ preservePitch:"Preserve pitch",preventClipping:"Prevent clipping",visualizer:"Audio visualizer"
+};
+const normalize=(s:string)=>s.toLocaleLowerCase().normalize("NFD").replace(/\p{M}/gu,"").trim();
+
+// Index translated labels, never account values, paths or field contents.
+// Templates stay inert: searching must not start a service or bind its controls.
+function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
+ const results:Result[]=[];
+ for(const button of nav.querySelectorAll<HTMLButtonElement>("[data-section]")){
+  const section=button.dataset.section as SettingsSection,title=button.textContent!.trim();
+  const add=(label:string,target?:string,aliases:string[]=[])=>results.push({section,title,label,target,aliases});
+  add(title,undefined,[button.dataset.sectionLabel||""]);
+  const template=document.createElement("template");
+  template.innerHTML=page(section);
+  for(const item of template.content.querySelectorAll<HTMLElement>("[data-preference]")){
+   const label=item.dataset.preference!;
+   const aliases=[label];
+   if(label==="Audio settings"){
+    aliases.push(t("Customize audio"));
+    for(const [audio,key] of Object.entries(audioOptions)){
+     results.push({section,title:t(label),label:t(key),audio,aliases:[key]});
+    }
+   }
+   if(label==="Diagnostics")aliases.push(t("Preview report"),t("Export report"));
+   if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
+   add(t(label),`[data-preference="${label}"]`,aliases);
+  }
+  if(section==="online")add(t("All release types"),"#release-types");
+  if(section==="remote")add(t("Access"),"#remote-panel",[t("Start remote control"),t("Pairing code")]);
+ }
+ return results;
+}
+
+export function bindPreferencesSearch(app:HTMLElement,page:(id:SettingsSection)=>string,open:(id:SettingsSection)=>void,openAudio:()=>void){
+ const field=app.querySelector<HTMLInputElement>("#settings-search");
+ if(!field)return;
+ const input=field;
+ const nav=app.querySelector<HTMLElement>(".settings-navigation:not(#settings-results)")!;
+ const list=app.querySelector<HTMLElement>("#settings-results")!;
+ let index:Result[]|undefined;
+
+ function choose(result:Result){
+  input.value="";filter();
+  app.querySelector(".preference-match")?.classList.remove("preference-match");
+  open(result.section);
+  if(result.audio){
+   openAudio();
+   document.querySelector<HTMLElement>(`#audio-settings [name="${result.audio}"]`)?.focus();
+   return;
+  }
+  const body=app.querySelector<HTMLElement>(".settings-body")!;
+  const target=result.target?body.querySelector<HTMLElement>(result.target):null;
+  const control=target?.matches("button")?target:target?.querySelector<HTMLElement>("input:not([type=hidden]),select:enabled,button:not([hidden])")||app.querySelector<HTMLElement>(".settings-navigation [aria-current]");
+  control?.focus({preventScroll:true});
+  if(!target)return;
+  target.scrollIntoView({block:"nearest"});
+  target.classList.add("preference-match");
+  setTimeout(()=>target.classList.remove("preference-match"),2200);
+ }
+ function filter(){
+  const query=normalize(input.value);
+
+  list.replaceChildren();nav.hidden=!!query;list.hidden=!query;
+  if(!query)return;
+  index??=buildIndex(nav,page);
+  const words=query.split(/\s+/);
+  for(const result of index){
+   const text=normalize([result.label,...result.aliases].join(" "));
+   const context=normalize(result.title);
+   if(!words.some(word=>text.includes(word))||!words.every(word=>text.includes(word)||context.includes(word)))continue;
+   const hit=document.createElement("button");
+   hit.type="button";hit.className="nav-item";
+   const name=document.createElement("span");name.textContent=result.label;
+   hit.append(name);
+   if(result.target||result.audio){const sub=document.createElement("small");sub.textContent=result.title;hit.append(sub);}
+   hit.onclick=()=>choose(result);
+   list.append(hit);
+  }
+  if(!list.childElementCount)list.textContent=t("No results");
+  list.scrollTop=0;
+ }
+ function keys(e:KeyboardEvent){
+  if(e.isComposing||list.hidden)return;
+  const rows=list.querySelectorAll("button");
+  if(e.key==="Escape"){e.preventDefault();input.value="";filter();input.focus();return;}
+  if(!rows.length)return;
+  if(e.key==="Enter"&&e.target===input){e.preventDefault();rows[0].click();return;}
+  if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;
+  e.preventDefault();
+  let active=Array.from(rows).indexOf(e.target as HTMLButtonElement);
+  active=e.key==="ArrowDown"?active+1:active<0?rows.length-1:active-1;
+  if(active>=rows.length||active<0)input.focus();else rows[active].focus();
+ }
+ input.oninput=filter;input.onkeydown=keys;list.onkeydown=keys;
+ if(input.value)filter();
+}

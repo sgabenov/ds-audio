@@ -46,6 +46,9 @@ import { bindOnlineSettings } from "./release-types";
 import {bindRemote} from "./remote";
 import {bindManager,bindPluginButton,showCommands} from "./plugins/ui";
 import {refreshPlugins,filterQueue} from "./plugins/registry";
+import {audioOutput} from "./audio-output";
+import {bindDiagnostics,recordFailure} from "./diagnostics";
+import {bindPreferencesSearch} from "./preferences-search";
 import { settingsPage, settingsNavigation, type SettingsSection } from "./settings";
 
 const parameters = new URLSearchParams(location.search);
@@ -105,6 +108,7 @@ let audio = new Audio(), otherAudio = new Audio();
 audio.crossOrigin = "anonymous";otherAudio.crossOrigin = "anonymous";
 const sleepTimer=playbackTimer(demo,()=>{pausePlayback();savePlayback();},toast);
 const effects = new AudioEffects();
+const output=audioOutput([audio,otherAudio],()=>effects.outputContext,toast);
 let miniLocation:{top:number;left:number;nav:number}|undefined;
 let miniMode=false,miniQueue=false,miniPinned=true,stationMiniPinned=false,abStart:number|null=null,abEnd:number|null=null;
 let listenedSeconds=0,lastListenPosition=0,playCountRecorded=false,spectrumFrame=0;
@@ -483,6 +487,7 @@ async function refreshServer(reuseRecent=false){
   resetGenres();setServerSongs(result,true);
   render();void loadStationGenres(profile,generation);void refreshPlaylists(true);
  }catch(e){
+  if(generation===loadGeneration&&source===profile)recordFailure("library-sync");
   if(generation===loadGeneration&&source===profile&&!requiresDSMCode(profile,e))
    toast(serverSongs.length?t("Using saved library. Server unavailable."):t("Server unavailable"));
  }
@@ -902,8 +907,29 @@ function renamePlaylist(): void {
 }
 /** 以只读信息展示音轨标签、音质和文件位置。 */
 function trackInfo(song:Song): void {
- const fields=[["Title",song.title],["Artists",song.artist],["Albums",song.album],["Album Artist",song.albumArtist],["Genres",song.genre],["Year",song.year],["Track number",song.trackNumber],["Disc number",song.discNumber],["Duration",duration(song.duration)],["Codec",song.codec?.toUpperCase()],["Bitrate",song.bitrate?`${Math.round(song.bitrate/1000)} kbps`:""],["Sample rate",song.sampleRate?`${song.sampleRate/1000} kHz`:""],["Track gain",song.trackGain==null?"":`${song.trackGain} dB`],["Album gain",song.albumGain==null?"":`${song.albumGain} dB`],["File path",song.libraryPath||(isStationSource(song.profileID)?"":song.path)]];
- modal(`<h2>${t("Song information")}</h2>${ratingControl(song)}<p class="audio-note muted">${t("Play count")}: ${state.stats[song.id]?.playCount||0}</p><dl class="track-information">${fields.filter(([,value])=>value).map(([key,value])=>`<div><dt>${h(t(String(key)))}</dt><dd>${h(value)}</dd></div>`).join("")}</dl><button class="button" data-action="close-modal">${t("Close")}</button>`);
+ const fields=[["Title",song.title],["Artists",song.artist],["Albums",song.album],["Album Artist",song.albumArtist],["Genres",song.genre],["Year",song.year],["Track number",song.trackNumber],["Disc number",song.discNumber],["Duration",duration(song.duration)]];
+ const rows=(entries:unknown[][])=>entries.filter(([,value])=>value).map(([key,value])=>`<div><dt>${h(t(String(key)))}</dt><dd>${h(value)}</dd></div>`).join("");
+ function signal(format?:import("./mygo").SourceFormat){
+  const rate=format?.sampleRate||song.sampleRate,bitrate=format?.bitrate||song.bitrate;
+  return rows([["Codec",song.codec?.toUpperCase()],["Bit depth",format?.bitDepth?`${format.bitDepth} bit`:""],["Channels",format?.channels],
+   ["Sample rate",rate?`${rate/1000} kHz`:""],["Bitrate",bitrate?`${Math.round(bitrate/(song.profileID==="radio"?1:1000))} kbps`:""],
+   ["Output device",queue[current]?.id===song.id&&!audio.paused?output.current():""],
+   ["Track gain",song.trackGain==null?"":`${song.trackGain} dB`],["Album gain",song.albumGain==null?"":`${song.albumGain} dB`]]);
+ }
+ modal(`<h2>${t("Song information")}</h2>${ratingControl(song)}<p class="audio-note muted">${t("Play count")}: ${state.stats[song.id]?.playCount||0}</p>
+  <dl class="track-information">${rows(fields)}${rows([["File path",song.libraryPath||(isStationSource(song.profileID)?"":song.path)]])}</dl>
+  <section id="signal-details"><h3>${t("Signal details")}</h3><dl class="track-information">${signal()}</dl></section>
+  <button class="button" data-action="close-modal">${t("Close")}</button>`);
+ const details=document.querySelector<HTMLElement>("#signal-details")!;
+ const values=details.querySelector("dl")!;
+ details.hidden=!values.childElementCount;
+ if(!demo&&(song.profileID==="local"||cachedSongs.some(item=>item.id===song.id))){
+  void Service.sourceAudioFormat(song.id).then(format=>{
+   if(!details.isConnected)return;
+   values.innerHTML=signal(format);
+   details.hidden=!values.childElementCount;
+  }).catch(()=>{/* Existing tags remain available even for a missing file. */});
+ }
 }
 
 /** 提供键盘可达的零到五星评分，不将评分与赞助状态关联。 */
@@ -1893,6 +1919,7 @@ function render(): void {
  labelObserver.disconnect();
  resetLists();
  selectionGroups=undefined;
+ const oldSearch=app.querySelector<HTMLInputElement>("#settings-search");
  const oldPortrait=app.querySelector<HTMLImageElement>(".artist-detail > img");
  const oldQueue=app.querySelector<HTMLElement>(".queue-list");
  const queueTop=oldQueue?.scrollTop||0;
@@ -1902,7 +1929,7 @@ function render(): void {
  const trackScroll=app.classList.contains("station-queue")?underQueueLeft:tableScroll()?.scrollLeft||0;
  const genreScroll=app.querySelector(".station-genres")?.scrollLeft||0;
  const pinScroll=app.querySelector(".pin-rail")?.scrollLeft||0;
- const navigationScroll=document.querySelector(".sidebar nav")?.scrollTop||0;
+ const navigationScroll=document.querySelector(".sidebar nav:not([hidden])")?.scrollTop||0;
  shownSongs=station?stationSongs():classicView(viewContext()).visibleSongs();const visibleIDs=new Set(shownSongs.map(song=>song.id));selected=new Set([...selected].filter(id=>visibleIDs.has(id)));
  if(!station){
   const count=view==="albums"?uniqueAlbums(shownSongs).length:shownSongs.length;
@@ -1939,8 +1966,14 @@ function render(): void {
  app.querySelectorAll<HTMLElement>(".sidebar,.workspace").forEach(node=>node.inert=rendered.expanded||miniMode);
  if(modalOpen&&modalRoot){document.querySelector("#modal-root")!.replaceWith(modalRoot);setModalBackground(true);}
  if(view!=="settings"&&!miniMode&&!nowPlaying&&(shownSongs.length||stationQueue()))bindPluginButton(app,pluginHost());
+ const newSearch=app.querySelector<HTMLInputElement>("#settings-search");
+ if(oldSearch&&newSearch)newSearch.value=oldSearch.value;
  createIcons({icons});bind();bindVisuals();bindLyricControls();updates.draw();refreshToolbar();
- document.querySelector(".sidebar nav")?.scrollTo(0,navigationScroll);
+ document.querySelector(".sidebar nav:not([hidden])")?.scrollTo(0,navigationScroll);
+ if(oldSearch&&newSearch&&focused===oldSearch&&!modalOpen){
+  newSearch.focus({preventScroll:true});
+  newSearch.setSelectionRange(oldSearch.selectionStart,oldSearch.selectionEnd);
+ }
  if(modalOpen&&focused?.isConnected)focused.focus({preventScroll:true});
  if(station){
   if(pinScroll)app.querySelector(".pin-rail")?.scrollTo(pinScroll,0);
@@ -2252,8 +2285,8 @@ function pluginHost(){
   }
  };
 }
-function settings():string {
- return settingsPage(settingsSection,state,platform,cloudSupported,icon,h,source);
+function settings(section:SettingsSection=settingsSection):string {
+ return settingsPage(section,state,platform,cloudSupported,icon,h,source);
 }
 // A failed history write must never pause a working audio stream.
 let historyWrites=Promise.resolve();
@@ -2372,10 +2405,8 @@ function seekPosition(position:number): void { if(!Number.isFinite(position)||po
 /** 展开专辑封面和同步歌词，继续使用底部同一套播放控件。 */
 function expandedPlayer(): string {
  const song=queue[current];if(!song)return "";
- const quality=[song.codec?.toUpperCase(),song.sampleRate?`${song.sampleRate/1000} kHz`:"",song.bitrate?`${Math.round(song.bitrate/1000)} kbps`:""].filter(Boolean);
- const gain=state.settings.replayGain==="album"?song.albumGain??song.trackGain:state.settings.replayGain==="track"?song.trackGain:undefined;if(gain!==undefined)quality.push(`ReplayGain ${gain>=0?"+":""}${gain.toFixed(1)} dB`);
  const upcoming=queue.slice(current+1,current+3);
- return `<section class="expanded-player" aria-label="${h(t("Now playing"))}">${ambientArtwork(song)}<header class="expanded-heading"><span class="expanded-status">${playbackIndicator()}${t("Now playing")}</span><span class="expanded-wordmark">DS / AUDIO</span>${tool("now-playing","chevron-down","Close")}</header><div class="expanded-content"><div class="expanded-art"><div class="expanded-cover"><img src="${h(cover(song))}" data-cover="${h(song.album)}" alt="${h(song.album)}"><span class="cover-sheen" aria-hidden="true"></span></div><div class="expanded-metadata"><div class="expanded-track-heading"><h1>${h(song.title)}</h1><button class="icon-button ${state.favorites.includes(song.id)?"hearted":""}" data-favorite="${h(song.id)}" aria-pressed="${state.favorites.includes(song.id)}" aria-label="${h(t(state.favorites.includes(song.id)?"Unlike song":"Like song"))}">${icon("heart")}</button></div><button class="text-link" data-view="artist:${h(song.artist)}" data-song-source="${h(song.profileID)}" ${!song.artist||["radio","podcast"].includes(song.profileID)?"disabled":""}>${h(song.artist)}</button><p class="expanded-album">${h(song.album)}</p><div class="quality-tags"><button class="quality-control ${abStart!==null?"active":""}" data-action="ab-loop" title="${h(t("A–B repeat"))}">${abStart===null?"A–B":abEnd===null?`A ${duration(abStart)} → B`:`${duration(abStart)} – ${duration(abEnd)}`}</button><span>${icon("audio-lines")}${h(quality.shift()||t("Original quality"))}</span>${quality.map(label=>`<span>${h(label)}</span>`).join("")}</div><canvas class="audio-spectrum" width="640" height="80" aria-hidden="true" ${state.settings.visualizer==="true"?"":"hidden"}></canvas></div></div><div class="expanded-right"><div class="expanded-lyrics">${lyricReader()}</div>${upcoming.length?`<section class="stage-queue"><div class="stage-queue-heading"><span>${t("Queue")} <small>${queue.length}</small></span><button class="icon-button" data-action="queue" aria-label="${h(t("Queue"))}">${icon("arrow-up-right")}</button></div>${upcoming.map((item,index)=>`<button class="stage-queue-item" data-queue-index="${current+index+1}"><img src="${h(cover(item))}" data-cover="${h(item.album)}" alt=""><span><strong>${h(item.title)}</strong><small>${h(item.artist)}</small></span><span>${duration(item.duration)}</span>${icon("play")}</button>`).join("")}</section>`:""}</div></div></section>`;
+ return `<section class="expanded-player" aria-label="${h(t("Now playing"))}">${ambientArtwork(song)}<header class="expanded-heading"><span class="expanded-status">${playbackIndicator()}${t("Now playing")}</span><span class="expanded-wordmark">DS / AUDIO</span>${tool("now-playing","chevron-down","Close")}</header><div class="expanded-content"><div class="expanded-art"><div class="expanded-cover"><img src="${h(cover(song))}" data-cover="${h(song.album)}" alt="${h(song.album)}"><span class="cover-sheen" aria-hidden="true"></span></div><div class="expanded-metadata"><div class="expanded-track-heading"><h1>${h(song.title)}</h1><button class="icon-button ${state.favorites.includes(song.id)?"hearted":""}" data-favorite="${h(song.id)}" aria-pressed="${state.favorites.includes(song.id)}" aria-label="${h(t(state.favorites.includes(song.id)?"Unlike song":"Like song"))}">${icon("heart")}</button></div><button class="text-link" data-view="artist:${h(song.artist)}" data-song-source="${h(song.profileID)}" ${!song.artist||["radio","podcast"].includes(song.profileID)?"disabled":""}>${h(song.artist)}</button><p class="expanded-album">${h(song.album)}</p><div class="quality-tags"><button class="quality-control ${abStart!==null?"active":""}" data-action="ab-loop" title="${h(t("A–B repeat"))}">${abStart===null?"A–B":abEnd===null?`A ${duration(abStart)} → B`:`${duration(abStart)} – ${duration(abEnd)}`}</button></div><canvas class="audio-spectrum" width="640" height="80" aria-hidden="true" ${state.settings.visualizer==="true"?"":"hidden"}></canvas></div></div><div class="expanded-right"><div class="expanded-lyrics">${lyricReader()}</div>${upcoming.length?`<section class="stage-queue"><div class="stage-queue-heading"><span>${t("Queue")} <small>${queue.length}</small></span><button class="icon-button" data-action="queue" aria-label="${h(t("Queue"))}">${icon("arrow-up-right")}</button></div>${upcoming.map((item,index)=>`<button class="stage-queue-item" data-queue-index="${current+index+1}"><img src="${h(cover(item))}" data-cover="${h(item.album)}" alt=""><span><strong>${h(item.title)}</strong><small>${h(item.artist)}</small></span><span>${duration(item.duration)}</span>${icon("play")}</button>`).join("")}</section>`:""}</div></div></section>`;
 }
 
 /** 更新系统媒体中心，调用只在播放状态变化时触发。 */
@@ -2536,7 +2567,11 @@ async function processDownloads(): Promise<void> {
 /** 建立 Web Audio 均衡器链，供用户实时调整播放音色。 */
 function setupEQ(): void { applyEQ(); }
 /** 将当前音频与预备通道的独立增益应用到音频图。 */
-function applyEQ(): void { effects.update(state.settings,audio,otherAudio,queue[current],queue[current+1]); }
+function applyEQ(): void {
+ const previous=effects.outputContext;
+ effects.update(state.settings,audio,otherAudio,queue[current],queue[current+1]);
+ if(!previous&&effects.outputContext)output.graphStarted();
+}
 /** 同时更新当前和预备音频的速度，默认保持音高。 */
 function applyPlaybackSpeed():void {
  const speed=Math.min(2,Math.max(.5,Number(state.settings.playbackSpeed)||1));
@@ -2686,6 +2721,7 @@ async function toggleFavorite(id:string){
  if(song?.profileID==="radio")toast(t("My favorite radio")+" · "+song.title+" · "+t(enabled?"Added":"Removed"));
 }
 async function action(name:string):Promise<void>{
+ if(name==="system-sound"){if(!demo)await Service.openSoundSettings();return;}
  if(name==="focus-search"){
   if(miniMode)await action("mini-player");
   if(stationQueue()||nowPlaying)await action("close-panel");
@@ -3220,7 +3256,18 @@ function bind():void {
  if(view.startsWith("artist:")){
   bindDiscography(app,view.slice(7),state.settings,render,()=>{settingsSection="online";void run(()=>navigate("settings"))},(album,link)=>showCommands(pluginHost(),album,link));
  }
- if(view==="settings"){bindManager(app,pluginHost());bindRemote(app,h,demo)}
+ if(view==="settings"){
+  bindManager(app,pluginHost());bindRemote(app,h,demo);
+  if(settingsSection==="playback"&&!demo)void output.refresh();
+  bindDiagnostics(app,demo,platform,()=>({
+   connection:source==="local"?"local":connection.status(),playback:!queue[current]?"idle":audio.paused?"paused":"playing",
+   tracks:songs.length,albums:new Set(songs.map(albumID)).size,downloads:cachedSongs.length,queue:queue.length
+  }),modal,closeModal,run);
+  bindPreferencesSearch(app,settings,section=>{
+   if(settingsSection!==section){settingsSection=section;render();}
+   contentScroller()?.scrollTo(0,0);
+  },audioSettings);
+ }
  const prefs=app.querySelector<HTMLFormElement>("#discography-preferences");
  if(prefs)bindOnlineSettings(prefs,values=>run(async()=>{
   const settings={...state.settings,...values};
@@ -3271,6 +3318,7 @@ function bind():void {
   if(!node.checkValidity()){node.reportValidity();return;}
   const key=node.dataset.setting!;
   state.settings[key]=node instanceof HTMLInputElement&&node.type==="checkbox"?String(node.checked):node.value;
+  if(key==="gapless"){if(crossfading)cancelTransition();else discardPrepared();}
   if(key==="equalizer"){setupEQ();await effects.resume();applyEQ();}
   applySettings();
   if(!demo)await Service.saveSettings(state.settings);
@@ -3329,9 +3377,68 @@ function bind():void {
 }
 
 /** 用户选曲或暂停时取消旧过渡，避免旧动画覆盖新播放请求。 */
-function cancelTransition(): void { playGeneration++;loadingTrack="";crossfading=false;otherAudio.pause();audio.volume=Math.min(1,Math.max(0,Number(state.settings.volume??"0.7")||0)); }
+// Keep the spare media element warm only near a natural queue transition.
+// A prepared item is never substituted for a manual skip or a changed queue.
+let prepared:{song:Song;loaded:boolean}|undefined;
+function discardPrepared(){
+ if(!prepared)return;
+ prepared=undefined;
+ otherAudio.removeAttribute("src");otherAudio.load();
+}
+function consecutiveSong(){
+ const upcoming=queue[current+1];
+ if(state.settings.gapless!=="true"||demo||crossfading||repeat==="one"||abEnd!==null||
+    !upcoming||queue[current]?.profileID==="radio"||upcoming.profileID==="radio"||unavailable(upcoming))return;
+ return upcoming;
+}
+async function preloadNext(){
+ const song=consecutiveSong();
+ if(!song||sleepTimer.lastTrack||audio.paused||!Number.isFinite(audio.duration)||
+    audio.duration-audio.currentTime>12*audio.playbackRate){discardPrepared();return;}
+ if(prepared?.song===song)return;
+ discardPrepared();
+ const generation=playGeneration;
+ const pending=prepared={song,loaded:false};
+ try{
+  await ensureSong(song);
+  if(generation!==playGeneration||prepared!==pending)return;
+  if(song!==consecutiveSong()){discardPrepared();return;}
+  otherAudio.onended=otherAudio.ontimeupdate=otherAudio.onplay=otherAudio.onpause=null;
+  otherAudio.onwaiting=otherAudio.onplaying=otherAudio.onerror=null;
+  otherAudio.preload="auto";
+  otherAudio.src=mediaURL(`music://localhost/stream/${encodeURIComponent(song.id)}`);
+  otherAudio.load();
+  prepared.loaded=true;
+  applyEQ();applyPlaybackSpeed();
+ }catch{if(generation===playGeneration&&prepared===pending)discardPrepared();}
+}
+function startPrepared(){
+ if(!prepared?.loaded)return false;
+ const {song}=prepared;
+ if(song!==consecutiveSong()||otherAudio.error||otherAudio.readyState<HTMLMediaElement.HAVE_CURRENT_DATA)return false;
+ prepared=undefined;
+ const generation=++playGeneration;
+ [audio,otherAudio]=[otherAudio,audio];
+ current++;queuePage=-1;loadingTrack="";
+ audio.volume=otherAudio.volume;audio.muted=otherAudio.muted;
+ listenedSeconds=lastListenPosition=resumePosition=0;playCountRecorded=false;
+ abStart=abEnd=null;
+ attachAudio();applyPlaybackSpeed();
+ const started=audio.play();
+ resetLyrics();applyEQ();
+ if(Number.isFinite(audio.duration))song.duration=audio.duration;
+ requestLyrics(false,false);renderPlayback();
+ void started.then(()=>{
+  if(generation!==playGeneration)return;
+  syncNowPlaying();void recordHistory(song);
+ },()=>{if(generation===playGeneration)void run(()=>play(current));});
+ return true;
+}
+function cancelTransition(): void { discardPrepared();playGeneration++;loadingTrack="";crossfading=false;otherAudio.pause();audio.volume=Math.min(1,Math.max(0,Number(state.settings.volume??"0.7")||0)); }
 /** 在同一播放代次内进行淡入淡出；用户选曲时立即停止旧动画。 */
 async function crossfadeTick(): Promise<void> {
+ if(state.settings.gapless==="true")return preloadNext();
+ discardPrepared();
  const seconds=Number(state.settings.crossfade||0);if(sleepTimer.lastTrack||queue[current]?.profileID==="radio"||queue[current+1]?.profileID==="radio"||abEnd!==null||shuffle||repeat==="one"||!seconds||crossfading||audio.paused||!Number.isFinite(audio.duration)||audio.duration-audio.currentTime>seconds||current+1>=queue.length||demo)return;
  if(unavailable(queue[current+1]))return;
  const generation=playGeneration;crossfading=true;const nextSong=queue[current+1];otherAudio.onended=null;otherAudio.ontimeupdate=null;otherAudio.src=mediaURL(`music://localhost/stream/${encodeURIComponent(nextSong.id)}`);otherAudio.volume=0;
@@ -3351,10 +3458,11 @@ async function crossfadeTick(): Promise<void> {
 }
 /** 给当前音频对象挂载播放事件，切换音频实例后重新绑定。 */
 function attachAudio(): void { audio.setAttribute("x-webkit-airplay","allow");audio.onended=()=>{
-  if(crossfading||!audio.ended)return;
+  if(element!==audio||crossfading||!audio.ended)return;
   const last=current+1>=queue.length;
   if(sleepTimer.completed(last))return;
   if(last&&repeat==="off"&&sleepTimer.countingTracks)sleepTimer.stopSession();
+  if(startPrepared())return;
   void run(()=>repeat==="one"&&!sleepTimer.queueEnd?play(current):next());
  };audio.ontimeupdate=()=>{trackListening();if(!sleepTimer.queueEnd&&abStart!==null&&abEnd!==null&&audio.currentTime>=abEnd){audio.currentTime=abStart;lastListenPosition=abStart;}updateProgress();if(performance.now()-lastUpdate>1000){lastUpdate=performance.now();void crossfadeTick();}};
  const element=audio;
@@ -3368,6 +3476,7 @@ function attachAudio(): void { audio.setAttribute("x-webkit-airplay","allow");au
  };
  audio.onerror=async()=>{
  if(element!==audio||!element.error)return;
+ recordFailure("playback",element.error.code);
  const song=queue[current];
  loadingTrack="";renderPlayback();
  if(song?.profileID==="radio"){
@@ -3380,7 +3489,10 @@ function attachAudio(): void { audio.setAttribute("x-webkit-airplay","allow");au
   return;
  }
  toast(t("Playback unavailable. Check the source and audio format."));
-};audio.onplay=()=>{sleepTimer.onPlay(queue[current]?.profileID==="radio");syncNowPlaying();};audio.onpause=()=>syncNowPlaying(); }
+};
+ audio.onplay=()=>{if(element===audio){sleepTimer.onPlay(queue[current]?.profileID==="radio");syncNowPlaying();}};
+ audio.onpause=()=>{if(element===audio)syncNowPlaying();};
+}
 function checkConnection(force=false){
  if(demo||!stationActive()||source==="local")return;
  const profile=state.profiles.find(p=>p.id===source);

@@ -12,6 +12,7 @@ export function equalizerBands(settings:Record<string,string>):number[] {
 /** 单个音频上下文处理双通道交叉淡入淡出，音量继续由播放器统一控制。 */
 export class AudioEffects {
  private context?:AudioContext;
+ get outputContext(){return this.context;}
  private filters:BiquadFilterNode[]=[];
  private inputs=new WeakMap<HTMLAudioElement,GainNode>();
  private preamp?:GainNode;

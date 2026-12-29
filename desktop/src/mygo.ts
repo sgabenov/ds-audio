@@ -207,6 +207,13 @@ export interface SongStats {
   lastPlayed: number;
 }
 
+export interface SourceFormat {
+  channels: number;
+  bitDepth: number;
+  sampleRate: number;
+  bitrate: number;
+}
+
 /** State 保存无需远端账号的用户资料，凭证单独存入钥匙串。 */
 export interface State {
   radioFeeds?: RadioFeed[];
@@ -238,6 +245,9 @@ export interface UpdateInfo {
 export const Service = {
   addStationPins(profileID: string, pins: AudioPin[]): Promise<void> {
     return call("Service.AddStationPins", profileID, pins);
+  },
+  architecture(): Promise<string> {
+    return call("Service.Architecture");
   },
   /** ArchiveQueue 只保留最近十次不同队列，不把每次播放进度保存成新历史。 */
   archiveQueue(snapshot: QueueSnapshot): Promise<QueueSnapshot[]> {
@@ -287,9 +297,17 @@ export const Service = {
   download(id: string): Promise<void> {
     return call("Service.Download", id);
   },
+  /** DownloadCacheBytes measures completed files only, on explicit preview. */
+  downloadCacheBytes(): Promise<number> {
+    return call("Service.DownloadCacheBytes");
+  },
   /** Downloads 列出已完整缓存的歌曲。 */
   downloads(): Promise<Song[]> {
     return call("Service.Downloads");
+  },
+  /** ExportDiagnostics writes the same JSON the user has just reviewed. */
+  exportDiagnostics(report: string): Promise<boolean> {
+    return call("Service.ExportDiagnostics", report);
   },
   /** ExportLyrics 保存用户正在编辑的歌词，LRC 时间标记保持原样。 */
   exportLyrics(text: string): Promise<boolean> {
@@ -368,6 +386,10 @@ export const Service = {
   },
   openPluginFolder(): Promise<void> {
     return call("Service.OpenPluginFolder");
+  },
+  /** OpenSoundSettings lets the user choose a system device when WebKit hides outputs. */
+  openSoundSettings(): Promise<void> {
+    return call("Service.OpenSoundSettings");
   },
   /** Platform 返回真实运行平台，避免用浏览器特征猜测桌面能力。 */
   platform(): Promise<string> {
@@ -544,6 +566,10 @@ export const Service = {
   },
   songs(profileID: string): Promise<Song[]> {
     return call("Service.Songs", profileID);
+  },
+  /** Only inspect an imported file or a completed local download, never a path from the UI. */
+  sourceAudioFormat(id: string): Promise<SourceFormat> {
+    return call("Service.SourceAudioFormat", id);
   },
   /**
    * SourceAvailable checks the existing session without logging in, renewing

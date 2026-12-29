@@ -11,7 +11,8 @@ export function bindStationSidebar(app: HTMLElement, inQueue: boolean, closeQueu
  const sidebar = app.querySelector<HTMLElement>("#station-sidebar")!;
  const search = app.querySelector<HTMLElement>(".catalog-search");
  // Opening settings must expose its navigation even when the library is collapsed.
- let hiddenByUser = search ? collapsed : false;
+ const preferences=search?.classList.contains("preferences-search");
+ let hiddenByUser = search && !preferences ? collapsed : false;
  const heading = app.querySelector<HTMLElement>(".toolbar .breadcrumbs")!;
  const sync = () => {
   const hidden = inQueue || hiddenByUser;
@@ -27,12 +28,15 @@ export function bindStationSidebar(app: HTMLElement, inQueue: boolean, closeQueu
   else if (!sidebar.contains(search)) sidebar.prepend(search);
   focused?.focus({preventScroll:true});
  };
+ if(preferences)search?.addEventListener("focusin",()=>{
+  if(hiddenByUser){hiddenByUser=false;sync();refresh();}
+ });
  button.onmousedown = event => {
   if (search?.contains(document.activeElement)) event.preventDefault();
  };
  button.onclick = () => {
   hiddenByUser = inQueue ? false : !hiddenByUser;
-  if (search) {
+  if (search && !preferences) {
    collapsed = hiddenByUser;
    try { localStorage.setItem(sidebarKey, String(collapsed)); } catch { /* Session only. */ }
   }
@@ -207,7 +211,7 @@ export function stationConnection(app:HTMLElement, refresh:()=>void, resync:()=>
   if(retryAt&&(force||Date.now()>=retryAt)){resync();return;}
   await probeSource();
  }
- return {load,check,offline:(id:string)=>!!profile&&profile===id&&status==="offline",bind(id:string,demo:boolean){
+ return {load,check,status:()=>status,offline:(id:string)=>!!profile&&profile===id&&status==="offline",bind(id:string,demo:boolean){
   const trigger=app.querySelector<HTMLButtonElement>("#connection-info");
   const panel=app.querySelector<HTMLElement>("#connection-stats");
   if(openSource!==id||!trigger||trigger.closest("[inert]"))openSource="";

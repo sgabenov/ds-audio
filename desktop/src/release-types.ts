@@ -17,13 +17,13 @@ export function onlineSettings(settings:Record<string,string>,icon:(name:string)
  return `<form id="discography-preferences">
   <h2>${t("Online discography")}</h2>
   <p class="setting-note">${t("Only applies when Online discography is on for an artist.")}</p>
-  <label class="setting-row"><span>${t("Source")}</span><select name="provider">
+  <label class="setting-row" data-preference="Source"><span>${t("Source")}</span><select name="provider">
    ${sources.map(v=>`<option value="${v}" ${settings.discographySource===v?"selected":""}>${v==="auto"?t("Automatic")+" · MusicBrainz → Deezer":v}</option>`).join("")}
   </select></label>
-  <label class="setting-row"><span>${t("Artist photos")} · Deezer</span><select name="photos">
+  <label class="setting-row" data-preference="Artist photos"><span>${t("Artist photos")} · Deezer</span><select name="photos">
    ${[["artist","With online discography"],["visible","Visible artists"],["local","Local photos only"]].map(([key,label])=>`<option value="${key}" ${settings.artistPhotos===key?"selected":""}>${t(label)}</option>`).join("")}
   </select></label>
-  <div class="setting-row"><span>${t("Default release types")}</span>
+  <div class="setting-row" data-preference="Default release types"><span>${t("Default release types")}</span>
    <button type="button" class="types-choice" aria-expanded="true" aria-controls="release-types"><span></span>${icon("chevron-up")}</button>
   </div>
   <div id="release-types" role="group" aria-label="${t("Default release types")}">
