@@ -9,7 +9,7 @@ import { listeningStats, smartSongs, possibleDuplicates } from "./collection";
 import { artwork } from "./artwork";
 import type { ViewContext } from "./main";
 
-const nav = [["library","Library","library"],["favorites","Favorites","heart"],["playlists","Playlists","list-music"],["albums","Albums","disc-3"],["artists","Artists","mic"],["songs","All songs","music-2"],["mixes","Smart mixes","sparkles"],["folders","Folders","folders"],["genres","Genres","tags"],["local","Local music","folder-open"],["downloads","Downloads","download"],["history","History","history"],["statistics","Listening stats","chart-no-axes-combined"],["duplicates","Possible duplicates","copy"],["radio","Stations","radio"],["podcasts","Podcasts","podcast"]];
+const nav = [["library","Library","library"],["favorites","Favorites","heart"],["playlists","Playlists","list-music"],["albums","Albums","disc-3"],["artists","Artists","mic-2"],["songs","All songs","music-2"],["mixes","Smart mixes","sparkles"],["folders","Folders","folders"],["genres","Genres","tags"],["local","Local music","folder-open"],["downloads","Downloads","download"],["history","History","history"],["statistics","Listening stats","chart-no-axes-combined"],["duplicates","Possible duplicates","copy"],["radio","Stations","radio"],["podcasts","Podcasts","podcast"]];
 
 // The classic views use their own search, pagination, sorting and queue markup.
 export function classicView(context:ViewContext) {

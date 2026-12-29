@@ -7,7 +7,7 @@ type Preferences=Record<string,string>;
 
 function preview(skin:Skin,prefs:Preferences,icon:Icon,small=false){
  const classic=skin.id==="classic";
- const links=[["house","Home"],["heart","Favorites"],["music","All Music"],["disc-3","By Album"],["mic","By Artist"],["folder","By Folder"]];
+ const links=[["house","Home"],["heart","Favorites"],["music","All Music"],["disc-3","By Album"],["mic-vocal","By Artist"],["folder","By Folder"]];
  const side=links.map(([glyph,label])=>{
   const heading=label==="All Music"?`<small>${small?"":t("My music")}</small>`:"";
   let text=t(label);
