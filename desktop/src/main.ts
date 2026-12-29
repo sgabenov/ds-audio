@@ -25,7 +25,7 @@ import {mergedPins,pinRecord,remotePins} from "./station-pin-sync";
 import {type StationPin,albumPin,songPin,pinPicker} from "./station-pins";
 import {stationView,playingMeter} from "./station-view";
 import {setStationStyles} from "./station-styles";
-import {bindDirectory,feedTitle,radioRoute,type RadioQuery} from "./radio";
+import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
 import {trackColumns,radioColumns,shoutColumns} from "./columns";
 import {bindCatalog} from "./catalog";
@@ -445,7 +445,7 @@ async function signOut():Promise<void> {
 /** 加载所选服务器的音乐库并保留可恢复的错误状态。 */
 async function loadSource(id: string): Promise<void> {
  if(source!==id)resetDiscography();
- if(source!==id&&["radio","user-radio","favorite-radio"].includes(view))view="library";
+ if(source!==id&&isRadioView(view))view="library";
  if(stationActive()&&source!==id){ratings.clear();backStack=[];forwardStack=[];remoteEntries=null;if(isFolder(view)||familyRoute(view)||view==="shared"||view.startsWith("server-playlist:"))view="library";}
  resetGenres();
  const generation=++loadGeneration;++navigationGeneration;const previousSongs=songs;source=id;error="";clearSelection();++playlistRequest;playlistStatus="ready";playlistLoadedAt=0;serverPlaylists=[];serverPlaylistSongs=[];recentMix=[];randomMix=[];songs=demo?previousSongs:[];busy=true;render();
@@ -464,7 +464,7 @@ function stationSongs(): Song[] {
  let result=family?familyTracks(family):songs;
  if(view.startsWith("composer:"))result=songs.filter(s=>(s.composer||"")===view.slice(9));
  if(view==="downloads")result=cachedSongs;
- if(["radio","user-radio","favorite-radio"].includes(view))result=radioList();
+ if(isRadioView(view))result=radioList();
  if(view.startsWith("podcast:"))result=episodeSongs;
  if(view==="favorites")result=favoriteSongs().filter(song=>state.settings[libraryPreference("favoritesScope")]!=="current"||song.profileID===source);
  if(view==="history")result=state.history||[];
@@ -492,23 +492,23 @@ function stationSongs(): Song[] {
  if(ratings.size)result=result.filter(song=>ratings.has(songRating(song.id)));
  const filtered=search.trim()?result.filter(queryMatches):result;
  if(isFolder(view)&&!globalSearch()&&customSort.key==="default")return orderSongs(filtered,"title",false);
- if(customTrackOrder()||!globalSearch()&&["radio","user-radio","favorite-radio"].includes(view))return orderSongs(filtered,customSort.key,customSort.descending);
+ if(customTrackOrder()||!globalSearch()&&isRadioView(view))return orderSongs(filtered,customSort.key,customSort.descending);
  return orderSongs(filtered);
 }
 
 /** 将 Audio Station 的系统歌单文案键转换成当前语言，保留自建歌单的名称。 */
 function serverPlaylistName(name: string): string { return sharedPlaylist(name) ? t("Shared songs") : name; }
 /** 返回当前内容标题。 */
-const stationTitles:Record<string,string>={library:"Home",songs:"All Music",folders:"By Folder",albums:"By Album",artists:"By Artist",composers:"By Composer",genres:"By Genre","mix:added":"Recently Added",radio:"Internet radio"};
+const stationTitles:Record<string,string>={library:"Home",songs:"All Music",folders:"By Folder",albums:"By Album",artists:"By Artist",composers:"By Composer",genres:"By Genre","mix:added":"Recently Added",radio:"Stations"};
 function title(): string {
  if(!stationActive())return classicView(viewContext()).title();
  if(isFolder(view)&&directory.rootName)return trail(view).at(-1)?.name||directory.rootName;
  const family=familyRoute(view);
  if(family)return genreTrail(family).slice(1).map(item=>item.label).join(" / ");
- if(view==="radio")return "SHOUTcast(TM)";
+ if(isRadioView(view))return t("Stations");
  if(view==="shared")return t("Shared songs");
  if(stationTitles[view])return t(stationTitles[view],t(nav.find(item=>item[0]===view)?.[1]||stationTitles[view]));
- if(view==="user-radio")return t("User-defined radio");if(view==="favorite-radio")return t("My favorite radio"); if(view.startsWith("composer:"))return view.slice(9)||t("Unknown composer"); if(view==="mix:random")return t("Random100");if(view.startsWith("mix:"))return t(builtInMixes.find(mix=>mix[0]===view.slice(4))?.[1]||"Smart mixes");if(view.startsWith("server-playlist:"))return serverPlaylistName(serverPlaylists.find(p=>p.id===view.slice(16))?.name||t("Server playlists"));if(view.startsWith("genre:"))return view.slice(6);if(view.startsWith("folder:"))return t("Folders"); if(view.startsWith("podcast:"))return [...(shows||[]),...state.podcasts].find(p=>p.id===view.slice(8))?.title||t("Podcasts");if(view.startsWith("album:track:"))return queueAlbumTrack(view)?.album||t("Albums");if(view.startsWith("album:")){try{return JSON.parse(view.slice(6))[0];}catch{return view.slice(6);}}if(view.startsWith("artist:"))return view.slice(7);if(view.startsWith("playlist:"))return state.playlists.find(p=>p.id===view.slice(9))?.name||t("Playlists");return t(nav.find(n=>n[0]===view)?.[1]||"Settings"); }
+ if(view.startsWith("composer:"))return view.slice(9)||t("Unknown composer"); if(view==="mix:random")return t("Random100");if(view.startsWith("mix:"))return t(builtInMixes.find(mix=>mix[0]===view.slice(4))?.[1]||"Smart mixes");if(view.startsWith("server-playlist:"))return serverPlaylistName(serverPlaylists.find(p=>p.id===view.slice(16))?.name||t("Server playlists"));if(view.startsWith("genre:"))return view.slice(6);if(view.startsWith("folder:"))return t("Folders"); if(view.startsWith("podcast:"))return [...(shows||[]),...state.podcasts].find(p=>p.id===view.slice(8))?.title||t("Podcasts");if(view.startsWith("album:track:"))return queueAlbumTrack(view)?.album||t("Albums");if(view.startsWith("album:")){try{return JSON.parse(view.slice(6))[0];}catch{return view.slice(6);}}if(view.startsWith("artist:"))return view.slice(7);if(view.startsWith("playlist:"))return state.playlists.find(p=>p.id===view.slice(9))?.name||t("Playlists");return t(nav.find(n=>n[0]===view)?.[1]||"Settings"); }
 /** 生成可聚焦的工具按钮，暂不可用的操作保留一致布局并禁止触发。 */
 function tool(action: string,name: string,label: string,active=false,disabled=false): string { return `<button class="icon-button${active?" active":""}" data-action="${action}" title="${h(t(label))}" aria-label="${h(t(label))}" ${["shuffle","repeat","lyrics","queue","pin-mini","follow-lyrics","now-playing"].includes(action)?`aria-pressed="${active}"`:""} ${disabled?"disabled":""}>${icon(name)}</button>`; }
 
@@ -682,7 +682,7 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
   if(destination==="mix:random")randomMix=randomizedSongs(songs).slice(0,station?100:80);
   if(destination==="mix:added"){busy=true;recentMix=[];render();const result=demo?[...songs].reverse().slice(0,120):await Service.recentSongs(profile);if(generation===navigationGeneration){recentMix=result;registerSongs(result);}}
   if(destination==="downloads"){busy=true;render();const result=demo?songs:await Service.downloads();if(generation===navigationGeneration){cachedSongs=result;registerSongs(result);}}
-  if(["radio","user-radio","favorite-radio"].includes(destination)){
+  if(isRadioView(destination)){
    const nas=radioProfile();
    const fallback=destination==="radio"?"SHOUTcast":destination==="favorite-radio"?"favorites":"browser";
    radioQuery=query&&radioRoute(query.source)===destination?query:{source:fallback};
@@ -723,10 +723,10 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
   if(destination==="podcasts")shows=null;
  }catch(e){if(generation===navigationGeneration){
    radioMore=false;error=errorText(e);
-   if(["radio","user-radio","favorite-radio"].includes(destination)&&radioQuery.source!=="browser")requiresDSMCode(profile,e);
+   if(isRadioView(destination)&&radioQuery.source!=="browser")requiresDSMCode(profile,e);
   }}
  finally{if(generation===navigationGeneration){
-   const keep=["radio","user-radio","favorite-radio"].includes(destination)&&!busy&&radioSongs.length>0;
+   const keep=isRadioView(destination)&&!busy&&radioSongs.length>0;
    busy=false;render();if(!keep)document.querySelector(".content")?.scrollTo(0,0);
   }}
 }
@@ -2522,7 +2522,7 @@ async function action(name:string):Promise<void>{
   const f=radioQuery.filters;
   if(f&&feedTitle(f))return saveFeed(()=>Service.saveRadioFeed(feedTitle(f),"browser",JSON.stringify(f)));
  }
- if(name==="refresh"&&["radio","user-radio","favorite-radio"].includes(view)&&
+ if(name==="refresh"&&isRadioView(view)&&
     (radioQuery.source!=="local"||!radioFeed||radioFeed==="manual"))return navigate(view,false,radioQuery,radioFeed);
  if(view==="user-radio"&&(name==="remove-feed"||name==="refresh-feed"||name==="refresh")){
   const feed=state.radioFeeds?.find(f=>f.id===radioFeed);

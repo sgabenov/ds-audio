@@ -13,6 +13,11 @@ export type RadioQuery = {
  tagLimit?:number;
 };
 
+// All station sources share a sidebar entry. Keep their routes for history and source-specific actions.
+export function isRadioView(view:string){
+ return view==="radio"||view==="user-radio"||view==="favorite-radio";
+}
+
 export function radioRoute(source:RadioQuery["source"]){
  if(source==="SHOUTcast")return "radio";
  return source==="favorites"||source==="Favorite"?"favorite-radio":"user-radio";
@@ -23,13 +28,16 @@ export function radioContent(c:ViewContext,table:(songs:Song[])=>string){
  const shout=q.source==="SHOUTcast", browser=q.source==="browser";
  const favorite=radioRoute(q.source)==="favorite-radio";
  const server=q.source==="Favorite"||q.source==="UserDefined";
- const active=browser?"browser":favorite?"favorites":"local";
- const tabs=[["browser","Radio Browser"],["favorites",t("My favorite radio")],["local",t("User-defined radio")]];
+ const active=shout||browser?q.source:favorite?"favorites":"local";
+ const tabs=[
+  ...(c.radioProfile?[["SHOUTcast","SHOUTcast"]]:[]),
+  ["browser","Radio Browser"],["local",t("User-defined radio")],["favorites",t("My favorite radio")]
+ ];
  const label=t(browser||shout?"Search radio":"Filter");
  const search=`<form id="radio-search" role="search">
   <input type="search" name="keyword" placeholder="${h(label)}" aria-label="${h(label)}" value="${h(q.keyword)}" minlength="${shout?3:1}">
   <button aria-label="${h(t("Search"))}">${icon("search")}</button></form>`;
- const bar=shout?`<div class="radio-bar shout-search">${search}</div>`:`<div class="radio-bar">
+ const bar=`<div class="radio-bar station-sources">
   <div class="radio-sources radio-tabs" role="group" aria-label="${t("Internet radio")}">
    ${tabs.map(([id,text])=>`<button data-radio-source="${id}" aria-pressed="${active===id}">${h(text)}</button>`).join("")}
   </div>${browser?"":search}</div>`;

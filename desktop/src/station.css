@@ -1086,8 +1086,10 @@
 .track-list .song-info.station-name strong {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .track-list .song-info.station-name span {flex:0 1 auto;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-[data-skin=station] .toolbar .shout-search {margin:0;min-width:120px;flex-shrink:1;--app-region:no-drag}
-[data-skin=station] .toolbar .shout-search #radio-search {width:clamp(120px,18vw,235px);height:28px;border-radius:4px}
+[data-skin=station] .toolbar #radio-search {
+ width:clamp(120px,18vw,235px);min-width:120px;height:28px;border-radius:4px;--app-region:no-drag;
+}
+[data-skin=station] .content:not(.table-page):has(> .station-sources) {padding-top:12px}
 [data-skin=station] .breadcrumbs strong:has(.shout-root) {display:flex;align-items:center;min-width:0}
 .shout-root {padding:0;color:inherit;font:inherit;white-space:nowrap}
 .shout-trail {display:flex;align-items:center;color:var(--text);font-size:13px;font-weight:500;line-height:1.3;overflow:hidden}
