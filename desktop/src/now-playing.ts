@@ -10,7 +10,7 @@ export function signalRows(song:Song,h:Escape,format?:SourceFormat){
  const group=(values:string[])=>values.filter(Boolean).join('<i aria-hidden="true">·</i>');
  const codec=song.codec?.trim().toUpperCase();
  return [
-  group([codec?"<b>"+h(codec)+"</b>":"",format?.bitDepth?format.bitDepth+" bit":"",h(channel)]),
+  group([h(codec??""),format?.bitDepth?format.bitDepth+" bit":"",h(channel)]),
   group([bitrate&&bitrate>0?Math.round(bitrate/(song.profileID==="radio"?1:1000))+" kbps":"",rate&&rate>0?rate/1000+" kHz":""])
  ];
 }
