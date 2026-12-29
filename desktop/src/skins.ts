@@ -1,7 +1,7 @@
 type Tone = "light" | "dark";
 type Palette = readonly [bg:string, surface:string, sidebar:string, line:string, text:string, muted:string, accent:string, soft:string, onAccent:string];
 type Scheme = { id:string; name:string; light:Palette; dark:Palette; bar?:[string,string] };
-export type Skin = { key:string; id:"station"|"classic"; name:string; radius:number; schemes:Scheme[] };
+export type Skin = { key:string; id:"station"|"classic"; name:string; version?:string; designer?:string; description?:string; radius:number; schemes:Scheme[] };
 type Preferences = Record<string,string>;
 
 const stationSchemes:Scheme[] = [

@@ -2,7 +2,8 @@ import {libraryPreferences} from "./library-preferences";
 import {connectionsPage} from "./connections";
 import { lyricSize } from "./lyrics";
 import { t, getLanguage, languages } from "./i18n";
-import { previewStyle, selectedScheme, selectedSkin, skins } from "./skins";
+import { selectedSkin } from "./skins";
+import { appearance } from "./appearance";
 import type { State } from "./mygo";
 import {remotePanel} from "./remote";
 import {pluginSettings} from "./plugins/ui";
@@ -34,39 +35,6 @@ export function settingsNavigation(section:SettingsSection,cloud:boolean,icon:Ic
     `<button type="button" class="nav-item ${section===id?"selected":""}" data-section="${id}" data-section-label="${label}" ${section===id?'aria-current="page"':""}>
       ${icon(glyph)}<span>${t(label)}</span></button>`).join("")}
   </nav>`;
-}
-
-function appearance(prefs:Record<string,string>,icon:Icon,h:(s:string)=>string) {
- const active=selectedSkin(prefs.skin);
- const current=selectedScheme(active,prefs);
- return `<section class="skin-settings">
-  <div class="skin-settings-heading">
-   <h2>${t("Skins")}</h2>
-   <label>${t("Appearance")}<select data-setting="appearance">
-    ${["system","light","dark"].map(mode=>`<option value="${mode}" ${(prefs.appearance||"system")===mode?"selected":""}>${t(mode[0].toUpperCase()+mode.slice(1))}</option>`).join("")}
-   </select></label>
-  </div>
-  <div class="skin-grid" data-preference="Skins" role="radiogroup" aria-label="${t("Skins")}">
-   ${skins.map(skin=>`<label class="skin-card">
-    <input type="radio" name="skin" value="${skin.key}" ${skin===active?"checked":""}>
-    <span class="skin-preview" data-skin-preview="${skin.key}" data-layout-preview="${skin.id}" style="${previewStyle(skin,prefs)}" aria-hidden="true">
-     <span class="skin-preview-titlebar"><i></i><i></i><i></i></span>
-     <span class="skin-preview-sidebar"><i></i><i></i><i></i><i></i></span>
-     <span class="skin-preview-main"><span class="skin-preview-art"></span><i></i><i></i><i></i></span>
-     <span class="skin-preview-player"><i></i><i></i><i></i></span>
-    </span>
-    <span class="skin-caption"><strong>${h(skin.name)}</strong>${icon("circle-check")}</span>
-   </label>`).join("")}
-  </div>
-  <h2 id="scheme-heading">${t("Color scheme")}</h2>
-  <div class="scheme-grid" data-preference="Color scheme" role="radiogroup" aria-labelledby="scheme-heading">
-   ${active.schemes.map(scheme=>`<label class="scheme-option">
-    <input type="radio" name="scheme" value="${scheme.id}" ${scheme===current?"checked":""}>
-    <span class="swatch" aria-hidden="true" data-skin-preview="${active.key}" data-swatch="${scheme.id}" style="${previewStyle(active,prefs,scheme)}"></span>
-    <span>${h(t(scheme.name))}</span>${icon("check")}
-   </label>`).join("")}
-  </div>
- </section>`;
 }
 
 export function settingsPage(section:SettingsSection,state:State,platform:string,cloudSupported:boolean,icon:Icon,h:(value:string)=>string,source:string) {

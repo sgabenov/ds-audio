@@ -28,6 +28,8 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
      results.push({section,title:t(label),label:t(key),audio,aliases:[key]});
     }
    }
+   if(label==="Skins")aliases.push("Skin",t("Skin"));
+   if(label==="Theme")aliases.push("System",t("System"),"Light",t("Light"),"Dark",t("Dark"));
    if(label==="Add folder")aliases.push(t("Access"),t("Folders"),t("Manage folders"));
    if(label==="Grant access")aliases.push("File access",t("File access"));
    if(section==="library"){

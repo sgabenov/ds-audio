@@ -1,3 +1,4 @@
+import {bindSkinPicker} from "./appearance";
 import {bindLibraryPreferences} from "./library-preferences";
 import {bindConnectionGroups,servicePicker,setConnectionExpanded} from "./connections";
 import {bindMusicFolders} from "./music-folders";
@@ -21,6 +22,7 @@ import "./visual.css";
 import "./features.css";
 import "./lyrics.css";
 import "./skins.css";
+import "./appearance.css";
 import "./player.css";
 import "./interaction.css";
 import {classicView} from "./classic-view";
@@ -47,7 +49,7 @@ import { artistAlbums,bindDiscography,onlineArtist,releaseFallback,resetDiscogra
 import "./discography.css";
 import { bindOnlineSettings } from "./release-types";
 import {bindRemote} from "./remote";
-import {bindManager,bindPluginButton,showCommands} from "./plugins/ui";
+import {bindManager,bindSkinImport,bindPluginButton,showCommands} from "./plugins/ui";
 import {refreshPlugins,filterQueue} from "./plugins/registry";
 import {audioOutput} from "./audio-output";
 import {bindDiagnostics,recordFailure} from "./diagnostics";
@@ -3341,6 +3343,17 @@ function bind():void {
  }
  if(view==="settings"){
   bindManager(app,pluginHost());bindRemote(app,h,demo);
+  if(app.querySelector(".skin-settings")){
+   const select=async(key:string)=>{
+    state.settings.skin=key;
+    applySettings();
+    render();
+    app.querySelector<HTMLButtonElement>("#skin-picker")?.focus({preventScroll:true});
+    if(!demo)await Service.saveSettings(state.settings);
+   };
+   bindSkinPicker(app,key=>void run(()=>select(key)));
+   bindSkinImport(app,pluginHost(),select);
+  }
   if(settingsSection==="library")bindLibrary();
   if(settingsSection==="playback"&&!demo)void output.refresh();
   if(settingsSection==="servers"){
@@ -3370,16 +3383,10 @@ function bind():void {
   contentScroller()?.scrollTo(0,0);
   app.querySelector<HTMLButtonElement>("[data-section][aria-current]")?.focus({preventScroll:true});
  });
- app.querySelectorAll<HTMLInputElement>('.skin-settings input[type="radio"]').forEach(input=>input.onchange=()=>void run(async()=>{
+ app.querySelectorAll<HTMLInputElement>('.skin-settings input[name="scheme"]').forEach(input=>input.onchange=()=>void run(async()=>{
   if(!input.checked)return;
-  const skin=selectedSkin(state.settings.skin);
-  const layout=input.name==="skin";
-  state.settings[layout?"skin":schemeKey(skin)]=input.value;
+  state.settings[schemeKey(selectedSkin(state.settings.skin))]=input.value;
   applySettings();
-  if(layout){
-   render();
-   app.querySelector<HTMLInputElement>('input[name="skin"]:checked')?.focus({preventScroll:true});
-  }
   if(!demo)await Service.saveSettings(state.settings);
  }));
  document.querySelectorAll<HTMLElement>("[data-restore-queue]").forEach(node=>node.onclick=()=>void run(()=>restoreQueue(node.dataset.restoreQueue!)));

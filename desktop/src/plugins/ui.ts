@@ -49,6 +49,31 @@ function ask(host:Host,title:string,body:string,action:string,commit:()=>Promise
   try{await commit();if(ok.isConnected)host.close()}finally{ok.disabled=false}
  });
 }
+export function bindSkinImport(root:HTMLElement,host:Host,select:(key:string)=>Promise<void>){
+ const picker=root.querySelector<HTMLInputElement>("#skin-file")!;
+ root.querySelector<HTMLButtonElement>("#add-skin")!.onclick=()=>picker.click();
+ picker.onchange=()=>{
+  const file=picker.files?.[0];
+  picker.value="";
+  if(!file)return;
+  void host.run(async()=>{
+   const preview=await inspect(file);
+   const {plugin,old}=preview;
+   if(!plugin.skin)throw Error("This package does not contain a skin.");
+   // Only declarative skins can be enabled directly from Appearance.
+   if(plugin.script)throw Error("Install skins with scripts in Plugins.");
+   const previous=old?`<p>${host.h(old.name)} v${old.version} →</p>`:"";
+   ask(host,t(old?"Replace skin":"Add skin"),previous+info(plugin,host.h)+`<p class="setting-note">${plugin.id}</p>`,t("Install and apply"),async()=>{
+    await preview.install();
+    const item=installed.find(p=>p.digest===plugin.digest&&p.id===plugin.id);
+    if(!item?.skin)throw Error("Plugins changed. Refresh the list.");
+    enablePlugin(item.id,true);
+    await select(item.skin.key);
+   });
+  });
+ };
+}
+
 export function bindManager(root:HTMLElement,host:Host){
  const manager=root.querySelector<HTMLElement>(".plugin-manager");
  if(!manager)return;

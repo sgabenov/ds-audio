@@ -58,7 +58,8 @@ export function parsePackage(pkg:PluginPackage):Extension{
    valid(colors(entry.light,9)&&colors(entry.dark,9)&&(entry.bar===undefined||colors(entry.bar,2)));
    return {id:entry.id,name:entry.name,light:entry.light,dark:entry.dark,bar:entry.bar};
   });
-  skin={id:layout,key:s.base+":"+pkg.id,name:m.name,radius:s.radius,schemes};
+  skin={id:layout,key:s.base+":"+pkg.id,name:m.name,radius:s.radius,schemes,
+   version:m.version,description:m.description,designer:label(m.designer)?m.designer:label(m.author)?m.author:undefined};
  }
  return {id:pkg.id,digest:pkg.digest,script:pkg.script,name:m.name,description:m.description??"",
   version:m.version,permissions:access,commands,skin,enabled:false};
