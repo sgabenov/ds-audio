@@ -7,9 +7,9 @@
 .signal-data i {color:var(--muted);font-style:normal}
 .signal-data b {color:var(--accent);font-size:11px;padding:2px 5px;line-height:16px;background:var(--soft);border-radius:4px;letter-spacing:.25px}
 #app.station-queue .np-list {padding:0 14px 12px 0;font:var(--station-font);font-variant-numeric:tabular-nums}
-.np-list h3,.np-history summary {display:flex;align-items:center;padding:0 8px;gap:6px;min-height:39px;font-size:14px;font-weight:600;margin:0}
+.np-list h3,.np-history summary {display:flex;align-items:center;padding:0 8px;gap:6px;min-height:39px;font-size:14px;font-weight:600;letter-spacing:normal;color:var(--text);margin:0}
 .np-list h3 small,.np-history summary small {font-size:12px;font-weight:400;color:var(--muted);margin-left:auto}
-.np-history summary {cursor:pointer;list-style:none;color:var(--muted);font-size:13px;font-weight:500;border-bottom:1px solid var(--line);min-height:34px}
+.np-history summary {cursor:pointer;list-style:none}
 .np-history summary::-webkit-details-marker {display:none}
 .np-history summary:hover {color:var(--accent)}
 .np-history summary svg {width:14px;height:14px}

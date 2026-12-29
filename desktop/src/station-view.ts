@@ -537,7 +537,7 @@ export function stationView(context:StationContext) {
    const next=group(Math.max(0,current+1),queue.length);
    const count=Math.max(0,queue.length-current-1);
    return `<div class="queue-list np-list" tabindex="-1">
-    ${past?`<details class="np-history" ${context.queueHistoryOpen?"open":""}><summary>${icon("chevron-right")}${t("Previously played")} · ${current}<small>${past.length}</small></summary>${past.rows}</details>`:""}
+    ${past?`<details class="np-history" ${context.queueHistoryOpen?"open":""}><summary>${t("Previously played")}${icon("chevron-right")}<small>${countLabel(current,"Tracks")}${past.length?" · "+past.length:""}</small></summary>${past.rows}</details>`:""}
     ${queue[current]?`<h3>${t("Now playing")}</h3>${queueRow(queue[current],current)}`:""}
     ${queue.length?`<h3>${t("Up next")}<small>${countLabel(count,"Tracks")}${next.length?" · "+next.length:""}</small></h3>${next.rows}`:empty}
    </div>`;

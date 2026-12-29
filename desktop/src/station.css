@@ -822,7 +822,7 @@
 .queue-find output {font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #app .queue-find button {width:24px;height:24px}
 #app .queue-find button:hover:not(:disabled) {color:var(--accent)}
-#app.station-queue .queue-row.past:not(:hover) .queue-track {color:var(--muted);font-weight:400}
+#app.station-queue.queue-page .queue-row.past:not(:hover) .queue-track {color:var(--muted);font-weight:400}
 #app.station-queue .queue-list>.muted {padding:18px}
 #app.station-queue .queue-summary { display:flex; align-items:center; justify-content:space-between; margin:0 12px 0 0; padding:0 12px 8px; border:0; }
 #app.station-queue .queue-list { overflow:auto; border-top:1px solid var(--line); }
