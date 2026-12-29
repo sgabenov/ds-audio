@@ -65,7 +65,7 @@ export function stationView(context:StationContext) {
   return stationControls(localImport())+songTable(shownSongs);
  }
 
- function stationControls(leading:string,filter=""){
+ function stationControls(leading="",filter=""){
   const descending=state.settings[context.libraryPreference("sortDescending")]==="true";
   return `<div class="local-controls">
    ${leading}
@@ -111,20 +111,17 @@ export function stationView(context:StationContext) {
   const playlists=!only&&(all||searchScope==="playlist")?playlistResults(context,()=>defaultAlbum,grid?undefined:playlistList,true):"";
   const limit=!only&&grid&&albums.length?context.previewColumns:Infinity;
   if(!shownSongs.length&&!playlists)return compactEmpty("search-x","No results","Try another search or connect another music source.");
-  let first=true;
   function group<T>(name:string,items:T[],draw:(items:T[])=>string){
    if(!items.length)return "";
    const more=items.length>limit?`<button data-expand-results="${name}">${t("Show all")}</button>`:"";
    const heading=`<div class="section-title"><h2>${t(name)} <small>${items.length}</small></h2>${more}</div>`;
-   const bar=first?stationControls(heading):heading;
-   first=false;
-   return bar+draw(more?items.slice(0,limit):items);
+   return heading+draw(more?items.slice(0,limit):items);
   }
   if(grid)collectionOrder=albums.map(albumID);
   const albumSection=group("Albums",albums,items=>grid?`<div class="album-grid">${continuous(items,albumCard)}</div>`:albumList(items));
   const tracks=only==="Albums"?"":group("Tracks",shownSongs,items=>songTable(items));
   const artistSection=artists?.total?`<div class="section-title"><h2>${t("Artists")} <small>${artists.total}</small></h2></div>${artists.html}`:"";
-  return `<div class="result-sections">${albumSection}${tracks}${artistSection}${playlists}</div>`;
+  return `<div class="result-sections">${shownSongs.length?stationControls():""}${albumSection}${tracks}${artistSection}${playlists}</div>`;
  }
 
  function onlineContent(): string {
@@ -904,7 +901,7 @@ export function stationView(context:StationContext) {
   });
   // A search that yields just one table uses the same viewport as the library.
   const results=app.querySelector<HTMLElement>(".content > .result-sections");
-  if(results?.querySelector(":scope > .track-list:last-child")&&results.children.length===2)
+  if(results?.querySelector(":scope > .track-list:last-child")&&results.querySelectorAll(".section-title").length===1)
    results.replaceWith(...results.childNodes);
   // Single-list pages have a fixed heading and one scrollable viewport for the rows.
   const table=app.querySelector<HTMLElement>(".content > .track-list:last-child");
