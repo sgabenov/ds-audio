@@ -19,9 +19,9 @@
 #app.station-queue .np-list .queue-row.queue-selected:not(.current) {background:color-mix(in srgb,#578fff 14%,var(--surface));box-shadow:inset 3px 0 #6596db}
 #app.station-queue .np-list .queue-row time {font-size:12px;min-width:48px;color:var(--muted)}
 #app.station-queue .np-list .queue-row .queue-item,#app.station-queue .np-list .queue-row .queue-item img {height:34px;width:34px}
-#app.station-queue .np-list .queue-copy button[data-view] {font-size:12px;font-weight:400;vertical-align:baseline}
-#app.station-queue .np-list .queue-track button {color:var(--muted)}
-#app.station-queue .np-list .past .queue-track button {margin-left:5px}
+#app.station-queue .np-list .queue-row:not(.current) .queue-track {font-weight:500}
+#app.station-queue .np-list .queue-copy button[data-view] {vertical-align:baseline}
+#app.station-queue .np-list .np-card .queue-copy button[data-view] {font-size:12px;font-weight:400}
 #app.station-queue .np-list .queue-copy button[data-view]:hover {text-decoration:underline;color:var(--accent)}
 #app.station-queue .np-list .track-line svg {margin-left:6px}
 #app.station-queue .np-list .track-line i>:first-child:is(svg,button) {margin-left:0}

@@ -424,15 +424,16 @@ export function stationView(context:StationContext) {
  }
 
  const standardLayout=JSON.stringify(preset("standard"));
- function linkedLines(song:Song,area:"session"|"past"|"current"|"upNext"){
+ function linkedLines(song:Song,area:"session"|"queue"|"current"){
   let layout=trackLayout(state.settings);
   const setting=state.settings.trackDisplay;
   if(area!=="session"&&(!setting||setting==="standard"||setting===standardLayout)){
-   const artist=area==="upNext"?part("artist"):{...part("artist","mic"),before:" " as const};
    const album={...part("album","disc"),before:" " as const};
    const year={...part("year","calendar"),frame:"" as const};
    const details=layout[1].some(p=>p.field==="year")?[album,year]:[album];
-   layout=area==="current"?[[part("title")],[artist,...details]]:[[part("title"),artist],details];
+   layout=area==="current"
+    ?[[part("title")],[part("artist","mic"),...details]]
+    :[[part("artist"),part("title")],details];
   }
   return trackLines(song,layout,h,icon,(field,html,label)=>{
    if(["radio","podcast"].includes(song.profileID)||!["artist","albumArtist","album"].includes(field))return html;
@@ -501,7 +502,7 @@ export function stationView(context:StationContext) {
      ${flags.index?`<span class="station-index">${i+1}</span>`:""}
      ${visible.map(cell).join("")}${remove}</div>`;
    }
-   const caption=linkedLines(song,active?"current":past?"past":"upNext");
+   const caption=linkedLines(song,active?"current":"queue");
    const entry=`<div class="queue-entry">${context.queueItem(song,i)}<span class="queue-copy"><strong class="queue-track track-line scroll-label" title="${h(caption.first.text)}"><i>${caption.first.html}</i></strong>
     ${caption.second.text?`<small class="track-line scroll-label" title="${h(caption.second.text)}"><i>${caption.second.html}</i></small>`:""}</span></div>`;
    if(active){
