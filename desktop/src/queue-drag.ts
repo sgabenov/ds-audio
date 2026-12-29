@@ -4,7 +4,7 @@ export function bindQueueDrag(list:HTMLElement,move:(from:number,to:number)=>voi
  list.onpointerdown=e=>{
   const target=e.target as Element;
   const row=target.closest<HTMLElement>("[data-queue-row]");
-  if(!row||e.button!==0||e.ctrlKey||target.closest("input,.np-menu,.np-toggle,[data-queue-edit],.station-control-slot,.station-stars,.table-jump"))return;
+  if(!row||e.button!==0||e.ctrlKey||target.closest("input,.np-menu,.np-transport,[data-queue-edit],.station-control-slot,.station-stars,.table-jump"))return;
   const from=Number(row.dataset.queueRow);
   const {pointerId,clientX:startX,clientY:startY}=e;
   let dragging=false,frame=0,x=startX,y=startY,to=from;

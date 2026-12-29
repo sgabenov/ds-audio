@@ -3,6 +3,10 @@
   "messages": {
     "Previously played": "已播放",
     "Up next": "接下来播放",
+    "Light ribbons": "光带",
+    "Spectrum": "频谱",
+    "Orbits": "轨道",
+    "Visualization style": "可视化样式",
     "Now Playing background": "正在播放背景",
     "Album artwork": "专辑封面",
     "Default": "默认",

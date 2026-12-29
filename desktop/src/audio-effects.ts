@@ -1,4 +1,4 @@
-import {PlaybackWave} from "./playback-wave";
+import {visualizationEnabled} from "./now-playing-visuals";
 import type { Song } from "./mygo";
 
 export const eqFrequencies=[31,62,125,250,500,1000,2000,4000,8000,16000];
@@ -16,8 +16,13 @@ export class AudioEffects {
  get outputContext(){return this.context;}
  private filters:BiquadFilterNode[]=[];
  private inputs=new WeakMap<HTMLAudioElement,GainNode>();
- private waves=new WeakMap<HTMLAudioElement,PlaybackWave>();
- waveform(element:HTMLAudioElement){return this.waves.get(element)?.levels;}
+ private background?:AnalyserNode;
+ private bins=new Uint8Array(1024);
+ backgroundSpectrum(){
+  if(!this.background||this.background.context.state!=="running")return;
+  this.background.getByteFrequencyData(this.bins);
+  return {bins:this.bins,hz:this.background.context.sampleRate/this.background.fftSize};
+ }
  private mix?:GainNode;
  private preamp?:GainNode;
  private balance?:StereoPannerNode;
@@ -25,16 +30,15 @@ export class AudioEffects {
  private analyser?:AnalyserNode;
  private spectrum=new Uint8Array(128);
 
- // Sample each source independently. Plain playback bypasses the equalizer
+ // Plain playback bypasses the equalizer
  // and limiter until an effect is requested.
  private connect(elements:HTMLAudioElement[]):void {
   const context=this.context=new AudioContext(),input=this.mix=context.createGain();
   input.connect(context.destination);
   for(const element of elements){
-   const gain=context.createGain(),tap=context.createAnalyser();
-   context.createMediaElementSource(element).connect(tap).connect(gain).connect(input);
+   const gain=context.createGain();
+   context.createMediaElementSource(element).connect(gain).connect(input);
    this.inputs.set(element,gain);
-   this.waves.set(element,new PlaybackWave(element,tap));
   }
  }
 
@@ -52,12 +56,24 @@ export class AudioEffects {
  update(settings:Record<string,string>,audio:HTMLAudioElement,other:HTMLAudioElement,song?:Song,nextSong?:Song):void {
   const bands=equalizerBands(settings);
   const enabled=bands.some(value=>value!==0)||Number(settings.preamp)||Number(settings.balance)||["track","album"].includes(settings.replayGain)||settings.visualizer==="true";
-  const analyze=song&&song.profileID!=="radio"&&audio.src;
+  const analyze=audio.src&&visualizationEnabled(settings);
   if(!this.context&&(enabled||analyze)&&typeof AudioContext!=="undefined"){
    // Failure to allocate a context must not prevent native media playback.
    try{this.connect([audio,other]);}catch{if(!this.context)return;}
   }
   if(!this.context)return;
+  // Tap the mix once, including both decks during a crossfade. Leave the
+  // output path and the full-screen spectrum independent of this setting.
+  if(analyze&&!this.background){
+   const tap=this.background=this.context.createAnalyser();
+   tap.fftSize=this.bins.length*2;
+   tap.smoothingTimeConstant=.72;
+   tap.minDecibels=-90;tap.maxDecibels=-12;
+   this.mix!.connect(tap);
+  }else if(!analyze&&this.background){
+   this.mix!.disconnect(this.background);
+   this.background=undefined;
+  }
   if(!this.analyser){
    if(!enabled)return;
    this.connectEffects(this.context,this.mix!);

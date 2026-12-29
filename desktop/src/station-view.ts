@@ -1,3 +1,4 @@
+import {visualizationControls} from "./now-playing-visuals";
 import {signalRows} from "./now-playing";
 import {queueTime,queueLength} from "./queue-order";
 import {part,preset,compactMetadata,playerMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
@@ -464,6 +465,7 @@ export function stationView(context:StationContext) {
     ${signal.map((value,i)=>`<div class="queue-field" ${value?"":"hidden"}>${icon(i?"activity":"file-audio")}<span class="signal-data">${value}</span></div>`).join("")}
    </div>
    <button class="queue-info" data-action="queue-info">${icon("info")}${info}</button>
+   ${visualizationControls(state.settings,icon)}
   </div>`;
  }
 
@@ -504,9 +506,14 @@ export function stationView(context:StationContext) {
    if(active){
     const control=context.playbackControl();
     return `<div class="${classes} np-card" data-queue-row="${i}">
-     ${entry}<button type="button" class="np-toggle" data-queue-index="${i}" aria-label="${h(t(control.label))}">${trackControlIcon(control)}</button>
-     ${song.profileID==="radio"?`<small>${t("Live")}</small>`:`<div class="np-wavebar">
-      <span class="np-elapsed"></span><div class="np-timeline"><div class="np-wave"></div>
+     <canvas class="np-backdrop" aria-hidden="true"></canvas>
+     ${entry}<div class="np-transport">
+      <button type="button" data-action="previous" aria-label="${h(t("Previous track"))}">${icon("skip-back")}</button>
+      <button type="button" class="np-toggle" data-queue-index="${i}" aria-label="${h(t(control.label))}">${trackControlIcon(control)}</button>
+      <button type="button" data-action="next" aria-label="${h(t("Next track"))}">${icon("skip-forward")}</button>
+     </div>
+     ${song.profileID==="radio"?`<small>${t("Live")}</small>`:`<div class="np-progress">
+      <span class="np-elapsed"></span><div class="np-timeline">
        <input type="range" min="0" step="0.1" aria-label="${h(t("Playback position"))}">
       </div><span class="np-remaining"></span>
      </div>`}

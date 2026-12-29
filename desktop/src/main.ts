@@ -1,4 +1,5 @@
-import {colorCard,signalRows,updateSignal,waveProgress} from "./now-playing";
+import {mountVisualization} from "./now-playing-visuals";
+import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
 import {CastPlayer,chooseCastDevice} from "./cast";
 import {bindTrackDisplay} from "./track-display";
 import {compactMetadata,duration,playerMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
@@ -2618,8 +2619,9 @@ function updateProgress(): void {
  const total=trackDuration();
  const elapsed=playhead();
  if(mountedQueue){
-  const wave=queueOpen&&app.querySelector<HTMLElement>(".np-wavebar");
-  if(wave)waveProgress(wave,elapsed,total,cast.device||!audio.src?undefined:effects.waveform(audio));
+  const bar=queueOpen&&app.querySelector<HTMLElement>(".np-progress");
+  if(bar)updateTimeline(bar,elapsed,total);
+  visualization?.sync();
   const counter=app.querySelector<HTMLElement>(".queue-remaining time");
   const value=timeLeft(queue[current]?.profileID==="radio"?null:mountedQueue.upcoming,total,elapsed);
   if(counter&&counter.textContent!==value)counter.textContent=value;
@@ -3438,7 +3440,7 @@ function bindRowControls(root:ParentNode){
    const target=e.target as Element;
    const star=target.closest<HTMLButtonElement>("[data-star]");
    if(star){void run(()=>applyRating([queue[i]],Number(star.dataset.star)));return;}
-   if(target.closest("button,.np-wavebar"))return;
+   if(target.closest("button,.np-progress"))return;
    if(secondClick(e,'queue:'+i)){void run(()=>play(i));return;}
    queueSelection=i;
    syncStationSelection();
@@ -3536,15 +3538,34 @@ function bindAdvancedSearch(){
  sort.onchange=()=>{advanced.sort=sort.value;render();restoreScroll(0)};
 }
 
+let visualization:ReturnType<typeof mountVisualization>|undefined;
 function bindNowPlaying(){
+ visualization?.dispose();
+ visualization=undefined;
  const card=app.querySelector<HTMLElement>(".np-card");
  const song=queue[current];
  const history=app.querySelector<HTMLDetailsElement>(".np-history");
  if(history)history.ontoggle=()=>{if(history.isConnected){queueHistoryOpen=history.open;refreshLists();}};
  if(!card||!song)return;
- colorCard(card,state.settings.nowPlayingBackground==="default"||!song.artwork?"":cover(song));
+ const visual=mountVisualization(card.querySelector("canvas")!,state.settings,
+  ()=>!transport().paused&&!loadingTrack,()=>cast.device?undefined:effects.backgroundSpectrum());
+ visualization=visual;
+ colorCard(card,state.settings.nowPlayingBackground==="default"||!song.artwork?"":cover(song),visual.palette);
+ const toggle=app.querySelector<HTMLInputElement>(".np-controls input")!;
+ const style=app.querySelector<HTMLSelectElement>(".np-controls select")!;
+ toggle.onchange=style.onchange=event=>void run(async()=>{
+  state.settings.nowPlayingVisualization=String(toggle.checked);
+  state.settings.nowPlayingStyle=style.value;
+  style.disabled=!toggle.checked;
+  visual.refresh();
+  if(event.target===toggle&&!cast.device&&audio.src){
+   applyEQ();
+   if(!audio.paused)void effects.resume().catch(error=>toast(errorText(error)));
+  }
+  if(!demo)await Service.saveSettings(state.settings);
+ });
  const local=song.profileID==="local"||cachedSongs.some(item=>item.id===song.id);
- const input=card.querySelector<HTMLInputElement>(".np-wavebar input");
+ const input=card.querySelector<HTMLInputElement>(".np-progress input");
  if(input)input.oninput=()=>seekPosition(input.valueAsNumber);
  const host=app.querySelector<HTMLElement>(".np-signal")!;
  if(demo)updateSignal(host,signalRows(song,h,{bitDepth:16,channels:2,bitrate:0,sampleRate:0}));

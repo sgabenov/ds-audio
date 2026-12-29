@@ -25,7 +25,7 @@ export function updateSignal(host:HTMLElement,values:string[]){
 
 // Sample a small thumbnail. Ignore nearly black margins, transparent pixels and
 // white lettering. Keep the text on dark shades even for very bright covers.
-type Palette={start:string;end:string;wave:string};
+type Palette={start:string;end:string;accent:string;ink:string[]};
 let lastPalette:Palette|undefined;
 function sampleCover(image:HTMLImageElement){
  const canvas=document.createElement("canvas");
@@ -45,14 +45,16 @@ function sampleCover(image:HTMLImageElement){
  if(!buckets[main])return;
  const others=buckets.map((n,i)=>Math.abs(i-main)<3||Math.abs(i-main)>21?0:n);
  const second=Math.max(...others)>buckets[main]*.08?others.indexOf(Math.max(...others))*15:main*15+26;
- return {start:'hsl('+main*15+' 38% 17%)',end:'hsl('+second+' 36% 14%)',wave:'hsl('+main*15+' 82% 75%)'};
+ return {start:'hsl('+main*15+' 38% 17%)',end:'hsl('+second+' 36% 14%)',accent:'hsl('+main*15+' 82% 75%)',
+  ink:[main*15,second,main*15+12,main*15].map((h,i)=>'hsl('+h+' 90% '+[61,65,69,82][i]+'%)')};
 }
 
-export function colorCard(card:HTMLElement,source:string){
+export function colorCard(card:HTMLElement,source:string,palette:(colors?:string[])=>void){
  function apply(colors:Palette){
   card.style.setProperty("--np-start",colors.start);
   card.style.setProperty("--np-end",colors.end);
-  card.style.setProperty("--np-wave",colors.wave);
+  card.style.setProperty("--np-accent",colors.accent);
+  palette(colors.ink);
  }
  if(!source){lastPalette=undefined;return;}
  if(lastPalette)apply(lastPalette);
@@ -61,7 +63,8 @@ export function colorCard(card:HTMLElement,source:string){
  function reset(){
   if(!card.isConnected)return;
   lastPalette=undefined;
-  for(const key of ["--np-start","--np-end","--np-wave"])card.style.removeProperty(key);
+  palette();
+  for(const key of ["--np-start","--np-end","--np-accent"])card.style.removeProperty(key);
  }
  image.onerror=reset;
  image.onload=()=>{
@@ -76,23 +79,7 @@ export function colorCard(card:HTMLElement,source:string){
  image.src=source;
 }
 
-function drawWave(host:HTMLElement,levels?:Float32Array){
- if(!levels){host.replaceChildren();return;}
- let path="";
- for(let i=0;i<levels.length;i++){
-  const rms=levels[i];
-  if(!rms)continue;
-  const half=Math.min(11,20*Math.sqrt(rms));
-  path+="M"+(4*i+2)+" "+(12-half).toFixed(1)+"v"+(2*half).toFixed(1);
- }
- if(path===""&&!host.firstChild)return;
- if(!host.firstChild)host.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+levels.length*4+' 24" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="2.35" stroke-linecap="round"/></svg>';
- const bars=host.querySelector("path")!;
- if(bars.getAttribute("d")!==path)bars.setAttribute("d",path);
-}
-
-export function waveProgress(bar:HTMLElement,elapsed:number,total:number,levels?:Float32Array){
- drawWave(bar.querySelector<HTMLElement>(".np-wave")!,levels);
+export function updateTimeline(bar:HTMLElement,elapsed:number,total:number){
  const range=bar.querySelector("input")!;
  range.disabled=!(total>0);
  range.max=String(total||1);
