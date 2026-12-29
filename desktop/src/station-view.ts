@@ -424,11 +424,11 @@ export function stationView(context:StationContext) {
  }
 
  const standardLayout=JSON.stringify(preset("standard"));
- function linkedLines(song:Song,area:"session"|"queue"|"current"){
+ function linkedLines(song:Song,area:"session"|"past"|"current"|"upNext"){
   let layout=trackLayout(state.settings);
   const setting=state.settings.trackDisplay;
   if(area!=="session"&&(!setting||setting==="standard"||setting===standardLayout)){
-   const artist={...part("artist","mic"),before:" " as const};
+   const artist=area==="upNext"?part("artist"):{...part("artist","mic"),before:" " as const};
    const album={...part("album","disc"),before:" " as const};
    const year={...part("year","calendar"),frame:"" as const};
    const details=layout[1].some(p=>p.field==="year")?[album,year]:[album];
@@ -438,7 +438,7 @@ export function stationView(context:StationContext) {
    if(["radio","podcast"].includes(song.profileID)||!["artist","albumArtist","album"].includes(field))return html;
    const kind=field==="album"?"album":"artist";
    const target=field==="album"?"album:"+albumID(song):"artist:"+(field==="albumArtist"?song.albumArtist:song.artist?.trim()||song.albumArtist);
-   return `<button type="button" class="${area==="current"?"queue":area}-${kind}" data-view="${h(target)}" data-song-source="${h(song.profileID)}" title="${h(label)}">${html}</button>`;
+   return `<button type="button" class="${area==="session"?"session":"queue"}-${kind}" data-view="${h(target)}" data-song-source="${h(song.profileID)}" title="${h(label)}">${html}</button>`;
   });
  }
 
@@ -490,7 +490,8 @@ export function stationView(context:StationContext) {
    const active=context.isCurrentQueueRow(i);
    const grip=`<span class="queue-grip" title="${h(t("Reorder"))}" aria-hidden="true">${icon("grip-vertical")}</span>`;
    const remove=`<div class="queue-actions"><button class="icon-button" data-queue-edit="remove" data-index="${i}" aria-label="${h(t("Remove from queue"))}">${icon("x")}</button></div>`;
-   const classes=`queue-row ${context.needsServer(song)?"needs-server":""} ${active?"current playing":context.beforeCurrent(i)?"past":""}`;
+   const past=!active&&context.beforeCurrent(i);
+   const classes=`queue-row ${context.needsServer(song)?"needs-server":""} ${active?"current playing":past?"past":""}`;
    if(!queueOpen){
     const cell=(key:typeof visible[number])=>key==="title"
      ?`<div class="song-info" title="${h(song.title)}"><img loading="lazy" src="${h(cover(song))}" data-cover="${h(song.album)}" alt=""><strong class="queue-track">${h(song.title)}</strong></div>`
@@ -500,7 +501,7 @@ export function stationView(context:StationContext) {
      ${flags.index?`<span class="station-index">${i+1}</span>`:""}
      ${visible.map(cell).join("")}${remove}</div>`;
    }
-   const caption=linkedLines(song,active?"current":"queue");
+   const caption=linkedLines(song,active?"current":past?"past":"upNext");
    const entry=`<div class="queue-entry">${context.queueItem(song,i)}<span class="queue-copy"><strong class="queue-track track-line scroll-label" title="${h(caption.first.text)}"><i>${caption.first.html}</i></strong>
     ${caption.second.text?`<small class="track-line scroll-label" title="${h(caption.second.text)}"><i>${caption.second.html}</i></small>`:""}</span></div>`;
    if(active){

@@ -1,10 +1,15 @@
 import {t} from "./i18n";
 
-const styles={ribbons:"Light ribbons",spectrum:"Spectrum",orbits:"Orbits"};
+const styles={spectrum:"Spectrum",ribbons:"Light ribbons",orbits:"Orbits"};
 type Settings=Record<string,string>;
 type Spectrum={bins:Uint8Array;hz:number};
 type Bands={low:number;mid:number;high:number};
 type Style=keyof typeof styles;
+
+function selectedStyle(settings:Settings):Style{
+ const style=settings.nowPlayingStyle;
+ return style==="ribbons"||style==="orbits"?style:"spectrum";
+}
 
 export function visualizationEnabled(settings:Settings){
  return settings.nowPlayingVisualization===undefined
@@ -14,8 +19,9 @@ export function visualizationEnabled(settings:Settings){
 
 export function visualizationControls(settings:Settings,icon:(key:string)=>string){
  const on=visualizationEnabled(settings);
+ const style=selectedStyle(settings);
  const options=Object.entries(styles).map(([value,label])=>
-  `<option value="${value}" ${settings.nowPlayingStyle===value?"selected":""}>${t(label)}</option>`).join("");
+  `<option value="${value}" ${style===value?"selected":""}>${t(label)}</option>`).join("");
  return `<div class="np-controls">
   <label class="queue-field">${icon("audio-lines")}${t("Audio visualizer")}
    <input type="checkbox" role="switch" ${on?"checked":""}>
@@ -112,8 +118,7 @@ export function mountVisualization(canvas:HTMLCanvasElement,settings:Settings,pl
  let data:Spectrum|undefined;
  function draw(){
   if(!ctx||canvas.hidden)return;
-  const style=settings.nowPlayingStyle;
-  paint(ctx,style==="orbits"||style==="spectrum"?style:"ribbons",ink,phase,bands,data);
+  paint(ctx,selectedStyle(settings),ink,phase,bands,data);
  }
  function tick(now:number){
   frame=0;
