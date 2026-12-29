@@ -774,7 +774,7 @@ export function stationView(context:StationContext) {
  }
 
  function html(){
-  const account=!miniMode?accountStrip(state.profiles,source,icon,h,serverSongs):"";
+  const account=!miniMode?accountStrip(state.profiles,source,icon,h,serverSongs,context.platform):"";
   const body=content();
   return `${account}<aside id="station-sidebar" class="sidebar">${view==="settings"?settingsNav():`${searchBox()}<p class="nav-label">${t("Library")}</p><nav>${sidebarNavigation()}</nav><div class="sidebar-bottom"><span>${countLabel(songs.length,"Tracks")}</span></div>`}</aside><div class="workspace"><header class="toolbar"><div class="navigation-controls"><button class="icon-button" data-action="back" ${backStack.length?"":"disabled"} title="${h(t("Back"))}" aria-label="${h(t("Back"))}">${icon("chevron-left")}</button><button class="icon-button" data-action="forward" ${forwardStack.length?"":"disabled"} title="${h(t("Forward"))}" aria-label="${h(t("Forward"))}">${icon("chevron-right")}</button></div><div class="breadcrumbs"><strong>${heading()}</strong></div>${layoutPicker()}</header><div class="content-split"><main class="content">${body}</main>${queueOpen?sidePanel():""}${lyricsOpen?lyricsPanel():""}</div></div>${miniMode?miniPlayer():stationPlayer()}<div id="modal-root"></div>`;
  }

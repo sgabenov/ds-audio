@@ -1,5 +1,5 @@
 import appIcon from "./icon.svg";
-import {bindFlyouts} from "./music-actions";
+import { settingsKey, shortcutLabel } from "./shortcuts";
 import { getLanguage, t } from "./i18n";
 import type { Profile, Song } from "./mygo";
 import {stationRoot} from "./folders";
@@ -24,18 +24,10 @@ function serverAddress(p:Profile):string {
  }catch{return "";}
 }
 
-export function accountStrip(profiles:Profile[],source:string, icon:(name:string)=>string, escape:(value:string)=>string, songs:Song[]):string {
+export function accountStrip(profiles:Profile[],source:string, icon:(name:string)=>string, escape:(value:string)=>string, songs:Song[],platform:string):string {
  const profile=profiles.find(p=>p.id===source);
- const local=getLanguage()==="en"?"Local Music":t("Local music");
- const name=(p:Profile)=>p.name||p.host;
- const server=profile?name(profile):local;
- const choice=(id:string,label:string)=>`<button type="button" role="menuitemradio" aria-checked="${id===source}" data-switch-source="${escape(id)}">
-  ${icon(id==="local"?"folder":"server")}<span>${escape(label)}</span>${icon("check")}</button>`;
- const choices=profiles.map(p=>{
-  const label=name(p);
-  const duplicate=profiles.some(other=>p.id!==other.id&&name(other)===label);
-  return choice(p.id,duplicate?[label,p.username,p.host!==label?p.host:""].filter(Boolean).join(" · "):label);
- }).join("");
+ const server=profile?.name||profile?.host||"";
+ const shortcut=shortcutLabel(settingsKey,platform).replace("⌘ ","⌘");
  const user=profile?.username?.trim();
  const service=profile?musicServices.get(profile.providerType)||profile.providerType:t("Connect");
  const address=profile?serverAddress(profile):"";
@@ -57,21 +49,14 @@ export function accountStrip(profiles:Profile[],source:string, icon:(name:string
   <div class="window-tools preferences">
    <button type="button" class="icon-button" id="preferences-btn" aria-controls="preferences-menu" aria-expanded="false" aria-label="${escape(t("Settings"))}">${icon("settings")}</button>
    <div id="preferences-menu" hidden>
-    ${menuItem("show-settings","settings-2","Settings",icon,escape)}
-    <button type="button" data-action="show-updates">${icon("arrow-down-circle")}<span data-update-label>${t("Check for updates")}</span></button>
-    <section class="station-branch">
-     <button type="button" id="connections-btn" aria-haspopup="menu" aria-controls="connection-choices" aria-expanded="false">${icon("server")}${escape(t("Connections"))}</button>
-     <div id="connection-choices" class="station-submenu" role="menu" aria-labelledby="connections-btn" hidden>
-      ${choices}
-      <button type="button" role="menuitem" data-switch-source="local" aria-pressed="true">${icon("folder-open")}<span>${escape(local)}</span>${icon("check")}</button>
-      <hr>
-      ${menuItem("manage-servers","settings-2","Manage connections…",icon,escape)}
-     </div>
-    </section>
-    ${menuItem("shortcuts","keyboard","Keyboard shortcuts",icon,escape)}
+    <button type="button" data-action="show-settings" data-shortcut-label="${escape(shortcut)}">${escape(t("Settings"))}</button>
+    <button type="button" data-action="manage-servers">${escape(t("Connections"))}</button>
+    <button type="button" data-action="shortcuts">${escape(t("Keyboard shortcuts"))}</button>
     <hr>
-    ${menuItem("help","circle-help","Help",icon,escape)}
-    ${menuItem("about","info","About DS Audio",icon,escape)}
+    <button type="button" data-action="show-updates" data-update-label>${escape(t("Check for updates"))}</button>
+    <hr>
+    <button type="button" data-action="help">${escape(t("Help"))}</button>
+    <button type="button" data-action="about">${escape(t("About"))}</button>
    </div>
   </div>
  </div>
@@ -122,13 +107,12 @@ export function bindAccountMenu(root:HTMLElement):void {
 }
 function bindDisclosure(area:HTMLElement,trigger:HTMLButtonElement,menu:HTMLElement){
  let timer=0, pinned=false;
- const closeSubmenu=menu.id==="preferences-menu"?bindFlyouts(menu):undefined;
  function show(open:boolean){
   clearTimeout(timer);
   if(open&&menu.hidden)dismissAccountMenu();
   menu.hidden=!open;
   trigger.setAttribute("aria-expanded",String(open));
-  if(!open){pinned=false;closeSubmenu?.();}
+  if(!open)pinned=false;
  }
  if(trigger.id==="user-btn")area.onpointerenter=e=>{if(e.pointerType==="mouse")show(true);};
  area.onpointerleave=()=>{
@@ -137,13 +121,13 @@ function bindDisclosure(area:HTMLElement,trigger:HTMLButtonElement,menu:HTMLElem
  trigger.onclick=()=>{pinned=!pinned;show(pinned);};
  area.addEventListener("focusout",e=>{if(!area.contains(e.relatedTarget as Node|null))show(false);});
  menu.addEventListener("click",e=>{
-  if((e.target as Element).closest("button:not([aria-haspopup])")){show(false);trigger.focus({preventScroll:true});}
+  if((e.target as Element).closest("button")){show(false);trigger.focus({preventScroll:true});}
  },true);
  area.onkeydown=e=>{
   if(!["ArrowUp","ArrowDown","Home","End"].includes(e.key))return;
   e.preventDefault();e.stopPropagation();
   pinned=true;show(true);
-  const items=Array.from(menu.querySelectorAll<HTMLButtonElement>(":scope > button,:scope > section > button"));
+  const items=Array.from(menu.querySelectorAll<HTMLButtonElement>(":scope > button"));
   const i=items.indexOf(document.activeElement as HTMLButtonElement);
   const last=items.length-1;
   const next=e.key==="Home"?0:e.key==="End"?last:e.key==="ArrowDown"?(i+1)%items.length:i<=0?last:i-1;

@@ -2607,7 +2607,6 @@ async function action(name:string):Promise<void>{
   render();return;
  }
  if(name==="show-updates"){
-  settingsSection="general";
   await action("show-settings");
   return updates.show();
  }
@@ -2625,17 +2624,12 @@ async function action(name:string):Promise<void>{
   if(!demo)await Service.saveSettings(state.settings);
   return;
  }
-  if(name==="help"){
-   const keys=shortcuts(state.settings,platform);
-   const tips=[["Search",searchKey],["Settings",settingsKey],["Play / pause",keys.toggle],["Next track",keys.next],["Playing Queue",keys.queue]];
-   modal(`<h2>DS Audio · ${t("Help")}</h2>
-    <dl class="track-information">${tips.map(([label,chord])=>`<div><dt>${h(t(label))}</dt><dd><kbd>${h(shortcutLabel(chord||"",platform))}</kbd></dd></div>`).join("")}</dl>
-    <div class="actions">
-    <button class="button" data-action="shortcuts">${t("Keyboard shortcuts")}</button>
-    <button class="button" data-action="close-modal">${t("Close")}</button>
-   </div>`);
-   return;
-  }
+ if(name==="help"){
+  const wiki="https://github.com/sgabenov/ds-audio/wiki";
+  if(demo)window.open(wiki,"_blank","noopener,noreferrer");
+  else await Service.openLink(wiki);
+  return;
+ }
  if(name==="about"){
   modal(`<h2>${t("About DS Audio")}</h2><p>DS Audio · ${version} · ${platform==="darwin"?"macOS":platform==="windows"?"Windows":"Linux"}</p>
    <p>${t("Publisher")} — ${h(publisher)}</p>
@@ -2750,7 +2744,11 @@ async function action(name:string):Promise<void>{
  if(name==="show-main"||name==="show-queue"||name==="show-settings"){
   if(miniMode)await action("mini-player");
   if(name==="show-queue"){nowPlaying=false;queueOpen=true;render();}
-  if(name==="show-settings"&&view!=="settings")await navigate("settings");
+  if(name==="show-settings"){
+   if(view==="settings"&&settingsSection==="general"&&!queueOpen)return;
+   settingsSection="general";
+   await navigate("settings");
+  }
   return;
  }
  if(name==="retry-lyrics"){requestLyrics(true);return;}

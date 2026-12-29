@@ -13,7 +13,7 @@ private struct ToolbarState: Decodable {
     let brand: String
     let sidebar, preferences, details: Action
     let source, connection, status: String
-    let settings, connections: [Action]
+    let settings: [Action]
     let searchRight: CGFloat
     let appearance: String
     let blocked: Bool
@@ -294,24 +294,14 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
 
     private func makeMenu(_ entries: [ToolbarState.Action]) -> NSMenu {
         let menu = NSMenu()
-        let symbols = ["show-settings":"gearshape", "show-updates":"arrow.down.circle", "connections-btn":"server.rack",
-                       "local":"folder.fill", "server":"server.rack", "manage-servers":"slider.horizontal.3",
-                       "shortcuts":"keyboard", "help":"questionmark.circle", "about":"info.circle"]
+        menu.showsStateColumn = false
         for entry in entries {
             if entry.id < 0 { menu.addItem(.separator()); continue }
             let key = entry.action == "show-settings" ? "," : ""
             let item = menu.addItem(withTitle: entry.label, action: nil, keyEquivalent: key)
-            if let symbol = symbols[entry.action ?? ""] {
-                item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-            }
-            if entry.action == "connections-btn" {
-                item.submenu = makeMenu(model.connections)
-            } else {
-                item.action = #selector(selected(_:))
-                item.tag = entry.id
-                item.target = self
-                item.state = entry.checked ? .on : .off
-            }
+            item.action = #selector(selected(_:))
+            item.tag = entry.id
+            item.target = self
         }
         return menu
     }

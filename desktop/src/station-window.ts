@@ -75,19 +75,15 @@ export function nativeStationToolbar(app: HTMLElement) {
   if (strip) {
    const action = (node: Element | null) => {
     if (!(node instanceof HTMLButtonElement)) return {id:-1,label:"",checked:false};
-    const target=node.dataset.switchSource;
-    const key = target?"source:"+target:node.id||node.dataset.action||"view:"+node.dataset.view;
+    const key = node.id||node.dataset.action||"view:"+node.dataset.view;
     if (!ids.has(key)) ids.set(key, ids.size);
     const id = ids.get(key)!;
     buttons.set(id, node);
     const label = node.textContent?.trim() || node.getAttribute("aria-label") || node.title;
-    const checked = target?target==="local"||node.getAttribute("aria-checked")==="true":node.getAttribute("aria-pressed")==="true"||node.getAttribute("aria-expanded")==="true";
-    const action=target?(target==="local"?"local":"server"):node.dataset.action||node.id;
-    return {id,label,checked,action};
+    const checked = node.getAttribute("aria-pressed")==="true"||node.getAttribute("aria-expanded")==="true";
+    return {id,label,checked,action:node.dataset.action||node.id};
    };
    const item = (selector: string) => action(strip.querySelector(selector));
-   const menu = (selector: string) => Array.from(strip.querySelectorAll(selector+" > *"),node=>
-    node.matches(".station-branch")?action(node.querySelector("button")):action(node));
    const info=strip.querySelector<HTMLElement>(".station-connection")!;
    // Keep the same alignment when Search moves out of the collapsed sidebar.
    const sidebar = getComputedStyle(app.querySelector<HTMLElement>("#station-sidebar")!);
@@ -97,7 +93,7 @@ export function nativeStationToolbar(app: HTMLElement) {
     brand:strip.querySelector(".brand")?.textContent?.trim(), sidebar:item("#toggle-sidebar"),
     preferences:item("#preferences-btn"), details:item("#connection-info"),
     source:info.querySelector("strong")?.textContent||"",
-    settings:menu("#preferences-menu"), connections:menu("#connection-choices"),
+    settings:Array.from(strip.querySelectorAll("#preferences-menu > *"),action),
     connection:info.dataset.connection||"", status:info.dataset.status||"",
     searchRight,
     appearance:document.documentElement.dataset.appearance || "system", blocked:strip.inert
