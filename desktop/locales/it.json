@@ -1,6 +1,13 @@
 {
   "name": "Italiano",
   "messages": {
+    "Previously played": "Già riprodotti",
+    "Up next": "In coda",
+    "Now Playing background": "Sfondo di In riproduzione",
+    "Album artwork": "Copertina album",
+    "Default": "Predefinito",
+    "Mono": "Mono",
+    "Stereo": "Stereo",
     "Chromecast unavailable": "Chromecast non disponibile",
     "No Chromecast devices found on this network.": "Nessun dispositivo Chromecast trovato su questa rete.",
     "Find in queue": "Cerca nella coda",

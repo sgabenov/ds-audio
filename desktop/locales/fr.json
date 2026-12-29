@@ -1,6 +1,13 @@
 {
   "name": "Français",
   "messages": {
+    "Previously played": "Déjà écoutés",
+    "Up next": "À suivre",
+    "Now Playing background": "Fond de la lecture en cours",
+    "Album artwork": "Pochette de l’album",
+    "Default": "Par défaut",
+    "Mono": "Mono",
+    "Stereo": "Stéréo",
     "Chromecast unavailable": "Chromecast indisponible",
     "No Chromecast devices found on this network.": "Aucun appareil Chromecast trouvé sur ce réseau.",
     "Find in queue": "Rechercher dans la file d’attente",

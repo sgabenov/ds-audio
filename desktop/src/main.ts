@@ -1,3 +1,4 @@
+import {bindWave,colorCard,signalRows,updateSignal,waveProgress} from "./now-playing";
 import {CastPlayer,chooseCastDevice} from "./cast";
 import {bindTrackDisplay} from "./track-display";
 import {compactMetadata,duration,playerMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
@@ -229,6 +230,7 @@ const registeredSongs=new Set<string>();
 let modalFocus:HTMLElement|null=null;
 let randomMix:Song[]=[],recentMix:Song[]=[],queueTitle="";
 const builtInMixes=[["recent","Recently played","Continue from your listening history.","history"],["frequent","Most played","Your most played tracks, based on recorded listening.","chart-no-axes-combined"],["random","Random discovery","Rediscover your library in a new order.","shuffle"],["rated","Highly rated","Tracks you rated four stars or higher.","star"],["added","Recently added","Explore the latest additions to your music source.","sparkles"],["downloaded","Downloaded","Music available from your offline cache.","download"]];
+let queueHistoryOpen=false;
 let queueFind:ReturnType<typeof bindQueueFind>|undefined;
 let mountedQueue:{items:Song[];index:number;upcoming:ReturnType<typeof queueTime>}|undefined;
 let rendered = { content: "", queueOpen:false, lyricsOpen:false, expanded: false, song: "", playing: false };
@@ -450,7 +452,7 @@ function applySettings(): void { document.documentElement.dataset.platform=platf
 /** 使用原创虚构音乐资料预览真实界面，不在正式应用中注入演示数据。 */
 function demoState(): void {
  const albums=["Quiet Architecture","The Blue Hour","Soft Focus","After the Rain","A Place to Stay","Late Light","Sunday Morning","Open Water","Small Hours","Still Life","Golden Air","Slow Motion"];
- songs=albums.flatMap((album,i)=>[0,1,2].map(j=>({id:`demo-${i}-${j}`,profileID:"demo",title:["First Light","Somewhere, Slowly","Home Again"][j],artist:["DS Audio Studio","The Quiet Ensemble","North Window","Soft Signals"][i%4],album,year:i===8||j===2?undefined:2025-i,genre:["Ambient","Jazz","Acoustic"][i%3],duration:184+i*9+j*22,trackNumber:j+1,libraryPath:`/Music/${i%4}/${album}/${j+1}.flac`,codec:"FLAC",artwork:artwork(album)})));
+ songs=albums.flatMap((album,i)=>[0,1,2].map(j=>({id:`demo-${i}-${j}`,profileID:"demo",title:["First Light","Somewhere, Slowly","Home Again"][j],artist:["DS Audio Studio","The Quiet Ensemble","North Window","Soft Signals"][i%4],album,year:i===8||j===2?undefined:2025-i,genre:["Ambient","Jazz","Acoustic"][i%3],duration:184+i*9+j*22,trackNumber:j+1,sampleRate:44100,bitrate:948000+i*1000,libraryPath:`/Music/${i%4}/${album}/${j+1}.flac`,codec:"FLAC",artwork:artwork(album)})));
  state.profiles=[{id:"demo",providerType:"synologyAudioStation",name:t("Demo library"),host:"demo.local",port:5001,scheme:"https",username:"demo",isQuickConnect:false,ignoreInvalidCertificate:false}];
  state.favorites=[songs[0].id,songs[4].id];state.history=songs.slice(3,8);state.playlists=[{id:"evening",name:"Evening, uninterrupted",songs:songs.slice(0,8)}];source="demo";setServerSongs(songs);void refreshPlaylists();
  queue=[songs[0],songs[4],songs[8]];current=0;state.settings.skin=parameters.get("skin")||state.settings.skin;state.settings.appearance=parameters.get("appearance")||state.settings.appearance||"system";
@@ -1860,7 +1862,7 @@ function stationContext(){
   pins, sourceCounts, nav, stationTitles, serverGenres, matches, title,
   miniMode, miniQueue, playbackEnd, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, menuTarget,
   canUndoQueue:!!lastQueueEdit(),beforeCurrent:(i:number)=>i<current,
-  queueTitle, loadingTrack, repeat, shuffle, resumePosition, isCurrentQueueRow:(index:number)=>index===current,
+  queueTitle, queueHistoryOpen, loadingTrack, repeat, shuffle, resumePosition, isCurrentQueueRow:(index:number)=>index===current,
   isCurrentAlbum:(id:string)=>!!queue[current]&&id===albumID(queue[current]),
   isCurrentTrack:(song:Song)=>song.id===queue[current]?.id};
 }
@@ -1886,14 +1888,12 @@ function updateQueueRow(index:number){
  }
  const control=playbackControl(active);
  const button=row.querySelector<HTMLButtonElement>(".queue-item")!;
- const time=row.querySelector("time")!;
+ const toggle=row.querySelector<HTMLButtonElement>(".np-toggle")!;
+ toggle.setAttribute("aria-label",t(control.label));
+ toggle.innerHTML=trackControlIcon(control);
  button.setAttribute("aria-label",t(control.label)+" · "+song.title);
  button.querySelector(".queue-cover")!.classList.toggle("is-loading",control.loading);
  button.querySelector(".station-track-play")!.innerHTML=trackControlIcon(control);
- if(!active)row.querySelector(".station-status")?.remove();
- else if(!row.querySelector(".station-status"))time.insertAdjacentHTML("beforebegin",playingMeter);
- const value=song.duration>0?duration(song.duration):"—";
- if(time.textContent!==value)time.textContent=value;
 }
 
 function updateCover(tile:HTMLElement,active:boolean){
@@ -1945,7 +1945,8 @@ function renderPlayback(){
  const table=library&&(globalSearch()?covers||!app.querySelector(".content .catalog-list"):["local","songs","server","downloads"].includes(view))
   ?app.querySelector<HTMLElement>(".content .song-table[data-playing-index]"):null;
  const list=mountedQueue?.items===queue?mountedQueue:undefined;
- if(!song||(!table&&!list&&!covers)){
+ // Changing slots moves rows between sections, even for duplicate songs.
+ if(!song||(!table&&!list&&!covers)||(list&&queueOpen&&(list.index!==current||rendered.song!==song.id))){
   render();
   return;
  }
@@ -1999,7 +2000,6 @@ function renderPlayback(){
   const playing=player.querySelector<HTMLElement>(".now-playing")!;
   const fragments:[HTMLElement,string][]=[[playing,station.nowPlayingContent()]];
   if(list){
-   if(queueOpen)fragments.push([app.querySelector<HTMLElement>(".queue-art")!,station.queueArt()]);
    app.querySelector(".queue-summary p")!.textContent=station.queueSummary();
   }
   if(!previousSong){
@@ -2052,6 +2052,8 @@ function render(): void {
  const oldPortrait=app.querySelector<HTMLImageElement>(".artist-detail > img");
  const oldQueue=app.querySelector<HTMLElement>(".queue-list");
  const queueTop=oldQueue?.scrollTop||0,queueLeft=oldQueue?.scrollLeft||0;
+ const oldIndex=mountedQueue?.index;
+ if(!queueOpen)queueHistoryOpen=false;
  const previous=rendered;
  const modalRoot=document.querySelector<HTMLElement>("#modal-root"),modalOpen=!!modalRoot?.querySelector(".modal-backdrop:not([inert])"),focused=document.activeElement as HTMLElement;
  const miniTop=app.querySelector(".mini-queue")?.scrollTop;
@@ -2135,7 +2137,7 @@ function render(): void {
   }
   const queueList=app.querySelector<HTMLElement>(".queue-list");
   if(queueList&&stationQueue()){
-   if(oldQueue&&previous.queueOpen===queueOpen&&previous.song===rendered.song){
+   if(oldQueue&&previous.queueOpen===queueOpen&&previous.song===rendered.song&&(!queueOpen||oldIndex===current)){
     queueList.scrollTop=queueTop;queueList.scrollLeft=queueLeft;refreshLists();
    }else if(queue[current]){
     centerItem(queueList,current);
@@ -2150,6 +2152,7 @@ function render(): void {
  }else if(previous.content===rendered.content)app.querySelector(".content")?.scrollTo(0,scroll);
  animateRender(previous,closingPlayer,closingPanel);
  bindCovers(document);
+ bindNowPlaying();
  updateProgress();
 }
 /** 使用局部过渡表现导航和播放器状态变化，普通数据刷新不重播整页动画。 */
@@ -2615,6 +2618,8 @@ function updateProgress(): void {
  const total=trackDuration();
  const elapsed=playhead();
  if(mountedQueue){
+  const wave=queueOpen&&app.querySelector<HTMLElement>(".np-wavebar");
+  if(wave)waveProgress(wave,elapsed,total);
   const counter=app.querySelector<HTMLElement>(".queue-remaining time");
   const value=timeLeft(queue[current]?.profileID==="radio"?null:mountedQueue.upcoming,total,elapsed);
   if(counter&&counter.textContent!==value)counter.textContent=value;
@@ -3425,12 +3430,15 @@ function bindRowControls(root:ParentNode){
  if(stationQueue())root.querySelectorAll<HTMLElement>("[data-queue-row]").forEach(row=>{
   const i=Number(row.dataset.queueRow);
   row.classList.toggle("queue-selected",i===queueSelection);
-  row.oncontextmenu=e=>{e.preventDefault();lastRowClick.key="";queueSelection=i;syncStationSelection();openRowMenu(e);};
+  const menu=(e:MouseEvent)=>{e.preventDefault();lastRowClick.key="";queueSelection=i;syncStationSelection();openRowMenu(e);};
+  row.oncontextmenu=menu;
+  const more=row.querySelector<HTMLButtonElement>(".np-menu");
+  if(more)more.onclick=menu;
   row.onclick=e=>{
    const target=e.target as Element;
    const star=target.closest<HTMLButtonElement>("[data-star]");
    if(star){void run(()=>applyRating([queue[i]],Number(star.dataset.star)));return;}
-   if(target.closest("button"))return;
+   if(target.closest("button,.np-wavebar"))return;
    if(secondClick(e,'queue:'+i)){void run(()=>play(i));return;}
    queueSelection=i;
    syncStationSelection();
@@ -3526,6 +3534,25 @@ function bindAdvancedSearch(){
  };
  const sort=app.querySelector<HTMLSelectElement>('[name="search-sort"]')!;
  sort.onchange=()=>{advanced.sort=sort.value;render();restoreScroll(0)};
+}
+
+function bindNowPlaying(){
+ const card=app.querySelector<HTMLElement>(".np-card");
+ const song=queue[current];
+ const history=app.querySelector<HTMLDetailsElement>(".np-history");
+ if(history)history.ontoggle=()=>{if(history.isConnected){queueHistoryOpen=history.open;refreshLists();}};
+ if(!card||!song){bindWave(null,"");return;}
+ colorCard(card,state.settings.nowPlayingBackground==="default"||!song.artwork?"":cover(song));
+ const local=song.profileID==="local"||cachedSongs.some(item=>item.id===song.id);
+ const input=card.querySelector<HTMLInputElement>(".np-wavebar input");
+ if(input)input.oninput=()=>seekPosition(input.valueAsNumber);
+ const analyze=local&&!demo&&song.duration>0&&song.duration<=600;
+ bindWave(card.querySelector(".np-wave"),analyze?mediaURL("music://localhost/waveform/"+encodeURIComponent(song.id)):"");
+ const host=app.querySelector<HTMLElement>(".np-signal")!;
+ if(demo)updateSignal(host,signalRows(song,h,{bitDepth:16,channels:2,bitrate:0,sampleRate:0}));
+ else if(local)void Service.sourceAudioFormat(song.id).then(format=>{
+  if(host.isConnected)updateSignal(host,signalRows(song,h,format));
+ }).catch(()=>{/* Keep the library metadata if the file is unavailable. */});
 }
 
 function bindStationControls(){

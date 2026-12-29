@@ -1,6 +1,13 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Previously played": "Bereits gespielt",
+    "Up next": "Als Nächstes",
+    "Now Playing background": "Hintergrund für „Aktueller Titel“",
+    "Album artwork": "Albumcover",
+    "Default": "Standard",
+    "Mono": "Mono",
+    "Stereo": "Stereo",
     "Chromecast unavailable": "Chromecast nicht verfügbar",
     "No Chromecast devices found on this network.": "Keine Chromecast-Geräte in diesem Netzwerk gefunden.",
     "Find in queue": "In der Warteschlange suchen",

@@ -81,6 +81,15 @@ export function appearance(prefs:Preferences,icon:Icon,h:(s:string)=>string){
     </label>`).join("")}
    </div>
   </div>
+  <div class="skin-row" data-preference="Now Playing background">
+   <h2 id="np-heading">${t("Now Playing background")}</h2>
+   <div class="scheme-grid np-options" role="radiogroup" aria-labelledby="np-heading">
+    ${[["artwork","Album artwork"],["default","Default"]].map(([mode,label])=>`<label class="scheme-option">
+     <input type="radio" name="nowPlayingBackground" data-setting="nowPlayingBackground" value="${mode}" ${(prefs.nowPlayingBackground||"artwork")===mode?"checked":""}>
+     <span class="swatch np-${mode}" aria-hidden="true"></span>${t(label)}${icon("check")}
+    </label>`).join("")}
+   </div>
+  </div>
  </section>`;
 }
 

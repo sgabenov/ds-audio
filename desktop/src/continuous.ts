@@ -7,6 +7,25 @@ const revealers=new WeakMap<Element,(index:number)=>HTMLElement|undefined>();
 // Jump directly to an item even when it is outside the rendered window.
 export function centerItem(container:HTMLElement,index:number){
  container=container.querySelector<HTMLElement>(":scope > .table-scroll")||container;
+ // Now Playing has two independent virtual lists and one variable-height card.
+ if(container.classList.contains("np-list")){
+  const card=container.querySelector<HTMLElement>(".np-card");
+  const current=Number(card?.dataset.queueRow??-1);
+  if(card&&current===index){
+   if(!container.querySelector<HTMLDetailsElement>(".np-history")?.open)container.scrollTop=0;
+   else card.scrollIntoView({block:"center",behavior:"instant"});
+   return card;
+  }
+  if(index<current){
+   const previous=container.querySelector<HTMLDetailsElement>(".np-history");
+   if(previous)previous.open=true;
+  }
+  const offset=index<current?0:current+1;
+  const section=container.querySelector<HTMLElement>(`[data-queue-start="${offset}"]`);
+  if(!section)return;
+  container=section;
+  index-=offset;
+ }
  const virtual=container.querySelector(":scope > .continuous");
  if(virtual)return revealers.get(virtual)?.(index);
  const row=container.querySelectorAll<HTMLElement>(":scope > [data-song-id], :scope > [data-folder-id], :scope > [data-mini-index], :scope > [data-queue-row]")[index];

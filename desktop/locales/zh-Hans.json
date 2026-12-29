@@ -1,6 +1,13 @@
 {
   "name": "简体中文",
   "messages": {
+    "Previously played": "已播放",
+    "Up next": "接下来播放",
+    "Now Playing background": "正在播放背景",
+    "Album artwork": "专辑封面",
+    "Default": "默认",
+    "Mono": "单声道",
+    "Stereo": "立体声",
     "Chromecast unavailable": "Chromecast 不可用",
     "No Chromecast devices found on this network.": "在此网络上未找到 Chromecast 设备。",
     "Find in queue": "在播放队列中查找",

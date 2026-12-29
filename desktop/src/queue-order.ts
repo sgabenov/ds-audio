@@ -40,8 +40,12 @@ export function queueTime(items:readonly {duration:number;profileID:string}[],cu
 export function timeLeft(upcoming:ReturnType<typeof queueTime>,total:number,elapsed:number){
  if(!upcoming)return "—";
  const known=Number.isFinite(total)&&total>0;
- const partial=upcoming.partial||!known;
- const value=upcoming.seconds+(known?Math.max(0,total-elapsed):0);
+ return queueLength({seconds:upcoming.seconds+(known?Math.max(0,total-elapsed):0),partial:upcoming.partial||!known});
+}
+
+export function queueLength(group:ReturnType<typeof queueTime>){
+ if(!group)return "—";
+ const {seconds:value,partial}=group;
  const seconds=partial?Math.floor(value):Math.ceil(value);
  if(partial&&!seconds)return "—";
  const hours=Math.floor(seconds/3600);

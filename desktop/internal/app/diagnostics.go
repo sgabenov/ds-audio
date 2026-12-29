@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	"github.com/egoist/mygo"
 	"github.com/sgabenov/ds-audio/desktop/internal/library"
@@ -47,6 +48,9 @@ func (s *Service) SourceAudioFormat(id string) SourceFormat {
 	defer file.Close()
 	var metadata Song
 	channels, bits := library.ReadLocalAudioInfo(file, &metadata)
+	if channels == 0 && (strings.EqualFold(song.Codec, "mp3") || strings.EqualFold(filepath.Ext(path), ".mp3")) {
+		channels = library.MP3Format(file, &metadata)
+	}
 	return SourceFormat{channels, bits, metadata.SampleRate, metadata.Bitrate}
 }
 

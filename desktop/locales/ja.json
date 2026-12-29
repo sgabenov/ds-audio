@@ -1,6 +1,13 @@
 {
   "name": "日本語",
   "messages": {
+    "Previously played": "再生済み",
+    "Up next": "次に再生",
+    "Now Playing background": "再生中の背景",
+    "Album artwork": "アルバムアート",
+    "Default": "デフォルト",
+    "Mono": "モノラル",
+    "Stereo": "ステレオ",
     "Chromecast unavailable": "Chromecast を利用できません",
     "No Chromecast devices found on this network.": "このネットワーク上に Chromecast デバイスが見つかりません。",
     "Find in queue": "再生キュー内を検索",

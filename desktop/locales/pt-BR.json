@@ -1,6 +1,13 @@
 {
   "name": "Português (Brasil)",
   "messages": {
+    "Previously played": "Reproduzidas anteriormente",
+    "Up next": "A seguir",
+    "Now Playing background": "Fundo de Em reprodução",
+    "Album artwork": "Capa do álbum",
+    "Default": "Padrão",
+    "Mono": "Mono",
+    "Stereo": "Estéreo",
     "Chromecast unavailable": "Chromecast indisponível",
     "No Chromecast devices found on this network.": "Nenhum dispositivo Chromecast encontrado nesta rede.",
     "Find in queue": "Buscar na fila",

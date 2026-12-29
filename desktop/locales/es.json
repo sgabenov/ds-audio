@@ -1,6 +1,13 @@
 {
   "name": "Español",
   "messages": {
+    "Previously played": "Reproducido anteriormente",
+    "Up next": "A continuación",
+    "Now Playing background": "Fondo de reproducción",
+    "Album artwork": "Portada del álbum",
+    "Default": "Predeterminado",
+    "Mono": "Mono",
+    "Stereo": "Estéreo",
     "Chromecast unavailable": "Chromecast no disponible",
     "No Chromecast devices found on this network.": "No se encontraron dispositivos Chromecast en esta red.",
     "Find in queue": "Buscar en la cola",

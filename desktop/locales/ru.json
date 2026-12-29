@@ -1,6 +1,13 @@
 {
   "name": "Русский",
   "messages": {
+    "Previously played": "Уже проиграно",
+    "Up next": "Далее",
+    "Now Playing background": "Фон «Сейчас играет»",
+    "Album artwork": "По обложке альбома",
+    "Default": "По умолчанию",
+    "Mono": "Моно",
+    "Stereo": "Стерео",
     "Chromecast unavailable": "Chromecast недоступен",
     "No Chromecast devices found on this network.": "В этой сети не найдено устройств Chromecast.",
     "Find in queue": "Найти в очереди",

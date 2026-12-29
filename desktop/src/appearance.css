@@ -86,3 +86,6 @@
  #skin-picker {min-width:120px}
 }
 @container(max-width:370px){.skin-settings-heading{align-items:flex-start;flex-direction:column;gap:8px}}
+.scheme-option .swatch.np-default {background:linear-gradient(110deg,#103e43,#172737)}
+.scheme-option .swatch.np-artwork {background:linear-gradient(110deg,#1d514b,#613150)}
+@container(min-width:471px){.scheme-grid.np-options {grid-template-columns:repeat(2,minmax(0,1fr))}}

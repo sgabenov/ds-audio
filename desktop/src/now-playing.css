@@ -1,0 +1,62 @@
+#app.station-queue:not(.queue-page) .queue-panel {grid-template-columns:clamp(205px,26%,320px) minmax(0,1fr)}
+#app.station-queue .queue-meta {grid-template-columns:minmax(0,1fr)}
+.np-signal {border-block:1px solid var(--line);padding:9px 0;margin-top:3px}
+.np-signal .queue-field:not([hidden]) {min-height:26px}
+#app .np-signal [hidden] {display:none}
+#app.station-queue .queue-art .signal-data {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:inherit}
+.signal-data i {color:var(--muted);font-style:normal}
+.signal-data b {color:var(--accent);font-size:11px;padding:2px 5px;line-height:16px;background:var(--soft);border-radius:4px;letter-spacing:.25px}
+#app.station-queue .np-list {padding:0 14px 12px 0;font:var(--station-font);font-variant-numeric:tabular-nums}
+.np-list h3,.np-history summary {display:flex;align-items:center;padding:0 8px;gap:6px;min-height:39px;font-size:14px;font-weight:600;margin:0}
+.np-list h3 small,.np-history summary small {font-size:12px;font-weight:400;color:var(--muted);margin-left:auto}
+.np-history summary {cursor:pointer;list-style:none;color:var(--muted);font-size:13px;font-weight:500;border-bottom:1px solid var(--line);min-height:34px}
+.np-history summary::-webkit-details-marker {display:none}
+.np-history summary:hover {color:var(--accent)}
+.np-history summary svg {width:14px;height:14px}
+.np-history[open] summary svg {transform:rotate(90deg)}
+#app.station-queue .np-list .queue-row {height:53px;padding:0 6px}
+#app.station-queue .np-list .queue-grip {margin-right:3px;cursor:grab}
+#app.station-queue .np-list .queue-row.queue-selected:not(.current) {background:color-mix(in srgb,#578fff 14%,var(--surface));box-shadow:inset 3px 0 #6596db}
+#app.station-queue .np-list .queue-row time {font-size:12px;min-width:48px;color:var(--muted)}
+#app.station-queue .np-list .queue-row .queue-item,#app.station-queue .np-list .queue-row .queue-item img {height:34px;width:34px}
+#app.station-queue .np-list .queue-copy button[data-view] {font-size:12px;font-weight:400;vertical-align:baseline}
+#app.station-queue .np-list .queue-track button {color:var(--muted);margin-left:5px}
+#app.station-queue .np-list .queue-copy button[data-view]:hover {text-decoration:underline;color:var(--accent)}
+#app.station-queue .np-list .track-line svg {margin-left:6px}
+#app.station-queue .np-list .track-line i>:first-child:is(svg,button) {margin-left:0}
+#app.station-queue .np-list .track-line button>svg:first-child {margin-left:0}
+#app.station-queue .np-list .np-menu {width:26px;height:28px;color:var(--muted);padding:4px;flex:none;cursor:pointer}
+#app.station-queue .np-list .np-menu:hover {color:var(--accent);background:var(--station-hover)}
+#app.station-queue .np-list .queue-row.np-card {
+ --np-start:#103e43;--np-end:#172737;--np-wave:#66e2cd;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 10px;
+ height:auto;min-height:84px;background:linear-gradient(110deg,var(--np-start),var(--np-end));
+ padding:11px 15px 10px;border-radius:9px;border:0;box-shadow:none;color:white;
+}
+#app.station-queue .np-list .queue-row.np-card.queue-selected {box-shadow:inset 0 0 0 2px #79aefc}
+#app.station-queue .np-card .queue-entry {gap:12px}
+#app.station-queue .np-list .np-card .queue-item,#app.station-queue .np-list .np-card .queue-item img {width:46px;height:46px}
+#app.station-queue .np-card .queue-copy .queue-track {color:white;font-size:16px;line-height:23px;font-weight:650}
+#app.station-queue .np-card .queue-copy small,#app.station-queue .np-card .queue-copy button[data-view]:is(:hover,:focus-visible) {color:#ffffffda}
+#app.station-queue .np-list .np-card .track-line button[data-view]+button[data-view] {margin-left:7px}
+#app.station-queue .np-list .np-card .queue-track button[data-view] {color:inherit}
+#app.station-queue .np-card .np-toggle {width:31px;height:31px;border-radius:50%;background:white;color:var(--np-start);border:0;display:grid;place-items:center;padding:6px;cursor:pointer}
+#app.station-queue .np-card .np-toggle svg {width:19px;height:19px}
+#app.station-queue .np-card .np-toggle:hover {background:var(--np-wave)}
+.np-wavebar {display:flex;grid-column:1/-1;align-items:center;gap:10px;font-size:11.5px;color:#ffffffdb}
+.np-timeline {position:relative;flex:1;min-width:0;height:24px}
+.np-wave svg {position:absolute;inset:0;width:100%;height:100%;color:#ffffff47}
+.np-wave svg+svg {color:var(--np-wave);clip-path:inset(0 calc(100% - var(--played)) 0 0)}
+.np-wave::after {content:"";position:absolute;inset:0 auto 0 var(--played);width:1px;background:white}
+#app .np-timeline input {appearance:none;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.np-timeline:focus-within {outline:2px solid var(--np-wave);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ @property --np-start {syntax:"<color>";inherits:true;initial-value:#103e43}
+ @property --np-end {syntax:"<color>";inherits:true;initial-value:#172737}
+ @property --np-wave {syntax:"<color>";inherits:true;initial-value:#66e2cd}
+ .np-card {transition:--np-start .45s,--np-end .45s,--np-wave .45s}
+}
+@media(max-width:900px){
+ #app.station-queue:not(.queue-page) .queue-panel {padding-left:16px;column-gap:16px}
+ #app.station-queue .np-list {padding-right:8px}
+}

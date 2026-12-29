@@ -1,4 +1,6 @@
-import {compactMetadata,playerMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
+import {signalRows} from "./now-playing";
+import {queueTime,queueLength} from "./queue-order";
+import {part,preset,compactMetadata,playerMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
 import {searchPanel} from "./advanced-search";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {includesSource} from "./library-sources";
@@ -420,12 +422,22 @@ export function stationView(context:StationContext) {
     </div></details></div></div>`;})}</div>`;
  }
 
- function linkedLines(song:Song,area:"session"|"queue"){
-  return trackLines(song,trackLayout(state.settings),h,icon,(field,html,label)=>{
+ const standardLayout=JSON.stringify(preset("standard"));
+ function linkedLines(song:Song,area:"session"|"queue"|"current"){
+  let layout=trackLayout(state.settings);
+  const setting=state.settings.trackDisplay;
+  if(area!=="session"&&(!setting||setting==="standard"||setting===standardLayout)){
+   const artist={...part("artist","mic"),before:" " as const};
+   const album={...part("album","disc"),before:" " as const};
+   const year={...part("year","calendar"),frame:"" as const};
+   const details=layout[1].some(p=>p.field==="year")?[album,year]:[album];
+   layout=area==="current"?[[part("title")],[artist,...details]]:[[part("title"),artist],details];
+  }
+  return trackLines(song,layout,h,icon,(field,html,label)=>{
    if(["radio","podcast"].includes(song.profileID)||!["artist","albumArtist","album"].includes(field))return html;
    const kind=field==="album"?"album":"artist";
    const target=field==="album"?"album:"+albumID(song):"artist:"+(field==="albumArtist"?song.albumArtist:song.artist?.trim()||song.albumArtist);
-   return `<button type="button" class="${area}-${kind}" data-view="${h(target)}" data-song-source="${h(song.profileID)}" title="${h(label)}">${html}</button>`;
+   return `<button type="button" class="${area==="current"?"queue":area}-${kind}" data-view="${h(target)}" data-song-source="${h(song.profileID)}" title="${h(label)}">${html}</button>`;
   });
  }
 
@@ -436,15 +448,21 @@ export function stationView(context:StationContext) {
 
  function queueDetails(song:Song){
   const music=!["radio","podcast"].includes(song.profileID);
-  const {artist,year}=trackCaption(song,state.settings);
+  const {artist}=trackCaption(song,state.settings);
+  const year=song.year?String(song.year):"";
+  const signal=signalRows(song,h);
   const field=(glyph:string,label:string,value:string,body?:string)=>
    `<div class="queue-field" title="${h(t(label)+" · "+value)}">${icon(glyph)}${body||`<span>${h(value||"—")}</span>`}</div>`;
   const info=h(t("Song information"));
   return `<div class="queue-meta">
    ${field("music","Title",song.title,`<div class="queue-title scroll-label"><strong>${h(song.title)}</strong></div>`)}
-   ${field("mic","Artist",artist||"",music&&artist?`<button class="queue-album scroll-label" data-song-source="${h(song.profileID)}" data-view="artist:${h(artist)}"><i>${h(artist)}</i></button>`:"")}
-   ${field("disc-3","Album",song.album,queueAlbum(song))}
+   ${artist?field("mic","Artist",artist,music?`<button class="queue-album scroll-label" data-song-source="${h(song.profileID)}" data-view="artist:${h(artist)}"><i>${h(artist)}</i></button>`:""):""}
+   ${song.album?field("disc-3","Album",song.album,queueAlbum(song)):""}
    ${year?field("calendar-days","Year",year):""}
+   ${song.genre?field("tag","Genre",song.genre):""}
+   <div class="np-signal" ${signal.some(Boolean)?"":"hidden"} aria-label="${h(t("Signal details"))}">
+    ${signal.map((value,i)=>`<div class="queue-field" ${value?"":"hidden"}>${icon(i?"activity":"file-audio")}<span class="signal-data">${value}</span></div>`).join("")}
+   </div>
    <button class="queue-info" data-action="queue-info">${icon("info")}${info}</button>
   </div>`;
  }
@@ -480,14 +498,42 @@ export function stationView(context:StationContext) {
      ${flags.index?`<span class="station-index">${i+1}</span>`:""}
      ${visible.map(cell).join("")}${remove}</div>`;
    }
-   const caption=linkedLines(song,"queue");
-   return `<div class="${classes}" data-queue-row="${i}">${grip}
-    <div class="queue-entry">${context.queueItem(song,i)}<span class="queue-copy"><strong class="queue-track track-line scroll-label" title="${h(caption.first.text)}"><i>${caption.first.html}</i></strong>
-    ${caption.second.text?`<small class="track-line scroll-label" title="${h(caption.second.text)}"><i>${caption.second.html}</i></small>`:""}</span></div>
-    ${active?playingMeter:""}<time>${song.duration>0?duration(song.duration):"—"}</time>${remove}</div>`;
+   const caption=linkedLines(song,active?"current":"queue");
+   const entry=`<div class="queue-entry">${context.queueItem(song,i)}<span class="queue-copy"><strong class="queue-track track-line scroll-label" title="${h(caption.first.text)}"><i>${caption.first.html}</i></strong>
+    ${caption.second.text?`<small class="track-line scroll-label" title="${h(caption.second.text)}"><i>${caption.second.html}</i></small>`:""}</span></div>`;
+   if(active){
+    const control=context.playbackControl();
+    return `<div class="${classes} np-card" data-queue-row="${i}">
+     ${entry}<button type="button" class="np-toggle" data-queue-index="${i}" aria-label="${h(t(control.label))}">${trackControlIcon(control)}</button>
+     ${song.profileID==="radio"?`<small>${t("Live")}</small>`:`<div class="np-wavebar">
+      <span class="np-elapsed"></span><div class="np-timeline"><div class="np-wave"></div>
+       <input type="range" min="0" step="0.1" aria-label="${h(t("Playback position"))}">
+      </div><span class="np-remaining"></span>
+     </div>`}
+    </div>`;
+   }
+   return `<div class="${classes}" data-queue-row="${i}">${grip}${entry}
+    <time>${song.duration>0?duration(song.duration):"—"}</time>
+    <button class="icon-button np-menu" aria-label="${h(t("More actions")+" · "+song.title)}">${icon("ellipsis")}</button></div>`;
   }
-  const rows=queue.length?continuous(queue,queueRow):`<p class="muted">${t("Queue is empty")}</p>`;
-  if(queueOpen)return `<div class="queue-list" tabindex="-1">${rows}</div>`;
+  const empty=`<p class="muted">${t("Queue is empty")}</p>`;
+  if(queueOpen){
+   const group=(from:number,to:number)=>{
+    const items=queue.slice(from,to);
+    const length=queueLength(queueTime(items,-1));
+    const rows=continuous(items,(song,i)=>queueRow(song,i+from));
+    return {length:length==="—"?"":length,rows:`<div data-queue-start="${from}">${rows}</div>`};
+   };
+   const past=queue.length&&current>0?group(0,current):null;
+   const next=group(Math.max(0,current+1),queue.length);
+   const count=Math.max(0,queue.length-current-1);
+   return `<div class="queue-list np-list" tabindex="-1">
+    ${past?`<details class="np-history" ${context.queueHistoryOpen?"open":""}><summary>${icon("chevron-right")}${t("Previously played")} · ${current}<small>${past.length}</small></summary>${past.rows}</details>`:""}
+    ${queue[current]?`<h3>${t("Now playing")}</h3>${queueRow(queue[current],current)}`:""}
+    ${queue.length?`<h3>${t("Up next")}<small>${countLabel(count,"Tracks")}${next.length?" · "+next.length:""}</small></h3>${next.rows}`:empty}
+   </div>`;
+  }
+  const rows=queue.length?continuous(queue,queueRow):empty;
   const width=Math.max(32,10+String(queue.length).length*8);
   return `<div class="track-list" role="grid" data-columns="queue" data-column-scope="queue" style="--columns:${queueColumns.grid("queue")};--index-width:${width}px">${queueColumns.header("",false,"queue")}${rows}</div>`;
  }
