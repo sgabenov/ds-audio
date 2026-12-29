@@ -1,6 +1,10 @@
 {
   "name": "简体中文",
   "messages": {
+    "Find in queue": "在播放队列中查找",
+    "Previous match": "上一个匹配项",
+    "Next match": "下一个匹配项",
+    "Time left": "剩余时间",
     "Show remaining time": "显示剩余时间",
     "Show total duration": "显示总时长",
     "Drag to resize. Double-click to reset.": "拖动调整宽度，双击恢复默认宽度。",

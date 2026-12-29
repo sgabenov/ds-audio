@@ -1,6 +1,10 @@
 {
   "name": "Русский",
   "messages": {
+    "Find in queue": "Найти в очереди",
+    "Previous match": "Предыдущее совпадение",
+    "Next match": "Следующее совпадение",
+    "Time left": "Осталось",
     "Show remaining time": "Показать оставшееся время",
     "Show total duration": "Показать полную длительность",
     "Drag to resize. Double-click to reset.": "Перетащите для изменения ширины. Двойной щелчок вернёт исходную ширину.",

@@ -1,6 +1,10 @@
 {
   "name": "English",
   "messages": {
+    "Find in queue": "Find in queue",
+    "Previous match": "Previous match",
+    "Next match": "Next match",
+    "Time left": "Time left",
     "Show remaining time": "Show remaining time",
     "Show total duration": "Show total duration",
     "Drag to resize. Double-click to reset.": "Drag to resize. Double-click to reset.",
@@ -478,7 +482,7 @@
     "No server connected": "No server connected",
     "No server playlists": "No server playlists",
     "No track selected": "No track selected",
-    "Now playing": "Now playing",
+    "Now playing": "Now Playing",
     "Number of tracks": "Number of tracks",
     "ON DEMAND": "ON DEMAND",
     "Ocean": "Ocean",

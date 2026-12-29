@@ -761,10 +761,11 @@
 @media(max-width:980px){
   .music-actions .button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 }
-/* Queue occupies the library area until the player button is toggled again. */
-#app.station-queue:not(.mini-mode) > .sidebar,
-#app.station-queue .workspace :is(.content,.layout-picker,.navigation-controls,.toolbar>.icon-button) { display:none; }
-#app.station-queue .workspace { grid-column:1/-1; }
+/* Now Playing overlays the library. Playing Queue keeps the sidebar and navigation. */
+#app.station-queue:not(.mini-mode,.queue-page) > .sidebar,
+#app.station-queue:not(.queue-page) .workspace :is(.navigation-controls,.toolbar>.icon-button),
+#app.station-queue .workspace :is(.content,.layout-picker) { display:none; }
+#app.station-queue:not(.queue-page) .workspace { grid-column:1/-1; }
 #app.station-queue .queue-panel {
   flex:1;
   display:grid;
@@ -805,10 +806,22 @@
 }
 #app .toolbar .station-close:is(:hover,:focus-visible) { color:var(--accent);background:var(--soft); }
 #app .toolbar .station-close svg { width:19px;height:19px; }
-#app.station-queue .queue-panel .panel-heading { display:none; }
+#app.station-queue .queue-head {min-width:0}
+#app.station-queue .queue-summary {gap:12px;font-size:12px;line-height:20px}
+.queue-remaining {white-space:nowrap;font-variant-numeric:tabular-nums}
+.queue-remaining time {color:var(--text);font-weight:600;margin-left:4px}
+.queue-find:not([hidden]) {display:flex;align-items:center;gap:4px;margin:0 16px 9px;padding:2px 5px 2px 9px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+.queue-find:focus-within {border-color:var(--accent)}
+.queue-find>svg,.queue-find button svg {width:15px;height:15px}
+#app .queue-find input {flex:1;min-width:0;background:none;box-shadow:none;color:var(--text);padding:0 4px;border:0;outline:none;font:var(--station-font)}
+.queue-find output {font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .queue-find button {width:24px;height:24px}
+#app .queue-find button:hover:not(:disabled) {color:var(--accent)}
+#app.station-queue .queue-row.past:not(:hover) .queue-track {color:var(--muted);font-weight:400}
+#app.station-queue .queue-list>.muted {padding:18px}
 #app.station-queue .queue-summary { display:flex; align-items:center; justify-content:space-between; margin:0 12px 0 0; padding:0 12px 8px; border:0; }
 #app.station-queue .queue-list { overflow:auto; border-top:1px solid var(--line); }
-#app.station-queue .queue-row { display:flex; align-items:center; padding:0 12px; height:56px; box-shadow:none; border-radius:0; }
+#app.station-queue .queue-row { display:flex; align-items:center; padding:0 12px; height:46px; box-shadow:none; border-radius:0; }
 #app.station-queue .queue-row:has(.queue-selected) { background:var(--row-selection); }
 #app.station-queue .queue-entry { flex:1; min-width:0; height:100%; display:flex; align-items:center; gap:10px; }
 #app.station-queue .queue-row .queue-item { flex:none; width:30px; height:30px; padding:0; }
@@ -833,6 +846,30 @@
  padding:0; border:0; background:none; font:inherit; color:inherit; cursor:pointer;
 }
 #app.station-queue .queue-row.current .queue-entry { padding-right:6px; }
+#app.station-queue.queue-page .queue-panel {
+ grid-template-columns:minmax(0,1fr);padding:12px 0 0;min-width:0;container:queuepage / inline-size;
+ --queue-columns:28px 50px minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr) 24px 86px 28px;
+}
+#app.queue-page .queue-summary {padding-left:16px}
+#app.queue-page .queue-row,#app.queue-page .queue-columns {display:grid;align-items:center;grid-template-columns:var(--queue-columns);padding:0 12px;gap:0;font:var(--station-font)}
+#app.queue-page .queue-columns {height:29px;color:var(--muted);border-top:1px solid var(--line)}
+#app.queue-page .queue-columns span {display:flex;align-items:center;border-left:1px solid var(--line);padding-left:8px;height:100%;min-width:0;overflow:hidden}
+#app.queue-page .queue-columns span:first-child {grid-column:2}
+#app.queue-page .queue-columns span:nth-child(4) {grid-column:5/7}
+#app.queue-page .queue-columns span:last-child {grid-column:7}
+#app.queue-page .queue-row {height:36px;border-bottom:1px solid var(--line)}
+#app.queue-page .queue-row :is(.queue-number,.track-value,.queue-entry) {min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.queue-page .queue-row .queue-track {font-weight:400;overflow:hidden;text-overflow:ellipsis}
+#app.queue-page .queue-row .queue-item,#app.queue-page .queue-row .queue-item img {width:24px;height:24px}
+#app.queue-page .queue-row time {grid-column:7;text-align:left;padding-left:8px}
+#app.queue-page .queue-row.current {background:var(--row-selection)}
+#app.queue-page .queue-row.current .queue-track {font-weight:600}
+#app.queue-page .queue-number {color:var(--muted);font-variant-numeric:tabular-nums}
+@container queuepage (max-width:680px) {
+ #app.queue-page .queue-row,#app.queue-page .queue-columns {grid-template-columns:20px 44px minmax(0,1.6fr) minmax(0,1fr) 0 20px 64px 26px;padding:0 5px}
+ #app.queue-page .queue-columns span:nth-child(4),#app.queue-page .queue-row>.track-value+.track-value {display:none}
+ #app.queue-page .queue-row .station-status {grid-column:6}
+}
 .action-menu .action-current {
  padding:5px 12px; max-width:245px; white-space:nowrap; text-overflow:ellipsis;
  overflow:hidden; color:var(--muted); font-size:12px;

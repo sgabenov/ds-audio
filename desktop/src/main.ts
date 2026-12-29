@@ -7,7 +7,7 @@ import {bindLibraryPreferences} from "./library-preferences";
 import {bindConnectionGroups,servicePicker,setConnectionExpanded} from "./connections";
 import {bindMusicFolders} from "./music-folders";
 import {initialSource,librarySongs,serverName,recentTracks,combinedSource,includesSource} from "./library-sources";
-import {shuffled as randomizedSongs, nextPosition, insertTracks} from "./queue-order";
+import {shuffled as randomizedSongs, nextPosition, insertTracks, movedPosition, queueTime, timeLeft} from "./queue-order";
 import {version,publisher} from "../package.json";
 import appIcon from "./icon.svg";
 import {playbackTimer} from "./sleep-timer";
@@ -32,6 +32,7 @@ import "./player.css";
 import "./interaction.css";
 import {classicView} from "./classic-view";
 import {bindStationSidebar,nativeStationToolbar,stationConnection} from "./station-window";
+import {bindQueueFind} from "./queue-find";
 import {bindQueueDrag} from "./queue-drag";
 import {mergedPins,pinRecord,remotePins} from "./station-pin-sync";
 import {type StationPin,albumPin,songPin,pinPicker} from "./station-pins";
@@ -103,7 +104,7 @@ let listeningGroup:ListeningGroup="tracks";
 let advanced=newSearch();
 let searchScope: keyof typeof searchFields = "library";
 type LocationState={listeningGroup?:ListeningGroup;advanced?:SmartPlaylist;resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
- label?:string;queueTop?:number;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;folderSelection?:string[];left?:number};
+ label?:string;queueTop?:number;queueOverlay?:boolean;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;folderSelection?:string[];left?:number};
 let settingsSection:SettingsSection="general";
 let backStack: LocationState[] = [], forwardStack: LocationState[] = [];
 
@@ -206,7 +207,8 @@ const registeredSongs=new Set<string>();
 let modalFocus:HTMLElement|null=null;
 let randomMix:Song[]=[],recentMix:Song[]=[],queueTitle="";
 const builtInMixes=[["recent","Recently played","Continue from your listening history.","history"],["frequent","Most played","Your most played tracks, based on recorded listening.","chart-no-axes-combined"],["random","Random discovery","Rediscover your library in a new order.","shuffle"],["rated","Highly rated","Tracks you rated four stars or higher.","star"],["added","Recently added","Explore the latest additions to your music source.","sparkles"],["downloaded","Downloaded","Music available from your offline cache.","download"]];
-let mountedQueue:{items:Song[];index:number}|undefined;
+let queueFind:ReturnType<typeof bindQueueFind>|undefined;
+let mountedQueue:{items:Song[];index:number;upcoming:number|null}|undefined;
 let rendered = { content: "", queueOpen:false, lyricsOpen:false, expanded: false, song: "", playing: false };
 const nav = [["library","Library","library"],["favorites","Favorites","heart"],["playlists","Playlists","list-music"],["albums","Albums","disc-3"],["artists","Artists","mic-2"],["songs","All songs","music-2"],["mixes","Smart mixes","sparkles"],["folders","Folders","folders"],["composers","Composers","pencil"],["genres","Genres","tags"],["local","Local music","folder-open"],["downloads","Downloads","download"],["history","History","history"],["statistics","Listening stats","chart-no-axes-combined"],["duplicates","Possible duplicates","copy"],["radio","Radio","radio"],["podcasts","Podcasts","podcast"]];
 
@@ -537,6 +539,7 @@ async function loadSource(id: string): Promise<void> {
 }
 /** 按当前入口、专辑、艺人或歌单计算歌曲视图。 */
 function stationSongs(): Song[] {
+ if(view==="playing-queue"&&!globalSearch())return [];
  if(view==="advanced"&&!globalSearch()){
   if(!includesSource(advanced.sourceID,source))advanced.sourceID=combinedSource;
   const items=smartSongs(songs,activeSearch(advanced),state.stats,state.favorites,new Set(cachedSongs.map(song=>song.id)));
@@ -594,7 +597,7 @@ function stationSongs(): Song[] {
 /** 将 Audio Station 的系统歌单文案键转换成当前语言，保留自建歌单的名称。 */
 function serverPlaylistName(name: string): string { return sharedPlaylist(name) ? t("Shared songs") : name; }
 /** 返回当前内容标题。 */
-const stationTitles:Record<string,string>={advanced:"Advanced search",library:"Home",songs:"All Music",folders:"By Folder",albums:"By Album",artists:"By Artist",composers:"By Composer",genres:"By Genre","mix:added":"Recently Added",radio:"Stations"};
+const stationTitles:Record<string,string>={"playing-queue":"Playing Queue",advanced:"Advanced search",library:"Home",songs:"All Music",folders:"By Folder",albums:"By Album",artists:"By Artist",composers:"By Composer",genres:"By Genre","mix:added":"Recently Added",radio:"Stations"};
 function title(): string {
  if(!stationActive())return classicView(viewContext()).title();
  if(isFolder(view)&&directory.rootName)return trail(view).at(-1)?.name||directory.rootName;
@@ -704,7 +707,7 @@ function stationLocation():LocationState {
   advanced:view==="advanced"?structuredClone(advanced):undefined,
   label:globalSearch()?t("Search results"):title(),
   scroll:inQueue?underQueueScroll:contentScroll(),left:inQueue?underQueueLeft:tableScroll()?.scrollLeft,
-  queueTop:inQueue?app.querySelector(".queue-list")?.scrollTop:undefined,queueSelection,
+  queueOverlay:queueOpen,queueTop:inQueue?app.querySelector(".queue-list")?.scrollTop:undefined,queueSelection,
   sort:{...customSort},ratings:[...ratings],selection:[...selected],collectionSelection,folderSelection:[...selectedFolders]};
 }
 
@@ -724,7 +727,7 @@ async function stationHistory(back:boolean){
  collectionSelection=target.collectionSelection||"";
  target.folderSelection?.forEach(id=>selectedFolders.add(id));
  if(target.queueTop!=null){
-  queueOpen=true;
+  queueOpen=!!target.queueOverlay;
   queueSelection=target.queueSelection??-1;
  }
  render();
@@ -746,15 +749,16 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
  if(smart&&smart.sourceID!==combinedSource&&smart.sourceID!==source&&!(stationActive()&&smart.sourceID==="local")){if(reconnectIfNeeded(smart.sourceID))return;await loadSource(smart.sourceID);}
  const generation=++navigationGeneration,profile=source;
  const station=stationActive();
- if(history&&(destination!==view||query||(station&&search)||stationQueue())){
+ if(history&&(destination!==view||query||(station&&search)||queueOpen)){
   backStack.push(station?stationLocation():{view,radio:radioQuery,feed:radioFeed,search,scope:searchScope,scroll:contentScroll()});forwardStack=[];
  }
  if(station){
   if(view!==destination){customSort.key="default";customSort.descending=false;listeningGroup="tracks";}
   ratings.clear();rangeStart="";lastRowClick.key="";
-  if(stationQueue())queueOpen=false;
+  if(stationQueue()||destination==="playing-queue"){queueOpen=false;queueSelection=-1;}
  }
  page=0;
+ if(destination==="playing-queue"&&searchScope==="page")searchScope="library";
  if(destination==="settings"){searchScope="library";queueOpen=false;}
  if(destination==="advanced"&&history){
   if(search.trim())advanced=newSearch(searchScope,search.trim());
@@ -899,6 +903,37 @@ async function restorePlayback():Promise<void> {
   toast(t("Queue")+" · "+errorText(error));
  }
 }
+// Queue edits replace the array. Only undo consecutive edits to that exact sequence.
+type QueueEdit={before:Song[];after:Song[];from:number;to:number;index:number;position:number};
+const queueEdits:QueueEdit[]=[];
+function lastQueueEdit(){
+ if(queueEdits.at(-1)?.after!==queue)queueEdits.length=0;
+ return queueEdits.at(-1);
+}
+function replaceEditedQueue(after:Song[],from:number,to:number){
+ lastQueueEdit();
+ queueEdits.push({before:queue,after,from,to,index:current,position:audio.src?audio.currentTime:resumePosition});
+ if(queueEdits.length>10)queueEdits.shift();
+ queue=after;
+}
+function undoQueueEdit(){
+ const edit=lastQueueEdit();
+ if(!edit)return;
+ cancelTransition();
+ queueEdits.pop();
+ // Reinsert a removed slot around the current song, even if playback has advanced.
+ if(!queue.length){
+  current=edit.index;resumePosition=edit.position;
+ }else if(edit.to<0){
+  if(current>=edit.from)current++;
+ }else current=movedPosition(current,edit.to,edit.from);
+ queue=edit.before;
+ queueSelection=edit.from;
+ syncNowPlaying();render();
+ const list=app.querySelector<HTMLElement>(".queue-list");
+ if(list)centerItem(list,queueSelection);
+}
+
 /** 修改队列并保持当前歌曲身份，删除当前项时立即切换或停止。 */
 async function editQueue(index:number,operation:string,target=-1): Promise<void> {
  queuePage=-1;
@@ -907,9 +942,10 @@ async function editQueue(index:number,operation:string,target=-1): Promise<void>
  const destination=target>=0?target:index+(operation==="up"?-1:1);
  if(!removing&&(destination<0||destination>=queue.length))return;
  cancelTransition();const wasPlaying=!audio.paused;
- queue=queue.slice();
- const [song]=queue.splice(index,1);
- if(!removing)queue.splice(destination,0,song);
+ const updated=queue.slice();
+ const [song]=updated.splice(index,1);
+ if(!removing)updated.splice(destination,0,song);
+ replaceEditedQueue(updated,index,removing?-1:destination);
  queueSelection=removing?-1:destination;
  // The same song may occur more than once. Follow the playing position.
  if(removing&&index===current){
@@ -917,9 +953,8 @@ async function editQueue(index:number,operation:string,target=-1): Promise<void>
   current=queue.length?Math.min(index,queue.length-1):-1;
   if(!queue.length)sleepTimer.stopSession();
   if(wasPlaying&&current>=0)await play(current);else syncNowPlaying();
- }else if(index===current)current=destination;
- else if(index<current&&(removing||destination>=current))current--;
- else if(index>current&&!removing&&destination<=current)current++;
+ }else if(!removing)current=movedPosition(current,index,destination);
+ else if(index<current)current--;
  savePlayback();render();
 }
 /** 将歌曲添加到下一首或队尾；空队列只准备歌曲，不自动播放。 */
@@ -1544,7 +1579,7 @@ function bindStationRows(root:ParentNode){
   row.oncontextmenu=select;
  });
 }
-function stationQueue(){return queueOpen&&stationActive();}
+function stationQueue(){return stationActive()&&(queueOpen||view==="playing-queue"&&!globalSearch());}
 function collectionListVisible(){
  const family=familyRoute(view);
  return !globalSearch()&&!artworkMode()&&(!!collectionKeys[view]||!!family&&family.album===undefined||view==="statistics"&&listeningGroup!=="tracks");
@@ -1800,6 +1835,7 @@ function stationContext(){
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
   pins, sourceCounts, nav, stationTitles, serverGenres, matches, title,
   miniMode, miniQueue, playbackEnd, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, menuTarget,
+  canUndoQueue:!!lastQueueEdit(),beforeCurrent:(i:number)=>i<current,
   queueTitle, loadingTrack, repeat, shuffle, resumePosition, isCurrentQueueRow:(index:number)=>index===current,
   isCurrentAlbum:(id:string)=>!!queue[current]&&id===albumID(queue[current]),
   isCurrentTrack:(song:Song)=>song.id===queue[current]?.id};
@@ -1881,7 +1917,11 @@ function renderPlayback(){
  const previousSong=rendered.song;
  const changed=previousSong!==song.id||(!!list&&list.index!==current);
  if(list){
-  if(changed)updateQueueRow(list.index);
+  if(changed){
+   updateQueueRow(list.index);
+   list.upcoming=queueTime(queue,current);
+   app.querySelectorAll<HTMLElement>("[data-queue-row]").forEach(row=>row.classList.toggle("past",Number(row.dataset.queueRow)<current));
+  }
   list.index=current;
   updateQueueRow(current);
  }
@@ -1917,7 +1957,7 @@ function renderPlayback(){
   const playing=player.querySelector<HTMLElement>(".now-playing")!;
   const fragments:[HTMLElement,string][]=[[playing,station.nowPlayingContent()]];
   if(list){
-   fragments.push([app.querySelector<HTMLElement>(".queue-art")!,station.queueArt()]);
+   if(queueOpen)fragments.push([app.querySelector<HTMLElement>(".queue-art")!,station.queueArt()]);
    app.querySelector(".queue-summary p")!.textContent=station.queueSummary();
   }
   if(!previousSong){
@@ -1980,7 +2020,7 @@ function render(): void {
  }
  const closingPlayer=previous.expanded&&!nowPlaying?document.querySelector<HTMLElement>(".expanded-player"):null;
  const closingPanel=previous.lyricsOpen&&!lyricsOpen?app.querySelector<HTMLElement>(".lyrics-panel"):
-  previous.queueOpen&&!queueOpen&&!lyricsOpen?app.querySelector<HTMLElement>(".queue-panel"):null;
+  previous.queueOpen&&!queueOpen&&!lyricsOpen&&!stationQueue()?app.querySelector<HTMLElement>(".queue-panel"):null;
  if(closingPanel)closingPanel.style.width=`${closingPanel.offsetWidth}px`;
  const scroll=app.classList.contains("station-queue")?underQueueScroll:contentScroll();
  if(stationQueue()){underQueueScroll=scroll;underQueueLeft=trackScroll;}
@@ -2001,8 +2041,9 @@ function render(): void {
   bar.innerHTML=`<div class="breadcrumbs settings-path"><span>${t("Settings")}</span>${icon("chevron-right")}<strong>${h(preferences.getAttribute("aria-label"))}</strong></div>
    <button class="station-close" data-action="leave-settings" aria-label="${t("Close")}" title="${t("Close")} · Esc">${icon("x")}</button>`;
  }
- mountedQueue=stationQueue()&&!miniMode?{items:queue,index:current}:undefined;
+ mountedQueue=stationQueue()&&!miniMode?{items:queue,index:current,upcoming:queueTime(queue,current)}:undefined;
  app.classList.toggle("station-queue",stationQueue());
+ app.classList.toggle("queue-page",stationQueue()&&!queueOpen);
  app.classList.toggle("player-expanded",rendered.expanded);
  app.classList.toggle("mini-mode",miniMode);
  app.dataset.playing=String(rendered.playing);
@@ -2045,7 +2086,7 @@ function render(): void {
   }
   const queueList=app.querySelector<HTMLElement>(".queue-list");
   if(queueList&&stationQueue()){
-   if(oldQueue&&previous.song===rendered.song){
+   if(oldQueue&&previous.queueOpen===queueOpen&&previous.song===rendered.song){
     queueList.scrollTop=queueTop;refreshLists();
    }else if(queue[current])centerItem(queueList,current);
   }
@@ -2499,6 +2540,11 @@ function updateProgress(): void {
  if(!audio.paused&&performance.now()-lastPlaybackSave>1000){lastPlaybackSave=performance.now();savePlayback();}
  const total=Number.isFinite(audio.duration)?audio.duration:queue[current]?.duration||0;
  const elapsed=audio.src?audio.currentTime:resumePosition;
+ if(mountedQueue){
+  const counter=app.querySelector<HTMLElement>(".queue-remaining time");
+  const value=timeLeft(mountedQueue.upcoming,queue[current]?.profileID==="radio"?0:total,elapsed);
+  if(counter&&counter.textContent!==value)counter.textContent=value;
+ }
  const progress=document.querySelector<HTMLInputElement>("#progress");
  if(progress){
   progress.max=String(total||1);
@@ -2736,7 +2782,7 @@ function audioSettings():void {
 }
 /** 自定义窗口内快捷键，拒绝重复键和已有的导航、输入快捷键。 */
 function shortcutsModal():void {
- const defaults=defaultShortcuts(platform),saved=shortcuts(state.settings,platform),labels:Record<string,string>={toggle:"Play / pause",stop:"Stop",next:"Next track",previous:"Previous track",mute:"Mute","volume-up":"Volume up","volume-down":"Volume down","seek-forward":"Seek forward","seek-backward":"Seek backward","mini-player":"Mini player","now-playing":stationActive()?"Show current track":"Now playing",queue:"Queue",lyrics:"Lyrics"};
+ const defaults=defaultShortcuts(platform),saved=shortcuts(state.settings,platform),labels:Record<string,string>={toggle:"Play / pause",stop:"Stop",next:"Next track",previous:"Previous track",mute:"Mute","volume-up":"Volume up","volume-down":"Volume down","seek-forward":"Seek forward","seek-backward":"Seek backward","mini-player":"Mini player","now-playing":stationActive()?"Show current track":"Now playing",queue:stationActive()?"Now playing":"Queue",lyrics:"Lyrics"};
  const fixed=[[t("Search"),searchKey],[t("Settings"),settingsKey],[t("Back"),platform==="darwin"?"Primary+BracketLeft":"Alt+ArrowLeft"],[t("Forward"),platform==="darwin"?"Primary+BracketRight":"Alt+ArrowRight"]];
  if(stationActive())fixed.push([t("Show sidebar")+" / "+t("Hide sidebar"),"Primary+KeyB"]);
  modal(`<h2>${t("Keyboard shortcuts")}</h2><form id="shortcuts-form"><p class="audio-note muted">${t("Click a field and press a key combination. Shortcuts work in the active app window.")}</p><div class="shortcut-list">
@@ -2857,9 +2903,11 @@ async function action(name:string):Promise<void>{
   advanced.descending=!advanced.descending;
   render();restoreScroll(0);return;
  }
- if(name==="focus-search"){
+ if(name==="queue-undo"&&stationQueue()){undoQueueEdit();return;}
+ if(name==="queue-find"||name==="focus-search"){
+  if(stationQueue()&&!miniMode&&queueFind){closeTrackMenus();queueFind.open();return;}
   if(miniMode)await action("mini-player");
-  if(stationQueue()||nowPlaying)await action("close-panel");
+  if(queueOpen||nowPlaying)await action("close-panel");
   closeTrackMenus();
   const field=app.querySelector<HTMLInputElement>(".catalog-search input, #search");
   field?.focus();field?.select();
@@ -3008,7 +3056,10 @@ async function action(name:string):Promise<void>{
  }
  if(name==="show-main"||name==="show-queue"||name==="show-settings"){
   if(miniMode)await action("mini-player");
-  if(name==="show-queue"){nowPlaying=false;queueOpen=true;render();}
+  if(name==="show-queue"){
+   if(stationActive())await navigate("playing-queue");
+   else {nowPlaying=false;queueOpen=true;render();}
+  }
   if(name==="show-settings"){
    if(view==="settings"&&settingsSection==="general"&&!queueOpen)return;
    settingsSection="general";
@@ -3092,7 +3143,14 @@ async function action(name:string):Promise<void>{
  if(name==="queue-next-all"||name==="queue-last-all"){enqueue(playbackSelection(),name==="queue-next-all");return;}
  if(name==="rename-playlist"){renamePlaylist();return;}
  if(name==="save-queue"){playlistModal(queue,true);return;}
- if(name==="clear-queue"){await archiveQueue();sleepTimer.stopSession();resetLyrics();cancelTransition();unloadTrack();queue=[];queueSelection=-1;current=-1;resumePosition=0;abStart=null;abEnd=null;syncNowPlaying();render();return;}
+ if(name==="clear-queue"){
+  const items=queue;
+  if(!items.length)return;
+  await archiveQueue();
+  if(items!==queue)return;
+  replaceEditedQueue([],current,-1);
+  sleepTimer.stopSession();resetLyrics();cancelTransition();unloadTrack();
+  queueSelection=-1;current=-1;resumePosition=0;abStart=null;abEnd=null;syncNowPlaying();render();return;}
  if(name==="sync-cloud"){if(!demo){toast(t("Syncing…"));await Service.syncCloud();await refreshState();}render();toast(t("Sync now"));return;}
  if(name==="choose-service"){
   modal(servicePicker(icon));
@@ -3370,12 +3428,15 @@ function bindAdvancedSearch(){
 function bindStationControls(){
  bindAdvancedSearch();
  const list=app.querySelector<HTMLElement>(".queue-list");
+ queueFind=stationQueue()&&list&&!miniMode?bindQueueFind(list,queue,index=>{
+  queueSelection=index;syncStationSelection();
+ }):undefined;
  if(stationQueue()&&list)bindQueueDrag(list,(from,to)=>{
   lastRowClick.key="";
   void run(()=>editQueue(from,"move",to));
  });
  bindGenreArt();
- bindStationSidebar(app,stationQueue(),()=>void action("queue"),refreshToolbar);
+ bindStationSidebar(app,queueOpen,()=>void action("queue"),refreshToolbar);
  app.querySelectorAll<HTMLButtonElement>("[data-unpin]").forEach(b=>{
   const pin=pins()[Number(b.dataset.unpin)];
   b.onclick=()=>void run(()=>updatePins([pin],true));
@@ -3437,6 +3498,9 @@ function bindStationControls(){
  const sorting=document.querySelector<HTMLSelectElement>("#sort-library");if(sorting)sorting.onchange=()=>void run(async()=>{state.settings[libraryPreference("librarySort")]=sorting.value;if(!demo)await Service.saveSettings(state.settings);render();});
  const favoritesScope=document.querySelector<HTMLSelectElement>("#favorites-scope");if(favoritesScope)favoritesScope.onchange=()=>void run(async()=>{state.settings[libraryPreference("favoritesScope")]=favoritesScope.value;clearSelection();if(!demo)await Service.saveSettings(state.settings);render();});
  function changeScope(value:string){
+  if(value==="page"&&view==="playing-queue"){
+   search="";searchScope="library";render();queueFind?.open();return;
+  }
   ratings.clear();clearSelection();resultGroup="";searchScope=value as keyof typeof searchFields;
   restoreScroll(0);render();document.querySelector<HTMLInputElement>("#search")?.focus();
  }
@@ -3886,6 +3950,14 @@ async function start(): Promise<void> {
   }
   const target=e.target instanceof HTMLElement?e.target:document.body;
   const editing=target.matches("input,textarea,select")||target.isContentEditable;
+  if(stationQueue()&&!miniMode){
+   if(e.key==="Escape"&&app.querySelector(".queue-find:not([hidden])")){
+    e.preventDefault();queueFind?.dismiss();return;
+   }
+   if(!editing&&chord==="Primary+KeyZ"&&lastQueueEdit()){
+    e.preventDefault();if(!e.repeat)undoQueueEdit();return;
+   }
+  }
   const interactive=target.closest("button,a,summary,[role=slider],[role=menuitem]");
   if(!editing&&(!interactive||e.metaKey||e.ctrlKey||e.altKey)){
    const shortcut=Object.entries(shortcuts(state.settings,platform)).find(([,key])=>key===chord)?.[0];
@@ -3896,7 +3968,7 @@ async function start(): Promise<void> {
    }
   }
   if(e.key==="Escape"&&stationActive()&&!nowPlaying&&!miniMode&&!e.defaultPrevented&&!app.querySelector("details[open]")&&
-   (stationQueue()||(!editing&&!queueOpen&&!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length))){
+   (queueOpen||(!editing&&!queueOpen&&!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length))){
    e.preventDefault();if(!e.repeat)void run(()=>action(stationQueue()?"close-panel":"back"));return;
   }
   if(e.key==="Escape"&&!editing&&stationActive()&&!stationQueue()&&!nowPlaying&&(selectedFolders.size||selected.size&&app.querySelector(".song-row[data-song-id]"))){

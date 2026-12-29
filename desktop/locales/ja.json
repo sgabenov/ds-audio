@@ -1,6 +1,10 @@
 {
   "name": "日本語",
   "messages": {
+    "Find in queue": "再生キュー内を検索",
+    "Previous match": "前の検索結果",
+    "Next match": "次の検索結果",
+    "Time left": "残り時間",
     "Show remaining time": "残り時間を表示",
     "Show total duration": "合計時間を表示",
     "Drag to resize. Double-click to reset.": "ドラッグで幅を変更し、ダブルクリックで元に戻します。",

@@ -1,6 +1,10 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Find in queue": "In der Warteschlange suchen",
+    "Previous match": "Vorheriger Treffer",
+    "Next match": "Nächster Treffer",
+    "Time left": "Restzeit",
     "Show remaining time": "Restzeit anzeigen",
     "Show total duration": "Gesamtdauer anzeigen",
     "Drag to resize. Double-click to reset.": "Zum Ändern der Breite ziehen. Doppelklick zum Zurücksetzen.",

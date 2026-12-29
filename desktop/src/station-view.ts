@@ -224,6 +224,7 @@ export function stationView(context:StationContext) {
  }
 
  function content(): string {
+  if(view==="playing-queue"&&!globalSearch())return "";
   if(isRadioView(view)&&!search)return radioContent(context,songTable,{artwork:artworkMode()});
   if(view==="settings"&&!search)return settings();
   if(busy)return `<div class="page-heading"><p class="eyebrow">DS / AUDIO</p><h1>${h(title())}</h1></div><div class="loading-grid" role="status" aria-label="${h(t("Fetching your music…"))}">${Array(8).fill('<div class="skeleton"></div>').join("")}</div>`;
@@ -457,20 +458,38 @@ export function stationView(context:StationContext) {
  function queueRow(song:Song,i:number){
   // Virtual rows may be mounted after playback has moved to another track.
   const active=context.isCurrentQueueRow(i);
-  const {first,second}=linkedLines(song,"queue");
-  return `<div class="queue-row ${context.needsServer(song)?"needs-server":""} ${active?"current":""}" data-queue-row="${i}">
+  const caption=queueOpen?linkedLines(song,"queue"):null;
+  const entry=caption?`<span class="queue-copy"><strong class="queue-track track-line scroll-label" title="${h(caption.first.text)}"><i>${caption.first.html}</i></strong>
+   ${caption.second.text?`<small class="track-line scroll-label" title="${h(caption.second.text)}"><i>${caption.second.html}</i></small>`:""}</span>`
+   :`<strong class="queue-track" title="${h(song.title)}">${h(song.title)}</strong>`;
+  return `<div class="queue-row ${context.needsServer(song)?"needs-server":""} ${active?"current":context.beforeCurrent(i)?"past":""}" data-queue-row="${i}">
     <span class="queue-grip" title="${h(t("Reorder"))}" aria-hidden="true">${icon("grip-vertical")}</span>
-    <div class="queue-entry">
-     ${context.queueItem(song,i)}
-     <span class="queue-copy"><strong class="queue-track track-line scroll-label" title="${h(first.text)}"><i>${first.html}</i></strong>
-      ${second.text?`<small class="track-line scroll-label" title="${h(second.text)}"><i>${second.html}</i></small>`:""}</span>
-    </div>
+    ${queueOpen?"":`<span class="queue-number">${i+1}</span>`}
+    <div class="queue-entry">${context.queueItem(song,i)}${entry}</div>
+    ${queueOpen?"":trackCell(song,"artist",false)+trackCell(song,"album",false)}
     ${active?playingMeter:""}<time>${duration(song.duration)}</time>
     <div class="queue-actions"><button class="icon-button" data-queue-edit="remove" data-index="${i}" aria-label="${h(t("Remove from queue"))}">${icon("x")}</button></div></div>`;
  }
 
  function sidePanel(): string {
-  return `<aside class="detail-panel queue-panel"><div class="panel-heading"><h3>${t("Queue")}</h3>${tool("close-panel","x","Close")}</div><div class="queue-summary"><p>${h(queueSummary())}</p><div class="actions"><button class="button subtle" data-action="save-queue" ${queue.length?"":"disabled"}>${t("Save as playlist")}</button><button class="button subtle" data-action="clear-queue" ${queue.length?"":"disabled"}>${t("Clear")}</button></div></div><div class="queue-list">${queue.length?continuous(queue,queueRow):`<p class="muted">${t("Queue is empty")}</p>`}</div></aside>`;
+  const findButton=(label:string,glyph:string,disabled=false)=>
+   `<button type="button" class="icon-button" aria-label="${h(t(label))}" title="${h(t(label))}" ${disabled?"disabled":""}>${icon(glyph)}</button>`;
+  const label=h(t("Find in queue"));
+  return `<aside class="detail-panel queue-panel">
+   ${queueOpen?`<div class="queue-art">${queueArt()}</div>`:""}
+   <div class="queue-head">
+    <div class="queue-summary"><p>${h(queueSummary())}</p>
+     ${queue.length?`<span class="queue-remaining">${t("Time left")} <time></time></span>`:""}
+    </div>
+    <div class="queue-find" role="search" hidden>
+     ${icon("search")}<input type="search" autocomplete="off" aria-label="${label}" placeholder="${label}">
+     <output aria-live="polite"></output>
+     ${findButton("Previous match","chevron-up",true)}${findButton("Next match","chevron-down",true)}${findButton("Close","x")}
+    </div>
+    ${queueOpen?"":`<div class="queue-columns"><span>#</span><span>${t("Title")}</span><span>${t("Artist")}</span><span>${t("Album")}</span><span>${t("Duration")}</span></div>`}
+   </div>
+   <div class="queue-list" tabindex="-1">${queue.length?continuous(queue,queueRow):`<p class="muted">${t("Queue is empty")}</p>`}</div>
+  </aside>`;
  }
 
  function panelIcon(name:string){return stationGlyph(name)||icon(name);}
@@ -634,11 +653,11 @@ export function stationView(context:StationContext) {
  }
 
  function sidebarNavigation(): string {
-  const counts={...libraryCounts(songs),server:serverSongs.length,local:state.imports.length} as Record<string,number>;
+  const counts={...libraryCounts(songs),"playing-queue":queue.length,server:serverSongs.length,local:state.imports.length} as Record<string,number>;
   const groups:Record<string,string>={songs:"My music",playlists:"Collections",radio:"Internet radio",[source==="local"?"local":"server"]:"Sources",history:"Activity"};
   const stationSource=state.profiles.some(p=>p.id===source&&p.providerType==="synologyAudioStation");
-  const links=["library","favorites","songs","albums","artists","composers","genres","folders","playlists","mix:random","mix:added",...(stationSource?["shared"]:[]),"mixes","radio","podcasts",...(source==="local"?[]:["server"]),"local","downloads","history","statistics","duplicates"].map(id=>
-   id==="server"?[id,sourceName(source),"server"]:id==="shared"?[id,"Shared songs","shared"]:id==="mix:random"?[id,"Random100","shuffle"]:id==="mix:added"?[id,"Recently Added","added"]:nav.find(item=>item[0]===id)!);
+  const links=["library","playing-queue","favorites","songs","albums","artists","composers","genres","folders","playlists","mix:random","mix:added",...(stationSource?["shared"]:[]),"mixes","radio","podcasts",...(source==="local"?[]:["server"]),"local","downloads","history","statistics","duplicates"].map(id=>
+   id==="playing-queue"?[id,"Playing Queue",id]:id==="server"?[id,sourceName(source),"server"]:id==="shared"?[id,"Shared songs","shared"]:id==="mix:random"?[id,"Random100","shuffle"]:id==="mix:added"?[id,"Recently Added","added"]:nav.find(item=>item[0]===id)!);
   const section=isRadioView(view)?"radio":view.startsWith("server-playlist:")?"playlists":isFolder(view)?"folders":family?"genres":
    view.startsWith("mix:")&&!["mix:random","mix:added"].includes(view)?"mixes":view;
   return links.map(([id,label,name])=>{
@@ -886,7 +905,7 @@ export function stationView(context:StationContext) {
     <div class="now-playing">${nowPlayingContent()}</div>
     <div class="station-group">
      ${stationButton("locate-track","locate","Show current track",!song)}
-     ${stationButton("queue","queue","Playing Queue",false,queueOpen)}
+     ${stationButton("queue","queue","Now playing",false,queueOpen)}
      ${stationButton("lyrics","lyrics","Lyrics",!song,lyricsOpen)}
     </div>
     <div class="station-group">
@@ -914,7 +933,7 @@ export function stationView(context:StationContext) {
  function html(){
   const account=!miniMode?accountStrip(state.profiles,source,icon,h,serverSongs,context.platform):"";
   const body=content();
-  return `${account}<aside id="station-sidebar" class="sidebar">${view==="settings"?settingsNav():`${searchBox()}<p class="nav-label">${t("Library")}</p><nav>${sidebarNavigation()}</nav><div class="sidebar-bottom"><span>${countLabel(songs.length,"Tracks")}</span></div>`}</aside><div class="workspace"><header class="toolbar"><div class="navigation-controls"><button class="icon-button" data-action="back" ${backStack.length?"":"disabled"} title="${h(t("Back"))}" aria-label="${h(t("Back"))}">${icon("chevron-left")}</button><button class="icon-button" data-action="forward" ${forwardStack.length?"":"disabled"} title="${h(t("Forward"))}" aria-label="${h(t("Forward"))}">${icon("chevron-right")}</button></div><div class="breadcrumbs"><strong>${heading()}</strong></div>${layoutPicker()}</header><div class="content-split"><main class="content">${body}</main>${queueOpen?sidePanel():""}${lyricsOpen?lyricsPanel():""}</div></div>${miniMode?miniPlayer():stationPlayer()}<div id="modal-root"></div>`;
+  return `${account}<aside id="station-sidebar" class="sidebar">${view==="settings"?settingsNav():`${searchBox()}<p class="nav-label">${t("Library")}</p><nav>${sidebarNavigation()}</nav><div class="sidebar-bottom"><span>${countLabel(songs.length,"Tracks")}</span></div>`}</aside><div class="workspace"><header class="toolbar"><div class="navigation-controls"><button class="icon-button" data-action="back" ${backStack.length?"":"disabled"} title="${h(t("Back"))}" aria-label="${h(t("Back"))}">${icon("chevron-left")}</button><button class="icon-button" data-action="forward" ${forwardStack.length?"":"disabled"} title="${h(t("Forward"))}" aria-label="${h(t("Forward"))}">${icon("chevron-right")}</button></div><div class="breadcrumbs"><strong>${heading()}</strong></div>${layoutPicker()}</header><div class="content-split"><main class="content">${body}</main>${inQueue?sidePanel():""}${lyricsOpen?lyricsPanel():""}</div></div>${miniMode?miniPlayer():stationPlayer()}<div id="modal-root"></div>`;
  }
 
  const family=familyRoute(view);
@@ -940,7 +959,7 @@ export function stationView(context:StationContext) {
     currentStation:queue[current]?.profileID==="radio"?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
     radio:radioView&&!inQueue?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
-    rating:songRating,escape:h,collection:!inQueue&&collection,queueIndex,queueSize:inQueue?queue.length:0};
+    rating:songRating,escape:h,collection:!inQueue&&collection,queueIndex,canUndoQueue:context.canUndoQueue,queueSize:inQueue?queue.length:0};
  }
  function mount(app:HTMLElement){
   app.dataset.layout=layoutKey()?(artworkMode()?"artwork":"list"):"";
@@ -948,9 +967,7 @@ export function stationView(context:StationContext) {
   if(folders&&view==="folders")app.querySelector(".folder-path")?.remove();
   if(inQueue){
    const heading=app.querySelector<HTMLElement>(".breadcrumbs strong")!;
-   heading.textContent=t("Playing Queue");
-   app.querySelector(".queue-panel")!.insertAdjacentHTML("afterbegin",`<div class="queue-art">${queueArt()}</div>`);
-   app.querySelector(".queue-summary .actions")?.remove();
+   heading.textContent=t(queueOpen?"Now playing":"Playing Queue");
    app.querySelector(".content")!.setAttribute("inert","");
   }
   if(radioView&&!inQueue){
@@ -965,7 +982,7 @@ export function stationView(context:StationContext) {
    app.querySelectorAll('.content :is([data-action="play-all"],[data-action="shuffle-all"],[data-action="add-selected"],[data-action="queue-selected"],[data-action="download-selected"])').forEach(button=>button.remove());
    app.querySelectorAll(".content .actions:empty").forEach(group=>group.remove());
   }
-  if(inQueue||(!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length)){
+  if(queueOpen||(!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length)){
    const parent=backStack.at(-1);
    const back=inQueue?(globalSearch()?t("Search results"):title()):parent?.label;
    const label=h((!inQueue&&parent?.queueTop!=null?t("Back to queue"):t("Back")+(back?" · "+back:""))+" · Esc");

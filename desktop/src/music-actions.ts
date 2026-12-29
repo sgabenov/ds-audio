@@ -15,11 +15,11 @@ function ratingChoices(filter:boolean,score=-1){
  }).join("");
 }
 type Options={
- advanced?:boolean;
+ advanced?:boolean;canUndoQueue?:boolean;
  nowPlaying:boolean;stationQueueTarget:boolean;stationTarget:boolean;currentStation?:Song; editableStation:boolean; items:Song[]; total:number; playlists:Playlist[]; rating:(id:string)=>number;
  escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean; podcastsPage:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
 };
-export function musicActionMenu({nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
+export function musicActionMenu({canUndoQueue,nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
  const active=items.length>0, single=items.length===1, queue=queueIndex!==undefined;
  const score=active&&items.every(song=>rating(song.id)===rating(items[0].id))?rating(items[0].id):-1;
  const command=(name:string,label:string,enabled=active)=>
@@ -73,6 +73,7 @@ export function musicActionMenu({nowPlaying,stationQueueTarget,stationTarget,cur
    ${branch("Save to personal playlist","",false)}${branch("Save to group playlist","",false)}${command("selection-download","Download selected song(s)",false)}${command("","Share with the public",false)}${pin?"<hr>"+pin:""}`:
   folderIndex?`${currentActions?currentActions+"<hr>":pin}${command("refresh","Refresh",true)}`:
   queue?`${command("selection-play","Play",queueSize>0)}
+  ${command("queue-find","Find in queue",queueSize>0)}${command("queue-undo","Undo",!!canUndoQueue)}<hr>
   ${saveQueue}${save}
   ${command("nas-shared","Save to group playlist",stationTarget)}<hr>
   ${command("selection-remove","Remove")}${command("clear-queue","Remove all",queueSize>0)}<hr>

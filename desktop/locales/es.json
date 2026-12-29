@@ -1,6 +1,10 @@
 {
   "name": "Español",
   "messages": {
+    "Find in queue": "Buscar en la cola",
+    "Previous match": "Coincidencia anterior",
+    "Next match": "Siguiente coincidencia",
+    "Time left": "Tiempo restante",
     "Show remaining time": "Mostrar tiempo restante",
     "Show total duration": "Mostrar duración total",
     "Drag to resize. Double-click to reset.": "Arrastra para cambiar el ancho. Haz doble clic para restablecerlo.",

@@ -1,6 +1,10 @@
 {
   "name": "Italiano",
   "messages": {
+    "Find in queue": "Cerca nella coda",
+    "Previous match": "Risultato precedente",
+    "Next match": "Risultato successivo",
+    "Time left": "Tempo rimanente",
     "Show remaining time": "Mostra tempo rimanente",
     "Show total duration": "Mostra durata totale",
     "Drag to resize. Double-click to reset.": "Trascina per ridimensionare. Fai doppio clic per ripristinare.",
