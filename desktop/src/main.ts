@@ -1949,6 +1949,9 @@ function renderPlayback(){
   render();
   return;
  }
+ // Partial renders keep the sidebar mounted even when playback replaces the queue.
+ const queueCount=app.querySelector('#station-sidebar [data-view="playing-queue"] small');
+ if(queueCount&&queueCount.textContent!==String(queue.length))queueCount.textContent=String(queue.length);
  const previousSong=rendered.song;
  const changed=previousSong!==song.id||(!!list&&list.index!==current);
  if(list){
