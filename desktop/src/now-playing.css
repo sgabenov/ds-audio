@@ -46,7 +46,7 @@
 #app.station-queue .np-card .np-toggle:hover {background:var(--np-accent)}
 .np-progress {display:flex;grid-column:1/-1;align-items:center;gap:10px;font-size:11.5px;color:#ffffffdb}
 .np-timeline {position:relative;flex:1;min-width:0;height:24px}
-.np-timeline::before {content:"";position:absolute;inset:calc(50% - 1.5px) 0 auto;height:3px;border-radius:2px;background:linear-gradient(to right,var(--np-accent) var(--played),#ffffff52 var(--played))}
+.np-timeline::before {content:"";position:absolute;inset:calc(50% - 1.5px) 0 auto;height:3px;border-radius:2px;background:linear-gradient(to right,var(--np-accent) var(--played),var(--np-track,#ffffff52) var(--played))}
 .np-timeline::after {content:"";position:absolute;left:var(--played);top:50%;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:var(--np-accent);pointer-events:none}
 #app .np-timeline input {appearance:none;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .np-timeline:focus-within {outline:2px solid var(--np-accent);outline-offset:2px}
@@ -70,6 +70,14 @@
 .np-transport {display:flex;align-items:center;gap:5px}
 #app.station-queue .np-transport button[data-action] {display:grid;place-items:center;border:0;border-radius:50%;width:30px;height:30px;padding:0;background:transparent;color:white;cursor:pointer}
 #app.station-queue .np-transport button[data-action]:hover {background:#ffffff20;color:var(--np-accent)}
+/* The hidden canvas is the visualizer switch, independent of playback or pause.
+   Keep the artwork palette ready underneath for an immediate switch back. */
+#app.station-queue .np-list .np-card:has(> .np-backdrop[hidden]) {
+ background:var(--station-bar);
+}
+#app.station-queue .np-card:has(> .np-backdrop[hidden]) .queue-copy small {color:white}
+.np-card:has(> .np-backdrop[hidden]) .np-transport {--np-start:var(--station-bar);--np-accent:white}
+.np-card:has(> .np-backdrop[hidden]) .np-progress {--np-accent:var(--seek-color);--np-track:var(--seek-track);color:white}
 .np-transport button[data-action] svg {width:16px;height:16px;fill:currentColor}
 #app.station-queue .queue-meta {padding-top:10px}
 .np-controls {display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:3px;font-size:12px;container-type:inline-size}

@@ -8,6 +8,8 @@
   --station-inset: 48px;
   --station-sidebar: 214px;
   --player-height: 74px;
+  --seek-color: #1986ff;
+  --seek-track: #ccced2;
 }
 :root[data-skin=station] #app:not(.mini-mode) { grid-template-columns: var(--station-sidebar) minmax(0,1fr); }
 :root[data-skin=station] #app.station-sidebar-hidden:not(.mini-mode) { grid-template-columns: 0 minmax(0,1fr); }
@@ -287,8 +289,6 @@
 
 /* The first group lines up with the sidebar. Only the track text stretches. */
 #app:not(.mini-mode) .station-player {
-  --seek-color: #1986ff;
-  --seek-track: #ccced2;
   grid-template-columns: auto minmax(0,1fr) auto auto auto;
   grid-template-rows: 70px;
   align-items: stretch;
