@@ -1378,9 +1378,8 @@ div.catalog-open { cursor:default; }
   box-shadow:0 3px 9px color-mix(in srgb,var(--accent) 17%,transparent);
 }
 .station-mini .play-button:enabled:hover { background:color-mix(in srgb,var(--accent) 88%,var(--text)); }
-.mini-controls .station-volume { margin-left:auto; }
 .mini-controls :is(summary,[data-action=repeat],[data-action=shuffle],[data-action=mini-queue]) { color:var(--muted); }
-.mini-controls [data-action=repeat] { position:relative; }
+.mini-controls [data-action=repeat] { margin-left:auto; position:relative; }
 .mini-controls [data-action=repeat] b { top:0; right:1px; font-size:10px; }
 .mini-controls [aria-pressed=true], .mini-controls details[open] summary { color:var(--accent); }
 .mini-controls :is(button[aria-pressed],summary):hover { background:color-mix(in srgb,var(--text) 9%,var(--surface)); }

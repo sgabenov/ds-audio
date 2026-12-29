@@ -769,6 +769,7 @@ export function stationView(context:StationContext) {
      </div>
      <div class="mini-controls" role="group" aria-label="${h(t("Playback"))}">
       ${transportButtons(song)}
+      ${playbackModeButtons()}
       <details class="station-volume">
        <summary class="station-button" title="${h(t("Volume"))}" aria-label="${h(t("Volume"))}">${playerIcon(muted?"muted":"volume")}</summary>
        <div class="mini-volume">
@@ -777,7 +778,6 @@ export function stationView(context:StationContext) {
         <output for="volume">${muted?0:Math.round(audio.volume*100)}%</output>
        </div>
       </details>
-      ${playbackModeButtons()}
       ${stationButton("mini-queue","miniQueue","Switch to playing queue",false,context.miniQueue)}
      </div>
     </div>
