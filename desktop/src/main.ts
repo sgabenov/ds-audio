@@ -39,7 +39,7 @@ import {stationView,playingMeter} from "./station-view";
 import {setStationStyles} from "./station-styles";
 import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
-import {trackColumns,radioColumns,shoutColumns} from "./columns";
+import {trackColumns,statsColumns,radioColumns,shoutColumns} from "./columns";
 import {bindCatalog} from "./catalog";
 import defaultAlbum from "./audio_default_music_album.png";
 import {type Child,isFolder,folderLocation,sourceRoots,stationFolderView,trail,folderView,folderTracks,localDirectory,remoteDirectory} from "./folders";
@@ -48,7 +48,7 @@ import {ratings,bindRatingFilter,bindFlyouts} from "./music-actions";
 import {bindAccountMenu,dismissAccountMenu,musicServices} from "./account-menu";
 import {playerIcon,trackControlIcon} from "./station-icons";
 import { AudioEffects, equalizerBands, eqFrequencies } from "./audio-effects";
-import { smartSongs, possibleDuplicates, listeningStats } from "./collection";
+import { smartSongs, possibleDuplicates, mostPlayed } from "./collection";
 import { defaultShortcuts, reservedShortcut, searchKey, settingsKey, shortcutChord, shortcutLabel, shortcuts } from "./shortcuts";
 import { artistAlbums,bindDiscography,onlineArtist,releaseFallback,resetDiscography } from "./discography";
 import "./discography.css";
@@ -571,11 +571,15 @@ function stationSongs(): Song[] {
  }
  else if(view.startsWith("playlist:")){const playlist=state.playlists.find(p=>p.id===view.slice(9));result=playlist?.smart?smartSongs(songs,playlist.smart,state.stats,state.favorites,new Set(cachedSongs.map(song=>song.id))):playlist?.songs||[];}
  if(view==="duplicates")result=possibleDuplicates(songs);
- if(view==="statistics")result=listeningStats(songs,state.stats).top;
  if(view.startsWith("mix:"))result=builtInMixSongs(view.slice(4));
  if(globalSearch())result=songs;
  if(ratings.size)result=result.filter(song=>ratings.has(songRating(song.id)));
  const filtered=search.trim()?result.filter(queryMatches):result;
+ if(view==="statistics"&&!globalSearch()){
+  const ranked=mostPlayed(filtered,state.stats);
+  if(customSort.key==="default"||customSort.key==="playCount"&&customSort.descending)return ranked;
+  return orderSongs(ranked,customSort.key,customSort.descending);
+ }
  if(globalSearch()&&resultGroup==="Albums"){
   const ids=new Set(filtered.filter(albumMatches).map(albumID));
   return orderSongs(result.filter(song=>ids.has(albumID(song))));
@@ -686,7 +690,7 @@ function orderSongs(list: Song[],key=state.settings[libraryPreference("librarySo
   if(key==="trackNumber")return direction*((a.discNumber||0)-(b.discNumber||0)||a.trackNumber-b.trackNumber);
   if(view==="radio"&&key==="artist"&&!globalSearch())return direction*collator.compare(a.codec||a.artist,b.codec||b.artist);
   if(key==="profileID")return direction*collator.compare(sourceName(a.profileID),sourceName(b.profileID));
-  if(key==="rating")return direction*((state.stats[a.id]?.rating||0)-(state.stats[b.id]?.rating||0));
+  if(key==="rating"||key==="playCount"||key==="lastPlayed")return direction*((state.stats[a.id]?.[key]||0)-(state.stats[b.id]?.[key]||0));
   const x=a[key as keyof Song],y=b[key as keyof Song];
   return direction*(typeof x==="number"&&typeof y==="number"?x-y:collator.compare(String(x||""),String(y||"")));
  });
@@ -978,7 +982,7 @@ function ratingControl(song:Song):string {
 /** 内置精选使用真实历史、评分、缓存与服务器顺序，不用无关歌曲填补空结果。 */
 function builtInMixSongs(id:string):Song[] {
  if(id==="recent")return state.history.slice(0,80);
- if(id==="frequent")return listeningStats(songs,state.stats).top;
+ if(id==="frequent")return mostPlayed(songs,state.stats).slice(0,30);
  if(id==="random")return randomMix;
  if(id==="rated")return songs.filter(song=>(state.stats[song.id]?.rating||0)>=4).sort((a,b)=>(state.stats[b.id]?.rating||0)-(state.stats[a.id]?.rating||0)||a.title.localeCompare(b.title));
  if(id==="added")return recentMix;
@@ -2686,8 +2690,11 @@ function trackListening():void {
  const threshold=Math.min(30,(Number.isFinite(audio.duration)?audio.duration:queue[current].duration)/2||30);
  if(playCountRecorded||listenedSeconds<threshold)return;
  playCountRecorded=true;const song=queue[current];
- if(demo){const stats=state.stats[song.id]||{rating:0,playCount:0,lastPlayed:0};state.stats[song.id]={...stats,playCount:stats.playCount+1,lastPlayed:Date.now()};return;}
- void Service.recordCompletedPlay(song.id).then(stats=>{state.stats[song.id]=stationActive()&&importedRatings.has(song.id)?{...stats,rating:songRating(song.id),ratingOrigin:"station"}:stats;}).catch(error=>{playCountRecorded=false;toast(String(error));});
+ const refreshStats=()=>{
+  if(view==="statistics"&&!globalSearch()&&!app.querySelector("details[open]"))render();
+ };
+ if(demo){const stats=state.stats[song.id]||{rating:0,playCount:0,lastPlayed:0};state.stats[song.id]={...stats,playCount:stats.playCount+1,lastPlayed:Date.now()};refreshStats();return;}
+ void Service.recordCompletedPlay(song.id).then(stats=>{state.stats[song.id]=stationActive()&&importedRatings.has(song.id)?{...stats,rating:songRating(song.id),ratingOrigin:"station"}:stats;refreshStats();}).catch(error=>{playCountRecorded=false;toast(String(error));});
 }
 /** 只在播放页可见、音乐播放中且允许动态效果时绘制真实频谱。 */
 function startSpectrum():void {
@@ -3386,6 +3393,13 @@ function bindStationControls(){
   const same=customSort.key===key;
   customSort.key=same&&customSort.descending?"default":key;
   customSort.descending=same&&!customSort.descending;
+  restoreScroll(0);render();
+ });
+ statsColumns.bind(render,key=>{
+  const current=customSort.key==="default"?"playCount":customSort.key;
+  const descending=customSort.key==="default"||customSort.descending;
+  customSort.key=key;
+  customSort.descending=current===key?!descending:key==="playCount"||key==="lastPlayed";
   restoreScroll(0);render();
  });
  trackColumns.bind(render,key=>void run(async()=>{

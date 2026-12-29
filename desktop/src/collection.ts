@@ -77,7 +77,7 @@ export function possibleDuplicates(songs:Song[]):Song[] {
  return [...groups.values()].flatMap(group=>group.filter(song=>group.some(other=>other.id!==song.id&&song.duration>0&&other.duration>0&&Math.abs(song.duration-other.duration)<=2)));
 }
 
-/** 返回本地统计总览，不推断更新前尚未记录的播放次数。 */
-export function listeningStats(songs:Song[],stats:Record<string,SongStats>):{plays:number;rated:number;top:Song[]} {
- return {plays:Object.values(stats).reduce((sum,item)=>sum+item.playCount,0),rated:Object.values(stats).filter(item=>item.rating>0).length,top:songs.filter(song=>(stats[song.id]?.playCount||0)>0).sort((a,b)=>stats[b.id].playCount-stats[a.id].playCount).slice(0,30)};
+export function mostPlayed(songs:Song[],stats:Record<string,SongStats>):Song[] {
+ return songs.filter(song=>stats[song.id]?.playCount>0).sort((a,b)=>
+  stats[b.id].playCount-stats[a.id].playCount || stats[b.id].lastPlayed-stats[a.id].lastPlayed);
 }

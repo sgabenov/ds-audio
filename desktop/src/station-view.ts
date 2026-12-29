@@ -8,11 +8,12 @@ import {broadcastRadio} from "./station-icons";
 import {isRadioView,radioContent,stationRowMenu} from "./radio";
 import type { Song, Playlist, RemotePlaylist } from "./mygo";
 import {countLabel, getLanguage, t } from "./i18n";
-import { listeningStats, smartSongs } from "./collection";
+import { listeningSummary, playMeter } from "./listening-view";
+import { smartSongs } from "./collection";
 import appIcon from "./icon.svg";
 import {continuous} from "./continuous";
 import {defaultGenres,familyRoute,genrePath,type GenreRoute} from "./genres";
-import {fields,trackColumns,radioColumns,shoutColumns,type Field} from "./columns";
+import {fields,trackColumns,statsColumns,radioColumns,shoutColumns,type Field} from "./columns";
 import {catalog,type Entry} from "./catalog";
 import {isFolder,trail,folderView,type Child} from "./folders";
 import genreIcon from "./icon_genre_24.png";
@@ -91,8 +92,9 @@ export function stationView(context:StationContext) {
  }
 
  function statisticsContent():string {
-  const stats=listeningStats(songs,state.stats);
-  return `<div class="page-heading"><p class="eyebrow">${t("Your listening")}</p><h1>${t("Listening stats")}</h1></div><div class="stats-summary"><div><strong>${stats.plays}</strong><span>${t("Play count")}</span></div><div><strong>${stats.rated}</strong><span>${t("Rated tracks")}</span></div><div><strong>${state.favorites.length}</strong><span>${t("Favorites")}</span></div></div><div class="section-title"><h2>${t("Most played")}</h2></div>${shownSongs.length?songTable(shownSongs):`<p class="muted">${t("Listening statistics start from this update.")}</p>`}`;
+  return `${listeningSummary(shownSongs,state.stats,albumID)}
+   <div class="section-title"><h2>${t("Most played")}</h2></div>
+   ${shownSongs.length?songTable(shownSongs):`<p class="muted">${t(search?"No results":"Listening statistics start from this update.")}</p>`}`;
  }
 
  function mixesContent():string {
@@ -313,22 +315,37 @@ export function stationView(context:StationContext) {
   const tiles=artworkMode()&&!libraryDashboard();
   const radio=!globalSearch()&&isRadioView(view);
   const shout=radio&&view==="radio";
-  const columns=shout?shoutColumns:radio?radioColumns:trackColumns;
+  const statistics=view==="statistics"&&!globalSearch();
+  const columns=statistics?statsColumns:shout?shoutColumns:radio?radioColumns:trackColumns;
+  const peak=statistics?list.reduce((max,s)=>Math.max(max,state.stats[s.id].playCount),1):1;
+  const date=statistics?new Intl.DateTimeFormat(getLanguage(),{dateStyle:"medium"}):null;
+  const timestamp=statistics?new Intl.DateTimeFormat(getLanguage(),{dateStyle:"long",timeStyle:"short"}):null;
   const scope=layoutKey()||view.split(":")[0];
   const flags=columns.leading(scope);
-  const visible:Field[]=tiles?["title"]:columns.columns();
+  const visible=tiles?["title" as const]:columns.columns();
+  const cell=(song:Song,key:typeof visible[number])=>{
+   if(key==="playCount")return playMeter(state.stats[song.id].playCount,peak);
+   if(key==="lastPlayed"){
+    const time=state.stats[song.id].lastPlayed;
+    return time&&date&&timestamp?`<span class="track-value last-played" title="${h(timestamp.format(time))}">${date.format(time)}</span>`:"<span>—</span>";
+   }
+   return trackCell(song,key,tiles);
+  };
   const custom=radio||customTrackOrder();
-  const headerRow=tiles?"":view==="advanced"&&!globalSearch()?columns.header(context.advanced.sort,context.advanced.descending,scope):custom?columns.header(customSort.key,customSort.descending,scope)
-    :columns.header(state.settings[context.libraryPreference("librarySort")],state.settings[context.libraryPreference("sortDescending")]==="true",scope);
+  const sort=statistics&&customSort.key==="default"?{key:"playCount",descending:true}
+    :statistics||custom?customSort
+    :view==="advanced"&&!globalSearch()?{key:context.advanced.sort,descending:context.advanced.descending}
+    :{key:state.settings[context.libraryPreference("librarySort")],descending:state.settings[context.libraryPreference("sortDescending")]==="true"};
+  const headerRow=tiles?"":columns.header(sort.key,sort.descending,scope);
   const largest=albumPage?list.reduce((max,song)=>Math.max(max,song.trackNumber||0),list.length):list.length+folders.length;
   const indexWidth=Math.max(32,10+String(largest).length*8);
   const playing=queue[current];
   const rows=folders.length?[...folders,...list]:list;
   const playingIndex=playing?(list[current]?.id===playing.id?current:list.findIndex(song=>song.id===playing.id)):-1;
-  return `<div role="grid" aria-multiselectable="true" data-column-scope="${h(scope)}" data-track-count="${list.length}" data-playing-index="${playingIndex<0?-1:playingIndex+folders.length}" class="song-table ${tiles?"track-tiles":"track-list"} ${editable?"editable-playlist":""}" data-columns="${shout?"shoutcast":radio?"radio":"track"}" style="--columns:${columns.grid(scope)};--index-width:${indexWidth}px">${headerRow}${continuous<Song|Child>(rows,(song,index)=>{
+  return `<div role="grid" aria-multiselectable="true" data-column-scope="${h(scope)}" data-track-count="${list.length}" data-playing-index="${playingIndex<0?-1:playingIndex+folders.length}" class="song-table ${tiles?"track-tiles":"track-list"} ${editable?"editable-playlist":""}" data-columns="${statistics?"statistics":shout?"shoutcast":radio?"radio":"track"}" style="--columns:${columns.grid(scope)};--index-width:${indexWidth}px">${headerRow}${continuous<Song|Child>(rows,(song,index)=>{
     if(!("profileID" in song))return folderButton(song,{column:Math.max(0,visible.indexOf("title"))+1,index,flags});
     return `
-    <div role="row" aria-selected="${selected.has(song.id)}" class="song-row ${tiles?"artwork-tile":""} ${context.needsServer(song)?"needs-server":""} ${context.isCurrentTrack(song)?"playing":""}" data-song-id="${h(song.id)}" ${editable?'data-reorderable="true"':""}>${trackControls(song,index,tiles,flags)}${visible.map(k=>trackCell(song,k,tiles)).join("")}
+    <div role="row" aria-selected="${selected.has(song.id)}" class="song-row ${tiles?"artwork-tile":""} ${context.needsServer(song)?"needs-server":""} ${context.isCurrentTrack(song)?"playing":""}" data-song-id="${h(song.id)}" ${editable?'data-reorderable="true"':""}>${trackControls(song,index,tiles,flags)}${visible.map(k=>cell(song,k)).join("")}
     <div class="song-actions">
     ${editable?`<button class="icon-button reorder-handle" data-reorder aria-label="${h(t("Reorder"))}">${icon("grip-vertical")}</button>`:""}
     ${tiles||radio?favoriteButton(song,"compact"):""}

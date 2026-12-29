@@ -66,7 +66,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    const min=kind==="track"&&key==="rating"?sizes[key][0]:30;
    return Math.max(min,Math.min(1600,Math.round(width)));
  }
- const trackList=["track","radio","shoutcast"].includes(kind);
+ const trackList=["track","statistics","radio","shoutcast"].includes(kind);
  function leading(scope:string):Leading{
    if(!scope)return {playback:false,index:false};
    // Previously all track lists shared the All Music switches.
@@ -86,6 +86,11 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
        return `minmax(${Math.min(floor,preferred)}px,${preferred}px)`;
      }
      if(k==="rating")return `${min}px`;
+     if(kind==="statistics"&&(k==="playCount"||k==="lastPlayed")){
+       // Allow for translated labels, the sort arrow and cell padding.
+       const labelWidth=t(labels[k]).length*8+42;
+       return weight?`minmax(${labelWidth}px,${weight}fr)`:`${Math.max(min,labelWidth)}px`;
+     }
      return weight?`minmax(${floor}px,${weight}fr)`:`minmax(${floor}px,${min}px)`;
    });
    const {playback,index}=leading(scope);
@@ -243,6 +248,11 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
  return {columns,leading,grid,header,bind,showSource};
 }
 export const trackColumns=columnSet("track",fields,defaults,sizing);
+
+export const statsColumns=columnSet("statistics",
+ {playCount:"Play count",title:"Title",artist:"Artist",album:"Album",lastPlayed:"Last play"},
+ ["playCount","title","artist","album","lastPlayed"],
+ {playCount:[160,1.6],title:sizing.title,artist:sizing.artist,album:sizing.album,lastPlayed:[138,0]});
 
 export const radioColumns=columnSet("radio",
  {title:"Station",artist:"Country / Info",genre:"Tags",codec:"Format"},
