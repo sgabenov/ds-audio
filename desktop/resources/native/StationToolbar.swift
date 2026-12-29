@@ -30,7 +30,41 @@ private final class SidebarCell: NSButtonCell {
     }
 }
 
-private final class ConnectionButton: NSButton {
+// Draw behind both the server label and the gear without changing the
+// button cell, symbol, or hit area as the pointer crosses their bounds.
+private final class ToolbarButton: NSButton {
+    private var hovered = false {
+        didSet { if hovered != oldValue { needsDisplay = true } }
+    }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        addTrackingArea(NSTrackingArea(rect: .zero,
+            options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
+            owner: self, userInfo: nil))
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func mouseEntered(with event: NSEvent) { hovered = true }
+    override func mouseExited(with event: NSEvent) { hovered = false }
+
+    override func mouseDown(with event: NSEvent) {
+        super.mouseDown(with: event)
+        // NSMenu tracks the pointer itself and can consume the exit event.
+        guard let window else { hovered = false; return }
+        hovered = bounds.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil))
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        if isEnabled && hovered {
+            NSColor.labelColor.withAlphaComponent(0.09).setFill()
+            let area = convert(alignmentRect(forFrame: frame), from: superview)
+            NSBezierPath(roundedRect: area, xRadius: 6, yRadius: 6).fill()
+        }
+        super.draw(dirtyRect)
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         super.hitTest(point) == nil ? nil : self
     }
@@ -128,10 +162,10 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
     private let delegate: ToolbarWindowDelegate
     private let bar = NSToolbar(identifier: "DSAudio.AudioStation")
     private let leading = BrandView(frame: NSRect(x: 0, y: 0, width: 236, height: 28))
-    private let preferences = NSButton()
+    private let preferences = ToolbarButton(frame: .zero)
     private let source = NSTextField(labelWithString: "")
     private let badge = NSImageView()
-    private let details = ConnectionButton()
+    private let details = ToolbarButton(frame: .zero)
     private lazy var labelWidth = source.widthAnchor.constraint(equalToConstant: 0)
     private let tools = NSStackView()
     private let command: Command
@@ -166,7 +200,7 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
         tools.orientation = .horizontal
         tools.alignment = .centerY
         tools.spacing = 9
-        tools.edgeInsets = NSEdgeInsets(top: 0, left: 8, bottom: 0, right: 18)
+        tools.edgeInsets = NSEdgeInsets(top: 0, left: 2, bottom: 0, right: 18)
         func divider() -> NSBox {
             let line = NSBox()
             line.boxType = .separator
@@ -193,10 +227,10 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
             view.centerYAnchor.constraint(equalTo: details.centerYAnchor).isActive = true
         }
         NSLayoutConstraint.activate([
-            details.heightAnchor.constraint(equalToConstant: 30),
-            badge.leadingAnchor.constraint(equalTo: details.leadingAnchor),
+            details.heightAnchor.constraint(equalToConstant: 28),
+            badge.leadingAnchor.constraint(equalTo: details.leadingAnchor, constant: 6),
             source.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 9),
-            source.trailingAnchor.constraint(equalTo: details.trailingAnchor),
+            source.trailingAnchor.constraint(equalTo: details.trailingAnchor, constant: -6),
             badge.widthAnchor.constraint(equalToConstant: 20),
             badge.heightAnchor.constraint(equalToConstant: 20),
             labelWidth
@@ -204,6 +238,7 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
         for view in [details, divider(), preferences] as [NSView] {
             tools.addArrangedSubview(view)
         }
+        tools.setCustomSpacing(3, after: details)
         apply(state, to: window)
         bar.delegate = self
         bar.displayMode = .iconOnly

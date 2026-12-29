@@ -65,7 +65,7 @@
   position:relative;
   --app-region:no-drag;
 }
-.window-strip .connection-tools { height:100%; gap:9px; padding-right:9px; margin-right:9px; }
+.window-strip .connection-tools { height:100%; gap:9px; padding-right:3px; margin-right:9px; }
 .source-icon { display:grid;place-items:center;position:relative;width:19px;height:21px; }
 [data-connection] .source-icon::after {
  content:"";position:absolute;bottom:0;right:-1px;width:8px;height:8px;
@@ -74,7 +74,7 @@
 [data-connection=online] .source-icon::after { background:#13a665; }
 [data-connection=offline] .source-icon::after { background:linear-gradient(white,white) center/5px 1.5px no-repeat #da4143; }
 .window-strip .preferences .icon-button svg { width:18px;height:18px; }
-.window-tools .icon-button { width:30px; height:28px; border-radius:3px; }
+.window-tools .icon-button { width:30px; height:28px; border-radius:6px; }
 .window-tools .icon-button svg { width:16px; height:16px; }
 .window-tools .icon-button:hover { background:var(--soft); color:var(--accent); }
 #preferences-menu {
@@ -476,10 +476,11 @@
 .settings-body .actions { flex-wrap:wrap; }
 [data-skin=station] .content:has(> .settings-body > .connections) { padding-top:0; }
 .station-connection {
- display:flex; align-items:center; gap:9px; height:100%; padding:0 0 0 4px;
+ display:flex; align-items:center; gap:9px; height:28px; padding:0 6px 0 4px; border-radius:6px;
  text-align:left; color:var(--text); font:13px/15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-.station-connection:is(:hover,[aria-expanded=true]) strong { color:var(--accent); }
+.station-connection:is(:hover,[aria-expanded=true]) { background:var(--soft); color:var(--accent); }
+.station-connection:is(:hover,[aria-expanded=true]) svg { color:inherit; }
 #connection-stats {
  --panel-inset:56px;
  position:fixed; z-index:40; top:calc(var(--station-inset) + 9px); right:var(--panel-inset);
