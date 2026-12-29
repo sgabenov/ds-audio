@@ -41,7 +41,14 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
    }
    if(label==="Diagnostics")aliases.push(t("Preview report"),t("Export report"));
    if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
-   add(t(label),`[data-preference="${label}"]`,aliases);
+   if(section==="online"){
+    const panel=item.closest<HTMLElement>("[data-panel]");
+    if(label==="Source priority")aliases.push(t("Fallback"),t("First choice"));
+    if(label==="Library update")aliases.push(t("Check library"),t("What to update"));
+    const prefix=panel?`[data-panel="${panel.dataset.panel}"] `:"";
+    const group=panel?.querySelector(".online-matrix")?t("Source priority")+" · ":"";
+    add(group+t(label),`${prefix}[data-preference="${label}"]`,aliases);
+   }else add(t(label),`[data-preference="${label}"]`,aliases);
   }
   if(section==="online")add(t("All release types"),"#release-types");
   if(section==="remote")add(t("Access"),"#remote-panel",[t("Start remote control"),t("Pairing code")]);
@@ -68,6 +75,9 @@ export function bindPreferencesSearch(app:HTMLElement,page:(id:SettingsSection)=
   }
   const body=app.querySelector<HTMLElement>(".settings-body")!;
   const target=result.target?body.querySelector<HTMLElement>(result.target):null;
+  const panel=target?.closest<HTMLElement>("[data-panel]");
+  if(panel)body.querySelector<HTMLButtonElement>(`[data-tab="${panel.dataset.panel}"]`)?.click();
+  if(target?.hasAttribute("data-tab"))target.click();
   const group=target?.closest<HTMLElement>(".connection-group");
   if(group)setConnectionExpanded(group,true);
   const control=target?.matches("button,summary")?target:target?.querySelector<HTMLElement>("input:not([type=hidden]),select:enabled,button:not([hidden])")||app.querySelector<HTMLElement>(".settings-navigation [aria-current]");

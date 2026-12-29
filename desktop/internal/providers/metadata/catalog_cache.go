@@ -56,22 +56,32 @@ func (s *Catalog) readCatalogEntry(key string) ([]byte, int64, int64) {
 			return nil, 0, 0
 		}
 		response = data
+	} else if strings.HasPrefix(key, "artist:") && len(response) > 0 {
+		var details string
+		if json.Unmarshal(response, &details) != nil {
+			return nil, 0, 0
+		}
+		response = []byte(details)
 	}
 	return response, fetched, retry
 }
 
-func (s *Catalog) storeCatalog(key string, data []byte, image bool) {
+func (s *Catalog) storeCatalog(key string, data []byte, image bool) error {
 	var text, hash any
 	if image {
 		digest := storage.CoverHash(data)
-		if storage.WriteAtomicFile(s.catalogFile(key, digest), data) != nil {
-			return
+		if err := storage.WriteAtomicFile(s.catalogFile(key, digest), data); err != nil {
+			return err
 		}
 		hash = digest
+	} else if strings.HasPrefix(key, "artist:") {
+		raw, _ := json.Marshal(string(data))
+		text = string(raw)
 	} else {
 		text = string(data)
 	}
-	_, _ = s.db.Exec("INSERT OR REPLACE INTO catalog_cache(cache_key,response,image_hash,fetched_at) VALUES(?,?,?,?)", key, text, hash, time.Now().UnixMilli())
+	_, err := s.db.Exec("INSERT OR REPLACE INTO catalog_cache(cache_key,response,image_hash,fetched_at) VALUES(?,?,?,?)", key, text, hash, time.Now().UnixMilli())
+	return err
 }
 
 func (s *Catalog) pruneCatalog() {

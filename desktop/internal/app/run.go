@@ -50,6 +50,7 @@ func Run(assets embed.FS) {
 	}
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
 		service.StopRemote()
+		service.CancelOnlineScan()
 		service.radio.Stop("")
 		service.stopCovers()
 		service.closeStore()

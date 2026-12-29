@@ -7,7 +7,7 @@ import { appearance } from "./appearance";
 import type { State } from "./mygo";
 import {remotePanel} from "./remote";
 import {pluginSettings} from "./plugins/ui";
-import {onlineSettings} from "./release-types";
+import {onlineSettings} from "./online-settings";
 import { version } from "../package.json";
 
 const sections = [
@@ -19,7 +19,7 @@ const sections = [
  ["notifications","Notifications","bell"],
  ["lyrics","Lyrics","captions"],
  ["radio","Internet radio","radio"],
- ["online","Online discography","globe"],
+ ["online","Online Services","globe"],
  ["remote","Remote control","smartphone"],
  ["plugins","Plugins","puzzle"],
  ["cloud","iCloud","cloud"],
@@ -52,7 +52,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
   switch(key){
    case "remote": return remotePanel();
    case "plugins": return pluginSettings(icon,h);
-   case "online": return onlineSettings(state.settings,icon);
+   case "online": return onlineSettings(state,icon,h);
    case "radio": return setting("User-defined radio",`<button class="button" data-action="add-station">${icon("plus")}${t("Add station")}</button>`)
     +setting("M3U / PLS",`<button class="button" data-action="subscribe-radio">${icon("link")}URL</button>`)
     +setting("Playlist",`<button class="button" data-action="import-radio">${icon("folder-open")}${t("Import playlist")}</button>`);

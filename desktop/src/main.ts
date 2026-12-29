@@ -49,7 +49,8 @@ import { smartSongs, possibleDuplicates, listeningStats } from "./collection";
 import { defaultShortcuts, reservedShortcut, searchKey, settingsKey, shortcutChord, shortcutLabel, shortcuts } from "./shortcuts";
 import { artistAlbums,bindDiscography,onlineArtist,releaseFallback,resetDiscography } from "./discography";
 import "./discography.css";
-import { bindOnlineSettings } from "./release-types";
+import {bindOnlineSettings,openDiscographySettings} from "./online-settings";
+import {scrobbler} from "./scrobble";
 import {bindRemote} from "./remote";
 import {bindManager,bindSkinImport,bindPluginButton,showCommands} from "./plugins/ui";
 import {refreshPlugins,filterQueue} from "./plugins/registry";
@@ -2327,6 +2328,7 @@ function settings(section:SettingsSection=settingsSection):string {
  return settingsPage(section,state,platform,cloudSupported,icon,h,source);
 }
 // A failed history write must never pause a working audio stream.
+const lastFM=scrobbler((song,start,seconds,now)=>Service.lastPlayback(song,start,seconds,now),()=>toast(t("Last.fm could not receive playback data.")));
 let notificationWarning=false;
 async function showTrackNotification(song:Song|undefined,test=false){
  const {trackNotifications:mode,notificationAlbum,notificationSound}=state.settings;
@@ -2348,6 +2350,7 @@ let historyWrites=Promise.resolve();
 let lastStartedSong:Song|undefined;
 // Normal, gapless and crossfade playback all reach here after a successful start.
 function trackStarted(song:Song){
+ if(!demo)lastFM.start(song,state.settings);
  if(lastStartedSong?.id!==song.id||lastStartedSong.profileID!==song.profileID){
   lastStartedSong=song;
   void showTrackNotification(song);
@@ -2670,6 +2673,7 @@ function trackListening():void {
  const position=audio.currentTime,delta=position-lastListenPosition;lastListenPosition=position;
  if(audio.paused||!queue[current]||queue[current].profileID==="radio")return;
  if(delta>0&&delta<2)listenedSeconds+=delta/(audio.playbackRate||1);
+ if(!demo)lastFM.tick(queue[current],Number.isFinite(audio.duration)?audio.duration:queue[current].duration,listenedSeconds);
  const threshold=Math.min(30,(Number.isFinite(audio.duration)?audio.duration:queue[current].duration)/2||30);
  if(playCountRecorded||listenedSeconds<threshold)return;
  playCountRecorded=true;const song=queue[current];
@@ -3471,7 +3475,7 @@ function bind():void {
  if(stationActive())bindStationControls();
  else bindClassicControls();
  if(view.startsWith("artist:")){
-  bindDiscography(app,view.slice(7),state.settings,render,()=>{settingsSection="online";void run(()=>navigate("settings"))},(album,link)=>showCommands(pluginHost(),album,link));
+  bindDiscography(app,view.slice(7),state.settings,render,()=>{openDiscographySettings();settingsSection="online";void run(()=>navigate("settings"))},(album,link)=>showCommands(pluginHost(),album,link));
  }
  if(view==="settings"){
   bindManager(app,pluginHost());bindRemote(app,h,demo);
@@ -3503,12 +3507,13 @@ function bind():void {
   },audioSettings);
  }
  const prefs=app.querySelector<HTMLFormElement>("#discography-preferences");
- if(prefs)bindOnlineSettings(prefs,values=>run(async()=>{
+ if(prefs)bindOnlineSettings(prefs,state,h,demo,async values=>{
   const settings={...state.settings,...values};
   if(!demo)await Service.saveSettings(settings);
   state.settings=settings;
-  if(prefs.isConnected)await action("leave-settings");
- }));
+  if(settings.scrobble!=="true")lastFM.stop();
+  resetDiscography();resetLyrics();
+ },()=>{resetDiscography();resetLyrics()});
  app.querySelectorAll<HTMLButtonElement>("[data-section]").forEach(button=>button.onclick=()=>{
   settingsSection=button.dataset.section as SettingsSection;
   render();
@@ -3546,6 +3551,7 @@ function bind():void {
   if(!node.checkValidity()){node.reportValidity();return;}
   const key=node.dataset.setting!;
   state.settings[key]=node instanceof HTMLInputElement&&node.type==="checkbox"?String(node.checked):node.value;
+  if(key==="onlineLyrics")state.settings["first.lyrics"]=state.settings.onlineLyrics==="false"?"off":"LRCLIB";
   if(key==="gapless"){if(crossfading)cancelTransition();else discardPrepared();}
   if(key==="equalizer"){setupEQ();await effects.resume();applyEQ();}
   applySettings();

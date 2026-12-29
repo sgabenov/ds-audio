@@ -335,11 +335,9 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 	offline := s.offlineLocked()
 	s.mu.Unlock()
 	if parts[0] == "catalog" {
-		if offline {
-			http.NotFound(w, r)
-			return
-		}
-		if data, err := s.catalog.ReleaseCover(id); err == nil {
+		params := r.URL.Query()
+		q := metadata.Lookup{Kind: "covers", Artist: params.Get("artist"), Album: params.Get("album"), ArtID: id}
+		if data, _, err := s.catalog.LookupOnline(q, s.onlinePlan(), false); err == nil {
 			serveCover(w, r, data)
 		} else {
 			http.NotFound(w, r)
@@ -353,14 +351,23 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if !offline && parts[0] == "artist" {
+	if parts[0] == "artist" {
 		q := r.URL.Query()
-		if data := s.catalog.ArtistPortrait(song, q.Get("album") == "1", q.Get("mode")); len(data) > 0 {
+		if data := s.catalog.ArtistPortrait(song, q.Get("album") == "1", q.Get("mode"), s.onlinePlan()); len(data) > 0 {
 			serveCover(w, r, data)
 			return
 		}
 	}
 	artwork := parts[0] == "artwork" || parts[0] == "artist"
+	missing := func() {
+		if artwork && song.Album != "" && s.catalog != nil {
+			if data := s.catalog.Existing(metadata.AlbumLookup(song), s.onlinePlan(), false); len(data) > 0 {
+				serveCover(w, r, data)
+				return
+			}
+		}
+		http.NotFound(w, r)
+	}
 	if artwork {
 		if _, err := os.Stat(s.downloadPath(song) + ".cover"); err == nil {
 			http.ServeFile(w, r, s.downloadPath(song)+".cover")
@@ -371,7 +378,7 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 			if len(data) > 0 {
 				serveCover(w, r, data)
 			} else if errors.Is(err, metadata.ErrNoCover) {
-				http.NotFound(w, r)
+				missing()
 			} else {
 				http.Error(w, "cover unavailable", http.StatusBadGateway)
 			}
@@ -382,13 +389,13 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		if artwork {
 			f, err := os.Open(song.Path)
 			if err != nil {
-				http.NotFound(w, r)
+				missing()
 				return
 			}
 			defer f.Close()
 			metadata, err := tag.ReadFrom(f)
 			if err != nil || metadata.Picture() == nil {
-				http.NotFound(w, r)
+				missing()
 				return
 			}
 			pic := metadata.Picture()
@@ -406,7 +413,7 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if offline {
-		http.NotFound(w, r)
+		missing()
 		return
 	}
 	var resp *http.Response
@@ -424,7 +431,7 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		}
 		if c.Profile().Provider == "smb" {
 			if artwork {
-				http.NotFound(w, r)
+				missing()
 				return
 			}
 			if err = s.Download(id); err != nil {
@@ -436,7 +443,7 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		}
 		resp, err = c.OpenMedia(r.Context(), song, artwork, r.Header.Get("Range"))
 		if errors.Is(err, providers.ErrNoMedia) {
-			http.NotFound(w, r)
+			missing()
 			return
 		}
 	}
@@ -445,6 +452,10 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer resp.Body.Close()
+	if artwork && resp.StatusCode == http.StatusNotFound {
+		missing()
+		return
+	}
 	for _, header := range []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Ranges", "Cache-Control"} {
 		if v := resp.Header.Get(header); v != "" {
 			w.Header().Set(header, v)

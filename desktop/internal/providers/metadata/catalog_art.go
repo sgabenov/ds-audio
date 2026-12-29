@@ -53,7 +53,7 @@ func downloadPicture(address string) ([]byte, error) {
 	return readPicture(resp.Body)
 }
 
-func (s *Catalog) ReleaseCover(id string) ([]byte, error) {
+func fetchReleaseCover(id string) ([]byte, error) {
 	var address string
 	switch {
 	case mbID.MatchString(id):
@@ -63,7 +63,7 @@ func (s *Catalog) ReleaseCover(id string) ([]byte, error) {
 	default:
 		return nil, ErrNoCover
 	}
-	return s.cachedCatalog("art:"+id, artworkTTL, func() ([]byte, error) { return downloadPicture(address) })
+	return downloadPicture(address)
 }
 
 // Derive folders only from registered local tracks, never from a remote
@@ -125,15 +125,12 @@ func (s *Catalog) fetchPortrait(name string) ([]byte, error) {
 	if !portraitURL.MatchString(artist.Picture) {
 		return nil, ErrNoCover
 	}
-	data, err := downloadPicture(artist.Picture)
-	if err == nil && artist.ID > 0 {
-		_, _ = s.db.Exec(`INSERT INTO online_artists(provider,artist_id,name,portrait_key,updated_at) VALUES('Deezer',?,?,?,?)
- ON CONFLICT(provider,artist_id) DO UPDATE SET portrait_key=excluded.portrait_key`, artist.ID, artist.Name, "portrait:"+strings.ToLower(name), time.Now().UnixMilli())
-	}
-	return data, err
+	return downloadPicture(artist.Picture)
 }
 
-func (s *Catalog) ArtistPortrait(song library.Song, albumArtist bool, mode string) []byte {
+func HasPortrait(song library.Song, name string) bool { return len(localPortrait(song, name)) > 0 }
+
+func (s *Catalog) ArtistPortrait(song library.Song, albumArtist bool, mode string, plan Plan) []byte {
 	name := strings.TrimSpace(song.Artist)
 	if albumArtist {
 		name = strings.TrimSpace(song.AlbumArtist)
@@ -147,10 +144,10 @@ func (s *Catalog) ArtistPortrait(song library.Song, albumArtist bool, mode strin
 	if mode == "local" {
 		return nil
 	}
-	var fetch func() ([]byte, error)
+	q := Lookup{Kind: "photos", Artist: name}
 	if mode == "online" {
-		fetch = func() ([]byte, error) { return s.fetchPortrait(name) }
+		data, _, _ := s.LookupOnline(q, plan, false)
+		return data
 	}
-	data, _ := s.cachedCatalog("portrait:"+strings.ToLower(name), artworkTTL, fetch)
-	return data
+	return s.Existing(q, plan, false)
 }

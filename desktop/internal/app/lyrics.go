@@ -231,6 +231,9 @@ func (r lyricsRecord) matches(song Song) bool {
 }
 
 func (s *Service) onlineLyrics(song Song, retry bool) (LyricsResult, error) {
+	return s.findLyrics(song, retry, true)
+}
+func (s *Service) findLyrics(song Song, retry, commit bool) (LyricsResult, error) {
 	if strings.TrimSpace(song.Title) == "" || strings.TrimSpace(song.Artist) == "" {
 		return LyricsResult{}, nil
 	}
@@ -272,7 +275,9 @@ func (s *Service) onlineLyrics(song Song, retry bool) (LyricsResult, error) {
 	}
 	save := func(text string) LyricsResult {
 		if text != "" {
-			_ = storage.WriteAtomicFile(path, []byte(text))
+			if commit {
+				_ = storage.WriteAtomicFile(path, []byte(text))
+			}
 			result.Text = text
 			result.Mismatch = false
 		}

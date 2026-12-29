@@ -1,0 +1,29 @@
+#discography-preferences .online-tabs {display:flex;flex-wrap:wrap;gap:0 23px;border-bottom:1px solid var(--line);margin:0 0 15px}
+#discography-preferences .online-tabs button {min-height:36px;border:0;border-bottom:2px solid transparent;background:none;padding:0 0 7px;transform:none;color:var(--muted);font-size:13px}
+#discography-preferences .online-tabs button:hover {color:var(--accent)}
+#discography-preferences .online-tabs button[aria-pressed=true] {color:var(--accent);border-color:var(--accent);font-weight:600}
+#discography-preferences [hidden] {display:none}
+#discography-preferences .online-matrix>div {display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;font-size:13px}
+#discography-preferences .online-matrix>div:first-child {font-size:12px;color:var(--muted)}
+#discography-preferences .online-matrix span {display:flex;align-items:center;gap:9px}
+#discography-preferences .online-matrix svg,#discography-preferences .setting-row>svg {width:15px;height:15px;color:var(--muted);flex:none}
+#discography-preferences select,#discography-preferences input[type=password] {min-width:0;min-height:30px;font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text)}
+#discography-preferences .online-matrix select {width:100%}
+#discography-preferences [data-panel="3"] .setting-row {padding:7px 0}
+#discography-preferences .setting-row small {display:block;margin-top:2px;font-size:11.5px;color:var(--muted);font-weight:400}
+#discography-preferences .setting-row em {color:var(--accent);font-style:normal;font-weight:400}
+#discography-preferences h2 {font-size:14px;margin:18px 0 8px}
+#discography-preferences [data-auth] {padding:14px;background:var(--soft);margin-bottom:10px;border-radius:6px}
+#discography-preferences [data-auth] input {width:min(100%,300px)}
+#discography-preferences [data-auth] strong {display:block;margin-bottom:10px}
+#discography-preferences [data-online=keys] {margin-right:auto}
+#discography-preferences [role=status],#discography-preferences [data-check-note] {margin-right:auto;color:var(--accent);font-size:12px}
+#discography-preferences [role=alert] {margin-top:10px;overflow-wrap:anywhere}
+#discography-preferences progress {width:100%;accent-color:var(--accent)}
+#discography-preferences button:disabled {opacity:.55;cursor:default}
+#discography-preferences button.primary:disabled {background:var(--soft);color:var(--text)}
+.artist-info {font-size:12px;line-height:1.5;color:var(--muted);padding:5px 0 10px;overflow-wrap:anywhere}
+.artist-info summary {display:flex;align-items:center;gap:6px;color:var(--accent);cursor:pointer}
+.artist-info summary svg {width:14px;height:14px}
+.artist-info[open] svg {transform:rotate(90deg)}
+.artist-info p {white-space:pre-wrap;margin:6px 0 0}

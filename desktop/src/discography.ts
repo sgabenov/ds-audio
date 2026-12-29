@@ -6,7 +6,9 @@ import {compareReleases,type Row} from "./release-matching";
 type Escape=(v:unknown)=>string;
 type Icon=(s:string)=>string;
 type View={artist:string;mode:number;open:Set<string>;images:Map<string,HTMLImageElement>;fallbacks:Map<string,string>;result?:Discography;failed?:boolean};
-const cache=new Map<string,{time:number;result:Discography}>();
+// Keep opt-outs when automatic loading is enabled. A manual lookup is one-time.
+const excluded=new Set<string>();
+try{for(const name of JSON.parse(localStorage.getItem("discography.excluded")||"[]"))excluded.add(name)}catch{/* Session only. */}
 let active:View|undefined;
 export function resetDiscography(){active=undefined}
 export function releaseFallback(src:string){return active?.fallbacks.get(src)}
@@ -27,7 +29,8 @@ export function artistAlbums(artist:string,local:Song[],library:()=>Song[],card:
  if(!catalog)return heading+message(v.failed?t("Discography unavailable")+" "+retry:t("Loading…"))+grid();
  if(catalog.candidates?.length)return heading+message(`${t("Choose artist")}
   ${catalog.candidates.map(c=>`<button class="button" data-disc-id="${h(c.id)}">${h(c.name)} ${h(c.detail)}</button>`).join("")}`)+grid();
- if(!catalog.releases?.length)return heading+message(t("No results")+" "+retry)+grid();
+ const details=catalog.details?`<details class="artist-info"><summary>${icon("chevron-right")}${t("Artist details")} · ${h(catalog.detailsSource||"")}</summary><p>${h(catalog.details)}</p></details>`:"";
+ if(!catalog.releases?.length)return heading+details+(details?"":message(t("No results")+" "+retry))+grid();
  const enabled=enabledTypes(settings);
  const groups:readonly (readonly string[])[]=enabled.length===releaseTypes.length?[...enabled,["local","Library only"]]:enabled;
  const rows=compareReleases(catalog,library()).filter(r=>groups.some(([id])=>id===r.release.kind));
@@ -38,17 +41,17 @@ export function artistAlbums(artist:string,local:Song[],library:()=>Song[],card:
   (!a.year||!b.year?Number(!a.year)-Number(!b.year):(a.year-b.year)*(settings.artistAlbumYear==="desc"?-1:1))||a.title.localeCompare(b.title));
  const filters=`<div class="discography-bar"><div role="group">${tabs}</div><button data-disc-settings>${icon("sliders-horizontal")}${enabled.length===releaseTypes.length?t("All types"):enabled.length+" / "+releaseTypes.length}</button></div>`;
  function tile({local,release:r}:Row){
+  const art=settings["first.covers"]==="off"?"":(r.art||"music://localhost/catalog/lookup")+"?"+new URLSearchParams({artist,album:r.title});
   if(local){
-   // Try existing artwork first. Bind the fallback only to this matched album.
-   if(!r.art)return card(local);
-   if(!local.artwork)return card({...local,artwork:r.art});
-   v?.fallbacks.set(mediaURL(local.artwork),mediaURL(r.art));
+   if(!art)return card(local);
+   if(!local.artwork)return card({...local,artwork:art});
+   v?.fallbacks.set(mediaURL(local.artwork),mediaURL(art));
    return card(local);
   }
   const title=`<strong>${h(r.title)}</strong>`;
   const info=`<span>${h(artist)}</span>${r.year?`<time>${r.year}</time>`:""}`;
   return `<button class="album-card music-album missing-release" data-release-link="${h(r.link)}" data-release-title="${h(r.title)}" data-release-year="${r.year||0}" data-release-kind="${h(r.kind)}" title="${h(r.title)} · ${h(catalog?.source)}">
-    <div class="album-cover missing-art">${icon("disc-3")}${r.art?`<img loading="lazy" alt="" data-release-art="${h(mediaURL(r.art))}">`:""}
+    <div class="album-cover missing-art">${icon("disc-3")}${art?`<img loading="lazy" alt="" data-release-art="${h(mediaURL(art))}">`:""}
      <span>${icon("cloud")}${t("Missing")}</span></div>
     ${station?`<div class="album-caption">${title}${info}</div>`:`${title}<span class="album-caption">${info}</span>`}
    </button>`;
@@ -64,7 +67,7 @@ export function artistAlbums(artist:string,local:Song[],library:()=>Song[],card:
     ${icon(opened?"chevron-down":"chevron-right")}${t(label)}<small>${list.length}</small>${count}</button>
     ${opened?`<div class="album-grid">${list.map(tile).join("")}</div>`:""}</section>`;
  }
- return heading+`<div class="discography">${filters}${html||message(t("No results"))}</div>`;
+ return heading+details+`<div class="discography">${filters}${html||message(t("No results"))}</div>`;
 }
 
 export function bindDiscography(root:HTMLElement,artist:string,settings:Record<string,string>,render:()=>void,preferences:()=>void,open:(album:Album,url:string)=>void){
@@ -73,23 +76,22 @@ export function bindDiscography(root:HTMLElement,artist:string,settings:Record<s
  async function load(provider=settings.discographySource||"auto",id=""){
   const v:View={artist,mode:0,open:new Set(["first"]),images:new Map(),fallbacks:new Map()};
   active=v;
-  const key=JSON.stringify([artist,provider,id]);
-  const saved=cache.get(key);
-  if(saved&&Date.now()-saved.time<30*60*1000){v.result=saved.result;render();return}
   render();
   try{
    v.result=await Service.artistDiscography(artist,provider,id);
-   if(v.result.releases?.length){
-    if(cache.size>=30)cache.delete(cache.keys().next().value!);
-    cache.set(key,{time:Date.now(),result:v.result});
-   }
   }catch{v.failed=true}
   if(active===v)render();
  }
  toggle.onchange=()=>{
-  if(toggle.checked)void load();else{resetDiscography();render()}
+  if(toggle.checked)excluded.delete(artist);
+  else if(settings.autoArtist==="true")excluded.add(artist);
+  try{localStorage.setItem("discography.excluded",JSON.stringify([...excluded]))}catch{/* Session only. */}
+  if(toggle.checked)void load();else{active=undefined;render()}
   root.querySelector<HTMLInputElement>("#online-discography")?.focus({preventScroll:true});
  };
+ if(!active&&!excluded.has(artist)&&settings.autoArtist==="true"&&settings.libraryOffline!=="true"){
+  queueMicrotask(()=>{if(toggle.isConnected&&!active&&!excluded.has(artist))void load()});
+ }
  const v=active;
  if(!v)return;
  // The player rebuilds its DOM on track changes. Keep the same image nodes,

@@ -85,10 +85,10 @@ func TestPortraitCacheModes(t *testing.T) {
 	if _, err := s.cachedCatalog("portrait:demo", artworkTTL, func() ([]byte, error) { return []byte("cached"), nil }); err != nil {
 		t.Fatal(err)
 	}
-	if data := s.ArtistPortrait(song, true, "cached"); string(data) != "cached" {
+	if data := s.ArtistPortrait(song, true, "cached", Plan{}); string(data) != "cached" {
 		t.Fatal("remote path used as a local file")
 	}
-	if data := s.ArtistPortrait(song, true, "local"); len(data) != 0 {
+	if data := s.ArtistPortrait(song, true, "local", Plan{}); len(data) != 0 {
 		t.Fatal("local-only mode served a network portrait")
 	}
 }

@@ -29,6 +29,8 @@ import (
 
 // Service 向桌面前端提供类型安全的音乐能力。
 type Service struct {
+	accounts      onlineAccounts
+	scan          onlineScan
 	refresh       library.Refresh
 	localIndex    localIndexer
 	remote        remoteControl

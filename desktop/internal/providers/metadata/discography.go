@@ -1,7 +1,6 @@
 package metadata
 
 import (
-	"encoding/json"
 	"errors"
 	"net/url"
 	"regexp"
@@ -26,12 +25,14 @@ type CatalogRelease struct {
 type artistProfile struct{ name, description, annotation string }
 
 type Discography struct {
-	profile    artistProfile
-	UpdatedAt  int64            `json:"updatedAt,omitempty"`
-	ArtistID   string           `json:"artistId"`
-	Source     string           `json:"source"`
-	Candidates []CatalogArtist  `json:"candidates"`
-	Releases   []CatalogRelease `json:"releases"`
+	Details       string `json:"details,omitempty"`
+	DetailsSource string `json:"detailsSource,omitempty"`
+	profile       artistProfile
+	UpdatedAt     int64            `json:"updatedAt,omitempty"`
+	ArtistID      string           `json:"artistId"`
+	Source        string           `json:"source"`
+	Candidates    []CatalogArtist  `json:"candidates"`
+	Releases      []CatalogRelease `json:"releases"`
 }
 
 var catalogUnavailable = errors.New("Discography unavailable")
@@ -213,10 +214,7 @@ var deezerRequests struct {
 // Album lookup and portrait lookup can start at the same time.
 func (s *Catalog) deezerArtists(name string) ([]deezerArtist, error) {
 	return cachedJSON(s, "deezer:"+strings.ToLower(name), func() ([]deezerArtist, error) {
-		deezerRequests.Lock()
-		time.Sleep(time.Until(deezerRequests.next))
-		deezerRequests.next = time.Now().Add(350 * time.Millisecond)
-		deezerRequests.Unlock()
+		waitDeezer()
 		var result struct {
 			Data  []deezerArtist
 			Error any
@@ -262,6 +260,7 @@ func (d *Discography) deezer(s *Catalog, name, id string) error {
 			Total int
 			Error any
 		}
+		waitDeezer()
 		if err := FetchJSON("https://api.deezer.com/artist/"+id+"/albums?limit=100&index="+strconv.Itoa(offset), &page, 10*time.Second); err != nil || page.Error != nil {
 			return catalogUnavailable
 		}
@@ -286,34 +285,6 @@ func (d *Discography) deezer(s *Catalog, name, id string) error {
 	return nil
 }
 
-// ArtistDiscography sends only the artist name or chosen public artist ID.
-func (s *Catalog) ArtistDiscography(name, provider, id string) (Discography, error) {
-	name = strings.TrimSpace(name)
-	if name == "" || len(name) > 512 || len(id) > 64 || len(provider) > 16 {
-		return Discography{}, catalogUnavailable
-	}
-	key, _ := json.Marshal([]string{"releases-v1", strings.ToLower(name), provider, id})
-	// Don't persist an empty search: Retry should reach the provider.
-	d, err := cachedJSON(s, string(key), func() (Discography, error) {
-		result, err := s.lookupDiscography(name, provider, id)
-		result.UpdatedAt = time.Now().UnixMilli()
-		if err == nil && len(result.Releases) == 0 && len(result.Candidates) == 0 {
-			return result, noReleases
-		}
-		if err == nil {
-			err = s.indexDiscography(name, result)
-		}
-		return result, err
-	})
-	if errors.Is(err, noReleases) {
-		if provider == "auto" {
-			provider = "Deezer"
-		}
-		return Discography{Source: provider, UpdatedAt: time.Now().UnixMilli()}, nil
-	}
-	return d, err
-}
-
 func (s *Catalog) lookupDiscography(name, provider, id string) (Discography, error) {
 	var d Discography
 	if provider == "MusicBrainz" {
@@ -324,14 +295,12 @@ func (s *Catalog) lookupDiscography(name, provider, id string) (Discography, err
 		err := d.deezer(s, name, id)
 		return d, err
 	}
-	if provider != "auto" || id != "" {
-		return d, catalogUnavailable
-	}
-	err := d.brainz(name, "")
-	if err == nil && (len(d.Releases) > 0 || len(d.Candidates) > 0) {
-		return d, nil
-	}
-	var fallback Discography
-	other := fallback.deezer(s, name, "")
-	return fallback, other
+	return d, catalogUnavailable
+}
+
+func waitDeezer() {
+	deezerRequests.Lock()
+	time.Sleep(time.Until(deezerRequests.next))
+	deezerRequests.next = time.Now().Add(350 * time.Millisecond)
+	deezerRequests.Unlock()
 }

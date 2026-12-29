@@ -26,6 +26,8 @@ export interface CatalogRelease {
 }
 
 export interface Discography {
+  details?: string;
+  detailsSource?: string;
   updatedAt?: number;
   artistId: string;
   source: string;
@@ -74,6 +76,21 @@ export interface MusicFolders {
   recursive: boolean;
   running?: boolean;
   failed?: boolean;
+}
+
+export interface OnlineMatch {
+  artist: string;
+  provider: string;
+  candidates: CatalogArtist[];
+}
+
+export interface OnlineReview {
+  running: boolean;
+  total: number;
+  checked: number;
+  failed: number;
+  found: Record<string, number>;
+  choices: OnlineMatch[];
 }
 
 /** Playlist 保存不受数量限制的本地歌单。 */
@@ -190,6 +207,12 @@ export interface RemotePlaylist {
   count: number;
 }
 
+export interface ServiceAccounts {
+  last: string;
+  fan: boolean;
+  pending: boolean;
+}
+
 /** SmartPlaylist 在指定音乐源中动态计算歌单，不复制或修改音频文件。 */
 export interface SmartPlaylist {
   sourceID: string;
@@ -278,6 +301,10 @@ export const Service = {
   addStationPins(profileID: string, pins: AudioPin[]): Promise<void> {
     return call("Service.AddStationPins", profileID, pins);
   },
+  /** Apply only the reviewed cache entries. No audio, source tags or server records are modified. */
+  applyOnlineScan(kinds: string[], choices: Record<string, string>): Promise<number> {
+    return call("Service.ApplyOnlineScan", kinds, choices);
+  },
   architecture(): Promise<string> {
     return call("Service.Architecture");
   },
@@ -285,7 +312,6 @@ export const Service = {
   archiveQueue(snapshot: QueueSnapshot): Promise<QueueSnapshot[]> {
     return call("Service.ArchiveQueue", snapshot);
   },
-  /** ArtistDiscography sends only the artist name or chosen public artist ID. */
   artistDiscography(name: string, provider: string, id: string): Promise<Discography> {
     return call("Service.ArtistDiscography", name, provider, id);
   },
@@ -306,6 +332,9 @@ export const Service = {
   cachedStationGenreCovers(): Promise<Record<string, string>> {
     return call("Service.CachedStationGenreCovers");
   },
+  cancelOnlineScan(): Promise<void> {
+    return call("Service.CancelOnlineScan");
+  },
   checkForUpdates(): Promise<UpdateInfo> {
     return call("Service.CheckForUpdates");
   },
@@ -324,6 +353,10 @@ export const Service = {
   cloudSupported(): Promise<boolean> {
     return call("Service.CloudSupported");
   },
+  /** ConnectOnline opens Last.fm consent in the default browser. The second step exchanges the temporary token. */
+  connectOnline(name: string, key: string, secret: string): Promise<void> {
+    return call("Service.ConnectOnline", name, key, secret);
+  },
   /** CreatePlaylist 创建本地歌单，名称不能为空。 */
   createPlaylist(name: string): Promise<Playlist> {
     return call("Service.CreatePlaylist", name);
@@ -331,6 +364,9 @@ export const Service = {
   /** DeletePlaylist 删除指定歌单，不删除原始音乐文件。 */
   deletePlaylist(id: string): Promise<void> {
     return call("Service.DeletePlaylist", id);
+  },
+  disconnectOnline(name: string): Promise<void> {
+    return call("Service.DisconnectOnline", name);
   },
   /** Download 将授权音乐保存到应用缓存，使用临时文件防止中断后留下损坏文件。 */
   download(id: string): Promise<void> {
@@ -395,6 +431,9 @@ export const Service = {
   installUpdate(version: string): Promise<void> {
     return call("Service.InstallUpdate", version);
   },
+  lastPlayback(song: Song, started: number, listened: number, now: boolean): Promise<void> {
+    return call("Service.LastPlayback", song, started, listened, now);
+  },
   libraryStorage(id: string): Promise<LibraryUsage> {
     return call("Service.LibraryStorage", id);
   },
@@ -424,6 +463,12 @@ export const Service = {
    */
   needsOTP(id: string): Promise<boolean> {
     return call("Service.NeedsOTP", id);
+  },
+  onlineAccounts(): Promise<ServiceAccounts> {
+    return call("Service.OnlineAccounts");
+  },
+  onlineProgress(): Promise<OnlineReview> {
+    return call("Service.OnlineProgress");
   },
   /** OpenLink 仅允许打开公开网页和音乐搜索地址。 */
   openLink(address: string): Promise<void> {
@@ -648,6 +693,9 @@ export const Service = {
   },
   startMusicIndexing(): Promise<void> {
     return call("Service.StartMusicIndexing");
+  },
+  startOnlineScan(scope: string, mode: string, kinds: string[]): Promise<void> {
+    return call("Service.StartOnlineScan", scope, mode, kinds);
   },
   startRemote(address: string): Promise<void> {
     return call("Service.StartRemote", address);
