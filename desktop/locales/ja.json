@@ -1,6 +1,8 @@
 {
   "name": "日本語",
   "messages": {
+    "Chromecast unavailable": "Chromecast を利用できません",
+    "No Chromecast devices found on this network.": "このネットワーク上に Chromecast デバイスが見つかりません。",
     "Find in queue": "再生キュー内を検索",
     "Previous match": "前の検索結果",
     "Next match": "次の検索結果",

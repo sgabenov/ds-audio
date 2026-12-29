@@ -40,6 +40,8 @@ export default defineConfig(() => ({
     } : {}),
     infoPlist: {
       CFBundleDevelopmentRegion: "en", CFBundleLocalizations: languages, DSPublisher: publisher,
-      NSAppleEventsUsageDescription: "DS Audio requests shutdown only when you choose Shut down computer in the sleep timer.", CFBundleName: "DS Audio", CFBundleDisplayName: "DS Audio", CFBundleVersion: version, LSApplicationCategoryType: "public.app-category.music", NSLocalNetworkUsageDescription: "Connect to your authorized music servers on your local network.", ITSAppUsesNonExemptEncryption: false },
+      NSLocalNetworkUsageDescription: "DS Audio connects to your music servers and streams to selected Chromecast devices on your local network.",
+      NSBonjourServices: ["_googlecast._tcp"],
+      NSAppleEventsUsageDescription: "DS Audio requests shutdown only when you choose Shut down computer in the sleep timer.", CFBundleName: "DS Audio", CFBundleDisplayName: "DS Audio", CFBundleVersion: version, LSApplicationCategoryType: "public.app-category.music", ITSAppUsesNonExemptEncryption: false },
   },
 }));

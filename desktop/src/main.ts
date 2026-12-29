@@ -1,3 +1,4 @@
+import {CastPlayer,chooseCastDevice} from "./cast";
 import {bindTrackDisplay} from "./track-display";
 import {compactMetadata,duration,playerMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
 import {activeSearch,bindRules,newSearch,ruleRows,sortOptions} from "./advanced-search";
@@ -16,7 +17,7 @@ import {playbackStore} from "./playback";
 import {centerItem,mountLists,resetLists} from "./continuous";
 import {stationGenreMatches,familyRoute,genrePath,type GenreRoute} from "./genres";
 import { createIcons, icons } from "lucide";
-import { Service, events, type LyricsResult, type State, type Song, type Playlist, type Profile, type Podcast, type RemotePlaylist, type SmartPlaylist, type PlaylistRule } from "./mygo";
+import { Service, events, type CastDevice, type LyricsResult, type State, type Song, type Playlist, type Profile, type Podcast, type RemotePlaylist, type SmartPlaylist, type PlaylistRule } from "./mygo";
 import { artwork } from "./artwork";
 import { selectedSkin, schemeKey, applySkin, restoreSkin, observeSystemAppearance } from "./skins";
 import { parseLyrics, activeLyric, lyricSize, type LyricLine } from "./lyrics";
@@ -96,6 +97,7 @@ const pageSize=100;
 let page=0,queuePage=-1;
 let resumePosition = 0, lastPlaybackSave = 0, nowPlaying = false;
 let loadingTrack="";
+let pausedTransfer:Song|undefined;
 let lyricsLoading=false,lyricsError="",lyricRequest=0,lyricsSong="";
 let parsedLyricsText="",parsedLyrics:LyricLine[]=[];
 let manualLyricTop:number|undefined;
@@ -121,6 +123,26 @@ function clearSelection(){
 let queueSelection=-1;
 let audio = new Audio(), otherAudio = new Audio();
 audio.crossOrigin = "anonymous";otherAudio.crossOrigin = "anonymous";
+const cast=new CastPlayer({
+ progress:()=>{
+  trackListening();
+  if(!sleepTimer.queueEnd&&abStart!==null&&abEnd!==null&&cast.currentTime>=abEnd)seekPosition(abStart);
+  updateProgress();
+ },
+ changed:()=>{if(!cast.paused)sleepTimer.onPlay(queue[current]?.profileID==="radio");syncNowPlaying();renderPlayback();},
+ ended:()=>{resumePosition=0;trackEnded();},
+ failed:()=>{resumePosition=cast.currentTime;loadingTrack="";syncNowPlaying();render();toast(t("Chromecast unavailable"));}
+});
+function transport(){return cast.device?cast:audio;}
+function playhead(){
+ const source=transport();
+ return source.src?source.currentTime:resumePosition;
+}
+function trackDuration(){
+ const seconds=transport().duration;
+ return Number.isFinite(seconds)?seconds:queue[current]?.duration||0;
+}
+function castVolume(){if(cast.device)cast.volume(audio.muted?0:audio.volume);}
 const sleepTimer=playbackTimer(demo,()=>{pausePlayback();savePlayback();},toast);
 const effects = new AudioEffects();
 const output=audioOutput([audio,otherAudio],()=>effects.outputContext,toast);
@@ -885,7 +907,7 @@ function saveVolumeLater(){
 window.addEventListener("pagehide",flushVolume);
 function savePlayback():void {
  if(demo||!playbackReady)return;
- const position=queue[current]?.profileID==="radio"?0:audio.src&&audio.readyState>0?audio.currentTime:resumePosition;
+ const position=queue[current]?.profileID==="radio"?0:transport().src&&transport().readyState>0?transport().currentTime:resumePosition;
  playback.save({queue,current,position,shuffle,repeat,queueTitle});
 }
 
@@ -912,7 +934,7 @@ function lastQueueEdit(){
 }
 function replaceEditedQueue(after:Song[],from:number,to:number){
  lastQueueEdit();
- queueEdits.push({before:queue,after,from,to,index:current,position:audio.src?audio.currentTime:resumePosition});
+ queueEdits.push({before:queue,after,from,to,index:current,position:playhead()});
  if(queueEdits.length>10)queueEdits.shift();
  queue=after;
 }
@@ -941,7 +963,7 @@ async function editQueue(index:number,operation:string,target=-1): Promise<void>
  const removing=operation==="remove";
  const destination=target>=0?target:index+(operation==="up"?-1:1);
  if(!removing&&(destination<0||destination>=queue.length))return;
- cancelTransition();const wasPlaying=!audio.paused;
+ cancelTransition();const wasPlaying=!transport().paused;
  const updated=queue.slice();
  const [song]=updated.splice(index,1);
  if(!removing)updated.splice(destination,0,song);
@@ -992,7 +1014,7 @@ function trackInfo(song:Song): void {
   const rate=format?.sampleRate||song.sampleRate,bitrate=format?.bitrate||song.bitrate;
   return rows([["Codec",song.codec?.toUpperCase()],["Bit depth",format?.bitDepth?`${format.bitDepth} bit`:""],["Channels",format?.channels],
    ["Sample rate",rate?`${rate/1000} kHz`:""],["Bitrate",bitrate?`${Math.round(bitrate/(song.profileID==="radio"?1:1000))} kbps`:""],
-   ["Output device",queue[current]?.id===song.id&&!audio.paused?output.current():""],
+   ["Output device",queue[current]?.id===song.id&&!transport().paused?cast.device?.name||output.current():""],
    ["Track gain",song.trackGain==null?"":`${song.trackGain} dB`],["Album gain",song.albumGain==null?"":`${song.albumGain} dB`]]);
  }
  modal(`<h2>${t("Song information")}</h2>${ratingControl(song)}<p class="audio-note muted">${t("Play count")}: ${state.stats[song.id]?.playCount||0}</p>
@@ -1036,7 +1058,7 @@ function compactEmpty(name:string,heading:string,description:string):string {
 /** 替换或清空队列前存档，保留曲目顺序、当前歌曲和播放位置。 */
 async function archiveQueue(replacement?:Song[]):Promise<void> {
  if(!queue[current]||replacement&&replacement.length===queue.length&&replacement.every((song,index)=>song.id===queue[index].id))return;
- const snapshot={id:crypto.randomUUID(),title:queueTitle||t("Queue"),createdAt:Date.now(),songs:[...queue],current,position:audio.src?audio.currentTime:resumePosition};
+ const snapshot={id:crypto.randomUUID(),title:queueTitle||t("Queue"),createdAt:Date.now(),songs:[...queue],current,position:playhead()};
  if(demo){state.queueHistory=[snapshot,...state.queueHistory.filter(old=>old.songs.length!==queue.length||old.songs.some((song,index)=>song.id!==queue[index].id))].slice(0,10);}
  else {
   try{state.queueHistory=await Service.archiveQueue(snapshot);}
@@ -1797,7 +1819,7 @@ function bindCovers(root:ParentNode){
 
 function playbackControl(active=true){
  const loading=active&&!!loadingTrack;
- const playing=active&&!loading&&!audio.paused;
+ const playing=active&&!loading&&!transport().paused;
  return {loading,glyph:playing?"pause":"play",label:loading?"Cancel":playing?"Pause":"Play"};
 }
 
@@ -1814,7 +1836,9 @@ function viewContext() {
  return {radioQuery,radioProfile:radioProfile(),radioCategories,radioMore,radioFeed,radioList,updatingFeed,songs, view, cachedSongs, radioSongs, episodeSongs, favoriteSongs, state, source, albumID,
   serverPlaylistSongs, builtInMixSongs, search, searchScope, builtInMixes, serverPlaylistName,
   serverPlaylists:visibleServerPlaylists(), playlistStatus, shows, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums, onlineKeyword,
-  busy, error, onlineError, cover, artistImage, queue, queueItem, playbackControl, current, audio, duration, collectionShortcuts,
+  busy, error, onlineError, cover, artistImage, queue, queueItem, playbackControl, current, duration, collectionShortcuts,
+  audio:cast.device?{paused:cast.paused,currentTime:cast.currentTime,duration:cast.duration,src:cast.src,volume:audio.volume,muted:audio.muted}:audio,
+  localAudio:audio,castName:cast.device?.name,
   activeDownload, downloadJobs, queueOpen, lyricsOpen, tool, lyricsPanel, collectionDuration,
   settings, settingsNav:()=>settingsNavigation(settingsSection,platform==="darwin"&&cloudSupported,icon), platform, miniPinned:stationActive()?stationMiniPinned:miniPinned, backStack, forwardStack, player, collectionHeader, favoritesContent,
   page, pageSize, queuePage};
@@ -1942,7 +1966,7 @@ function renderPlayback(){
   updateTrackRows(table,song,true);
  }
  rendered.song=song.id;
- rendered.playing=!audio.paused;
+ rendered.playing=!transport().paused;
  app.dataset.playing=String(rendered.playing);
  const toggle=app.querySelector<HTMLButtonElement>(".station-player .play-button")!;
  const control=playbackControl();
@@ -2024,7 +2048,7 @@ function render(): void {
  if(closingPanel)closingPanel.style.width=`${closingPanel.offsetWidth}px`;
  const scroll=app.classList.contains("station-queue")?underQueueScroll:contentScroll();
  if(stationQueue()){underQueueScroll=scroll;underQueueLeft=trackScroll;}
- rendered={content:JSON.stringify(station?[source,view,busy,search,searchScope]:[source,view,page,busy,Boolean(search),searchScope]),queueOpen,lyricsOpen,expanded:nowPlaying&&!!queue[current],song:queue[current]?.id||"",playing:!audio.paused};
+ rendered={content:JSON.stringify(station?[source,view,busy,search,searchScope]:[source,view,page,busy,Boolean(search),searchScope]),queueOpen,lyricsOpen,expanded:nowPlaying&&!!queue[current],song:queue[current]?.id||"",playing:!transport().paused};
  if(station){
   collectionOrder=stationView(stationContext()).mount(app);
   if(app.querySelector(".discography"))collectionOrder=[...app.querySelectorAll<HTMLButtonElement>(".discography .album-card[data-view]")].map(b=>b.dataset.view!.slice(6));
@@ -2298,7 +2322,7 @@ function bindLyricControls():void {
 
 function updateLyrics():void {
  if(!lyricsOpen&&!nowPlaying)return;
- const index=activeLyric(lyricLines(),(audio.src?audio.currentTime:resumePosition)+(Number(state.settings.lyricOffset)||0));
+ const index=activeLyric(lyricLines(),(playhead())+(Number(state.settings.lyricOffset)||0));
  const following=state.settings.lyricAutoScroll!=="false"&&manualLyricTop===undefined;
  document.querySelectorAll<HTMLElement>(".lyrics-reading").forEach(reader=>{
   const container=reader.querySelector<HTMLElement>(".lyrics-content")!;
@@ -2362,8 +2386,8 @@ async function editLyrics(song:Song):Promise<void> {
 /** 绘制常驻播放器，切页时保持播放位置与队列。 */
 function player(): string {
  const control=playbackControl();
- const song=queue[current],position=song?(audio.src?audio.currentTime:resumePosition):0;
- const total=song?(Number.isFinite(audio.duration)?audio.duration:song.duration):0;
+ const song=queue[current],position=song?(playhead()):0;
+ const total=song?(trackDuration()):0;
  return `${nowPlaying?expandedPlayer():""}<footer class="player-bar">
   <div class="now-playing">${song?`<button class="cover-expand" data-action="now-playing" aria-label="${h(t("Now playing"))}"><img class="now-cover" src="${h(cover(song))}" data-cover="${h(song.album)}" alt=""></button><div class="now-playing-copy">${playerMetadata(song,state.settings,h,icon,miniMode)}</div><button class="icon-button ${state.favorites.includes(song.id)?"hearted":""}" data-favorite="${h(song.id)}" aria-pressed="${state.favorites.includes(song.id)}" aria-label="${h(t(state.favorites.includes(song.id)?"Unlike song":"Like song"))}">${icon("heart")}</button>`:`<div class="now-placeholder" aria-hidden="true">${icon("music-2")}</div><div class="now-playing-copy"><strong>DS Audio</strong><span>${t("Ready to listen")}</span></div>`}</div>
   <div class="transport"><div class="transport-buttons">${tool("shuffle","shuffle","Shuffle",shuffle)}${tool("previous","skip-back","Previous track",false,!song)}<button class="play-button ${loadingTrack?"is-loading":""}" data-action="toggle" ${song||shownSongs.length?"":"disabled"} aria-label="${h(t(control.label))}">${icon(control.glyph)}</button>${tool("next","skip-forward","Next track",false,!song)}${tool("repeat",repeat==="one"?"repeat-1":"repeat",repeat==="one"?"Repeat one":repeat==="all"?"Repeat all":"Repeat off",repeat!=="off")}</div><div class="timeline"><span id="position">${duration(position)}</span><input id="progress" type="range" min="0" max="${total>0?total:1}" step="0.1" value="${position}" ${!song||song.profileID==="radio"?"disabled":""} aria-label="${h(t("Playback position"))}"><button type="button" id="duration" ${!song||song.profileID==="radio"||miniMode?"disabled":""}>${song?.profileID==="radio"?t("Live"):playbackEnd(total,position)}</button></div></div>
@@ -2421,14 +2445,21 @@ function trackStarted(song:Song){
 }
 /** 播放登记过的歌曲，避免多个异步播放请求交错覆盖状态。 */
 function unloadTrack(){
+ if(cast.device&&cast.src)void cast.stop();
  const address=audio.src;
  audio.pause();audio.removeAttribute("src");audio.load();
  if(address.startsWith("http://127.0.0.1:"))void Service.releaseRadio(address);
 }
-async function play(index: number, position=0): Promise<void> {
+async function play(index: number, position=0,transfer=false): Promise<void> {
  if(!queue.length)return;
  if(offlineMode()&&unavailable(queue[(index+queue.length)%queue.length])){toast(t("Offline mode"));return;}
- resetLyrics();abStart=null;abEnd=null;listenedSeconds=0;lastListenPosition=position;playCountRecorded=false;cancelTransition();current=(index+queue.length)%queue.length;queuePage=-1;const song=queue[current];const generation=playGeneration;
+ pausedTransfer=undefined;
+ if(!transfer){
+  resetLyrics();abStart=null;abEnd=null;listenedSeconds=0;playCountRecorded=false;
+ }
+ lastListenPosition=position;
+ cancelTransition();current=(index+queue.length)%queue.length;queuePage=-1;
+ const song=queue[current],generation=playGeneration;
  if(demo){requestLyrics(false,false);renderPlayback();return;}
  if(song.profileID==="radio")position=0;
  unloadTrack();resumePosition=position;
@@ -2437,6 +2468,13 @@ async function play(index: number, position=0): Promise<void> {
  try{
  await ensureSong(song);if(generation!==playGeneration)return;
  if(song.duration>0&&position>=song.duration)position=0;
+ if(cast.device){
+  requestLyrics();
+  if(await cast.load(song.id,position,audio.muted?0:audio.volume)&&generation===playGeneration){
+   syncNowPlaying();if(!transfer)trackStarted(song);
+  }
+  return;
+ }
  if(position>0)audio.addEventListener("loadedmetadata",()=>{if(generation===playGeneration)audio.currentTime=position;},{once:true});
  const stream=song.profileID==="radio"?await Service.radioStream(song.id):mediaURL(`music://localhost/stream/${encodeURIComponent(song.id)}`);
  if(generation!==playGeneration){
@@ -2449,7 +2487,7 @@ async function play(index: number, position=0): Promise<void> {
  requestLyrics();await audio.play();if(generation!==playGeneration)return;
  if(Number.isFinite(audio.duration)&&audio.duration>0)song.duration=audio.duration;
  syncNowPlaying();
- trackStarted(song);
+ if(!transfer)trackStarted(song);
  }catch(error){
   if(generation!==playGeneration)return;
   audio.pause();
@@ -2461,6 +2499,7 @@ async function play(index: number, position=0): Promise<void> {
 }
 /** Stop streaming and rewind while keeping the current queue. */
 function stopPlayback(): void {
+ pausedTransfer=undefined;
  cancelTransition();
  unloadTrack();
  resumePosition=lastListenPosition=listenedSeconds=0;
@@ -2471,11 +2510,13 @@ function stopPlayback(): void {
 /** 停止所有音频通道并更新系统状态，适用于暂停、队列结束和睡眠计时。 */
 function pausePlayback(): void {
  if(queue[current]?.profileID==="radio"){stopPlayback();return;}
- cancelTransition();audio.pause();syncNowPlaying();renderPlayback();
+ cancelTransition();
+ if(cast.device)cast.control("PAUSE");else audio.pause();
+ syncNowPlaying();renderPlayback();
 }
 /** 根据实际播放历史返回上一首，已播放超过三秒时优先回到曲首。 */
 async function previousTrack(): Promise<void> {
- if((audio.src?audio.currentTime:resumePosition)>3){seekPosition(0);return;}
+ if((playhead())>3){seekPosition(0);return;}
  if(current<=0){seekPosition(0);return;}
  await play(current-1);
 }
@@ -2506,9 +2547,10 @@ async function playList(list:Song[],random=false,index=0):Promise<void>{
 async function toggle(): Promise<void> {
  if(!queue[current]){await playList(shownSongs);return;}
  if(demo)return;
- if(loadingTrack||!audio.paused){pausePlayback();return;}
+ if(loadingTrack||!transport().paused){pausePlayback();return;}
  if(offlineMode()&&unavailable(queue[current])){toast(t("Offline mode"));return;}
- if(!audio.src||audio.error){await play(current,resumePosition);return;}
+ if(cast.device&&cast.src){cast.control("PLAY");return;}
+ if(!transport().src||audio.error){await play(current,resumePosition,pausedTransfer===queue[current]);return;}
  const generation=playGeneration;
  await effects.resume();
  if(generation!==playGeneration)return;
@@ -2525,7 +2567,7 @@ async function next(): Promise<void> {
  await play(index);
 }
 /** 跳转播放位置，同时允许在恢复后的暂停状态预设起播点。 */
-function seekPosition(position:number): void { if(!Number.isFinite(position)||position<0||!queue[current]||queue[current].profileID==="radio")return;const end=Number.isFinite(audio.duration)?audio.duration:queue[current].duration;position=end>0?Math.min(position,end):position;if(crossfading)cancelTransition();lastListenPosition=position;if(audio.src)audio.currentTime=position;else resumePosition=position;syncNowPlaying();updateProgress(); }
+function seekPosition(position:number): void { if(!Number.isFinite(position)||position<0||!queue[current]||queue[current].profileID==="radio")return;const end=trackDuration();position=end>0?Math.min(position,end):position;if(crossfading)cancelTransition();lastListenPosition=position;if(cast.device&&cast.src)cast.seek(position);else if(audio.src)audio.currentTime=position;else resumePosition=position;syncNowPlaying();updateProgress(); }
 /** 展开专辑封面和同步歌词，继续使用底部同一套播放控件。 */
 function expandedPlayer(): string {
  const song=queue[current];if(!song)return "";
@@ -2534,12 +2576,12 @@ function expandedPlayer(): string {
 }
 
 /** 更新系统媒体中心，调用只在播放状态变化时触发。 */
-function syncNowPlaying(): void { app.dataset.playing=String(!audio.paused);savePlayback();const song=queue[current];if(!demo)void Service.updateNowPlaying(song?{...song,duration:Number.isFinite(audio.duration)?audio.duration:song.duration}:{id:""} as Song,!audio.paused,audio.src?audio.currentTime:resumePosition,audio.playbackRate).catch(()=>{}); }
+function syncNowPlaying(): void { app.dataset.playing=String(!transport().paused);savePlayback();const song=queue[current];if(!demo)void Service.updateNowPlaying(song?{...song,duration:trackDuration()}:{id:""} as Song,!transport().paused,playhead(),transport().playbackRate).catch(()=>{}); }
 /** 更新进度与歌词高亮，避免每秒重建界面或中断输入。 */
 function updateProgress(): void {
- if(!audio.paused&&performance.now()-lastPlaybackSave>1000){lastPlaybackSave=performance.now();savePlayback();}
- const total=Number.isFinite(audio.duration)?audio.duration:queue[current]?.duration||0;
- const elapsed=audio.src?audio.currentTime:resumePosition;
+ if(!transport().paused&&performance.now()-lastPlaybackSave>1000){lastPlaybackSave=performance.now();savePlayback();}
+ const total=trackDuration();
+ const elapsed=playhead();
  if(mountedQueue){
   const counter=app.querySelector<HTMLElement>(".queue-remaining time");
   const value=timeLeft(mountedQueue.upcoming,queue[current]?.profileID==="radio"?0:total,elapsed);
@@ -2733,11 +2775,11 @@ function applyPlaybackSpeed():void {
 }
 /** 累积实际播放经过的时间，跳转与恢复位置不增加有效播放次数。 */
 function trackListening():void {
- const position=audio.currentTime,delta=position-lastListenPosition;lastListenPosition=position;
- if(audio.paused||!queue[current]||queue[current].profileID==="radio")return;
- if(delta>0&&delta<2)listenedSeconds+=delta/(audio.playbackRate||1);
- if(!demo)lastFM.tick(queue[current],Number.isFinite(audio.duration)?audio.duration:queue[current].duration,listenedSeconds);
- const threshold=Math.min(30,(Number.isFinite(audio.duration)?audio.duration:queue[current].duration)/2||30);
+ const position=transport().currentTime,delta=position-lastListenPosition;lastListenPosition=position;
+ if(transport().paused||!queue[current]||queue[current].profileID==="radio")return;
+ if(delta>0&&delta<2)listenedSeconds+=delta/(transport().playbackRate||1);
+ if(!demo)lastFM.tick(queue[current],trackDuration(),listenedSeconds);
+ const threshold=Math.min(30,(trackDuration())/2||30);
  if(playCountRecorded||listenedSeconds<threshold)return;
  playCountRecorded=true;const song=queue[current];
  const refreshStats=()=>{
@@ -2751,12 +2793,12 @@ function startSpectrum():void {
  cancelAnimationFrame(spectrumFrame);
  const canvas=document.querySelector<HTMLCanvasElement>(".audio-spectrum");
  if(!canvas)return;canvas.hidden=state.settings.visualizer!=="true";
- if(canvas.hidden||audio.paused||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ if(canvas.hidden||cast.device||transport().paused||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const context=canvas.getContext("2d");if(!context)return;
  const color=getComputedStyle(canvas).color;
  /** 频谱只读取当前音频图，停止播放后立即释放帧循环。 */
  const draw=():void=>{
-  if(!canvas.isConnected||audio.paused||document.hidden)return;
+  if(!canvas.isConnected||transport().paused||document.hidden)return;
   const data=effects.frequencies();if(!data)return;
   context.clearRect(0,0,canvas.width,canvas.height);context.fillStyle=color;
   for(let index=0;index<40;index++){const height=data[Math.floor(index*data.length/40)]/255*(canvas.height-4);context.globalAlpha=.3+height/canvas.height*.6;context.fillRect(index*16,canvas.height-height,9,height);}
@@ -2878,6 +2920,24 @@ async function toggleFavorite(id:string){
  render();
  if(song?.profileID==="radio")toast(t("My favorite radio")+" · "+song.title+" · "+t(enabled?"Added":"Removed"));
 }
+async function changeOutput(device?:CastDevice){
+ if(device?.id===cast.device?.id)return;
+ const wasPlaying=!transport().paused;
+ if(!wasPlaying&&transport().src)pausedTransfer=queue[current];
+ const position=playhead();
+ cancelTransition();
+ if(cast.device){
+  const generation=playGeneration;
+  await cast.stop();
+  if(generation!==playGeneration)return;
+ }else unloadTrack();
+ cast.device=device;
+ resumePosition=position;
+ render();
+ if(wasPlaying&&queue[current])await play(current,position,true);
+ else syncNowPlaying();
+}
+
 async function action(name:string):Promise<void>{
  if(name==="test-notification")return showTrackNotification(queue[current],true);
  if(name==="system-sound"){if(!demo)await Service.openSoundSettings();return;}
@@ -3019,9 +3079,16 @@ async function action(name:string):Promise<void>{
   if(name==="clear-scope"){searchScope="library";restoreScroll(0);render();document.querySelector<HTMLInputElement>("#search")?.focus();return;}
   if(name==="download-selected")return downloadTracks(shownSongs.filter(song=>selected.has(song.id)));
 
+  if(name==="chromecast"){
+   document.querySelector(".station-output")?.removeAttribute("open");
+   return chooseCastDevice(demo,cast.device,modal,device=>{
+    closeModal();void run(()=>changeOutput(device));
+   });
+  }
   if(name==="close-output"||name==="airplay"||name==="audio-settings"){
    document.querySelector(".station-output")?.removeAttribute("open");
-   if(name==="close-output")return;
+   if(name==="close-output")return changeOutput();
+   if(name==="airplay"&&cast.device)void run(()=>changeOutput());
   }
   if(name==="mute"){
    const muted=!audio.muted&&audio.volume>0;
@@ -3030,7 +3097,7 @@ async function action(name:string):Promise<void>{
     audio.volume=0.5;state.settings.volume=String(audio.volume);
     if(!demo)await Service.saveSettings(state.settings);
    }
-   render();return;
+   castVolume();render();return;
   }
   if(name==="locate-track")return locateTrack();
   if(name==="back"||name==="forward")return stationHistory(name==="back");
@@ -3069,8 +3136,8 @@ async function action(name:string):Promise<void>{
  }
  if(name==="retry-lyrics"){requestLyrics(true);return;}
  if(name==="follow-lyrics"){manualLyricTop=undefined;updateLyrics();return;}
- if(name==="volume-up"||name==="volume-down"){audio.volume=Math.min(1,Math.max(0,audio.volume+(name==="volume-up"?.05:-.05)));state.settings.volume=String(audio.volume);saveVolumeLater();render();return;}
- if(name==="seek-forward"||name==="seek-backward"){seekPosition(Math.max(0,(audio.src?audio.currentTime:resumePosition)+(name==="seek-forward"?10:-10)));return;}
+ if(name==="volume-up"||name==="volume-down"){audio.volume=Math.min(1,Math.max(0,audio.volume+(name==="volume-up"?.05:-.05)));state.settings.volume=String(audio.volume);castVolume();saveVolumeLater();render();return;}
+ if(name==="seek-forward"||name==="seek-backward"){seekPosition(Math.max(0,(playhead())+(name==="seek-forward"?10:-10)));return;}
  if(name==="import-lyrics"){
   const field=document.querySelector<HTMLTextAreaElement>('#lyric-form textarea');
   if(!demo&&field){
@@ -3121,7 +3188,7 @@ async function action(name:string):Promise<void>{
   if(station)stationMiniPinned=pinned;else miniPinned=pinned;
   render();return;
  }
- if(name==="ab-loop"){const position=audio.src?audio.currentTime:resumePosition;if(abStart===null){abStart=position;}else if(abEnd===null&&position>abStart+.5){abEnd=position;}else{abStart=null;abEnd=null;}render();return;}
+ if(name==="ab-loop"){const position=playhead();if(abStart===null){abStart=position;}else if(abEnd===null&&position>abStart+.5){abEnd=position;}else{abStart=null;abEnd=null;}render();return;}
  if(name==="audio-settings"){audioSettings();return;}
  if(name==="now-playing"){if(miniMode){await action("mini-player");return;}if(stationActive())return locateTrack();if(!queue[current])return;nowPlaying=!nowPlaying;render();return;}
  if(name==="queue-selected"){enqueue(shownSongs.filter(song=>selected.has(song.id)));return;}
@@ -3159,7 +3226,7 @@ async function action(name:string):Promise<void>{
  }
  if(name==="server"){serverModal();return;}if(name==="close-modal"){closeModal();return;}
  if(name==="stop"){sleepTimer.stopSession();stopPlayback();return;}
- if(name==="play"){if(audio.paused)await toggle();return;}if(name==="pause"){pausePlayback();return;}
+ if(name==="play"){if(transport().paused)await toggle();return;}if(name==="pause"){pausePlayback();return;}
  if(name==="toggle"){await toggle();return;}if(name==="next"){await next();return;}if(name==="previous"){await previousTrack();return;}
  if(name==="shuffle"){shuffle=!shuffle;if(shuffle)queue=randomizedSongs(queue,current+1);savePlayback();render();return;}if(name==="repeat"){repeat=repeat==="off"?"all":repeat==="all"?"one":"off";savePlayback();render();return;}
  if(name==="play-all"||name==="shuffle-all"){
@@ -3543,7 +3610,7 @@ function bindLibrary(){
      downloadJobs.length=0;
      discardPrepared();
      if(!demo&&queue[current]&&needsServer(queue[current])){
-      const position=audio.currentTime||resumePosition;
+      const position=transport().currentTime||resumePosition;
       pausePlayback();unloadTrack();resumePosition=position;
      }
     }
@@ -3617,7 +3684,7 @@ function bind():void {
    void run(()=>bindMusicFolders(app,demo,icon,h,run,mountNewIcons));
   }
   bindDiagnostics(app,demo,platform,()=>({
-   connection:source==="local"?"local":connection.status(),playback:!queue[current]?"idle":audio.paused?"paused":"playing",
+   connection:source==="local"?"local":connection.status(),playback:!queue[current]?"idle":transport().paused?"paused":"playing",
    tracks:songs.length,albums:new Set(songs.map(albumID)).size,downloads:cachedSongs.length,queue:queue.length
   }),modal,closeModal,run);
   bindPreferencesSearch(app,settings,section=>{
@@ -3663,7 +3730,7 @@ function bind():void {
    if(level instanceof HTMLOutputElement)level.value=Math.round(audio.volume*100)+"%";
    mute.title=t(silent?"Unmute":"Mute");mute.setAttribute("aria-label",mute.title);mute.setAttribute("aria-pressed",String(silent));
   }
-  input.style.setProperty("--volume",`${audio.volume*100}%`);state.settings.volume=String(audio.volume);saveVolumeLater();};
+  input.style.setProperty("--volume",`${audio.volume*100}%`);state.settings.volume=String(audio.volume);castVolume();saveVolumeLater();};
  document.querySelector<HTMLInputElement>("#volume")!.onchange=flushVolume;
  const language=document.querySelector<HTMLSelectElement>("#language");if(language)language.onchange=()=>void run(async()=>{setLanguage(language.value);state.settings.language=language.value;if(!demo)await Service.saveSettings(state.settings);render();});
  document.querySelectorAll<HTMLInputElement|HTMLSelectElement>("[data-setting]").forEach(node=>node.onchange=()=>void run(async()=>{
@@ -3810,14 +3877,17 @@ async function crossfadeTick(): Promise<void> {
  }catch(e){if(generation===playGeneration)toast(String(e));}finally{if(generation===playGeneration)crossfading=false;}
 }
 /** 给当前音频对象挂载播放事件，切换音频实例后重新绑定。 */
-function attachAudio(): void { audio.setAttribute("x-webkit-airplay","allow");audio.onended=()=>{
-  if(element!==audio||crossfading||!audio.ended)return;
+function trackEnded(){
   const last=current+1>=queue.length;
   if(sleepTimer.completed(last))return;
   if(last&&repeat==="off"&&sleepTimer.countingTracks)sleepTimer.stopSession();
-  if(startPrepared())return;
+  if(!cast.device&&startPrepared())return;
   void run(()=>repeat==="one"&&!sleepTimer.queueEnd?play(current):next());
- };audio.ontimeupdate=()=>{trackListening();if(!sleepTimer.queueEnd&&abStart!==null&&abEnd!==null&&audio.currentTime>=abEnd){audio.currentTime=abStart;lastListenPosition=abStart;}updateProgress();if(performance.now()-lastUpdate>1000){lastUpdate=performance.now();void crossfadeTick();}};
+}
+function attachAudio(): void { audio.setAttribute("x-webkit-airplay","allow");audio.onended=()=>{
+  if(element!==audio||crossfading||!audio.ended||cast.device)return;
+  trackEnded();
+ };audio.ontimeupdate=()=>{if(cast.device)return;trackListening();if(!sleepTimer.queueEnd&&abStart!==null&&abEnd!==null&&audio.currentTime>=abEnd){audio.currentTime=abStart;lastListenPosition=abStart;}updateProgress();if(performance.now()-lastUpdate>1000){lastUpdate=performance.now();void crossfadeTick();}};
  const element=audio;
  element.onwaiting=()=>{
   if(element!==audio||audio.paused||loadingTrack||!queue[current])return;

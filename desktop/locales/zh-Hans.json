@@ -1,6 +1,8 @@
 {
   "name": "简体中文",
   "messages": {
+    "Chromecast unavailable": "Chromecast 不可用",
+    "No Chromecast devices found on this network.": "在此网络上未找到 Chromecast 设备。",
     "Find in queue": "在播放队列中查找",
     "Previous match": "上一个匹配项",
     "Next match": "下一个匹配项",

@@ -11,6 +11,11 @@ export interface AudioPin {
   criteria: Record<string, string>;
 }
 
+export interface CastDevice {
+  id: string;
+  name: string;
+}
+
 export interface CatalogArtist {
   id: string;
   name: string;
@@ -289,6 +294,12 @@ export interface State {
   queueHistory: QueueSnapshot[];
 }
 
+export interface Status {
+  state: string;
+  position: number;
+  duration: number;
+}
+
 export interface UpdateInfo {
   version: string;
   inPlace: boolean;
@@ -334,6 +345,15 @@ export const Service = {
   },
   cancelOnlineScan(): Promise<void> {
     return call("Service.CancelOnlineScan");
+  },
+  castControl(command: string, value: number): Promise<Status> {
+    return call("Service.CastControl", command, value);
+  },
+  castDevices(): Promise<CastDevice[]> {
+    return call("Service.CastDevices");
+  },
+  castTrack(deviceID: string, songID: string, position: number): Promise<Status> {
+    return call("Service.CastTrack", deviceID, songID, position);
   },
   checkForUpdates(): Promise<UpdateInfo> {
     return call("Service.CheckForUpdates");
@@ -725,6 +745,9 @@ export const Service = {
   },
   stationPlaylistTargets(profileID: string, library: string): Promise<RemotePlaylist[]> {
     return call("Service.StationPlaylistTargets", profileID, library);
+  },
+  stopCast(): Promise<void> {
+    return call("Service.StopCast");
   },
   stopMusicScan(): Promise<void> {
     return call("Service.StopMusicScan");

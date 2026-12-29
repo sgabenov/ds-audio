@@ -895,8 +895,8 @@ export function stationView(context:StationContext) {
   const total=song?(Number.isFinite(audio.duration)?audio.duration:song.duration):0;
   const live=song?.profileID==="radio";
   const muted=audio.muted||audio.volume===0;
-  const device=audio as HTMLAudioElement & {webkitShowPlaybackTargetPicker?:()=>void;webkitCurrentPlaybackTargetIsWireless?:boolean};
-  const wireless=!!device.webkitCurrentPlaybackTargetIsWireless;
+  const device=context.localAudio as HTMLAudioElement & {webkitShowPlaybackTargetPicker?:()=>void;webkitCurrentPlaybackTargetIsWireless?:boolean};
+  const wireless=!context.castName&&!!device.webkitCurrentPlaybackTargetIsWireless;
   return `<footer class="player-bar station-player">
     <input id="progress" type="range" min="0" max="${total||1}" step="0.1" value="${position}" ${!song||live?"disabled":""} aria-label="${h(t("Playback position"))}">
     <div class="station-group" role="group" aria-label="${h(t("Playback"))}">
@@ -920,8 +920,9 @@ export function stationView(context:StationContext) {
      <details class="station-output">
       <summary class="station-button" title="${t("Audio output")}" aria-label="${t("Audio output")}">${playerIcon("output")}</summary>
       <div class="station-popup">
-       <button data-action="${wireless?"airplay":"close-output"}">${icon(wireless?"monitor":"check")}${t("My computer")}</button>
+       <button data-action="${wireless?"airplay":"close-output"}">${icon(wireless||context.castName?"monitor":"check")}${t("My computer")}</button>
        ${device.webkitShowPlaybackTargetPicker?`<button data-action="airplay">${icon(wireless?"check":"airplay")}AirPlay</button>`:""}
+       <button data-action="chromecast">${icon(context.castName?"check":"cast")}<span>Chromecast${context.castName?`<small>${h(context.castName)}</small>`:""}</span></button>
        <button data-action="audio-settings">${icon("sliders-horizontal")}${t("Audio settings")}</button>
       </div>
      </details>

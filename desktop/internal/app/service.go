@@ -34,6 +34,7 @@ type Service struct {
 	refresh       library.Refresh
 	localIndex    localIndexer
 	remote        remoteControl
+	cast          castOutput
 	catalog       *metadata.Catalog
 	updates       updates.Manager
 	sleep         playback.SleepTimer

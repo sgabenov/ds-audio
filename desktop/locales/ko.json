@@ -1,6 +1,8 @@
 {
   "name": "한국어",
   "messages": {
+    "Chromecast unavailable": "Chromecast를 사용할 수 없습니다",
+    "No Chromecast devices found on this network.": "이 네트워크에서 Chromecast 기기를 찾을 수 없습니다.",
     "Find in queue": "재생 대기열에서 찾기",
     "Previous match": "이전 검색 결과",
     "Next match": "다음 검색 결과",

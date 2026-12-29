@@ -49,6 +49,7 @@ func Run(assets embed.FS) {
 		log.Fatal(err)
 	}
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
+		service.StopCast()
 		service.StopRemote()
 		service.CancelOnlineScan()
 		service.radio.Stop("")

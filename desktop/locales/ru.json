@@ -1,6 +1,8 @@
 {
   "name": "Русский",
   "messages": {
+    "Chromecast unavailable": "Chromecast недоступен",
+    "No Chromecast devices found on this network.": "В этой сети не найдено устройств Chromecast.",
     "Find in queue": "Найти в очереди",
     "Previous match": "Предыдущее совпадение",
     "Next match": "Следующее совпадение",

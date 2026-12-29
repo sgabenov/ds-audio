@@ -462,6 +462,11 @@
   white-space: nowrap;
   font: 13px Verdana,Arial,sans-serif;
 }
+.station-output .station-popup span {text-align:left}
+.station-output .station-popup small {display:block;max-width:200px;overflow:hidden;text-overflow:ellipsis;color:var(--muted);margin-top:3px}
+.cast-devices {display:grid;gap:4px;margin-bottom:20px;font-size:13px;color:var(--muted);max-height:45vh;overflow:auto}
+.cast-devices button {padding:10px 12px;color:var(--text);text-align:left;background:var(--soft);border-radius:4px;font:var(--station-font);overflow-wrap:anywhere}
+.cast-devices button:hover {color:var(--accent)}
 .station-output .station-popup button:hover { background: var(--soft); }
 .station-output .station-popup svg { color: var(--seek-color); width: 16px; height: 16px; }
 @media (max-width:1100px) {

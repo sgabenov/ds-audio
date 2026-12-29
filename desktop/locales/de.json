@@ -1,6 +1,8 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Chromecast unavailable": "Chromecast nicht verfügbar",
+    "No Chromecast devices found on this network.": "Keine Chromecast-Geräte in diesem Netzwerk gefunden.",
     "Find in queue": "In der Warteschlange suchen",
     "Previous match": "Vorheriger Treffer",
     "Next match": "Nächster Treffer",
