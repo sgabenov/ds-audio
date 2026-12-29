@@ -165,6 +165,7 @@ type mediaResponse struct {
 		PlayerState, IdleReason string
 		CurrentTime             float64
 		Media                   struct{ Duration float64 }
+		ExtendedStatus          struct{ PlayerState string }
 	}
 }
 type Status struct {
@@ -188,6 +189,10 @@ func (r *Receiver) media(cmd message) (Status, error) {
 		return Status{}, errors.New("Cast session ended")
 	}
 	v := result.Status[0]
+	// Android TV can report IDLE while it prepares the new stream.
+	if v.PlayerState == "IDLE" && v.IdleReason == "" && v.ExtendedStatus.PlayerState == "LOADING" {
+		v.PlayerState = "BUFFERING"
+	}
 	if v.MediaSessionID == 0 || r.session != 0 && v.MediaSessionID != r.session || v.PlayerState == "IDLE" {
 		return Status{}, errors.New("Cast playback stopped")
 	}

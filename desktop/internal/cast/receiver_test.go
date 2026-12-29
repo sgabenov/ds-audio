@@ -50,6 +50,10 @@ func TestReceiverPlayback(t *testing.T) {
 					t.Error("seek not forwarded")
 				}
 				status := message{"playerState": "PLAYING", "mediaSessionId": 9, "currentTime": 30}
+				if want == "LOAD" {
+					status["playerState"] = "IDLE"
+					status["extendedStatus"] = message{"playerState": "LOADING"}
+				}
 				if want == "PAUSE" {
 					status["playerState"] = "PAUSED"
 				}
@@ -70,8 +74,8 @@ func TestReceiverPlayback(t *testing.T) {
 	if err := r.connect(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.Load("http://example.invalid/track", "audio/mpeg", "Demo", "Test", "Album", 0, false); err != nil {
-		t.Fatal(err)
+	if status, err := r.Load("http://example.invalid/track", "audio/mpeg", "Demo", "Test", "Album", 0, false); err != nil || status.State != "BUFFERING" {
+		t.Fatalf("loading stream: %+v, %v", status, err)
 	}
 	for _, step := range [][2]string{{"PAUSE", "PAUSED"}, {"SEEK", "PLAYING"}, {"PLAY", "PLAYING"}, {"GET_STATUS", "FINISHED"}} {
 		status, err := r.Control(step[0], 30)
