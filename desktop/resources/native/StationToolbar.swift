@@ -21,17 +21,7 @@ private struct ToolbarState: Decodable {
 
 private typealias Command = @convention(c) (Int32) -> Void
 
-// Keep the entire click target inside the Search edge, with the symbol
-// aligned to its trailing side instead of centred in the extra hit area.
-private final class SidebarCell: NSButtonCell {
-    override func drawImage(_ image: NSImage, withFrame frame: NSRect, in controlView: NSView) {
-        let inset = (controlView.bounds.width - 15) / 2
-        super.drawImage(image, withFrame: frame.offsetBy(dx: inset, dy: 0), in: controlView)
-    }
-}
-
-// Draw behind both the server label and the gear without changing the
-// button cell, symbol, or hit area as the pointer crosses their bounds.
+// Paint hover feedback without moving the symbols or changing hit areas.
 private final class ToolbarButton: NSButton {
     private var hovered = false {
         didSet { if hovered != oldValue { needsDisplay = true } }
@@ -73,7 +63,7 @@ private final class ToolbarButton: NSButton {
 private final class BrandView: NSView {
     private let icon = NSImageView()
     let title = NSTextField(labelWithString: "")
-    let sidebar = NSButton()
+    let sidebar = ToolbarButton(frame: .zero)
     var searchRight: CGFloat = 0 { didSet { needsLayout = true } }
 
     override init(frame: NSRect) {
@@ -83,7 +73,6 @@ private final class BrandView: NSView {
         icon.setAccessibilityElement(false)
         title.font = .systemFont(ofSize: 15, weight: .semibold)
         title.lineBreakMode = .byTruncatingTail
-        sidebar.cell = SidebarCell()
         sidebar.title = ""
         sidebar.imagePosition = .imageOnly
         sidebar.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: nil)
@@ -128,7 +117,8 @@ private final class BrandView: NSView {
         let gap: CGFloat = 8
         let labelWidth = title.intrinsicContentSize.width.rounded(.up)
         let labelX = left + 31
-        let toggleX = searchRight - start - toggleWidth
+        // Keep the right edge of the 15 pt glyph aligned with Search.
+        let toggleX = searchRight - start - (toggleWidth + 15) / 2
         let height = title.intrinsicContentSize.height
         let iconSize: CGFloat = 28
         let iconY = (bounds.midY - iconSize / 2).rounded()
@@ -136,7 +126,7 @@ private final class BrandView: NSView {
         let textRect = NSRect(x: labelX, y: ((bounds.height - height) / 2).rounded(),
                               width: max(0, min(labelWidth, toggleX - gap - labelX)), height: height)
         title.frame = title.frame(forAlignmentRect: textRect)
-        sidebar.frame = NSRect(x: toggleX, y: 0, width: toggleWidth, height: bounds.height)
+        sidebar.frame = sidebar.frame(forAlignmentRect: NSRect(x: toggleX, y: 0, width: toggleWidth, height: bounds.height))
     }
 }
 
@@ -163,10 +153,8 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
     private let bar = NSToolbar(identifier: "DSAudio.AudioStation")
     private let leading = BrandView(frame: NSRect(x: 0, y: 0, width: 236, height: 28))
     private let preferences = ToolbarButton(frame: .zero)
-    private let source = NSTextField(labelWithString: "")
     private let badge = NSImageView()
     private let details = ToolbarButton(frame: .zero)
-    private lazy var labelWidth = source.widthAnchor.constraint(equalToConstant: 0)
     private let tools = NSStackView()
     private let command: Command
     private weak var web: WKWebView?
@@ -200,7 +188,7 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
         tools.orientation = .horizontal
         tools.alignment = .centerY
         tools.spacing = 9
-        tools.edgeInsets = NSEdgeInsets(top: 0, left: 2, bottom: 0, right: 18)
+        tools.edgeInsets = NSEdgeInsets(top: 0, left: 8, bottom: 0, right: 18)
         func divider() -> NSBox {
             let line = NSBox()
             line.boxType = .separator
@@ -213,32 +201,23 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
         preferences.widthAnchor.constraint(equalToConstant: 26).isActive = true
         preferences.imagePosition = .imageOnly
         preferences.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
-        source.font = .systemFont(ofSize: 13, weight: .semibold)
-        source.lineBreakMode = .byTruncatingTail
-        source.maximumNumberOfLines = 1
-        source.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         badge.imageScaling = .scaleProportionallyDown
         details.title = ""
         details.isBordered = false
         details.isTransparent = true
-        for view in [badge, source] as [NSView] {
-            details.addSubview(view)
-            view.translatesAutoresizingMaskIntoConstraints = false
-            view.centerYAnchor.constraint(equalTo: details.centerYAnchor).isActive = true
-        }
+        details.addSubview(badge)
+        badge.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             details.heightAnchor.constraint(equalToConstant: 28),
-            badge.leadingAnchor.constraint(equalTo: details.leadingAnchor, constant: 6),
-            source.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 9),
-            source.trailingAnchor.constraint(equalTo: details.trailingAnchor, constant: -6),
+            details.widthAnchor.constraint(equalToConstant: 28),
+            badge.centerXAnchor.constraint(equalTo: details.centerXAnchor),
+            badge.centerYAnchor.constraint(equalTo: details.centerYAnchor),
             badge.widthAnchor.constraint(equalToConstant: 20),
-            badge.heightAnchor.constraint(equalToConstant: 20),
-            labelWidth
+            badge.heightAnchor.constraint(equalToConstant: 20)
         ])
         for view in [details, divider(), preferences] as [NSView] {
             tools.addArrangedSubview(view)
         }
-        tools.setCustomSpacing(3, after: details)
         apply(state, to: window)
         bar.delegate = self
         bar.displayMode = .iconOnly
@@ -264,7 +243,7 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
 
     private func sourceBadge(_ status: String) -> NSImage? {
         if status.isEmpty {
-            return NSImage(systemSymbolName: "server.rack", accessibilityDescription: nil)?
+            return NSImage(systemSymbolName: "folder", accessibilityDescription: nil)?
                 .withSymbolConfiguration(.init(pointSize: 15, weight: .regular))
         }
         return NSImage(size: NSSize(width: 20, height: 20), flipped: false) { _ in
@@ -297,8 +276,6 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
         badge.image = sourceBadge(state.connection)
         badge.contentTintColor = state.connection.isEmpty ? .secondaryLabelColor : nil
         badge.setAccessibilityElement(false)
-        source.stringValue = state.source
-        labelWidth.constant = min(190, ceil(source.intrinsicContentSize.width) + 2)
         for (button, item) in [(leading.sidebar, state.sidebar), (details, state.details),
                                (preferences, state.preferences)] {
             button.setAccessibilityLabel(item.label)

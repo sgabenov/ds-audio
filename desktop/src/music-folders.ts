@@ -24,6 +24,34 @@ export function musicFolderPanel(icon:Icon,platform:string){
 const example:MusicFolders={folders:[{path:"~/Music/Albums",tracks:124,checked:Date.now(),status:"ok"}],interval:15,recursive:true};
 let revision=0;
 
+function folderStatus(f:MusicFolders["folders"][number],busy:boolean){
+ const warning=f.status==="partial"?"Some files could not be read":f.status==="denied"?"Access denied":f.status==="unavailable"?"Folder unavailable":"";
+ return busy?t("Indexing…"):warning?t(warning):f.checked?countLabel(f.tracks,"Tracks")+" · "+new Date(f.checked).toLocaleString(getLanguage(),{dateStyle:"short",timeStyle:"short"}):"";
+}
+
+export async function showLocalFolders(panel:HTMLElement,demo:boolean){
+ const list=panel.querySelector<HTMLElement>("#local-folders")!;
+ const count=panel.querySelector<HTMLElement>("#local-count")!;
+ count.textContent="";
+ list.textContent=t("Loading…");
+ const model=demo?example:await Service.musicFolderSettings().catch(()=>null);
+ if(!panel.isConnected||panel.hidden)return;
+ if(!model||model.failed){
+  list.textContent=t("Could not save or load folder settings.");
+  return;
+ }
+ count.textContent=countLabel(model.folders.length,"Folders");
+ list.textContent=model.folders.length?"":t("No folders added.");
+ for(const folder of model.folders){
+  const row=document.createElement("div");
+  row.textContent=folder.path;
+  const status=document.createElement("small");
+  status.textContent=folderStatus(folder,!!model.running);
+  row.append(status);
+  list.append(row);
+ }
+}
+
 export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:(s:string)=>string,run:(fn:()=>Promise<unknown>)=>Promise<void>,mountIcons:(node:ParentNode)=>void){
  const panel=app.querySelector<HTMLElement>("#music-folders");
  if(!panel)return;
@@ -47,8 +75,7 @@ export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:
  panel.querySelector<HTMLElement>(".setting-note")!.hidden=!!model.folders.length;
  scan.querySelector("span")!.textContent=t(busy?"Stop":"Scan now");
  list.innerHTML=(model.failed?`<p>${t("Could not save or load folder settings.")}</p>`:"")+model.folders.map((f,i)=>{
-  const warning=f.status==="partial"?"Some files could not be read":f.status==="denied"?"Access denied":f.status==="unavailable"?"Folder unavailable":"";
-  const status=busy?t("Indexing…"):warning?t(warning):f.checked?countLabel(f.tracks,"Tracks")+" · "+new Date(f.checked).toLocaleString(getLanguage(),{dateStyle:"short",timeStyle:"short"}):"";
+  const status=folderStatus(f,busy);
   return `<div class="setting-row">${icon("folder-open")}<span><strong>${h(f.path)}</strong><small>${h(status)}</small></span>
    <button class="connection-icon" data-forget="${i}" title="${t("Stop indexing")}" aria-label="${t("Stop indexing")} · ${h(f.path)}" ${busy?"disabled":""}>${icon("x")}</button></div>`;
  }).join("");

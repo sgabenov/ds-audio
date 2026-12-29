@@ -1,3 +1,4 @@
+import { showLocalFolders } from "./music-folders";
 import { Service, events } from "./mygo";
 import { t } from "./i18n";
 
@@ -96,7 +97,7 @@ export function nativeStationToolbar(app: HTMLElement) {
    next = JSON.stringify({
     brand:strip.querySelector(".brand")?.textContent?.trim(), sidebar:item("#toggle-sidebar"),
     preferences:item("#preferences-btn"), details:item("#connection-info"),
-    source:info.querySelector("strong")?.textContent||"",
+    source:info.dataset.service||"",
     settings:Array.from(strip.querySelectorAll("#preferences-menu > *"),action),
     connection:info.dataset.connection||"", status:info.dataset.status||"",
     searchRight,
@@ -144,13 +145,14 @@ export function stationConnection(app:HTMLElement, refresh:()=>void, resync:()=>
   if(!info)return;
   info.dataset.connection=status;
   info.dataset.status=label;
-  info.setAttribute("aria-label",[info.querySelector("strong")?.textContent,label].filter(Boolean).join(" · "));
+  info.title=[info.dataset.service,label].filter(Boolean).join(" · ");
+  info.setAttribute("aria-label",info.title);
   const panel=app.querySelector<HTMLElement>("#connection-stats");
   if(!panel)return;
   panel.dataset.connection=status;
   const badge=panel.querySelector<HTMLElement>("[role=status]");
   if(badge)badge.textContent=label;
-  const retry=panel.querySelector("button");
+  const retry=panel.querySelector<HTMLButtonElement>("[data-probe]");
   if(!retry)return;
   retry.disabled=manual||probing||status==="checking";
   panel.querySelector("[data-latency]")!.textContent=latency&&status==="online"?latency+" ms":"—";
@@ -172,7 +174,7 @@ export function stationConnection(app:HTMLElement, refresh:()=>void, resync:()=>
   // A large library can take a while to sync. Confirm access as soon as the
   // session is ready, without treating pending authentication as an outage.
   const probe=window.setTimeout(async()=>{
-   if(!profile||request!==serial||!app.querySelector("#connection-stats button"))return;
+   if(!profile||request!==serial||!app.querySelector("#connection-stats [data-probe]"))return;
    await probeSource(true);
   },2000);
   try{
@@ -208,7 +210,7 @@ export function stationConnection(app:HTMLElement, refresh:()=>void, resync:()=>
   if(recovered)resync();
  }
  async function check(force=false){
-  if(manual||!profile||document.hidden||!app.querySelector("#connection-stats button")||status==="checking")return;
+  if(manual||!profile||document.hidden||!app.querySelector("#connection-stats [data-probe]")||status==="checking")return;
   if(!force&&Date.now()-lastCheck<15000)return;
   if(retryAt&&(force||Date.now()>=retryAt)){resync();return;}
   await probeSource();
@@ -226,10 +228,19 @@ export function stationConnection(app:HTMLElement, refresh:()=>void, resync:()=>
   if(!trigger||!panel){paint();return;}
   panel.hidden=!openSource;
   trigger.setAttribute("aria-expanded",String(!!openSource));
-  const retry=panel.querySelector("button");
+  const retry=panel.querySelector<HTMLButtonElement>("[data-probe]");
   if(retry){
    if(demo){retry.remove();panel.querySelector(".connection-probe")?.remove();}
    else retry.onclick=()=>void check(true);
+  }
+  if(!next){
+   if(openSource)void showLocalFolders(panel,demo);
+   panel.addEventListener("click",event=>{
+    if((event.target as Element).closest("[data-action]")){
+     show("");
+     trigger.focus({preventScroll:true});
+    }
+   },true);
   }
   trigger.onclick=()=>{
    if(panel.hidden&&!app.classList.contains("station-native")){
@@ -237,7 +248,9 @@ export function stationConnection(app:HTMLElement, refresh:()=>void, resync:()=>
     panel.style.setProperty("--connection-anchor", (window.innerWidth-icon.left-icon.width/2)+"px");
    }
    show(panel.hidden?id:"");
-   if(openSource&&!demo)void check(true);
+   if(!openSource)return;
+   if(!next)void showLocalFolders(panel,demo);
+   else if(!demo)void check(true);
   };
   paint();
  }};
