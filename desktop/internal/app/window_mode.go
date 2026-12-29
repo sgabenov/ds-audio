@@ -7,6 +7,9 @@ var miniPlayerActive bool
 var fullPlayerFullscreen bool
 var fullPlayerMaximized bool
 
+// Match .mini-panel in station.css: insets, cover, gap and uncompressed controls.
+const stationMiniMinWidth = 2*12 + 108 + 14 + (7*30 + 38 + 7*4)
+
 // Keep these in sync with .mini-panel, .mini-queue-heading and .mini-queue in station.css.
 // Zero rows collapses the queue. An empty queue reserves one row for its message.
 func stationMiniHeight(queueRows int) int {
@@ -26,8 +29,8 @@ func resizeStationMini(width, queueRows, expandedHeight int) {
 			height = expandedHeight
 		}
 	}
-	mainWindow.SetMinimumSize(360, minimum)
-	mainWindow.SetContentSize(max(width, 360), height)
+	mainWindow.SetMinimumSize(stationMiniMinWidth, minimum)
+	mainWindow.SetContentSize(max(width, stationMiniMinWidth), height)
 	if queueRows <= 0 {
 		mainWindow.SetMaximumSize(0, height)
 	}

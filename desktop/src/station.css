@@ -1424,11 +1424,6 @@ div.catalog-open { cursor:default; }
 .mini-queue :is(strong,small) { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .mini-queue button:hover { background:var(--bg); }
 .mini-queue button[aria-current=true] { background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--accent); }
-@media (max-width:421px) {
-  .mini-panel { grid-template-columns:84px minmax(0,1fr); gap:12px; }
-  .mini-controls { gap:2px; }
-  .mini-meta strong { font-size:16px; }
-}
 
 .catalog-row:has(.catalog-open[aria-selected]) {
   user-select:none; -webkit-user-select:none; transition:none;
