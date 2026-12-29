@@ -1,3 +1,4 @@
+import {PlaybackWave} from "./playback-wave";
 import type { Song } from "./mygo";
 
 export const eqFrequencies=[31,62,125,250,500,1000,2000,4000,8000,16000];
@@ -15,17 +16,30 @@ export class AudioEffects {
  get outputContext(){return this.context;}
  private filters:BiquadFilterNode[]=[];
  private inputs=new WeakMap<HTMLAudioElement,GainNode>();
+ private waves=new WeakMap<HTMLAudioElement,PlaybackWave>();
+ waveform(element:HTMLAudioElement){return this.waves.get(element)?.levels;}
+ private mix?:GainNode;
  private preamp?:GainNode;
  private balance?:StereoPannerNode;
  private limiter?:DynamicsCompressorNode;
  private analyser?:AnalyserNode;
  private spectrum=new Uint8Array(128);
 
- /** 仅在需要效果时创建音频图，原始播放模式不强制经过 DSP。 */
+ // Sample each source independently. Plain playback bypasses the equalizer
+ // and limiter until an effect is requested.
  private connect(elements:HTMLAudioElement[]):void {
-  if(this.context)return;
-  const context=this.context=new AudioContext(),input=context.createGain();
-  for(const element of elements){const gain=context.createGain();context.createMediaElementSource(element).connect(gain);gain.connect(input);this.inputs.set(element,gain);}
+  const context=this.context=new AudioContext(),input=this.mix=context.createGain();
+  input.connect(context.destination);
+  for(const element of elements){
+   const gain=context.createGain(),tap=context.createAnalyser();
+   context.createMediaElementSource(element).connect(tap).connect(gain).connect(input);
+   this.inputs.set(element,gain);
+   this.waves.set(element,new PlaybackWave(element,tap));
+  }
+ }
+
+ private connectEffects(context:AudioContext,input:GainNode):void {
+  input.disconnect(context.destination);
   let output:AudioNode=input;
   this.filters=eqFrequencies.map((frequency,index)=>{const filter=context.createBiquadFilter();filter.type=index===0?"lowshelf":index===eqFrequencies.length-1?"highshelf":"peaking";filter.frequency.value=frequency;filter.Q.value=1;output.connect(filter);output=filter;return filter;});
   this.preamp=context.createGain();this.balance=context.createStereoPanner();this.limiter=context.createDynamicsCompressor();this.analyser=context.createAnalyser();
@@ -37,8 +51,17 @@ export class AudioEffects {
  /** 应用均衡器、前级、声道平衡及已有 ReplayGain 标签，缺失标签时保持单位增益。 */
  update(settings:Record<string,string>,audio:HTMLAudioElement,other:HTMLAudioElement,song?:Song,nextSong?:Song):void {
   const bands=equalizerBands(settings);
-  if(!this.context&&(bands.some(value=>value!==0)||Number(settings.preamp)||Number(settings.balance)||["track","album"].includes(settings.replayGain)||settings.visualizer==="true"))this.connect([audio,other]);
+  const enabled=bands.some(value=>value!==0)||Number(settings.preamp)||Number(settings.balance)||["track","album"].includes(settings.replayGain)||settings.visualizer==="true";
+  const analyze=song&&song.profileID!=="radio"&&audio.src;
+  if(!this.context&&(enabled||analyze)&&typeof AudioContext!=="undefined"){
+   // Failure to allocate a context must not prevent native media playback.
+   try{this.connect([audio,other]);}catch{if(!this.context)return;}
+  }
   if(!this.context)return;
+  if(!this.analyser){
+   if(!enabled)return;
+   this.connectEffects(this.context,this.mix!);
+  }
   const now=this.context.currentTime;
   this.filters.forEach((filter,index)=>filter.gain.setTargetAtTime(bands[index],now,.025));
   this.preamp!.gain.setTargetAtTime(10**(Math.min(12,Math.max(-12,Number(settings.preamp)||0))/20),now,.025);

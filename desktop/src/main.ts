@@ -1,4 +1,4 @@
-import {bindWave,colorCard,signalRows,updateSignal,waveProgress} from "./now-playing";
+import {colorCard,signalRows,updateSignal,waveProgress} from "./now-playing";
 import {CastPlayer,chooseCastDevice} from "./cast";
 import {bindTrackDisplay} from "./track-display";
 import {compactMetadata,duration,playerMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
@@ -2619,7 +2619,7 @@ function updateProgress(): void {
  const elapsed=playhead();
  if(mountedQueue){
   const wave=queueOpen&&app.querySelector<HTMLElement>(".np-wavebar");
-  if(wave)waveProgress(wave,elapsed,total);
+  if(wave)waveProgress(wave,elapsed,total,cast.device||!audio.src?undefined:effects.waveform(audio));
   const counter=app.querySelector<HTMLElement>(".queue-remaining time");
   const value=timeLeft(queue[current]?.profileID==="radio"?null:mountedQueue.upcoming,total,elapsed);
   if(counter&&counter.textContent!==value)counter.textContent=value;
@@ -3541,13 +3541,11 @@ function bindNowPlaying(){
  const song=queue[current];
  const history=app.querySelector<HTMLDetailsElement>(".np-history");
  if(history)history.ontoggle=()=>{if(history.isConnected){queueHistoryOpen=history.open;refreshLists();}};
- if(!card||!song){bindWave(null,"");return;}
+ if(!card||!song)return;
  colorCard(card,state.settings.nowPlayingBackground==="default"||!song.artwork?"":cover(song));
  const local=song.profileID==="local"||cachedSongs.some(item=>item.id===song.id);
  const input=card.querySelector<HTMLInputElement>(".np-wavebar input");
  if(input)input.oninput=()=>seekPosition(input.valueAsNumber);
- const analyze=local&&!demo&&song.duration>0&&song.duration<=600;
- bindWave(card.querySelector(".np-wave"),analyze?mediaURL("music://localhost/waveform/"+encodeURIComponent(song.id)):"");
  const host=app.querySelector<HTMLElement>(".np-signal")!;
  if(demo)updateSignal(host,signalRows(song,h,{bitDepth:16,channels:2,bitrate:0,sampleRate:0}));
  else if(local)void Service.sourceAudioFormat(song.id).then(format=>{

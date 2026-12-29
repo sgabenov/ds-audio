@@ -76,50 +76,23 @@ export function colorCard(card:HTMLElement,source:string){
  image.src=source;
 }
 
-const bars=160;
-// A decorative seek scale for streams. Never fetch a second copy from the server.
-const scale=Array.from({length:bars},(_,i)=>.13+.48*Math.abs(Math.sin(i*13.13)*Math.cos(.083*i))+.27*Math.sin(i*.53)**2);
-function drawWave(host:HTMLElement,levels:number[]){
- const path=levels.map((v,i)=>{
-  const half=Math.min(11,1+10*v);
-  return "M"+(4*i+2)+" "+(12-half).toFixed(1)+"v"+(2*half).toFixed(1);
- }).join("");
- const wave='<svg aria-hidden="true" viewBox="0 0 '+bars*4+' 24" preserveAspectRatio="none"><path d="'+path+'" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"/></svg>';
- host.innerHTML=wave+wave;
-}
-
-async function peaks(url:string,signal:AbortSignal){
- const response=await fetch(url,{signal});
- if(!response.ok)throw new Error("Audio unavailable");
- const bytes=await response.arrayBuffer();
- signal.throwIfAborted();
- // Low-rate offline analysis is independent of the playback graph/output.
- const data=await new OfflineAudioContext(1,1,8000).decodeAudioData(bytes);
- const samples=data.getChannelData(0);
- const levels=Array.from({length:bars},(_,i)=>{
-  const end=Math.floor((i+1)*samples.length/bars);
-  let power=0;
-  for(let j=Math.floor(i*samples.length/bars);j<end;j++)power+=samples[j]**2;
-  return Math.sqrt(power);
- });
- const peak=Math.max(.001,...levels);
- return levels.map(n=>n/peak);
-}
-
-let analysis:{url:string;controller:AbortController;levels:Promise<number[]>}|undefined;
-export function bindWave(host:HTMLElement|null,url:string){
- if(analysis&&analysis.url!==url){analysis.controller.abort();analysis=undefined;}
- if(!host)return;
- drawWave(host,scale);
- if(!url)return;
- if(!analysis){
-  const controller=new AbortController();
-  analysis={url,controller,levels:peaks(url,controller.signal).catch(()=>scale)};
+function drawWave(host:HTMLElement,levels?:Float32Array){
+ if(!levels){host.replaceChildren();return;}
+ let path="";
+ for(let i=0;i<levels.length;i++){
+  const rms=levels[i];
+  if(!rms)continue;
+  const half=Math.min(11,20*Math.sqrt(rms));
+  path+="M"+(4*i+2)+" "+(12-half).toFixed(1)+"v"+(2*half).toFixed(1);
  }
- void analysis.levels.then(levels=>{if(host.isConnected)drawWave(host,levels);});
+ if(path===""&&!host.firstChild)return;
+ if(!host.firstChild)host.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+levels.length*4+' 24" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="2.35" stroke-linecap="round"/></svg>';
+ const bars=host.querySelector("path")!;
+ if(bars.getAttribute("d")!==path)bars.setAttribute("d",path);
 }
 
-export function waveProgress(bar:HTMLElement,elapsed:number,total:number){
+export function waveProgress(bar:HTMLElement,elapsed:number,total:number,levels?:Float32Array){
+ drawWave(bar.querySelector<HTMLElement>(".np-wave")!,levels);
  const range=bar.querySelector("input")!;
  range.disabled=!(total>0);
  range.max=String(total||1);

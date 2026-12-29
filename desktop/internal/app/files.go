@@ -358,27 +358,6 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	// Waveform analysis must never initiate a remote download. Limit the
-	// decoder input even if the file has changed since it was indexed.
-	if parts[0] == "waveform" {
-		path := song.Path
-		if song.ProfileID != "local" {
-			path = s.downloadPath(song)
-		}
-		file, err := os.Open(path)
-		if err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		defer file.Close()
-		stat, err := file.Stat()
-		if err != nil || !stat.Mode().IsRegular() || stat.Size() > 40<<20 {
-			http.NotFound(w, r)
-			return
-		}
-		http.ServeContent(w, r, "", stat.ModTime(), io.NewSectionReader(file, 0, stat.Size()))
-		return
-	}
 	artwork := parts[0] == "artwork" || parts[0] == "artist"
 	missing := func() {
 		if artwork && song.Album != "" && s.catalog != nil {

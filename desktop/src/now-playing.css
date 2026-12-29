@@ -45,8 +45,8 @@
 #app.station-queue .np-card .np-toggle:hover {background:var(--np-wave)}
 .np-wavebar {display:flex;grid-column:1/-1;align-items:center;gap:10px;font-size:11.5px;color:#ffffffdb}
 .np-timeline {position:relative;flex:1;min-width:0;height:24px}
-.np-wave svg {position:absolute;inset:0;width:100%;height:100%;color:#ffffff47}
-.np-wave svg+svg {color:var(--np-wave);clip-path:inset(0 calc(100% - var(--played)) 0 0)}
+.np-wave::before {content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;border-radius:1px;background:linear-gradient(to right,var(--np-wave) var(--played),#ffffff52 var(--played))}
+.np-wave svg {position:absolute;inset:0;width:100%;height:100%;color:var(--np-wave);clip-path:inset(0 calc(100% - var(--played)) 0 0)}
 .np-wave::after {content:"";position:absolute;inset:0 auto 0 var(--played);width:1px;background:white}
 #app .np-timeline input {appearance:none;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .np-timeline:focus-within {outline:2px solid var(--np-wave);outline-offset:2px}
