@@ -146,8 +146,6 @@
 .connection-toggle {display:flex;align-items:center;gap:8px;width:100%;padding:0;text-align:left;min-height:44px;font-size:14px;font-weight:600;cursor:pointer;transition:none}
 .connection-toggle>* {pointer-events:none}
 .connection-toggle:hover {color:var(--accent)}
-/* Keep the edge hit targets under the pointer throughout a press. */
-.connection-toggle:active:enabled {transform:none}
 .connection-toggle svg {color:var(--muted)}
 .connection-toggle[aria-expanded=true] svg {transform:rotate(90deg)}
 .connection-toggle small {margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}

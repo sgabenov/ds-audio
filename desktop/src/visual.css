@@ -43,11 +43,10 @@
 .brand-mark {border-radius:10px;box-shadow:inset 0 1px #fff4,0 5px 12px #723e2520}
 .brand {letter-spacing:-.7px}
 .source-select {background:var(--glass);border:1px solid var(--edge);box-shadow:none}
-.nav-item {position:relative;transition:background-color 180ms ease,color 180ms ease,transform 220ms var(--motion-ease)}
+.nav-item {position:relative;transition:background-color 180ms ease,color 180ms ease}
 .nav-item.selected {background:var(--soft);color:var(--text);box-shadow:inset 0 0 0 1px var(--edge)}
 .nav-item.selected svg {color:var(--accent)}
 .nav-item.selected::before {content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--accent)}
-.nav-item:active {transform:translateX(2px)}
 .toolbar {background:var(--glass);backdrop-filter:blur(24px);border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .search-field {border-radius:9px;background:var(--glass);transition:border-color 180ms ease}
 .search-field:focus-within {border-color:var(--accent)}
