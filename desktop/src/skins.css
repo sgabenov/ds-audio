@@ -132,3 +132,13 @@
 #signal-details h3 {font-size:14px;margin:12px 0 6px}
 #diagnostics .actions {margin-top:16px}
 .support-preview {font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow:auto;max-height:48vh;user-select:text;margin:14px 0}
+
+#music-folders {margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+#music-folders>.setting-row:first-child {flex-wrap:wrap;border:0;gap:8px}
+#music-folders h2 {margin:0 auto 0 0;font-size:16px;font-weight:650}
+#music-folders .actions {margin:0}
+#music-folders .setting-note {font-size:12px;margin:2px 0 12px}
+#folder-list .setting-row {padding:7px 0}
+#folder-list .setting-row>svg {width:17px;height:17px;color:var(--muted)}
+#folder-list .setting-row small {font-size:11px}
+#music-folders #scan-interval {max-width:60%}

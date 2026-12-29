@@ -63,7 +63,11 @@ func (s *Service) importMusicPaths(paths []string) (int, error) {
 				return nil
 			}
 			if library.AudioFile(path) {
-				songs = append(songs, library.LocalSong(path))
+				song, err := library.LocalSong(path)
+				if err != nil {
+					return err
+				}
+				songs = append(songs, song)
 			}
 			return nil
 		})
@@ -73,30 +77,43 @@ func (s *Service) importMusicPaths(paths []string) (int, error) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	seen := map[string]bool{}
-	for _, song := range s.state.Imports {
-		seen[song.ID] = true
+	return s.mergeLocalLocked(songs)
+}
+
+// Preserve the import date and any duration learned during playback.
+func (s *Service) mergeLocalLocked(songs []Song) (int, error) {
+	if len(songs) == 0 {
+		return 0, nil
+	}
+	positions := make(map[string]int, len(s.state.Imports))
+	for i, song := range s.state.Imports {
+		positions[song.ID] = i
 	}
 	count := 0
-	for _, song := range songs {
-		if !seen[song.ID] {
-			song.AddedAt = time.Now().UnixMilli()
-			s.state.Imports = append(s.state.Imports, song)
-			seen[song.ID] = true
-			count++
-		} else {
-			for index, existing := range s.state.Imports {
-				if existing.ID == song.ID {
-					song.AddedAt = existing.AddedAt
-					s.state.Imports[index] = song
-					break
-				}
+	for i, song := range songs {
+		if pos, ok := positions[song.ID]; ok {
+			previous := s.state.Imports[pos]
+			song.AddedAt = previous.AddedAt
+			if song.Duration == 0 && (previous.FileSize == 0 || previous.FileSize == song.FileSize) {
+				song.Duration = previous.Duration
 			}
+			s.state.Imports[pos] = song
+		} else {
+			song.AddedAt = time.Now().UnixMilli()
+			positions[song.ID] = len(s.state.Imports)
+			s.state.Imports = append(s.state.Imports, song)
+			count++
 		}
-		s.songs[song.ID] = song
+		songs[i] = song
 	}
 	library.SortSongs(s.state.Imports)
-	return count, s.saveLocked()
+	if err := s.saveLocked(); err != nil {
+		return 0, err
+	}
+	for _, song := range songs {
+		s.songs[song.ID] = song
+	}
+	return count, nil
 }
 
 // downloadPath 将缓存限制在应用数据目录内，不接受前端指定路径。

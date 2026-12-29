@@ -15,11 +15,11 @@ import (
 )
 
 // LocalSong 读取本地音频标签，缺失标签时使用文件名。
-func LocalSong(path string) Song {
+func LocalSong(path string) (Song, error) {
 	song := Song{ID: FileID("local", path), ProfileID: "local", Title: strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)), Album: filepath.Base(filepath.Dir(path)), Path: path, Codec: strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".")}
 	f, err := os.Open(path)
 	if err != nil {
-		return song
+		return song, err
 	}
 	defer f.Close()
 	metadata, err := tag.ReadFrom(f)
@@ -57,7 +57,7 @@ func LocalSong(path string) Song {
 	}
 	ReadLocalAudioInfo(f, &song)
 	song.Artwork = "music://localhost/artwork/" + url.PathEscape(song.ID)
-	return song
+	return song, nil
 }
 
 // replayGainValue 读取已有 ReplayGain 标签，保留零分贝并拒绝无效数值。

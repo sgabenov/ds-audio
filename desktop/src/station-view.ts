@@ -55,6 +55,7 @@ export function stationView(context:StationContext) {
    <summary>${icon("download")}${t("Import")}</summary><div>
     <button data-action="import-files">${icon("file-audio")}${t("Import files")}</button>
     <button data-action="import">${icon("folder-open")}${t("Import folder")}</button>
+    <button data-action="manage-folders">${icon("settings-2")}${t("Manage folders")}</button>
    </div>
   </details></div>`;
  }

@@ -47,6 +47,21 @@ export interface LyricsResult {
   mismatch: boolean;
 }
 
+export interface MusicFolder {
+  path: string;
+  status: string;
+  tracks: number;
+  checked: number;
+}
+
+export interface MusicFolders {
+  folders: MusicFolder[];
+  interval: number;
+  recursive: boolean;
+  running?: boolean;
+  failed?: boolean;
+}
+
 /** Playlist 保存不受数量限制的本地歌单。 */
 export interface Playlist {
   id: string;
@@ -277,6 +292,10 @@ export const Service = {
   checkForUpdates(): Promise<UpdateInfo> {
     return call("Service.CheckForUpdates");
   },
+  /** The native picker is the sole source of new roots, including renewed grants. */
+  chooseMusicFolders(index: boolean): Promise<boolean> {
+    return call("Service.ChooseMusicFolders", index);
+  },
   /** ClearListeningHistory 清理本机最近播放列表，保留评分、次数与原始音频。 */
   clearListeningHistory(): Promise<void> {
     return call("Service.ClearListeningHistory");
@@ -373,6 +392,9 @@ export const Service = {
   miniWindowAction(action: string): Promise<void> {
     return call("Service.MiniWindowAction", action);
   },
+  musicFolderSettings(): Promise<MusicFolders> {
+    return call("Service.MusicFolderSettings");
+  },
   /**
    * Media requests use a separate transport, so the player needs this status
    * when a stream fails after its session has expired.
@@ -443,6 +465,9 @@ export const Service = {
   /** RemoveLocalSong 只移除本机资料库索引与本地歌单引用，不删除用户的原始音频。 */
   removeLocalSong(id: string): Promise<void> {
     return call("Service.RemoveLocalSong", id);
+  },
+  removeMusicFolder(path: string): Promise<void> {
+    return call("Service.RemoveMusicFolder", path);
   },
   removePlugin(id: string, digest: string): Promise<void> {
     return call("Service.RemovePlugin", id, digest);
@@ -515,6 +540,9 @@ export const Service = {
   saveStationPlaylist(profileID: string, library: string, id: string, name: string, ids: string[]): Promise<void> {
     return call("Service.SaveStationPlaylist", profileID, library, id, name, ids);
   },
+  scanMusicFolders(): Promise<void> {
+    return call("Service.ScanMusicFolders");
+  },
   /** SearchPodcasts 通过 Apple Podcasts 公共接口搜索节目。 */
   searchPodcasts(keyword: string, country: string): Promise<Podcast[]> {
     return call("Service.SearchPodcasts", keyword, country);
@@ -533,6 +561,9 @@ export const Service = {
   /** SetMiniPlayer 在同一窗口切换迷你播放器，音频、队列与原窗口位置保持不变。 */
   setMiniPlayer(enabled: boolean, station: boolean, queueRows: number): Promise<void> {
     return call("Service.SetMiniPlayer", enabled, station, queueRows);
+  },
+  setMusicIndexing(minutes: number, recursive: boolean): Promise<void> {
+    return call("Service.SetMusicIndexing", minutes, recursive);
   },
   /** SetPlayerOnTop 仅切换迷你播放器的置顶偏好，不改变系统其他窗口。 */
   setPlayerOnTop(enabled: boolean): Promise<void> {
@@ -578,6 +609,9 @@ export const Service = {
   sourceAvailable(id: string): Promise<boolean> {
     return call("Service.SourceAvailable", id);
   },
+  startMusicIndexing(): Promise<void> {
+    return call("Service.StartMusicIndexing");
+  },
   startRemote(address: string): Promise<void> {
     return call("Service.StartRemote", address);
   },
@@ -607,6 +641,9 @@ export const Service = {
   stationPlaylistTargets(profileID: string, library: string): Promise<RemotePlaylist[]> {
     return call("Service.StationPlaylistTargets", profileID, library);
   },
+  stopMusicScan(): Promise<void> {
+    return call("Service.StopMusicScan");
+  },
   stopRemote(): Promise<void> {
     return call("Service.StopRemote");
   },
@@ -632,6 +669,7 @@ export const Service = {
 
 /** Events sent by the Go side. Subscribe with `events.name.on(listener)`. */
 export const events = {
+  musicFoldersChanged: event<boolean>("musicFoldersChanged"),
   navigationCommand: event<string>("navigationCommand"),
   playbackCommand: event<string>("playbackCommand"),
   seekCommand: event<number>("seekCommand"),

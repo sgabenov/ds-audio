@@ -1,3 +1,4 @@
+import {musicFolderPanel} from "./music-folders";
 import { lyricSize } from "./lyrics";
 import { t, getLanguage, languages } from "./i18n";
 import { previewStyle, selectedScheme, selectedSkin, skins } from "./skins";
@@ -8,8 +9,8 @@ import {onlineSettings} from "./release-types";
 import { version } from "../package.json";
 
 const sections = [
- ["servers","Connections","server"],
  ["general","General","settings-2"],
+ ["servers","Connections","server"],
  ["appearance","Appearance","palette"],
  ["playback","Playback","sliders-horizontal"],
  ["lyrics","Lyrics","captions"],
@@ -129,11 +130,11 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
       <button class="button subtle" data-remove-server="${h(p.id)}" aria-label="${h(t("Remove server"))}">${icon("trash-2")}</button></div>`;
     }).join("");
     return `${rows}
-     ${station?`<div class="setting-row"><span>${t("Local music")}</span><span class="active-connection" role="img" aria-label="${h(t("Local music"))}">${icon("check")}</span></div>`:""}
      <div class="actions"><button class="button" data-preference="Add connection" data-action="server">${icon("plus")}${t(station?"Add connection":"Add server")}</button>
       <button class="button" data-preference="Export servers" data-action="export">${icon("upload")}${t("Export servers")}</button>
       <button class="button" data-preference="Import servers" data-action="import-profiles">${icon("download")}${t("Import servers")}</button></div>
-     ${station&&source!=="local"?`<button class="button subtle disconnect" data-preference="Sign out" data-action="sign-out">${icon("log-out")}${t("Sign out")}…</button>`:""}`;
+     ${station&&source!=="local"?`<button class="button subtle disconnect" data-preference="Sign out" data-action="sign-out">${icon("log-out")}${t("Sign out")}…</button>`:""}
+     ${musicFolderPanel(icon,platform)}`;
    }
    case "appearance": return appearance(state.settings,icon,h);
   }

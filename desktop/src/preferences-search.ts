@@ -27,6 +27,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
      results.push({section,title:t(label),label:t(key),audio,aliases:[key]});
     }
    }
+   if(label==="Add folder")aliases.push(t("Access"),t("Folders"),t("Manage folders"));
    if(label==="Diagnostics")aliases.push(t("Preview report"),t("Export report"));
    if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
    add(t(label),`[data-preference="${label}"]`,aliases);

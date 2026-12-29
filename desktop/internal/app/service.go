@@ -30,6 +30,7 @@ import (
 // Service 向桌面前端提供类型安全的音乐能力。
 type Service struct {
 	refresh       library.Refresh
+	localIndex    localIndexer
 	remote        remoteControl
 	catalog       *metadata.Catalog
 	updates       updates.Manager
@@ -75,6 +76,7 @@ func openProfile(dir string) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
+	s.loadMusicFolders()
 	s.catalog = metadata.New(dir, s.store.DB())
 	s.plugins = plugins.New(dir)
 	for _, song := range append(append([]Song{}, s.state.Imports...), append(append([]Song{}, s.state.Cached...), s.state.History...)...) {
@@ -554,6 +556,10 @@ func (s *Service) CloudSupported() bool {
 }
 
 func (s *Service) closeStore() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.localIndex.closed = true
+	s.localIndex.stop()
 	if s.store != nil {
 		s.store.Close()
 	}

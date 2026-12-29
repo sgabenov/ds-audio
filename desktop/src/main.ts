@@ -1,3 +1,4 @@
+import {bindMusicFolders} from "./music-folders";
 import {initialSource,librarySongs,serverName,recentTracks,combinedSource,includesSource} from "./library-sources";
 import {shuffled as randomizedSongs, nextPosition, insertTracks} from "./queue-order";
 import {version,publisher} from "../package.json";
@@ -90,7 +91,7 @@ let resultGroup="";
 let searchScope: keyof typeof searchFields = "library";
 type LocationState={resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
  label?:string;queueTop?:number;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;folderSelection?:string[];left?:number};
-let settingsSection:SettingsSection="servers";
+let settingsSection:SettingsSection="general";
 let backStack: LocationState[] = [], forwardStack: LocationState[] = [];
 
 let selected = new Set<string>();
@@ -2779,6 +2780,12 @@ async function action(name:string):Promise<void>{
   if(backStack.length)return action("back");
   return navigate("library",false);
  }
+ if(name==="manage-folders"){
+  settingsSection="servers";
+  await navigate("settings");
+  app.querySelector("#music-folders")?.scrollIntoView({block:"nearest"});
+  return;
+ }
  if(name==="manage-servers"){settingsSection="servers";return navigate("settings");}
  if(name==="add-station")return radioModal();
  if(name==="add-user-radio"||name==="add-favorite-radio")return radioModal(undefined,false,name==="add-user-radio"?"User-defined radio":"My favorite radio");
@@ -3259,6 +3266,7 @@ function bind():void {
  if(view==="settings"){
   bindManager(app,pluginHost());bindRemote(app,h,demo);
   if(settingsSection==="playback"&&!demo)void output.refresh();
+  if(settingsSection==="servers")void run(()=>bindMusicFolders(app,demo,icon,h,run,mountNewIcons));
   bindDiagnostics(app,demo,platform,()=>({
    connection:source==="local"?"local":connection.status(),playback:!queue[current]?"idle":audio.paused?"paused":"playing",
    tracks:songs.length,albums:new Set(songs.map(albumID)).size,downloads:cachedSongs.length,queue:queue.length
@@ -3521,6 +3529,16 @@ async function start(): Promise<void> {
   if(source!=="local")void refreshServer(true);
  }}catch(e){error=errorText(e);}finally{busy=false;render();}
  if(!demo&&platform==="darwin"&&cloudSupported&&state.settings.icloud==="true"){void run(async()=>{await Service.syncCloud();await refreshState();render();});setInterval(()=>{if(document.visibilityState==="visible")void run(async()=>{await Service.syncCloud();await refreshState();});},300000);}
+ if(!demo)events.musicFoldersChanged.on(changed=>void run(async()=>{
+  if(changed){
+   state.imports=await Service.cachedLibrary("local");
+   registerSongs(state.imports);
+   rebuildLibrary();
+   if(view!=="settings")render();
+  }
+  if(view==="settings"&&settingsSection==="servers")await bindMusicFolders(app,demo,icon,h,run,mountNewIcons);
+ }));
+ if(!demo)void run(()=>Service.startMusicIndexing());
  if(!demo){syncNowPlaying();events.playbackCommand.on(command=>{
   if(["focus-search","show-settings","shortcuts"].includes(command)&&document.querySelector(".modal-backdrop"))return;
   void run(()=>action(command));
