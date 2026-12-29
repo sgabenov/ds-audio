@@ -124,10 +124,10 @@ func TestRelationalLibrary(t *testing.T) {
 	s := testProfile(t, dir)
 	rating := 4
 	gain := 1.5
-	track := Song{ID: "test:1", ProfileID: "test", Title: "Original", Artist: "Artist", AlbumArtist: "Group", Album: "Demo", Year: 2026, Track: 1, StationRating: &rating, TrackGain: &gain, Genre: "Rock", Composer: "Composer"}
+	track := Song{ID: "test:1", ProfileID: "test", Title: "Original", Artist: "Artist", AlbumArtist: "Group", Album: "Demo", Year: 2026, Track: 1, StationRating: &rating, TrackGain: &gain, Genre: "Rock", Composer: "Composer", BPM: 120, Comment: "Studio"}
 	s.state.Profiles = []Profile{{ID: "test", Name: "Demo", Provider: "synologyAudioStation", IsQuickConnect: true}}
 	s.state.Imports = []Song{track}
-	s.state.Playlists = []Playlist{{ID: "ordered", Name: "List", Songs: []Song{track, track}}, {ID: "rules", Smart: &SmartPlaylist{SourceID: "test", Match: "all", Rules: []PlaylistRule{{Field: "title", Operator: "is", Value: "Demo"}}}}}
+	s.state.Playlists = []Playlist{{ID: "ordered", Name: "List", Songs: []Song{track, track}}, {ID: "rules", Smart: &SmartPlaylist{SourceID: "test", Match: "all", Sort: "year", Descending: true, Rules: []PlaylistRule{{Field: "title", Operator: "contains", Value: "Demo"}, {Field: "year", Operator: "between", Value: "2000", Upper: "2026"}}}}}
 	s.state.Stats[track.ID] = SongStats{Rating: 5, PlayCount: 9}
 	if err := s.saveLocked(); err != nil {
 		t.Fatal(err)
@@ -148,8 +148,12 @@ func TestRelationalLibrary(t *testing.T) {
 	if len(s.state.Playlists) != 2 || len(s.state.Playlists[0].Songs) != 2 || s.state.Playlists[0].Songs[1].Title != "Original" || s.state.Playlists[1].Smart.Rules[0].Value != "Demo" || s.state.Stats[track.ID].PlayCount != 9 {
 		t.Fatal("lost persistent data")
 	}
+	smart := s.state.Playlists[1].Smart
+	if smart.Sort != "year" || !smart.Descending || len(smart.Rules) != 2 || smart.Rules[1].Upper != "2026" || smart.Rules[1].Value != "2000" {
+		t.Fatal("lost search range or sort order")
+	}
 	list, ok := s.recentLibrary("test")
-	if !ok || len(list) != 1 || list[0].Title != "Updated" || list[0].AlbumArtist != "Group" || *list[0].StationRating != rating || *list[0].TrackGain != gain {
+	if !ok || len(list) != 1 || list[0].BPM != 120 || list[0].Comment != "Studio" || list[0].Title != "Updated" || list[0].AlbumArtist != "Group" || *list[0].StationRating != rating || *list[0].TrackGain != gain {
 		t.Fatal("bad source snapshot")
 	}
 	if err := s.store.DB().QueryRow("SELECT count(*) FROM pragma_foreign_key_check").Scan(&count); err != nil || count != 0 {

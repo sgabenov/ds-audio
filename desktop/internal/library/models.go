@@ -26,6 +26,8 @@ type Song struct {
 	Album         string   `json:"album"`
 	Genre         string   `json:"genre"`
 	Composer      string   `json:"composer,omitempty"`
+	Comment       string   `json:"comment,omitempty"`
+	BPM           int      `json:"bpm,omitempty"`
 	StationRating *int     `json:"stationRating,omitempty"`
 	LibraryPath   string   `json:"libraryPath,omitempty"`
 	FileSize      int64    `json:"fileSize,omitempty"`
@@ -100,6 +102,7 @@ type PlaylistRule struct {
 	Field    string `json:"field"`
 	Operator string `json:"operator"`
 	Value    string `json:"value"`
+	Upper    string `json:"upper,omitempty"`
 }
 
 // SmartPlaylist 在指定音乐源中动态计算歌单，不复制或修改音频文件。

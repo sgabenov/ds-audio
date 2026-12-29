@@ -1,6 +1,16 @@
 {
   "name": "한국어",
   "messages": {
+    "BPM": "BPM",
+    "Comment": "설명",
+    "Starts with": "다음으로 시작",
+    "Ends with": "다음으로 끝남",
+    "Is between": "범위",
+    "At least": "이상",
+    "At most": "이하",
+    "Upper bound": "상한",
+    "Clear all": "모두 지우기",
+    "Save rules and sorting": "규칙 및 정렬 저장",
     "Library Sync": "라이브러리 동기화",
     "Sync Now": "지금 동기화",
     "Last successful sync": "마지막 동기화 성공",

@@ -28,6 +28,8 @@ func Song(profileID string, v map[string]any) library.Song {
 	song.LibraryPath = jsonvalue.String(v["path"])
 	song.FileSize = int64(jsonvalue.Number(audio["filesize"]))
 	song.Composer = jsonvalue.String(tag["composer"])
+	song.Comment = jsonvalue.String(tag["comment"])
+	song.BPM = int(jsonvalue.Number(tag["bpm"]))
 	if raw := jsonvalue.Object(additional["song_rating"])["rating"]; raw != nil {
 		score := int(jsonvalue.Number(raw))
 		if score >= 0 && score <= 5 {

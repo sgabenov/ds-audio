@@ -1,3 +1,4 @@
+import {searchPanel} from "./advanced-search";
 import {miniMetadata,miniSubtitle} from "./mini-player";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {includesSource} from "./library-sources";
@@ -171,6 +172,7 @@ export function stationView(context:StationContext) {
   if(error)return `<div class="empty-state">${icon("wifi-off")}<h2>${t("Unable to load music")}</h2><p>${h(error)}</p><button class="button primary" data-action="refresh">${t("Retry")}</button></div>`;
   if(ratings.size&&!shownSongs.length)return `<div class="empty-state"><h2>${t("No results")}</h2><button class="button" data-action="clear-ratings">${t("Clear filter")}</button></div>`;
   if(globalSearch())return searchResults();
+  if(view==="advanced")return searchPanel(context)+(shownSongs.length?songTable(shownSongs):compactEmpty("search","No matching tracks",""));
   if(family||view==="genres")return genreContent(family);
   if(ratings.size&&view==="library"&&!search)return libraryControls()+songTable(shownSongs);
   if(view==="local")return localMusic();
@@ -316,7 +318,7 @@ export function stationView(context:StationContext) {
   const flags=columns.leading(scope);
   const visible:Field[]=tiles?["title"]:columns.columns();
   const custom=radio||customTrackOrder();
-  const headerRow=tiles?"":custom?columns.header(customSort.key,customSort.descending,scope)
+  const headerRow=tiles?"":view==="advanced"&&!globalSearch()?columns.header(context.advanced.sort,context.advanced.descending,scope):custom?columns.header(customSort.key,customSort.descending,scope)
     :columns.header(state.settings[context.libraryPreference("librarySort")],state.settings[context.libraryPreference("sortDescending")]==="true",scope);
   const largest=albumPage?list.reduce((max,song)=>Math.max(max,song.trackNumber||0),list.length):list.length+folders.length;
   const indexWidth=Math.max(32,10+String(largest).length*8);
@@ -428,12 +430,15 @@ export function stationView(context:StationContext) {
     `<form class="search-field" id="${podcastView?"online-search":"station-radio-search"}" role="search">${field}</form>`}</div>`;
   }
   const label=t(searchFields[searchScope]);
+  const advanced=`data-action="advanced-search" title="${h(t("Advanced search"))}"`;
   const scope=`<details class="track-menu station-search">
-   <summary title="${h(t("Advanced search"))}" aria-label="${h(t("Advanced search"))}">${icon("search")}</summary>
-   <div role="menu">${Object.entries(searchFields).map(([id,name])=>`${id==="playlist"?"<hr>":""}<button type="button" role="menuitemradio" aria-checked="${id===searchScope}" data-scope="${id}" ${id==="page"&&view==="settings"?"disabled":""}><span class="station-check"></span>${t(name)}</button>`).join("")}</div>
+   <summary title="${h(t("Search scope"))}" aria-label="${h(t("Search scope"))}">${icon("search")}</summary>
+   <div role="menu">${Object.entries(searchFields).map(([id,name])=>`${id==="playlist"?"<hr>":""}<button type="button" role="menuitemradio" aria-checked="${id===searchScope}" data-scope="${id}" ${id==="page"&&view==="settings"?"disabled":""}><span class="station-check"></span>${t(name)}</button>`).join("")}
+    <hr><button type="button" role="menuitem" ${advanced}>${icon("sliders-horizontal")}${t("Advanced search")}</button></div>
   </details>`;
   return `<div class="catalog-search"><div class="search-field">${scope}
   <input id="search" aria-label="${h(t("Search your library"))}" type="search" value="${h(search)}" placeholder="${h(searchScope==="library"?t("Search"):label)}" autocomplete="off">
+  <button type="button" ${advanced} aria-label="${h(t("Advanced search"))}">${icon("sliders-horizontal")}</button>
   </div>
   ${searchScope!=="library"&&search?`<button data-action="clear-scope">${h(label)} ${icon("x")}</button>`:""}</div>`;
  }
@@ -870,7 +875,7 @@ export function stationView(context:StationContext) {
   const sameStation=(list:Song[])=>inQueue&&list.length>0&&state.profiles.some(p=>p.id===list[0].profileID&&p.providerType==="synologyAudioStation")
    &&list.every(s=>s.profileID===list[0].profileID);
   const stationQueueTarget=sameStation(queue);
-  return {items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
+  return {advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
     currentStation:queue[current]?.profileID==="radio"?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
     radio:radioView&&!inQueue?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
@@ -899,7 +904,7 @@ export function stationView(context:StationContext) {
    app.querySelectorAll('.content :is([data-action="play-all"],[data-action="shuffle-all"],[data-action="add-selected"],[data-action="queue-selected"],[data-action="download-selected"])').forEach(button=>button.remove());
    app.querySelectorAll(".content .actions:empty").forEach(group=>group.remove());
   }
-  if(inQueue||(!globalSearch()&&(view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length)){
+  if(inQueue||(!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length)){
    const parent=backStack.at(-1);
    const back=inQueue?(globalSearch()?t("Search results"):title()):parent?.label;
    const label=h((!inQueue&&parent?.queueTop!=null?t("Back to queue"):t("Back")+(back?" · "+back:""))+" · Esc");

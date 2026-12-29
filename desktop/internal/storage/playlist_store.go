@@ -3,6 +3,7 @@ package storage
 import (
 	"database/sql"
 	"reflect"
+	"strings"
 
 	"github.com/sgabenov/ds-audio/desktop/internal/library"
 )
@@ -37,6 +38,9 @@ func loadPlaylists(db *sql.DB, st *library.State) error {
 			var rule library.PlaylistRule
 			if err := r.Scan(&rule.Field, &rule.Operator, &rule.Value); err != nil {
 				return err
+			}
+			if rule.Operator == "between" {
+				rule.Value, rule.Upper, _ = strings.Cut(rule.Value, ":")
 			}
 			smart.Rules = append(smart.Rules, rule)
 			return nil
@@ -79,7 +83,12 @@ func writePlaylists(tx *sql.Tx, old, live []library.Playlist) error {
 				return err
 			}
 			for pos, r := range v.Rules {
-				if _, err := tx.Exec("INSERT INTO playlist_rules VALUES(?,?,?,?,?)", p.ID, pos, r.Field, r.Operator, r.Value); err != nil {
+				// Both endpoints are numeric. Keep existing single-value rows unchanged.
+				value := r.Value
+				if r.Operator == "between" {
+					value += ":" + r.Upper
+				}
+				if _, err := tx.Exec("INSERT INTO playlist_rules VALUES(?,?,?,?,?)", p.ID, pos, r.Field, r.Operator, value); err != nil {
 					return err
 				}
 			}

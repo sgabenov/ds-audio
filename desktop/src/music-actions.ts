@@ -15,6 +15,7 @@ function ratingChoices(filter:boolean,score=-1){
  }).join("");
 }
 type Options={
+ advanced?:boolean;
  nowPlaying:boolean;stationQueueTarget:boolean;stationTarget:boolean;currentStation?:Song; editableStation:boolean; items:Song[]; total:number; playlists:Playlist[]; rating:(id:string)=>number;
  escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean; podcastsPage:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
 };
@@ -92,7 +93,7 @@ export function musicActions(options:Options):string {
  return `<div class="music-actions">
   ${queue||radio||playlistsPage||options.podcastsPage||folderIndex&&!canPlay?"":`<button class="button primary" data-action="play-all" ${canPlay?"":"disabled"}>${playerIcon("play")}<span>${t("Play all")}</span></button>
   <button class="button" data-action="shuffle-all" ${canPlay?"":"disabled"}>${playerIcon("shuffle")}<span>${t("Shuffle")}</span></button>`}
-  ${queue||radio||collection||playlistsPage||options.podcastsPage||folderIndex?"":`<details class="track-menu rating-filter ${ratings.size?"filtered":""}">
+  ${queue||radio||options.advanced||collection||playlistsPage||options.podcastsPage||folderIndex?"":`<details class="track-menu rating-filter ${ratings.size?"filtered":""}">
    <summary title="${filterTitle}" aria-label="${filterTitle}">${filterIcon}</summary>
    <div>${ratingChoices(true)}</div>
   </details>`}

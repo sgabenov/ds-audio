@@ -14,10 +14,14 @@ func validateSmartPlaylist(smart *SmartPlaylist) error {
 	if smart.SourceID == "" || (smart.Match != "all" && smart.Match != "any") || len(smart.Rules) > 20 || smart.Limit < 0 || smart.Limit > 10000 {
 		return errors.New("invalid smart playlist")
 	}
-	fields := map[string]bool{"title": true, "artist": true, "album": true, "genre": true, "year": true, "duration": true, "rating": true, "playCount": true, "lastPlayed": true, "favorite": true, "downloaded": true, "codec": true}
-	operators := map[string]bool{"contains": true, "notContains": true, "equals": true, "notEquals": true, "greater": true, "less": true, "withinDays": true, "olderDays": true}
+	fields := map[string]bool{
+		"any": true, "albumArtist": true, "composer": true, "trackNumber": true, "discNumber": true, "comment": true, "bpm": true,
+		"title": true, "artist": true, "album": true, "genre": true, "year": true, "duration": true, "rating": true, "playCount": true, "lastPlayed": true, "favorite": true, "downloaded": true, "codec": true}
+	operators := map[string]bool{
+		"between": true, "atLeast": true, "atMost": true, "startsWith": true, "endsWith": true,
+		"contains": true, "notContains": true, "equals": true, "notEquals": true, "greater": true, "less": true, "withinDays": true, "olderDays": true}
 	for _, rule := range smart.Rules {
-		if !fields[rule.Field] || !operators[rule.Operator] || len(rule.Value) > 500 {
+		if !fields[rule.Field] || !operators[rule.Operator] || len(rule.Value) > 500 || len(rule.Upper) > 500 {
 			return errors.New("invalid smart playlist rule")
 		}
 	}

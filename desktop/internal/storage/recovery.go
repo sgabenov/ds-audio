@@ -59,7 +59,7 @@ func (s *Store) ReplaceIndex(ctx context.Context, id string, remote, local []lib
 		}
 		// Keep files added after the rebuild, including standalone imports
 		// outside watched folders. They cannot be rediscovered by the next scan.
-		previous, readErr := querySongs(tx, `SELECT d.* FROM song_details d JOIN backup_tracks b ON d.revision_id=b.track
+		previous, readErr := querySongs(tx, `SELECT d.* FROM searchable_songs d JOIN backup_tracks b ON d.revision_id=b.track
    WHERE b.owner=? AND b.local=1 ORDER BY b.pos`, id)
 		if readErr != nil {
 			return nil, nil, readErr

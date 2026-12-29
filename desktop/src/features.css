@@ -57,3 +57,9 @@
 #remote-panel code {display:block;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;margin:6px 0 18px;font-size:12px;color:var(--muted)}
 #remote-panel strong {user-select:text;-webkit-user-select:text}
 #pair-code {letter-spacing:.08em;color:var(--accent);font-size:18px}
+
+.smart-rule .range-values { display:flex; align-items:center; gap:5px; min-width:0; }
+.smart-rule .range-values input { width:0; flex:1; min-width:0; }
+.smart-rule:has(.range-values) { grid-template-columns:1fr 1fr 1.4fr 25px; }
+.smart-rule > :is(input,select) { width:100%; min-width:0; }
+.search-playlist-type { display:grid; gap:8px; }

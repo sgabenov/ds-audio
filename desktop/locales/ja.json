@@ -1,6 +1,16 @@
 {
   "name": "日本語",
   "messages": {
+    "BPM": "BPM",
+    "Comment": "コメント",
+    "Starts with": "で始まる",
+    "Ends with": "で終わる",
+    "Is between": "範囲内",
+    "At least": "以上",
+    "At most": "以下",
+    "Upper bound": "上限",
+    "Clear all": "すべてクリア",
+    "Save rules and sorting": "条件と並び順を保存",
     "Library Sync": "ライブラリの同期",
     "Sync Now": "今すぐ同期",
     "Last successful sync": "前回の同期成功日時",

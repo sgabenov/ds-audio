@@ -1,3 +1,4 @@
+import {activeSearch,bindRules,newSearch,ruleRows,sortOptions} from "./advanced-search";
 import {miniMetadata,miniSize,rememberMiniSize} from "./mini-player";
 import {bindSkinPicker} from "./appearance";
 import {bindLibraryPreferences} from "./library-preferences";
@@ -93,8 +94,9 @@ let lyricsLoading=false,lyricsError="",lyricRequest=0,lyricsSong="";
 let parsedLyricsText="",parsedLyrics:LyricLine[]=[];
 let manualLyricTop:number|undefined;
 let resultGroup="";
+let advanced=newSearch();
 let searchScope: keyof typeof searchFields = "library";
-type LocationState={resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
+type LocationState={advanced?:SmartPlaylist;resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
  label?:string;queueTop?:number;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;folderSelection?:string[];left?:number};
 let settingsSection:SettingsSection="general";
 let backStack: LocationState[] = [], forwardStack: LocationState[] = [];
@@ -323,6 +325,8 @@ async function refreshState(): Promise<void> {
 function stationActive(){return selectedSkin(state.settings.skin).id==="station";}
 function libraryPreference(key:"librarySort"|"sortDescending"|"favoritesScope"){
  if(!stationActive())return key;
+ // A new playlist opens in its saved order, independent of All Music.
+ if(view.startsWith("playlist:")&&!globalSearch()&&key!=="favoritesScope")return `station.${view}.${key}`;
  return (key!=="favoritesScope"&&globalSearch()?"station.search.":"station.")+key;
 }
 let activeInterface:boolean|undefined;
@@ -524,6 +528,11 @@ async function loadSource(id: string): Promise<void> {
 }
 /** 按当前入口、专辑、艺人或歌单计算歌曲视图。 */
 function stationSongs(): Song[] {
+ if(view==="advanced"&&!globalSearch()){
+  if(!includesSource(advanced.sourceID,source))advanced.sourceID=combinedSource;
+  const items=smartSongs(songs,activeSearch(advanced),state.stats,state.favorites,new Set(cachedSongs.map(song=>song.id)));
+  return search.trim()?items.filter(queryMatches):items;
+ }
  const family=familyRoute(view);
  let result=family?familyTracks(family):songs;
  if(view.startsWith("composer:"))result=songs.filter(s=>(s.composer||"")===view.slice(9));
@@ -572,7 +581,7 @@ function stationSongs(): Song[] {
 /** 将 Audio Station 的系统歌单文案键转换成当前语言，保留自建歌单的名称。 */
 function serverPlaylistName(name: string): string { return sharedPlaylist(name) ? t("Shared songs") : name; }
 /** 返回当前内容标题。 */
-const stationTitles:Record<string,string>={library:"Home",songs:"All Music",folders:"By Folder",albums:"By Album",artists:"By Artist",composers:"By Composer",genres:"By Genre","mix:added":"Recently Added",radio:"Stations"};
+const stationTitles:Record<string,string>={advanced:"Advanced search",library:"Home",songs:"All Music",folders:"By Folder",albums:"By Album",artists:"By Artist",composers:"By Composer",genres:"By Genre","mix:added":"Recently Added",radio:"Stations"};
 function title(): string {
  if(!stationActive())return classicView(viewContext()).title();
  if(isFolder(view)&&directory.rootName)return trail(view).at(-1)?.name||directory.rootName;
@@ -679,6 +688,7 @@ function orderSongs(list: Song[],key=state.settings[libraryPreference("librarySo
 function stationLocation():LocationState {
  const inQueue=stationQueue();
  return {view,radio:radioQuery,feed:radioFeed,search,scope:searchScope,resultGroup,
+  advanced:view==="advanced"?structuredClone(advanced):undefined,
   label:globalSearch()?t("Search results"):title(),
   scroll:inQueue?underQueueScroll:contentScroll(),left:inQueue?underQueueLeft:tableScroll()?.scrollLeft,
   queueTop:inQueue?app.querySelector(".queue-list")?.scrollTop:undefined,queueSelection,
@@ -693,6 +703,7 @@ async function stationHistory(back:boolean){
  await navigate(target.view,false,target.radio,target.feed);
  if(view!==target.view)return;
  search=target.search;searchScope=target.scope;resultGroup=target.resultGroup||"";
+ if(target.advanced)advanced=target.advanced;
  if(target.sort)Object.assign(customSort,target.sort);
  for(const rating of target.ratings||[])ratings.add(rating);
  selected=new Set(target.selection);
@@ -731,6 +742,10 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
  }
  page=0;
  if(destination==="settings"){searchScope="library";queueOpen=false;}
+ if(destination==="advanced"&&history){
+  if(search.trim())advanced=newSearch(searchScope,search.trim());
+  searchScope="library";
+ }
  view=destination;nowPlaying=false;resultGroup="";search="";clearSelection();error="";busy=false;onlineError="";onlineKeyword="";
  try {
   if(station){
@@ -1064,29 +1079,23 @@ function bindTrackMenus():void {
 /** 编辑可重复计算的智能歌单规则，并即时显示当前资料库的匹配数量。 */
 function smartPlaylistModal(playlist?:Playlist):void {
  const initial=playlist?.smart||{sourceID:stationActive()?combinedSource:source,match:"all",rules:[{field:"favorite",operator:"equals",value:"true"}],sort:"title",descending:false,limit:100};
- const fields=[["title","Title"],["artist","Artists"],["album","Albums"],["genre","Genres"],["codec","Codec"],["year","Year"],["duration","Duration (seconds)"],["rating","Rating"],["playCount","Play count"],["lastPlayed","Last played"],["favorite","Favorites"],["downloaded","Downloaded"]];
- const numericFields=["year","duration","rating","playCount"],booleanFields=["favorite","downloaded"];
- /** 根据字段限制有效比较方式，避免向用户提供无意义的规则组合。 */
- const allowed=(field:string):string[]=>field==="lastPlayed"?["withinDays","olderDays"]:booleanFields.includes(field)?["equals","notEquals"]:numericFields.includes(field)?["equals","notEquals","greater","less"]:["contains","notContains","equals","notEquals"];
- const operators=[["contains","Contains"],["notContains","Does not contain"],["equals","Is"],["notEquals","Is not"],["greater","Greater than"],["less","Less than"],["withinDays","Within days"],["olderDays","Older than days"]];
- modal(`<h2>${t(playlist?"Edit smart playlist":"New smart playlist")}</h2><form id="smart-playlist-form"><label>${t("Name")}<input name="name" value="${h(playlist?.name||"")}" required></label><label>${t("Match rules")}<select name="match"><option value="all" ${initial.match==="all"?"selected":""}>${t("All rules")}</option><option value="any" ${initial.match==="any"?"selected":""}>${t("Any rule")}</option></select></label><div class="smart-rules"></div><button class="button subtle" type="button" id="add-smart-rule">${icon("plus")}${t("Add rule")}</button><div class="form-grid"><label>${t("Sort by")}<select name="sort">${fields.filter(([key])=>!["favorite","downloaded"].includes(key)).map(([key,label])=>`<option value="${key}" ${initial.sort===key?"selected":""}>${t(label)}</option>`).join("")}</select></label><label>${t("Limit tracks")}<input name="limit" type="number" min="0" max="10000" value="${initial.limit}"></label></div><label class="checkbox-label"><input type="checkbox" name="descending" ${initial.descending?"checked":""}>${t("Descending")}</label><p class="audio-note muted" id="smart-results"></p><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+ const rules:PlaylistRule[]=initial.rules.map(rule=>({...rule}));
+ modal(`<h2>${t(playlist?"Edit smart playlist":"New smart playlist")}</h2><form id="smart-playlist-form"><label>${t("Name")}<input name="name" value="${h(playlist?.name||"")}" required></label><label>${t("Match rules")}<select name="match"><option value="all" ${initial.match==="all"?"selected":""}>${t("All rules")}</option><option value="any" ${initial.match==="any"?"selected":""}>${t("Any rule")}</option></select></label><div class="smart-rules"></div><button class="button subtle" type="button" data-add-rule>${icon("plus")}${t("Add rule")}</button><div class="form-grid"><label>${t("Sort by")}<select name="sort">${sortOptions(initial.sort)}</select></label><label>${t("Limit tracks")}<input name="limit" type="number" min="0" max="10000" value="${initial.limit}"></label></div><label class="checkbox-label"><input type="checkbox" name="descending" ${initial.descending?"checked":""}>${t("Descending")}</label><p class="audio-note muted" id="smart-results"></p><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
  const form=document.querySelector<HTMLFormElement>("#smart-playlist-form")!;
  /** 从可见表单读取全部规则，保留用户正在编辑的值。 */
  const read=():SmartPlaylist=>{
-  const data=new FormData(form),ruleFields=data.getAll("ruleField"),ruleOperators=data.getAll("ruleOperator"),values=data.getAll("ruleValue");
-  return {sourceID:initial.sourceID,match:String(data.get("match")),sort:String(data.get("sort")),descending:data.has("descending"),limit:Math.min(10000,Math.max(0,Number(data.get("limit"))||0)),rules:ruleFields.map((field,index)=>({field:String(field),operator:String(ruleOperators[index]),value:String(values[index])}))};
+  const data=new FormData(form);
+  return {sourceID:initial.sourceID,match:String(data.get("match")),sort:String(data.get("sort")),descending:data.has("descending"),limit:Math.min(10000,Math.max(0,Number(data.get("limit"))||0)),rules};
  };
- /** 以当前真实歌曲、评分与下载状态更新规则预览。 */
  const preview=():void=>{form.querySelector("#smart-results")!.textContent=`${smartSongs(songs,read(),state.stats,state.favorites,new Set(cachedSongs.map(song=>song.id))).length} ${t("Matching tracks")}`;};
- /** 只重建规则编辑行，避免干扰名称和排序控件。 */
- const draw=(rules:PlaylistRule[]):void=>{
-  form.querySelector(".smart-rules")!.innerHTML=rules.map((rule,index)=>`<div class="smart-rule"><select name="ruleField" aria-label="${h(t("Rule field"))}">${fields.map(([value,label])=>`<option value="${value}" ${rule.field===value?"selected":""}>${t(label)}</option>`).join("")}</select><select name="ruleOperator" aria-label="${h(t("Rule operator"))}">${operators.filter(([value])=>allowed(rule.field).includes(value)).map(([value,label])=>`<option value="${value}" ${rule.operator===value?"selected":""}>${t(label)}</option>`).join("")}</select>${booleanFields.includes(rule.field)?`<select name="ruleValue" aria-label="${h(t("Rule value"))}"><option value="true" ${rule.value==="true"?"selected":""}>${t("Yes")}</option><option value="false" ${rule.value==="false"?"selected":""}>${t("No")}</option></select>`:`<input name="ruleValue" ${numericFields.includes(rule.field)||rule.field==="lastPlayed"?'type="number" min="0" step="any"':""} value="${h(rule.value)}" aria-label="${h(t("Rule value"))}">`}<button class="icon-button" type="button" data-remove-rule="${index}" aria-label="${h(t("Remove"))}">${icon("x")}</button></div>`).join("");
-  form.querySelectorAll<HTMLElement>("[data-remove-rule]").forEach(button=>button.onclick=()=>draw(read().rules.filter((_,index)=>index!==Number(button.dataset.removeRule))));
-  form.querySelectorAll<HTMLSelectElement>('[name="ruleField"]').forEach((select,index)=>select.onchange=()=>{const rules=read().rules;rules[index]={field:select.value,operator:allowed(select.value)[0],value:booleanFields.includes(select.value)?"true":select.value==="lastPlayed"?"30":numericFields.includes(select.value)?"0":""};draw(rules);form.querySelectorAll<HTMLElement>('[name="ruleValue"]')[index]?.focus();});
+ const draw=()=>{
+  form.querySelector(".smart-rules")!.innerHTML=ruleRows(rules,{h,icon});
+  form.querySelector<HTMLButtonElement>("[data-add-rule]")!.disabled=rules.length>=20;
   createIcons({icons});preview();
  };
- draw(initial.rules);form.oninput=preview;
- form.querySelector<HTMLButtonElement>("#add-smart-rule")!.onclick=()=>{const rules=read().rules;if(rules.length<20)draw([...rules,{field:"genre",operator:"contains",value:""}]);};
+ draw();
+ bindRules(form,rules,structural=>{if(structural)draw()});
+ form.oninput=preview;
  form.onsubmit=event=>{
   event.preventDefault();const name=String(new FormData(form).get("name")||"").trim();if(!name)return;
   const updated:Playlist={id:playlist?.id||"",name,songs:[],smart:read()};const button=form.querySelector<HTMLButtonElement>('[type="submit"]')!;button.disabled=true;
@@ -1770,7 +1779,7 @@ function favoriteAlbumIDs():Set<string>{
 }
 
 function stationContext(){
- return {...viewContext(), libraryPreference, resultGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
+ return {...viewContext(), advanced, libraryPreference, resultGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
   get previewColumns(){return Math.max(1,Math.floor(((app.querySelector(".content")?.clientWidth||innerWidth-240)-16)/184));},
   serverSongs, sourceName, needsServer, allShownSelected, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
@@ -2490,14 +2499,23 @@ async function stationPlaylistModal(library:"personal"|"shared",entire=false){
   }).catch(e=>{form.querySelector(".form-error")!.textContent=errorText(e);submit.disabled=false;});
  };
 }
-function playlistModal(items:Song[],createNew=false):void {
+function playlistModal(items:Song[],createNew=false,query?:SmartPlaylist):void {
  const targets=state.playlists.filter(playlist=>!playlist.smart);
- modal(`<h2>${t(createNew?"Create playlist":"Add to playlist")}</h2><form id="add-to-playlist">${!createNew&&targets.length?`<label>${t("Playlists")}<select name="playlist">${targets.map(playlist=>`<option value="${h(playlist.id)}">${h(playlist.name)}</option>`).join("")}</select></label>`:""}<label>${t(createNew?"Name":"Create playlist")}<input name="newName" placeholder="${h(t("Name"))}" ${createNew||!targets.length?"required":""}></label><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+ modal(`<h2>${t(createNew?"Create playlist":"Add to playlist")}</h2><form id="add-to-playlist">${!createNew&&targets.length?`<label>${t("Playlists")}<select name="playlist">${targets.map(playlist=>`<option value="${h(playlist.id)}">${h(playlist.name)}</option>`).join("")}</select></label>`:""}<label>${t(createNew?"Name":"Create playlist")}<input name="newName" placeholder="${h(t("Name"))}" ${createNew||!targets.length?"required":""}></label>
+ ${query?`<div class="search-playlist-type">
+  <label class="checkbox-label"><input type="radio" name="kind" value="snapshot" checked>${t("Playlist")} · ${countLabel(items.length,"Tracks")}</label>
+  <label class="checkbox-label"><input type="radio" name="kind" value="smart">${t("Smart playlist")} · ${t("Save rules and sorting")}</label>
+ </div>`:""}<p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
  const form=document.querySelector<HTMLFormElement>("#add-to-playlist")!;
  form.onsubmit=event=>{
   event.preventDefault();const data=new FormData(form),name=String(data.get("newName")||"").trim(),button=form.querySelector<HTMLButtonElement>('[type="submit"]')!;
   if((createNew||!targets.length)&&!name){form.querySelector(".form-error")!.textContent=t("Name is required");return;}button.disabled=true;
   void(async()=>{try{
+   if(query&&data.get("kind")==="smart"){
+    const draft:Playlist={id:"",name,songs:[],smart:query};
+    const saved=demo?{...draft,id:crypto.randomUUID()}:await Service.saveSmartPlaylist(draft);
+    state.playlists.push(saved);closeModal();await navigate(`playlist:${saved.id}`);return;
+   }
    let playlist=state.playlists.find(item=>item.id===data.get("playlist"));
    if(name){playlist=demo?{id:crypto.randomUUID(),name,songs:[]}:await Service.createPlaylist(name);state.playlists.push(playlist);}
    if(!playlist||playlist.smart)throw new Error(t("Name is required"));
@@ -2770,6 +2788,28 @@ async function toggleFavorite(id:string){
 }
 async function action(name:string):Promise<void>{
  if(name==="system-sound"){if(!demo)await Service.openSoundSettings();return;}
+ if(name==="advanced-search"){
+  await navigate("advanced");
+  app.querySelector<HTMLInputElement>("#advanced-search [name=value]")?.focus({preventScroll:true});
+  return;
+ }
+ if(name==="save-search"){
+  if(!shownSongs.length)return;
+  const query=activeSearch(advanced);
+  // A Current View query narrows the already filtered result. Only offer
+  // a saved filter when that intersection fits a single flat rule group.
+  if(search.trim()){
+   if(query.rules.length>=20||query.match==="any"&&query.rules.length>1)return playlistModal(shownSongs,true);
+   query.match="all";
+   query.rules.push(...newSearch("any",search.trim()).rules);
+  }
+  playlistModal(shownSongs,true,query);
+  return;
+ }
+ if(name==="reverse-search"){
+  advanced.descending=!advanced.descending;
+  render();restoreScroll(0);return;
+ }
  if(name==="focus-search"){
   if(miniMode)await action("mini-player");
   if(stationQueue()||nowPlaying)await action("close-panel");
@@ -3237,7 +3277,38 @@ function showResults(group:string){
  resultGroup=group;
  clearSelection();render();restoreScroll(0);
 }
+function bindAdvancedSearch(){
+ const panel=app.querySelector<HTMLElement>("#advanced-search");
+ if(!panel)return;
+ const refresh=()=>{
+  clearSelection();render();restoreScroll(0);
+ };
+ bindRules(panel,advanced.rules,structural=>{
+  const top=panel.scrollTop;
+  const input=document.activeElement;
+  refresh();
+  const next=app.querySelector<HTMLElement>("#advanced-search");
+  if(!next)return;
+  if(structural){next.scrollTop=top;return;}
+  // Retain the native input (including partially entered numbers and selection).
+  next.replaceWith(panel);
+  panel.scrollTop=top;
+  if(input instanceof HTMLElement&&panel.contains(input))input.focus({preventScroll:true});
+ });
+ panel.querySelectorAll<HTMLSelectElement>(".search-match select").forEach(select=>select.onchange=()=>{
+  if(select.name==="match")advanced.match=select.value;
+  else advanced.sourceID=select.value;
+  refresh();
+ });
+ panel.querySelector<HTMLButtonElement>("[data-reset-rules]")!.onclick=()=>{
+  advanced={...newSearch(),rules:[],sort:advanced.sort,descending:advanced.descending};refresh();
+ };
+ const sort=app.querySelector<HTMLSelectElement>('[name="search-sort"]')!;
+ sort.onchange=()=>{advanced.sort=sort.value;render();restoreScroll(0)};
+}
+
 function bindStationControls(){
+ bindAdvancedSearch();
  const list=app.querySelector<HTMLElement>(".queue-list");
  if(stationQueue()&&list)bindQueueDrag(list,(from,to)=>{
   lastRowClick.key="";
@@ -3269,6 +3340,10 @@ function bindStationControls(){
   restoreScroll(0);render();
  });
  trackColumns.bind(render,key=>void run(async()=>{
+  if(view==="advanced"&&!globalSearch()){
+   advanced.descending=advanced.sort===key&&!advanced.descending;
+   advanced.sort=key;render();restoreScroll(0);return;
+  }
   if(customTrackOrder()){
    const same=customSort.key===key;
    customSort.key=same&&customSort.descending?"default":key;
@@ -3737,7 +3812,7 @@ async function start(): Promise<void> {
    }
   }
   if(e.key==="Escape"&&stationActive()&&!nowPlaying&&!miniMode&&!e.defaultPrevented&&!app.querySelector("details[open]")&&
-   (stationQueue()||(!editing&&!queueOpen&&!globalSearch()&&(view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length))){
+   (stationQueue()||(!editing&&!queueOpen&&!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length))){
    e.preventDefault();if(!e.repeat)void run(()=>action(stationQueue()?"close-panel":"back"));return;
   }
   if(e.key==="Escape"&&!editing&&stationActive()&&!stationQueue()&&!nowPlaying&&(selectedFolders.size||selected.size&&app.querySelector(".song-row[data-song-id]"))){

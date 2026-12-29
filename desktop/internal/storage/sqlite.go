@@ -42,7 +42,17 @@ func openDatabase(dir string) (*sql.DB, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(4)
-	if err = initDatabase(db); err != nil {
+	if err = initDatabase(db); err == nil {
+		// Optional tags extend old profiles without changing the v1 song_details
+		// column order expected by previous clients.
+		_, err = db.Exec(`CREATE TABLE IF NOT EXISTS track_search_tags (
+   track INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+   bpm INTEGER NOT NULL, comment TEXT NOT NULL);
+   CREATE VIEW IF NOT EXISTS searchable_songs AS
+   SELECT d.*,coalesce(x.bpm,0) AS bpm,coalesce(x.comment,'') AS comment
+   FROM song_details d LEFT JOIN track_search_tags x ON x.track=d.revision_id;`)
+	}
+	if err != nil {
 		db.Close()
 		return nil, fmt.Errorf("open DS Audio database: %w", err)
 	}

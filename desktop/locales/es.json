@@ -1,6 +1,16 @@
 {
   "name": "Español",
   "messages": {
+    "BPM": "BPM",
+    "Comment": "Comentario",
+    "Starts with": "Empieza por",
+    "Ends with": "Termina en",
+    "Is between": "Está entre",
+    "At least": "Como mínimo",
+    "At most": "Como máximo",
+    "Upper bound": "Límite superior",
+    "Clear all": "Borrar todo",
+    "Save rules and sorting": "Guardar reglas y orden",
     "Library Sync": "Sincronización de biblioteca",
     "Sync Now": "Sincronizar ahora",
     "Last successful sync": "Última sincronización correcta",

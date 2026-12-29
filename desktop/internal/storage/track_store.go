@@ -95,7 +95,11 @@ func (w *trackWriter) trackID(t *library.Song) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return result.LastInsertId()
+	id, err = result.LastInsertId()
+	if err == nil && (t.BPM != 0 || t.Comment != "") {
+		_, err = w.tx.Exec("INSERT INTO track_search_tags(track,bpm,comment) VALUES(?,?,?)", id, t.BPM, t.Comment)
+	}
+	return id, err
 }
 
 // table is always a constant from the schema. Owners are bound parameters.
@@ -148,12 +152,12 @@ func scanSong(row scanner) (library.Song, error) {
 	var id int64
 	err := row.Scan(&id, &s.ID, &s.ProfileID, &s.Title, &s.Artist, &s.Album, &s.Genre, &s.Composer, &s.StationRating,
 		&s.LibraryPath, &s.FileSize, &s.Duration, &s.Track, &s.Codec, &s.Artwork, &s.Path, &s.AlbumArtist, &s.Year, &s.Disc,
-		&s.Bitrate, &s.SampleRate, &s.TrackGain, &s.AlbumGain, &s.TrackPeak, &s.AlbumPeak, &s.AddedAt)
+		&s.Bitrate, &s.SampleRate, &s.TrackGain, &s.AlbumGain, &s.TrackPeak, &s.AlbumPeak, &s.AddedAt, &s.BPM, &s.Comment)
 	return s, err
 }
 
 func readSongs(db songReader, table, owner string) ([]library.Song, error) {
-	return querySongs(db, "SELECT d.* FROM "+table+" l JOIN song_details d ON d.revision_id=l.track WHERE l.owner=? ORDER BY l.pos", owner)
+	return querySongs(db, "SELECT d.* FROM "+table+" l JOIN searchable_songs d ON d.revision_id=l.track WHERE l.owner=? ORDER BY l.pos", owner)
 }
 
 func querySongs(db songReader, query string, args ...any) ([]library.Song, error) {

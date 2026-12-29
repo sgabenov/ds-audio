@@ -33,3 +33,13 @@ test("virtual roots stay out of provider paths and old folder pins still work", 
   }
   assert.deepEqual(folderLocation(folderView([folder])), { root: undefined, parts: [folder] });
 });
+
+test("advanced ranges include both endpoints and saved sort keeps unknown years last", () => {
+  const tracks = [2001, 1990, undefined, 2024, 1989].map((year,i) => ({...local, id:String(i), year}));
+  const query = {sourceID:combinedSource, match:"all", sort:"year", descending:true,
+    rules:[{field:"year",operator:"between",value:"1990",upper:"2024"}]};
+  const years = q => smartSongs(tracks,q,{},[],new Set()).map(track=>track.year);
+  assert.deepEqual(years(query), [2024,2001,1990]);
+  assert.deepEqual(years({...query,descending:false}), [1990,2001,2024]);
+  assert.deepEqual(years({...query,rules:[]}), [2024,2001,1990,1989,undefined]);
+});

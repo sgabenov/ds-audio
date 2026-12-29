@@ -9,7 +9,7 @@ import (
 
 func (s *Store) ReadLibrary(id string, since int64) ([]library.Song, error) {
 	return querySongs(s.db, `SELECT d.* FROM library_tracks l JOIN sources s ON s.profile_id=l.owner
- JOIN song_details d ON d.revision_id=l.track WHERE l.owner=? AND s.refreshed_at>=? ORDER BY l.pos`, id, since)
+ JOIN searchable_songs d ON d.revision_id=l.track WHERE l.owner=? AND s.refreshed_at>=? ORDER BY l.pos`, id, since)
 }
 
 func (s *Store) CacheLibrary(ctx context.Context, id string, songs []library.Song) error {
@@ -31,5 +31,5 @@ func (s *Store) CacheLibrary(ctx context.Context, id string, songs []library.Son
 }
 
 func (s *Store) LibrarySong(id string) (library.Song, error) {
-	return scanSong(s.db.QueryRow("SELECT d.* FROM song_details d JOIN library_tracks l ON d.revision_id=l.track WHERE d.track_id=? LIMIT 1", id))
+	return scanSong(s.db.QueryRow("SELECT d.* FROM searchable_songs d JOIN library_tracks l ON d.revision_id=l.track WHERE d.track_id=? LIMIT 1", id))
 }

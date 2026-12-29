@@ -1,6 +1,16 @@
 {
   "name": "Русский",
   "messages": {
+    "BPM": "BPM",
+    "Comment": "Комментарий",
+    "Starts with": "Начинается с",
+    "Ends with": "Заканчивается на",
+    "Is between": "В диапазоне",
+    "At least": "Не меньше",
+    "At most": "Не больше",
+    "Upper bound": "Верхняя граница",
+    "Clear all": "Очистить всё",
+    "Save rules and sorting": "Сохранить условия и сортировку",
     "Library Sync": "Синхронизация медиатеки",
     "Sync Now": "Синхронизировать",
     "Last successful sync": "Последняя успешная синхронизация",

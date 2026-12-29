@@ -36,9 +36,16 @@ func LocalSong(path string) (Song, error) {
 		}
 		song.Genre = metadata.Genre()
 		song.Composer = metadata.Composer()
+		song.Comment = metadata.Comment()
 		song.Track, _ = metadata.Track()
 		for name, value := range metadata.Raw() {
 			key := strings.ToLower(strings.ReplaceAll(name, " ", "_"))
+			switch key {
+			case "bpm", "tbpm", "tmpo", "tempo":
+				if bpm, err := strconv.ParseFloat(strings.Trim(fmt.Sprint(value), "[] "), 64); err == nil && bpm > 0 && bpm < 1000 {
+					song.BPM = int(math.Round(bpm))
+				}
+			}
 			gain := replayGainValue(value)
 			if gain == nil {
 				continue

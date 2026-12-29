@@ -1,6 +1,16 @@
 {
   "name": "Français",
   "messages": {
+    "BPM": "BPM",
+    "Comment": "Commentaire",
+    "Starts with": "Commence par",
+    "Ends with": "Se termine par",
+    "Is between": "Est compris entre",
+    "At least": "Au moins",
+    "At most": "Au plus",
+    "Upper bound": "Limite supérieure",
+    "Clear all": "Tout effacer",
+    "Save rules and sorting": "Enregistrer les règles et le tri",
     "Library Sync": "Synchronisation de la bibliothèque",
     "Sync Now": "Synchroniser",
     "Last successful sync": "Dernière synchronisation réussie",

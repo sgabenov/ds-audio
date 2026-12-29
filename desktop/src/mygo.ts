@@ -95,6 +95,7 @@ export interface PlaylistRule {
   field: string;
   operator: string;
   value: string;
+  upper?: string;
 }
 
 export interface PluginPackage {
@@ -208,6 +209,8 @@ export interface Song {
   album: string;
   genre: string;
   composer?: string;
+  comment?: string;
+  bpm?: number;
   stationRating?: number;
   libraryPath?: string;
   fileSize?: number;

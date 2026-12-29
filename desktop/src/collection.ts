@@ -2,38 +2,67 @@ import {combinedSource} from "./library-sources.ts";
 import type { Song, SongStats, SmartPlaylist, PlaylistRule } from "./mygo";
 
 /** 根据真实评分、播放记录与音频标签取得规则字段。 */
-function ruleValue(song:Song,field:string,stats:Record<string,SongStats>,favorites:string[],downloads:Set<string>):string|number|boolean {
- if(field==="favorite")return favorites.includes(song.id);
+function ruleValue(song:Song,field:string,stats:Record<string,SongStats>,favorites:Set<string>,downloads:Set<string>):string|number|boolean {
+ if(field==="favorite")return favorites.has(song.id);
  if(field==="downloaded")return downloads.has(song.id);
  if(["rating","playCount","lastPlayed"].includes(field))return stats[song.id]?.[field as "rating"|"playCount"|"lastPlayed"]||0;
  return song[field as keyof Song] as string|number||"";
 }
 
-/** 计算单条规则，时间范围以毫秒时间戳与自然日差值比较。 */
-function matches(song:Song,rule:PlaylistRule,stats:Record<string,SongStats>,favorites:string[],downloads:Set<string>):boolean {
- const value=ruleValue(song,rule.field,stats,favorites,downloads),target=rule.value.trim().toLocaleLowerCase(),text=String(value).toLocaleLowerCase();
- switch(rule.operator){
-  case "contains":return text.includes(target);
-  case "notContains":return !text.includes(target);
-  case "equals":return text===target;
-  case "notEquals":return text!==target;
-  case "greater":return Number(value)>Number(target);
-  case "less":return Number(value)<Number(target);
-  case "withinDays":return Number(value)>0&&Number(value)>=Date.now()-Math.max(0,Number(target))*86400000;
-  case "olderDays":return !Number(value)||Number(value)<Date.now()-Math.max(0,Number(target))*86400000;
-  default:return false;
- }
+// Compile the operands once per query, including the fields used by quick search.
+function predicate(rule:PlaylistRule,read:(song:Song,field:string)=>string|number|boolean){
+ const target=rule.value.trim().toLocaleLowerCase();
+ const fields=rule.field==="any"?["title","artist","albumArtist","album","genre","composer"]:[rule.field];
+ const negative=rule.operator==="notContains"||rule.operator==="notEquals";
+ const cutoff=Date.now()-Math.max(0,Number(target))*86400000;
+ const test=(value:string|number|boolean)=>{
+  switch(rule.operator){
+   case "between":return value!==""&&(!target||Number(value)>=Number(target))&&(!rule.upper||Number(value)<=Number(rule.upper));
+   case "atLeast":return value!==""&&Number(value)>=Number(target);
+   case "atMost":return value!==""&&Number(value)<=Number(target);
+   case "greater":return value!==""&&Number(value)>Number(target);
+   case "less":return value!==""&&Number(value)<Number(target);
+   case "withinDays":return Number(value)>0&&Number(value)>=cutoff;
+   case "olderDays":return !Number(value)||Number(value)<cutoff;
+  }
+  const text=String(value).toLocaleLowerCase();
+  switch(rule.operator){
+   case "startsWith":return text.startsWith(target);
+   case "endsWith":return text.endsWith(target);
+   case "contains":case "notContains":return text.includes(target);
+   case "equals":case "notEquals":return text===target;
+   default:return false;
+  }
+ };
+ return (song:Song)=>fields.some(field=>test(read(song,field)))!==negative;
 }
 
 /** 动态筛选并排序智能歌单，每次查看都反映当前资料库和评分。 */
 export function smartSongs(songs:Song[],smart:SmartPlaylist,stats:Record<string,SongStats>,favorites:string[],downloads:Set<string>):Song[] {
- let result=songs.filter(song=>(smart.sourceID===combinedSource||song.profileID===smart.sourceID)&&(!smart.rules.length||(smart.match==="any"?smart.rules.some(rule=>matches(song,rule,stats,favorites,downloads)):smart.rules.every(rule=>matches(song,rule,stats,favorites,downloads)))));
+ const liked=new Set(favorites);
+ const read=(song:Song,field:string)=>ruleValue(song,field,stats,liked,downloads);
+ const tests=smart.rules.map(rule=>predicate(rule,read));
+ const accepts=(song:Song)=>{
+  if(smart.sourceID!==combinedSource&&song.profileID!==smart.sourceID)return false;
+  return !tests.length||(smart.match==="any"?tests.some(test=>test(song)):tests.every(test=>test(song)));
+ };
+ const result=songs.filter(accepts);
  const direction=smart.descending?-1:1;
- result=[...result].sort((a,b)=>{
-  if(["rating","playCount","lastPlayed"].includes(smart.sort))return direction*((stats[a.id]?.[smart.sort as "rating"|"playCount"|"lastPlayed"]||0)-(stats[b.id]?.[smart.sort as "rating"|"playCount"|"lastPlayed"]||0))||a.title.localeCompare(b.title);
-  if(["duration","year","trackNumber"].includes(smart.sort))return direction*(Number(a[smart.sort as keyof Song]||0)-Number(b[smart.sort as keyof Song]||0));
-  return direction*String(a[smart.sort as keyof Song]||a.title).localeCompare(String(b[smart.sort as keyof Song]||b.title),undefined,{numeric:true,sensitivity:"base"});
- });
+ if(smart.sort==="default"){
+  if(smart.descending)result.reverse();
+ }else{
+  const compare=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"}).compare;
+  const key=smart.sort;
+  const numeric=["duration","year","trackNumber","discNumber","bpm","rating","playCount","lastPlayed"].includes(key);
+  const get=(song:Song)=>read(song,key);
+  result.sort((a,b)=>{
+   const x=get(a),y=get(b);
+   if((x==="")!==(y===""))return x===""?1:-1;
+   const difference=numeric?Number(x)-Number(y):compare(String(x),String(y));
+   return direction*difference||compare(a.album||"",b.album||"")||
+    (a.discNumber||0)-(b.discNumber||0)||a.trackNumber-b.trackNumber||compare(a.title,b.title);
+  });
+ }
  return smart.limit>0?result.slice(0,smart.limit):result;
 }
 
