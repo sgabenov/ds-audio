@@ -1061,6 +1061,9 @@ function albumMatches(song:Song){
 function globalSearch() {return !!search.trim()&&searchScope!=="page";}
 function queryMatches(song:Song) {
  const values={artist:[song.artist,song.albumArtist],album:[song.album],genre:[song.genre],title:[song.title],composer:[song.composer]};
+ if(resultGroup==="Genres")return matches(song.genre);
+ if(resultGroup==="Composers")return matches(song.composer);
+ if(resultGroup==="Artists")return values.artist.some(matches);
  if(searchScope==="playlist")return false;
  if(searchScope==="page"&&isFolder(view)&&matches(directory.names.get(song.id)))return true;
  if(searchScope==="page"&&view==="composers")return matches(song.composer);
