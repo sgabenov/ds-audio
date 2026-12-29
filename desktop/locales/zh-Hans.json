@@ -1,6 +1,9 @@
 {
   "name": "简体中文",
   "messages": {
+    "Show remaining time": "显示剩余时间",
+    "Show total duration": "显示总时长",
+    "Drag to resize. Double-click to reset.": "拖动调整宽度，双击恢复默认宽度。",
     "Source priority": "来源优先级",
     "First choice": "首选",
     "Fallback": "备用",

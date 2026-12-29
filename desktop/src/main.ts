@@ -23,6 +23,7 @@ import "./style.css";
 import "./visual.css";
 import "./features.css";
 import "./lyrics.css";
+import {bindLyricsWidth} from "./lyrics-width";
 import "./skins.css";
 import "./appearance.css";
 import "./player.css";
@@ -269,6 +270,7 @@ function lyricHeading():string {
 }
 function lyricsPanel():string {
  return `<aside class="detail-panel lyrics-panel" aria-label="${h(t("Lyrics"))}">
+  <div class="lyrics-divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="${h(t("Lyrics"))}" title="${h(t("Drag to resize. Double-click to reset."))}"></div>
   <div class="lyrics-heading">
    <div class="lyrics-track">${lyricHeading()}</div>
    ${tool("close-lyrics","x","Close")}
@@ -306,8 +308,10 @@ function lyricFooter():string {
 }
 /** 将时长转换为播放器显示格式。 */
 function duration(seconds: number): string { if (!Number.isFinite(seconds)||seconds<0) return "0:00";return `${Math.floor(seconds/60)}:${Math.floor(seconds%60).toString().padStart(2,"0")}`; }
+let remainingTime=false;
+try{remainingTime=localStorage.getItem("dsaudio.remainingTime")==="true"}catch{/* Session only. */}
 function playbackEnd(total:number,position:number):string {
- if(!miniMode)return duration(total);
+ if(!miniMode&&!remainingTime)return duration(total);
  const left=Math.floor(total)-Math.floor(position);
  return left>0?"−"+duration(left):"0:00";
 }
@@ -2009,6 +2013,7 @@ function render(): void {
   refreshLists=mountLists(app,node=>{
    mountNewIcons(node);
    bindRowControls(node);bindStationTrackMenus(node);bindCovers(node);
+   if(node.closest(".queue-list"))observeLabels(node);
    if(node.closest(".catalog-list,.album-grid"))bindCollectionSelection(node);
   });
   const miniList=miniQueue?app.querySelector<HTMLElement>(".mini-queue"):null;
@@ -2308,8 +2313,8 @@ function player(): string {
  const song=queue[current],position=song?(audio.src?audio.currentTime:resumePosition):0;
  const total=song?(Number.isFinite(audio.duration)?audio.duration:song.duration):0;
  return `${nowPlaying?expandedPlayer():""}<footer class="player-bar">
-  <div class="now-playing">${song?`<button class="cover-expand" data-action="now-playing" aria-label="${h(t("Now playing"))}"><img class="now-cover" src="${h(cover(song))}" data-cover="${h(song.album)}" alt=""></button><div class="now-playing-copy">${miniMode?miniMetadata(song,h):`<strong>${h(song.title)}</strong><span>${h(song.artist)}</span>`}</div><button class="icon-button ${state.favorites.includes(song.id)?"hearted":""}" data-favorite="${h(song.id)}" aria-pressed="${state.favorites.includes(song.id)}" aria-label="${h(t(state.favorites.includes(song.id)?"Unlike song":"Like song"))}">${icon("heart")}</button>`:`<div class="now-placeholder" aria-hidden="true">${icon("music-2")}</div><div class="now-playing-copy"><strong>DS Audio</strong><span>${t("Ready to listen")}</span></div>`}</div>
-  <div class="transport"><div class="transport-buttons">${tool("shuffle","shuffle","Shuffle",shuffle)}${tool("previous","skip-back","Previous track",false,!song)}<button class="play-button ${loadingTrack?"is-loading":""}" data-action="toggle" ${song||shownSongs.length?"":"disabled"} aria-label="${h(t(control.label))}">${icon(control.glyph)}</button>${tool("next","skip-forward","Next track",false,!song)}${tool("repeat",repeat==="one"?"repeat-1":"repeat",repeat==="one"?"Repeat one":repeat==="all"?"Repeat all":"Repeat off",repeat!=="off")}</div><div class="timeline"><span id="position">${duration(position)}</span><input id="progress" type="range" min="0" max="${total>0?total:1}" step="0.1" value="${position}" ${!song||song.profileID==="radio"?"disabled":""} aria-label="${h(t("Playback position"))}"><span id="duration">${song?.profileID==="radio"?t("Live"):playbackEnd(total,position)}</span></div></div>
+  <div class="now-playing">${song?`<button class="cover-expand" data-action="now-playing" aria-label="${h(t("Now playing"))}"><img class="now-cover" src="${h(cover(song))}" data-cover="${h(song.album)}" alt=""></button><div class="now-playing-copy">${miniMode?miniMetadata(song,h):`<strong class="scroll-label" title="${h(song.title)}"><i>${h(song.title)}</i></strong><span class="scroll-label" title="${h(song.artist)}"><i>${h(song.artist)}</i></span>`}</div><button class="icon-button ${state.favorites.includes(song.id)?"hearted":""}" data-favorite="${h(song.id)}" aria-pressed="${state.favorites.includes(song.id)}" aria-label="${h(t(state.favorites.includes(song.id)?"Unlike song":"Like song"))}">${icon("heart")}</button>`:`<div class="now-placeholder" aria-hidden="true">${icon("music-2")}</div><div class="now-playing-copy"><strong>DS Audio</strong><span>${t("Ready to listen")}</span></div>`}</div>
+  <div class="transport"><div class="transport-buttons">${tool("shuffle","shuffle","Shuffle",shuffle)}${tool("previous","skip-back","Previous track",false,!song)}<button class="play-button ${loadingTrack?"is-loading":""}" data-action="toggle" ${song||shownSongs.length?"":"disabled"} aria-label="${h(t(control.label))}">${icon(control.glyph)}</button>${tool("next","skip-forward","Next track",false,!song)}${tool("repeat",repeat==="one"?"repeat-1":"repeat",repeat==="one"?"Repeat one":repeat==="all"?"Repeat all":"Repeat off",repeat!=="off")}</div><div class="timeline"><span id="position">${duration(position)}</span><input id="progress" type="range" min="0" max="${total>0?total:1}" step="0.1" value="${position}" ${!song||song.profileID==="radio"?"disabled":""} aria-label="${h(t("Playback position"))}"><button type="button" id="duration" ${!song||song.profileID==="radio"||miniMode?"disabled":""}>${song?.profileID==="radio"?t("Live"):playbackEnd(total,position)}</button></div></div>
   <div class="player-tools"><div class="player-tool-group" role="group" aria-label="${h(t("Audio controls"))}">${tool("audio-settings","sliders-horizontal","Audio settings")}${tool("sleep-timer","timer","Sleep timer")}${platform==="darwin"?tool("airplay","airplay","Audio output"):""}</div><div class="volume-control ${audio.muted?"is-muted":""}" role="group" aria-label="${h(t("Volume"))}"><button class="icon-button volume-button" data-action="mute" title="${h(t(audio.muted?"Unmute":"Mute"))}" aria-label="${h(t(audio.muted?"Unmute":"Mute"))}" aria-pressed="${audio.muted}">${icon(audio.muted?"volume-x":"volume-2")}</button><input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}" style="--volume:${audio.volume*100}%" aria-label="${h(t("Volume"))}"></div><div class="player-tool-group" role="group" aria-label="${h(t("Player views"))}">${tool("lyrics","captions","Lyrics",lyricsOpen)}${tool("queue","list-music","Queue",queueOpen)}${tool("now-playing",nowPlaying?"minimize-2":"maximize-2","Now playing",nowPlaying,!song)}</div></div>
  </footer>`;
 }
@@ -3159,6 +3164,19 @@ async function albumCommand(id:string,command:string){
 }
 
 function bindRowControls(root:ParentNode){
+ const end=root.querySelector<HTMLButtonElement>("button#duration");
+ if(end){
+  const sync=()=>{
+   end.title=t(remainingTime?"Show total duration":"Show remaining time");
+   end.setAttribute("aria-label",end.title);
+  };
+  sync();
+  end.onclick=()=>{
+   remainingTime=!remainingTime;
+   try{localStorage.setItem("dsaudio.remainingTime",String(remainingTime))}catch{/* Session only. */}
+   sync();updateProgress();
+  };
+ }
  root.querySelectorAll<HTMLButtonElement>("[data-album-command]").forEach(button=>{
   button.onclick=()=>void run(()=>albumCommand(button.closest<HTMLElement>("[data-cover-album]")!.dataset.coverAlbum!,button.dataset.albumCommand!));
  });
@@ -3293,8 +3311,8 @@ const labelObserver=new ResizeObserver(entries=>{
  }
 });
 
-function observeLabels(){
- app.querySelectorAll(".scroll-label").forEach(label=>{
+function observeLabels(root:ParentNode=app){
+ root.querySelectorAll(".scroll-label").forEach(label=>{
   labelObserver.observe(label);
   if(label.firstElementChild)labelObserver.observe(label.firstElementChild);
  });
@@ -3466,12 +3484,13 @@ function bindLibrary(){
 }
 
 function bind():void {
+ bindLyricsWidth(app);
  sleepTimer.update();
  bindRowControls(document);
  bindAccountMenu(app);
  if(stationActive()||view==="settings")bindSourceButtons();
  connection.bind(source,demo,offlineMode());
- if(stationActive()||miniMode)observeLabels();
+ observeLabels();
  if(stationActive())bindStationControls();
  else bindClassicControls();
  if(view.startsWith("artist:")){

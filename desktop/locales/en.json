@@ -1,6 +1,9 @@
 {
   "name": "English",
   "messages": {
+    "Show remaining time": "Show remaining time",
+    "Show total duration": "Show total duration",
+    "Drag to resize. Double-click to reset.": "Drag to resize. Double-click to reset.",
     "Source priority": "Source priority",
     "First choice": "First choice",
     "Fallback": "Fallback",

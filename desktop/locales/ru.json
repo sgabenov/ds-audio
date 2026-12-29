@@ -1,6 +1,9 @@
 {
   "name": "Русский",
   "messages": {
+    "Show remaining time": "Показать оставшееся время",
+    "Show total duration": "Показать полную длительность",
+    "Drag to resize. Double-click to reset.": "Перетащите для изменения ширины. Двойной щелчок вернёт исходную ширину.",
     "Source priority": "Приоритет источников",
     "First choice": "Основной источник",
     "Fallback": "Запасной источник",

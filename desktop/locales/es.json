@@ -1,6 +1,9 @@
 {
   "name": "Español",
   "messages": {
+    "Show remaining time": "Mostrar tiempo restante",
+    "Show total duration": "Mostrar duración total",
+    "Drag to resize. Double-click to reset.": "Arrastra para cambiar el ancho. Haz doble clic para restablecerlo.",
     "Source priority": "Prioridad de fuentes",
     "First choice": "Primera opción",
     "Fallback": "Alternativa",

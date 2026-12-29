@@ -1,6 +1,9 @@
 {
   "name": "日本語",
   "messages": {
+    "Show remaining time": "残り時間を表示",
+    "Show total duration": "合計時間を表示",
+    "Drag to resize. Double-click to reset.": "ドラッグで幅を変更し、ダブルクリックで元に戻します。",
     "Source priority": "ソースの優先順位",
     "First choice": "優先ソース",
     "Fallback": "代替ソース",

@@ -44,3 +44,14 @@
 .mini-mode .player-bar .transport {gap:8px}
 .mini-mode .player-bar .transport-buttons {gap:24px}
 .mini-mode .player-bar .player-tools {display:none}
+
+#app .player-bar button#duration {
+ background:none;border:0;box-shadow:none;transform:none;padding:0;color:inherit;
+ font:inherit;font-variant-numeric:tabular-nums;line-height:inherit;opacity:1
+}
+#app .player-bar button#duration:enabled {cursor:pointer}
+#app .player-bar button#duration:enabled:hover {text-decoration:underline;text-underline-offset:2px}
+#app .player-bar button#duration:focus-visible {outline:1px solid currentColor;outline-offset:2px}
+.player-bar .timeline button#duration {min-width:36px}
+.now-playing-copy .scroll-label,.queue-row .scroll-label {overflow:hidden;white-space:nowrap}
+#app .queue-row:not(.current,:hover,:focus-within) .scroll-label > i {width:auto;overflow:hidden;text-overflow:ellipsis}

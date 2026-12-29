@@ -1,6 +1,9 @@
 {
   "name": "Italiano",
   "messages": {
+    "Show remaining time": "Mostra tempo rimanente",
+    "Show total duration": "Mostra durata totale",
+    "Drag to resize. Double-click to reset.": "Trascina per ridimensionare. Fai doppio clic per ripristinare.",
     "Source priority": "Priorità delle fonti",
     "First choice": "Prima scelta",
     "Fallback": "Alternativa",

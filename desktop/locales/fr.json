@@ -1,6 +1,9 @@
 {
   "name": "Français",
   "messages": {
+    "Show remaining time": "Afficher le temps restant",
+    "Show total duration": "Afficher la durée totale",
+    "Drag to resize. Double-click to reset.": "Faites glisser pour ajuster la largeur. Double-cliquez pour la réinitialiser.",
     "Source priority": "Priorité des sources",
     "First choice": "Premier choix",
     "Fallback": "Autre source",

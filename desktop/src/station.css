@@ -1519,3 +1519,16 @@ div.catalog-open { cursor:default; }
  #advanced-search .smart-rule > :nth-child(3) { grid-column:1/3; }
  #advanced-search .smart-rule button { grid-area:1/3/3/4; }
 }
+
+/* Use the space left after Lyrics and the cover, including during a drag. */
+#app.station-queue .queue-list {container:queue / inline-size}
+@container queue (max-width:550px) {
+ #app.station-queue .queue-track:has(.queue-artist) {flex-direction:column;align-items:stretch;gap:0}
+ #app.station-queue .queue-track:has(.queue-artist) :is(strong,.queue-artist) {flex:none;text-align:left}
+ #app.station-queue .queue-track .queue-artist {font-size:12px;line-height:18px}
+ #app.station-queue .queue-track .queue-divider,
+ #app.station-queue .queue-track:has(.queue-artist) + small {display:none}
+ #app.station-queue .queue-row {padding:0 6px}
+ #app.station-queue .queue-grip {margin-right:3px}
+ #app.station-queue .queue-row time {min-width:48px;padding-right:4px}
+}

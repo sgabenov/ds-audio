@@ -84,3 +84,9 @@
 @media(prefers-reduced-motion:reduce) {.lyrics-empty>.lucide-loader-circle {animation:none}}
 [data-skin=classic] .content-split:has(.queue-panel + .lyrics-panel) > .content {display:none}
 [data-skin=classic] .queue-panel:has(+ .lyrics-panel) {flex:1;min-width:0}
+
+.detail-panel.lyrics-panel:not(.motion-exit) {position:relative;flex-shrink:0}
+.lyrics-divider {position:absolute;inset:0 auto 0 0;width:8px;z-index:2;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.lyrics-divider::before {content:"";position:absolute;top:calc(50% - 18px);left:1px;width:3px;height:36px;border-radius:2px;background:var(--muted);opacity:.4}
+.lyrics-divider:is(:hover,:focus-visible,:active)::before {background:var(--accent);opacity:1}
+.lyrics-divider:focus-visible {outline:0;box-shadow:inset 2px 0 var(--accent)}

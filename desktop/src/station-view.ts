@@ -347,14 +347,16 @@ export function stationView(context:StationContext) {
 
  function musicLink(song:Song,kind:"artist"|"album",className:string,fallback=""){
   const text=kind==="artist"?song.artist||song.albumArtist:song.album;
-  if(!text||["radio","podcast"].includes(song.profileID))return `<span class="${className}">${h(text||fallback)}</span>`;
+  const label=className==="queue-artist"?`<i>${h(text||fallback)}</i>`:h(text||fallback);
+  if(className==="queue-artist")className+=" scroll-label";
+  if(!text||["radio","podcast"].includes(song.profileID))return `<span class="${className}">${label}</span>`;
   const target=kind==="artist"?"artist:"+text:"album:"+albumID(song);
-  return `<button type="button" class="${className}" data-view="${h(target)}" data-song-source="${h(song.profileID)}" title="${h(text)}">${h(text)}</button>`;
+  return `<button type="button" class="${className}" data-view="${h(target)}" data-song-source="${h(song.profileID)}" title="${h(text)}">${label}</button>`;
  }
 
- function queueAlbum(song:Song,content:string){
-  if(!song.album||["radio","podcast"].includes(song.profileID))return content;
-  return `<button class="queue-album" data-view="album:track:${h(song.id)}" data-song-source="${h(song.profileID)}" title="${h(song.album)}">${content}</button>`;
+ function queueAlbum(song:Song,content?:string){
+  if(!song.album||["radio","podcast"].includes(song.profileID))return content??h(song.album);
+  return `<button class="queue-album${content?"":" scroll-label"}" data-view="album:track:${h(song.id)}" data-song-source="${h(song.profileID)}" title="${h(song.album)}">${content??`<i>${h(song.album)}</i>`}</button>`;
  }
 
  function queueDetails(song:Song){
@@ -365,8 +367,8 @@ export function stationView(context:StationContext) {
   const info=h(t("Song information"));
   return `<div class="queue-meta">
    ${field("music","Title",song.title,`<div class="queue-title scroll-label"><strong>${h(song.title)}</strong></div>`)}
-   ${field("disc-3","Album",song.album,queueAlbum(song,h(song.album)))}
-   ${field("mic-vocal","Artist",artist||"",music&&artist?`<button class="queue-album" data-song-source="${h(song.profileID)}" data-view="artist:${h(artist)}">${h(artist)}</button>`:"")}
+   ${field("disc-3","Album",song.album,queueAlbum(song))}
+   ${field("mic-vocal","Artist",artist||"",music&&artist?`<button class="queue-album scroll-label" data-song-source="${h(song.profileID)}" data-view="artist:${h(artist)}"><i>${h(artist)}</i></button>`:"")}
    ${field("calendar-days","Year",song.year?String(song.year):"")}
    <button class="queue-info" data-action="queue-info">${icon("info")}${info}</button>
   </div>`;
@@ -390,7 +392,7 @@ export function stationView(context:StationContext) {
   const artist=song.artist||song.albumArtist;
   const album=music?song.album:"";
   const year=music&&song.year&&song.year>0?String(song.year):"";
-  const heading=`<strong>${h(song.title)}</strong>${artist?`<span class="queue-divider">—</span>${musicLink(song,"artist","queue-artist")}`:""}`;
+  const heading=`<strong class="scroll-label" title="${h(song.title)}"><i>${h(song.title)}</i></strong>${artist?`<span class="queue-divider">—</span>${musicLink(song,"artist","queue-artist")}`:""}`;
   const release=album||year?`<small>${album?`${icon("disc-3")}${musicLink(song,"album","queue-release")}`:""}${album&&year?'<span class="queue-divider">·</span>':""}${h(year)}</small>`:"";
   return `<div class="queue-row ${context.needsServer(song)?"needs-server":""} ${active?"current":""}" data-queue-row="${i}">
     <span class="queue-grip" title="${h(t("Reorder"))}" aria-hidden="true">${icon("grip-vertical")}</span>
@@ -806,7 +808,7 @@ export function stationView(context:StationContext) {
      <div class="now-playing-copy" ${song?"":"hidden"}>
       <strong class="scroll-label" title="${h(song?.title)}"><i>${h(song?.title)}</i></strong>
       <span class="scroll-label" title="${h(line)}"><i>${h(line)}</i></span>
-      <div><time id="position">${duration(position)}</time> / <time id="duration">${live?t("Live"):duration(total)}</time></div>
+      <div><time id="position">${duration(position)}</time> / <button type="button" id="duration" ${!song||live?"disabled":""}>${live?t("Live"):context.playbackEnd(total,position)}</button></div>
      </div>`;
  }
 

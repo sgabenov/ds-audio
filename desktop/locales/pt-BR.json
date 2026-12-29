@@ -1,6 +1,9 @@
 {
   "name": "Português (Brasil)",
   "messages": {
+    "Show remaining time": "Mostrar tempo restante",
+    "Show total duration": "Mostrar duração total",
+    "Drag to resize. Double-click to reset.": "Arraste para redimensionar. Clique duas vezes para restaurar.",
     "Source priority": "Prioridade das fontes",
     "First choice": "Primeira opção",
     "Fallback": "Alternativa",
