@@ -1086,9 +1086,14 @@
 .track-list .song-info.station-name strong {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .track-list .song-info.station-name span {flex:0 1 auto;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-[data-skin=station] .toolbar #radio-search {
- width:clamp(120px,18vw,235px);min-width:120px;height:28px;border-radius:4px;--app-region:no-drag;
-}
+[data-skin=station] .catalog-search .search-field input::placeholder {color:var(--muted);opacity:.72}
+[data-skin=station] .catalog-search .search-field button[type=submit] {display:grid;place-items:center;padding:0;width:16px;height:100%;color:var(--muted)}
+[data-skin=station] .catalog-search .search-field button[type=submit] svg {width:15px;height:15px}
+[data-skin=station] .radio-categories {grid-template-columns:1fr}
+[data-skin=station] .radio-categories button {height:29px}
+[data-skin=station] .shout-grid small {color:var(--muted)}
+.track-tiles .station-tile .station-art {display:grid;place-items:center;width:100%;aspect-ratio:1;background:var(--sidebar);color:var(--muted);border-radius:5px;overflow:hidden;padding:0}
+.track-tiles .station-art svg {width:45%;height:auto}
 [data-skin=station] .content:not(.table-page):has(> .station-sources) {padding-top:12px}
 [data-skin=station] .breadcrumbs strong:has(.shout-root) {display:flex;align-items:center;min-width:0}
 .shout-root {padding:0;color:inherit;font:inherit;white-space:nowrap}

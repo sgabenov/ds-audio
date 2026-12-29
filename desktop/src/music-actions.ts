@@ -16,9 +16,9 @@ function ratingChoices(filter:boolean,score=-1){
 }
 type Options={
  nowPlaying:boolean;stationQueueTarget:boolean;stationTarget:boolean;currentStation?:Song; editableStation:boolean; items:Song[]; total:number; playlists:Playlist[]; rating:(id:string)=>number;
- escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
+ escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean; podcastsPage:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
 };
-export function musicActionMenu({nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
+export function musicActionMenu({nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
  const active=items.length>0, single=items.length===1, queue=queueIndex!==undefined;
  const score=active&&items.every(song=>rating(song.id)===rating(items[0].id))?rating(items[0].id):-1;
  const command=(name:string,label:string,enabled=active)=>
@@ -64,7 +64,8 @@ export function musicActionMenu({nowPlaying,stationQueueTarget,stationTarget,cur
  ${save}
  ${editableStation?`<hr>${command("edit-station","Edit")}${command("remove-station","Remove")}`:""}
  ${single&&!nowPlaying&&!editableStation?command("copy-station","Save to user-defined radio"):addStation}`;
- const commands=radio?stationActions:
+ const commands=radio?stationActions+"<hr>"+command("refresh","Refresh",true):
+  podcastsPage?`${currentActions?currentActions+"<hr>":""}${command("search-podcasts","Search podcasts",true)}${command("refresh","Refresh",true)}`:
   playlistsPage?`${currentActions?currentActions+"<hr>":""}${command("new-playlist","Create playlist",true)}${command("new-smart-playlist","New smart playlist",true)}<hr>${command("import-playlist","Import playlist",true)}`:
   folderSelection?`${command("selection-play","Play",true)}${command("selection-last","Add selections to queue",true)}${command("selection-next","Add selections next to current",true)}<hr>
    ${command("selection-info","Song information",false)}${command("selection-search","Search information online",false)}${command("","Open containing folder",false)}${branch("Rating","",false)}<hr>
@@ -89,9 +90,9 @@ export function musicActions(options:Options):string {
  const canPlay=total||options.hasSubfolders;
  const filterTitle=escape(t("Filter by rating"));
  return `<div class="music-actions">
-  ${queue||radio||playlistsPage||folderIndex&&!canPlay?"":`<button class="button primary" data-action="play-all" ${canPlay?"":"disabled"}>${playerIcon("play")}<span>${t("Play all")}</span></button>
+  ${queue||radio||playlistsPage||options.podcastsPage||folderIndex&&!canPlay?"":`<button class="button primary" data-action="play-all" ${canPlay?"":"disabled"}>${playerIcon("play")}<span>${t("Play all")}</span></button>
   <button class="button" data-action="shuffle-all" ${canPlay?"":"disabled"}>${playerIcon("shuffle")}<span>${t("Shuffle")}</span></button>`}
-  ${queue||radio||collection||playlistsPage||folderIndex?"":`<details class="track-menu rating-filter ${ratings.size?"filtered":""}">
+  ${queue||radio||collection||playlistsPage||options.podcastsPage||folderIndex?"":`<details class="track-menu rating-filter ${ratings.size?"filtered":""}">
    <summary title="${filterTitle}" aria-label="${filterTitle}">${filterIcon}</summary>
    <div>${ratingChoices(true)}</div>
   </details>`}

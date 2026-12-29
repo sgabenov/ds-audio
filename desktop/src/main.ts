@@ -983,7 +983,12 @@ function queryMatches(song:Song) {
 }
 function layoutKey() {
  if(globalSearch())return "search";
- if(view==="radio"&&radioCategories.length&&!search)return "shoutcast";
+ if(isRadioView(view)){
+  if(view==="radio"&&!radioQuery.category&&!radioQuery.keyword)return "shoutcast";
+  if(radioQuery.source==="browser"&&!radioQuery.filters)return "radio-tags";
+  return "stations";
+ }
+ if(view.startsWith("podcast:"))return "episodes";
  const family=familyRoute(view);
  if(family)return family.album!==undefined?"album":"genres";
  if(isFolder(view))return "folders";
@@ -2534,6 +2539,7 @@ async function action(name:string):Promise<void>{
   state.radioFeeds=state.radioFeeds?.filter(f=>f.id!==feed.id);return navigate("user-radio",false,{source:"local"});
  }
  if(stationActive()){
+  if(name==="search-podcasts"){app.querySelector<HTMLInputElement>("#online-search input")?.focus();return;}
   if(name==="favorite-station"||name==="favorite-playing"){
    const song=name==="favorite-playing"?queue[current]:actionTracks()[0];
    if(song?.profileID==="radio")await toggleFavorite(song.id);
@@ -2856,8 +2862,11 @@ function bindStationControls(){
  bindCollectionSelection();
  bindRatingFilter(app,()=>{clearSelection();render();contentScroller()?.scrollTo(0,0);});
  document.querySelectorAll<HTMLButtonElement>("button[data-layout]").forEach(button=>button.onclick=()=>void run(async()=>{
+  const draft=app.querySelector<HTMLInputElement>(".catalog-search input")?.value;
   state.settings["layout."+layoutKey()]=button.dataset.layout!;
   render();
+  const field=app.querySelector<HTMLInputElement>(".catalog-search input");
+  if(field&&draft!==undefined)field.value=draft;
   restoreScroll(0);
   if(!demo)await Service.saveSettings(state.settings);
  }));
@@ -2988,7 +2997,7 @@ function bind():void {
  if(radioQuery.source==="browser"&&view==="user-radio"){
   bindDirectory(viewContext(),app,q=>void navigate("user-radio",true,q),()=>run(()=>loadStationPage(radioNext)));
  }
- const radioSearch=app.querySelector<HTMLFormElement>("#radio-search");
+ const radioSearch=app.querySelector<HTMLFormElement>("#radio-search, #station-radio-search");
  if(radioSearch)radioSearch.addEventListener("input",e=>{
   if(!(e.target as HTMLInputElement).value&&radioQuery.keyword)radioSearch.requestSubmit();
  });
@@ -2996,9 +3005,22 @@ function bind():void {
   e.preventDefault();const keyword=String(new FormData(radioSearch).get("keyword")||"").trim();
   void navigate(view,true,{source:radioQuery.source,keyword},radioFeed);
  };
- const online=document.querySelector<HTMLFormElement>("#online-search");if(online)online.onsubmit=e=>{
-  e.preventDefault();onlineKeyword=String(new FormData(online).get("keyword")||"").trim();const keyword=onlineKeyword,generation=++navigationGeneration;busy=true;error="";onlineError="";render();
-  void(async()=>{try{const result=demo?[]:await Service.searchPodcasts(keyword,getLanguage().startsWith("zh")?"CN":"US");if(generation===navigationGeneration)shows=result;}catch(error){if(generation===navigationGeneration)onlineError=errorText(error);}finally{if(generation===navigationGeneration){busy=false;render();}}})();
+ const online=document.querySelector<HTMLFormElement>("#online-search");
+ if(online)online.oninput=e=>{
+  if(view==="podcasts"&&!(e.target as HTMLInputElement).value&&onlineKeyword)void navigate("podcasts",false);
+ };
+ if(online)online.onsubmit=async e=>{
+  e.preventDefault();
+  const keyword=String(new FormData(online).get("keyword")||"").trim();
+  if(!keyword)return;
+  if(view.startsWith("podcast:"))await navigate("podcasts");
+  onlineKeyword=keyword;
+  const generation=++navigationGeneration;busy=true;error="";onlineError="";render();
+  try{
+   const result=demo?[]:await Service.searchPodcasts(keyword,getLanguage().startsWith("zh")?"CN":"US");
+   if(generation===navigationGeneration)shows=result;
+  }catch(error){if(generation===navigationGeneration)onlineError=errorText(error);}
+  finally{if(generation===navigationGeneration){busy=false;render();}}
  };
 
  document.querySelectorAll<HTMLElement>("[data-podcast]").forEach(node=>node.onclick=e=>{
@@ -3138,10 +3160,10 @@ async function start(): Promise<void> {
   if(e.key==="Escape"&&!editing&&stationActive()&&!stationQueue()&&!nowPlaying&&(selectedFolders.size||selected.size&&app.querySelector(".song-row[data-song-id]"))){
    e.preventDefault();void action("clear-selection");return;
   }
-  if(stationActive()&&shortcutChord(e)==="Primary+KeyB"&&(!editing||(e.target as HTMLElement).id==="search")){
+  if(stationActive()&&shortcutChord(e)==="Primary+KeyB"&&(!editing||(e.target as HTMLElement).closest(".catalog-search"))){
    const toggle=app.querySelector<HTMLButtonElement>("#toggle-sidebar");
    if(toggle){e.preventDefault();if(!e.repeat)toggle.click();return;}
   }
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();document.querySelector<HTMLInputElement>("#search")?.focus();}else if((e.altKey&&["ArrowLeft","ArrowRight"].includes(e.key))&&!editing){e.preventDefault();void run(()=>action(e.key==="ArrowLeft"?"back":"forward"));}else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="a"&&!editing){e.preventDefault();void run(()=>action("select-all"));}else if(e.key==="Escape"){if(document.querySelector(".modal-backdrop")){closeModal();return;}if(nowPlaying){nowPlaying=false;render();}}else if(e.code==="Space"&&!editing&&!(e.target as HTMLElement).closest("button,a,summary")){e.preventDefault();void run(()=>toggle());}});
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();document.querySelector<HTMLInputElement>(".catalog-search input, #search")?.focus();}else if((e.altKey&&["ArrowLeft","ArrowRight"].includes(e.key))&&!editing){e.preventDefault();void run(()=>action(e.key==="ArrowLeft"?"back":"forward"));}else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="a"&&!editing){e.preventDefault();void run(()=>action("select-all"));}else if(e.key==="Escape"){if(document.querySelector(".modal-backdrop")){closeModal();return;}if(nowPlaying){nowPlaying=false;render();}}else if(e.code==="Space"&&!editing&&!(e.target as HTMLElement).closest("button,a,summary")){e.preventDefault();void run(()=>toggle());}});
 }
 void start();
