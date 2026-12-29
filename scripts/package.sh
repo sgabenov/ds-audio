@@ -2,40 +2,51 @@
 set -euo pipefail
 cd "$(dirname "$0")/../desktop"
 
-# MyGo cross-compiles both Linux and Windows on the same Mac that signs the DMG.
-[[ $(uname -s) = Darwin ]]
-# CI packages the compiled Windows binaries on Ubuntu, where NSIS is prebuilt.
+# CI selects one target. A local macOS build can still produce all installers.
+target=${1:-all}
 defer_nsis=false
-if [[ ${1:-} == --defer-nsis ]]; then
-  defer_nsis=true
-else
-  command -v makensis >/dev/null || { echo "Install makensis for Windows installers" >&2; exit 1; }
-fi
+case "$target" in
+  --defer-nsis) target=all; defer_nsis=true ;;
+  all|darwin|windows|linux) ;;
+  *) echo "Unknown platform: $target" >&2; exit 1 ;;
+esac
 version=$(node -p "require('./package.json').version")
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 out="$PWD/build/artifacts"
-mkdir -p "$out"/{macOS,Windows,Linux}
-npm run build:mac
-mac=build/darwin-universal
-codesign --verify --deep --strict "$mac/DS Audio.app"
-archs=$(lipo -archs "$mac/DS Audio.app/Contents/MacOS/DS Audio")
-[[ "$archs" == *arm64* && "$archs" == *x86_64* ]]
-hdiutil verify "$mac/dsaudio-$version.dmg"
-cp "$mac/dsaudio-$version.dmg" "$out/macOS/"
 
-if $defer_nsis; then
-  npm run build:windows -- -skip-installer
-else
-  npm run build:windows
+if [[ $target == all || $target == darwin ]]; then
+  [[ $(uname -s) = Darwin ]]
+  npm run build:mac
+  mac=build/darwin-universal
+  codesign --verify --deep --strict "$mac/DS Audio.app"
+  archs=$(lipo -archs "$mac/DS Audio.app/Contents/MacOS/DS Audio")
+  [[ "$archs" == *arm64* && "$archs" == *x86_64* ]]
+  hdiutil verify "$mac/dsaudio-$version.dmg"
+  mkdir -p "$out/macOS"
+  cp "$mac/dsaudio-$version.dmg" "$out/macOS/"
 fi
-npm run build:linux
-for arch in amd64 arm64; do
-  installer="build/windows-$arch/dsaudio-setup-$version-$arch.exe"
-  deb="build/linux-$arch/dsaudio_${version}_$arch.deb"
-  file "$deb" | grep -q 'Debian binary package'
-  if ! $defer_nsis; then
-    file "$installer" | grep -q 'PE32'
-    cp "$installer" "$out/Windows/"
+
+if [[ $target == all || $target == windows ]]; then
+  if $defer_nsis; then
+    npm run build:windows -- -skip-installer
+  else
+    command -v makensis >/dev/null || { echo "Install makensis for Windows installers" >&2; exit 1; }
+    npm run build:windows
+    mkdir -p "$out/Windows"
+    for arch in amd64 arm64; do
+      installer="build/windows-$arch/dsaudio-setup-$version-$arch.exe"
+      file "$installer" | grep -q 'PE32'
+      cp "$installer" "$out/Windows/"
+    done
   fi
-  cp "$deb" "$out/Linux/"
-done
+fi
+
+if [[ $target == all || $target == linux ]]; then
+  npm run build:linux
+  mkdir -p "$out/Linux"
+  for arch in amd64 arm64; do
+    deb="build/linux-$arch/dsaudio_${version}_$arch.deb"
+    file "$deb" | grep -q 'Debian binary package'
+    cp "$deb" "$out/Linux/"
+  done
+fi

@@ -15,9 +15,9 @@ permissions:
   contents: read
 
 jobs:
-  checks:
+  linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,10 +49,25 @@ jobs:
           npm ci --no-audit --no-fund
           npm run check
           go vet ./...
+      - name: Build Linux installers and updates
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          bash scripts/package.sh linux
+          bash scripts/package-updates.sh linux
+          cp desktop/build/artifacts/Linux/*.deb packages/
+      - name: Transfer build outputs
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-linux
+          path: packages/
+          if-no-files-found: error
+          retention-days: 1
 
   windows:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,45 +81,65 @@ jobs:
         env:
           CGO_ENABLED: '0'
         run: go test ./...
-
-  build:
-    if: github.event_name != 'pull_request'
-    needs: [checks, windows]
-    runs-on: ${{ inputs.intel_runner && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: desktop/go.mod
-          cache-dependency-path: desktop/go.sum
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: github.event_name != 'pull_request'
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: desktop/package-lock.json
-      - name: Check TypeScript, frontend logic and Go
+      - name: Prepare Windows packaging tools
+        if: github.event_name != 'pull_request'
+        shell: pwsh
         run: |
           npm --prefix desktop ci --no-audit --no-fund
-          npm --prefix desktop run check
-      - name: Build application binaries, DMG, DEBs and update archives
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS'
+          if (!(Test-Path "$nsis\makensis.exe")) {
+            choco install nsis --yes --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          $nsis >> $env:GITHUB_PATH
+      - name: Build Windows installers and updates
+        if: github.event_name != 'pull_request'
+        shell: bash
         run: |
-          bash scripts/package.sh --defer-nsis
-          mkdir packages
-          cp desktop/build/artifacts/{macOS/*.dmg,Linux/*.deb} packages/
-          bash scripts/package-updates.sh
+          bash scripts/package.sh windows
+          bash scripts/package-updates.sh windows
+          cp desktop/build/artifacts/Windows/*.exe packages/
       - name: Transfer build outputs
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: desktop-binaries
+          name: desktop-windows
           path: packages/
           if-no-files-found: error
           retention-days: 1
 
+  macos:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      run_id: ${{ steps.mac.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Request Mac and monitor runner availability
+        id: mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INTEL_ONLY: ${{ inputs.intel_runner || false }}
+        run: python3 .github/mac_build.py
+
   package:
-    needs: build
+    needs: [linux, windows, macos]
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -116,27 +151,27 @@ jobs:
           node-version: '24'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: desktop-binaries
+          pattern: desktop-*
+          merge-multiple: true
           path: packages
-      - name: Package the same Windows binaries used for in-app updates
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-macos
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.macos.outputs.run_id }}
+          path: packages
+      - name: Verify the complete platform set
         run: |
           VERSION=$(node -p "require('./desktop/package.json').version")
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends nsis
-          npm --prefix desktop ci --ignore-scripts --no-audit --no-fund
-          for arch in amd64 arm64; do
-            dir="desktop/build/windows-$arch"
-            mkdir -p "$dir"
-            tar -xzf "packages/dsaudio-$VERSION-windows-$arch.tar.gz" -C "$dir"
-            cp "$dir/DS Audio License.txt" "$dir/LICENSE"
-          done
-          (cd desktop && node installers/package.mjs windows)
-          for arch in amd64 arm64; do
-            installer="desktop/build/windows-$arch/dsaudio-setup-$VERSION-$arch.exe"
-            file "$installer" | grep -q 'PE32'
-            cp "$installer" packages/
-          done
           cd packages
+          for arch in amd64 arm64; do
+            file "dsaudio-setup-$VERSION-$arch.exe" | grep -q 'PE32'
+            test "$(dpkg-deb -f "dsaudio_${VERSION}_$arch.deb" Architecture)" = "$arch"
+          done
+          test -s "dsaudio-$VERSION.dmg"
+          for target in darwin-universal {windows,linux}-{amd64,arm64}; do
+            tar -tzf "dsaudio-$VERSION-$target.tar.gz" >/dev/null
+          done
           sha256sum "dsaudio-$VERSION.dmg" dsaudio-setup-"$VERSION"-{amd64,arm64}.exe \
             dsaudio_"${VERSION}"_{amd64,arm64}.deb > SHA256SUMS
       - name: Package the optional skin separately from all installers
@@ -153,6 +188,10 @@ jobs:
         run: |
           sha256sum *.tar.gz >> SHA256SUMS
           if [[ -f update-darwin-universal.json ]]; then sha256sum update-*.json >> SHA256SUMS; fi
+          sha256sum --check --strict SHA256SUMS
+          expected=11
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then expected=16; fi
+          test "$(wc -l < SHA256SUMS)" -eq "$expected"
       - name: Keep verified packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

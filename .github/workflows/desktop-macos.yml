@@ -1,0 +1,45 @@
+name: Desktop macOS
+run-name: Universal macOS on ${{ inputs.runner }} for ${{ github.ref_name }}
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac runner
+        type: choice
+        required: true
+        options: [macos-15, macos-15-intel]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: ${{ inputs.runner == 'macos-15-intel' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Check and build the universal app and DMG
+        run: |
+          npm --prefix desktop ci --no-audit --no-fund
+          npm --prefix desktop run check
+          bash scripts/package.sh darwin
+          bash scripts/package-updates.sh darwin
+          cp desktop/build/artifacts/macOS/*.dmg packages/
+      - name: Transfer build outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-macos
+          path: packages/
+          if-no-files-found: error
+          retention-days: 1
