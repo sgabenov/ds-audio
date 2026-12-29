@@ -35,7 +35,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
     if(label==="Downloaded music")aliases.push(t("Downloads"),t("Manage"));
     if(label.endsWith("cache"))aliases.push(t("Clear"));
     if(label.endsWith("index"))aliases.push(t("Recovery"));
-    if(label==="Downloaded music"||label.endsWith("cache"))aliases.push(t("Storage on This Mac"),t("Storage on This Device"));
+    if(label==="Downloaded music"||label.endsWith("cache"))aliases.push("Local Storage Usage",t("Local Storage Usage"));
    }
    if(label==="Diagnostics")aliases.push(t("Preview report"),t("Export report"));
    if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));

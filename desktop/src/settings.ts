@@ -119,7 +119,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
     <p class="audio-note muted">${t("When lyrics are missing, send song title, artist, album and duration to LRCLIB. Server credentials are never shared.")}</p>`;
    case "cloud": return `${setting("iCloud sync",`<input data-setting="icloud" type="checkbox" ${state.settings.icloud==="true"?"checked":""}>`)}
     <div class="actions"><button class="button" data-preference="Sync now" data-action="sync-cloud" ${state.settings.icloud==="true"?"":"disabled"}>${icon("cloud")}${t("Sync now")}</button></div>${state.settings.lastCloudSync?`<p class="version-label">${h(new Date(state.settings.lastCloudSync).toLocaleString())}</p>`:""}`;
-   case "library": return libraryPreferences(state,source,platform,icon,h);
+   case "library": return libraryPreferences(state,source,icon,h);
    case "servers": return connectionsPage(state,source,platform,icon,h,station);
    case "appearance": return appearance(state.settings,icon,h);
   }

@@ -16,7 +16,7 @@ function date(value:number){
  return value?new Date(value).toLocaleString(getLanguage(),{dateStyle:"medium",timeStyle:"medium"}):"—";
 }
 
-export function libraryPreferences(state:State,source:string,platform:string,icon:Escape,h:Escape){
+export function libraryPreferences(state:State,source:string,icon:Escape,h:Escape){
  const local=source==="local",offline=state.settings.libraryOffline==="true";
  const name=local?t("Local music"):state.profiles.find(p=>p.id===source)?.name||t("Server");
  const button=(key:Action,label:string)=>`<button type="button" class="button ${key==="sync"?"primary":""}" data-maintain="${key}" disabled>${key==="sync"?icon("refresh-cw"):""}${t(working===key?"Syncing…":label)}</button>`;
@@ -27,7 +27,7 @@ export function libraryPreferences(state:State,source:string,platform:string,ico
  <section><h2>${t("Library Sync")}<small role="status" ${local?"":"data-connection-status"}>${offline?t("Offline"):local?t("Local music"):t("Checking connection…")}</small></h2>
  <div class="setting-row" data-preference="Sync now">${icon(local?"folder":"server")}<span><strong>${h(name)}</strong><small>${t("Last successful sync")} · <time id="library-date">—</time></small></span>${button("sync","Sync Now")}</div>
  <label class="setting-row" data-preference="Offline mode">${icon("wifi-off")}<span>${t("Offline mode")}<small>${t("Play only Local Music and downloads until you reconnect.")}</small></span><input type="checkbox" id="library-offline" ${offline?"checked":""} ${working?"disabled":""}></label></section>
- <section><h2>${t(platform==="darwin"?"Storage on This Mac":"Storage on This Device")}<small id="library-used">—</small></h2>
+ <section><h2>${t("Local Storage Usage")}<small id="library-used">—</small></h2>
  <div class="usage-bar" aria-hidden="true"><i class="downloads"></i><i class="artwork"></i><i class="lyrics"></i></div>
  ${storage("downloads","Downloaded music")}${storage("artwork","Artwork cache")}${storage("lyrics","Lyrics cache")}</section>
  <section><h2>${t("Recovery")}</h2>
