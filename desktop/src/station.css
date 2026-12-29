@@ -1056,7 +1056,7 @@
 [data-skin=station] .artwork-tile .song-actions :is(.icon-button,summary):hover,
 [data-skin=station] .artwork-tile .song-actions details[open] summary { background:#102529bf; }
 :root[data-skin=station] .artwork-tile :is(.cover-play,.song-actions) { opacity:0; pointer-events:none; }
-:root[data-skin=station] .artwork-tile:is(:hover,:focus-within,:has([open])) :is(.cover-play,.song-actions),
+:root[data-skin=station] .artwork-tile:is(:hover,:has(:focus-visible, .track-menu[open])) :is(.cover-play,.song-actions),
 :root[data-skin=station] .track-tiles .playing .cover-play {
  opacity:1; pointer-events:auto;
 }
