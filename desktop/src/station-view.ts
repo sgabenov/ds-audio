@@ -1,3 +1,4 @@
+import {miniMetadata,miniSubtitle} from "./mini-player";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {includesSource} from "./library-sources";
 import {tableLink} from "./table-link";
@@ -736,8 +737,6 @@ export function stationView(context:StationContext) {
   const song=queue[current],live=song?.profileID==="radio",muted=audio.muted||audio.volume===0;
   const total=song?(Number.isFinite(audio.duration)?audio.duration:song.duration):0;
   const position=song?(audio.src?audio.currentTime:resumePosition):0;
-  const artist=(item:Song)=>item.artist||item.albumArtist||item.album;
-  const title=song?.title||t("Ready to listen");
   const pin=`<svg aria-hidden="true" viewBox="0 0 24 24"><g transform="rotate(35 12 12)"><path d="M8 3h8q2 0 1 2l-1 1v4l2.5 2.5q1 1.5-1 1.5h-11q-2 0-1-1.5L8 10V6L7 5Q6 3 8 3Z"/><path d="M12 14v7"/></g></svg>`;
   const control=(action:string,label:string,graphic:string,pressed?:boolean)=>{
    const text=h(t(label));
@@ -755,16 +754,13 @@ export function stationView(context:StationContext) {
     <img src="${h(song?cover(song):defaultAlbum)}" data-cover="" alt="" draggable="false">
     <div class="mini-details">
      <div class="mini-meta">
-      <div>
-       <strong class="scroll-label" title="${h(title)}"><i>${h(title)}</i></strong>
-       <span class="scroll-label" title="${h(playerSubtitle(song))}"><i>${h(song?artist(song):"DS Audio")}</i></span>
-      </div>
+      <div>${miniMetadata(song,icon,h)}</div>
       ${song?favoriteButton(song,"compact"):""}
      </div>
      <div class="mini-seek">
       <time id="position">${duration(position)}</time>
       <input id="progress" type="range" min="0" max="${total||1}" step=".1" value="${position}" ${!song||live?"disabled":""} aria-label="${h(t("Playback position"))}">
-      <time id="duration">${live?t("Live"):duration(total)}</time>
+      <time id="duration">${live?t("Live"):context.playbackEnd(total,position)}</time>
      </div>
      <div class="mini-controls" role="group" aria-label="${h(t("Playback"))}">
       ${transportButtons(song)}
@@ -781,9 +777,9 @@ export function stationView(context:StationContext) {
     </div>
    </div>
    ${context.miniQueue?`<div class="mini-queue-heading"><strong>${t("Queue")}</strong><small>${countLabel(queue.length,"Tracks")}</small></div>
-    <div class="mini-queue">${continuous(queue,(item,i)=>`<button data-mini-index="${i}" aria-current="${i===current}" title="${h(item.title)}">
+    <div class="mini-queue">${continuous(queue,(item,i)=>`<button data-mini-index="${i}" aria-current="${i===current}" title="${h([item.title,miniSubtitle(item)].filter(Boolean).join(" — "))}">
      <img src="${h(cover(item))}" data-cover="" alt="" draggable="false">
-     <span><strong>${h(item.title)}</strong><small>${h(artist(item))}</small></span>
+     <span><strong>${h(item.title)}</strong><small>${h(miniSubtitle(item))}</small></span>
      <time>${item.profileID==="radio"?t("Live"):duration(item.duration)}</time>
     </button>`)||h(t("No music yet"))}</div>`:""}
   </section>`;

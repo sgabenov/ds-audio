@@ -10,20 +10,31 @@ var fullPlayerMaximized bool
 // Keep these in sync with .mini-panel, .mini-queue-heading and .mini-queue in station.css.
 // Zero rows collapses the queue. An empty queue reserves one row for its message.
 func stationMiniHeight(queueRows int) int {
-	const compact = 30 + 125 // shared title bar and player body, in DIPs
+	const compact = 30 + 140 // shared title bar and player body, in DIPs
 	if queueRows <= 0 {
 		return compact
 	}
 	return compact + 36 + min(queueRows, 6)*44 + 8
 }
 
-func resizeStationMini(width, queueRows int) {
-	mainWindow.SetMinimumSize(360, stationMiniHeight(0))
-	mainWindow.SetContentSize(max(width, 360), stationMiniHeight(queueRows))
+func resizeStationMini(width, queueRows, expandedHeight int) {
+	minimum, height := stationMiniHeight(0), stationMiniHeight(queueRows)
+	if queueRows > 0 {
+		mainWindow.SetMaximumSize(0, 0)
+		minimum = stationMiniHeight(1)
+		if expandedHeight >= minimum {
+			height = expandedHeight
+		}
+	}
+	mainWindow.SetMinimumSize(360, minimum)
+	mainWindow.SetContentSize(max(width, 360), height)
+	if queueRows <= 0 {
+		mainWindow.SetMaximumSize(0, height)
+	}
 }
 
 // SetMiniPlayer 在同一窗口切换迷你播放器，音频、队列与原窗口位置保持不变。
-func (s *Service) SetMiniPlayer(enabled, station bool, queueRows int) error {
+func (s *Service) SetMiniPlayer(enabled, station bool, queueRows, miniWidth, expandedHeight int) error {
 	var err error
 	mygo.RunOnMain(func() {
 		if mainWindow == nil || mainWindow.IsDestroyed() {
@@ -32,7 +43,7 @@ func (s *Service) SetMiniPlayer(enabled, station bool, queueRows int) error {
 		if miniPlayerActive == enabled {
 			if enabled && station {
 				width, _ := mainWindow.ContentSize()
-				resizeStationMini(width, queueRows)
+				resizeStationMini(width, queueRows, expandedHeight)
 			}
 			return
 		}
@@ -57,14 +68,16 @@ func (s *Service) SetMiniPlayer(enabled, station bool, queueRows int) error {
 				fullPlayerBounds = mainWindow.Bounds()
 			}
 			if station {
-				resizeStationMini(460, queueRows)
+				resizeStationMini(miniWidth, queueRows, expandedHeight)
 			} else {
-				mainWindow.SetMinimumSize(380, 190)
+				mainWindow.SetMinimumSize(380, 210)
 				mainWindow.SetContentSize(420, 210)
+				mainWindow.SetMaximumSize(0, 210)
 				mainWindow.SetAlwaysOnTop(true)
 			}
 		} else {
 			mainWindow.SetAlwaysOnTop(false)
+			mainWindow.SetMaximumSize(0, 0)
 			mainWindow.SetMinimumSize(980, 680)
 			mainWindow.SetBounds(fullPlayerBounds)
 			if fullPlayerFullscreen {

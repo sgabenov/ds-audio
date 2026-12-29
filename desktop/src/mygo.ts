@@ -589,8 +589,8 @@ export const Service = {
     return call("Service.ServerPlaylists", profileID);
   },
   /** SetMiniPlayer 在同一窗口切换迷你播放器，音频、队列与原窗口位置保持不变。 */
-  setMiniPlayer(enabled: boolean, station: boolean, queueRows: number): Promise<void> {
-    return call("Service.SetMiniPlayer", enabled, station, queueRows);
+  setMiniPlayer(enabled: boolean, station: boolean, queueRows: number, miniWidth: number, expandedHeight: number): Promise<void> {
+    return call("Service.SetMiniPlayer", enabled, station, queueRows, miniWidth, expandedHeight);
   },
   setMusicIndexing(minutes: number, recursive: boolean): Promise<void> {
     return call("Service.SetMusicIndexing", minutes, recursive);

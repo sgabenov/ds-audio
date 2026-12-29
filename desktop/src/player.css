@@ -28,7 +28,15 @@
 .player-bar #progress::-webkit-slider-thumb {width:9px;height:9px}
 .player-bar #progress:disabled {opacity:.5;cursor:default}
 .player-bar #progress:disabled::-webkit-slider-thumb {opacity:0}
-.mini-mode .now-playing-copy {flex:1}
+.mini-line { display:flex; align-items:center; gap:6px; min-width:0; color:var(--muted); }
+.mini-line svg { width:13px; height:13px; flex:none; stroke-width:1.75; }
+.mini-line .scroll-label { display:block; min-width:0; white-space:nowrap; overflow:hidden; }
+.mini-line strong { color:var(--text); }
+.mini-mode .now-playing-copy {flex:1;gap:2px}
+.mini-mode .now-playing-copy .scroll-label i {display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.mini-mode .now-playing-copy .mini-line span {font-size:11px}
+.mini-mode .now-playing-copy .mini-line svg {width:12px;height:12px}
+.mini-mode .timeline>span {min-width:36px;font-variant-numeric:tabular-nums}
 .mini-mode .now-placeholder>svg {width:21px;height:21px}
 .mini-mode .player-bar .transport {gap:8px}
 .mini-mode .player-bar .transport-buttons {gap:24px}
