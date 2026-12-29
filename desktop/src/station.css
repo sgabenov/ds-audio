@@ -824,11 +824,12 @@
 #app.station-queue .queue-track strong { min-width:0; font:inherit; font-weight:550; overflow:hidden; text-overflow:ellipsis; }
 #app.station-queue .queue-artist { color:color-mix(in srgb,var(--text) 35%,var(--muted)); }
 #app.station-queue .queue-copy small { font-size:12px; line-height:18px; color:var(--muted); }
-#app.station-queue .queue-copy small svg { width:13px; height:13px; flex:none; opacity:.85; }
-#app.station-queue .queue-copy :is(.queue-artist,.queue-release) {
+#app.station-queue .queue-copy :is(.queue-artist,.queue-album) {
  display:block; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-#app.station-queue .queue-divider { flex:none; color:var(--muted); opacity:.65; }
+[data-skin=station] .caption-year { flex:none; white-space:nowrap; }
+[data-skin=station] .session-meta .caption-year { margin-left:4px; color:var(--muted); font-size:12px; }
+#app.station-queue .caption-divider { flex:none; color:var(--muted); opacity:.65; }
 #app.station-queue .queue-row time { min-width:60px; padding-right:8px; text-align:right; font:var(--station-font); }
 #app.station-queue .queue-row.current { box-shadow:inset 3px 0 var(--accent); }
 #app.station-queue .queue-row.current strong { color:var(--accent); }
@@ -844,7 +845,9 @@
 #app.station-queue .queue-copy button[data-view] {
  padding:0; border:0; background:none; font:inherit; cursor:pointer;
 }
-#app.station-queue .queue-copy .queue-release { color:inherit; }
+#app.station-queue .queue-copy .queue-artist:not(:only-child) { flex-shrink:0; max-width:60%; }
+#app.station-queue .queue-copy .queue-album { color:inherit; }
+#app.station-queue .queue-row.current .queue-entry { padding-right:6px; }
 .action-menu .action-current {
  padding:5px 12px; max-width:245px; white-space:nowrap; text-overflow:ellipsis;
  overflow:hidden; color:var(--muted); font-size:12px;
@@ -1523,11 +1526,7 @@ div.catalog-open { cursor:default; }
 /* Use the space left after Lyrics and the cover, including during a drag. */
 #app.station-queue .queue-list {container:queue / inline-size}
 @container queue (max-width:550px) {
- #app.station-queue .queue-track:has(.queue-artist) {flex-direction:column;align-items:stretch;gap:0}
- #app.station-queue .queue-track:has(.queue-artist) :is(strong,.queue-artist) {flex:none;text-align:left}
- #app.station-queue .queue-track .queue-artist {font-size:12px;line-height:18px}
- #app.station-queue .queue-track .queue-divider,
- #app.station-queue .queue-track:has(.queue-artist) + small {display:none}
+ #app.station-queue .queue-copy small {gap:4px}
  #app.station-queue .queue-row {padding:0 6px}
  #app.station-queue .queue-grip {margin-right:3px}
  #app.station-queue .queue-row time {min-width:48px;padding-right:4px}

@@ -124,6 +124,7 @@
     "Sound settings": "Ajustes de som",
     "Choose device": "Escolher dispositivo",
     "Output unavailable. Using the system default.": "Saída indisponível. Será usada a saída padrão do sistema.",
+    "Show album year in track subtitles": "Mostrar o ano do álbum abaixo do título da faixa",
     "Gapless playback": "Reprodução sem pausas",
     "Preload the next track to minimize pauses. Timing depends on the source and device.": "Pré-carrega a próxima faixa para reduzir as pausas. A transição depende da fonte e do dispositivo.",
     "Signal details": "Detalhes do sinal",

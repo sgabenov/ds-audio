@@ -124,6 +124,7 @@
     "Sound settings": "Sound settings",
     "Choose device": "Choose device",
     "Output unavailable. Using the system default.": "Output unavailable. Using the system default.",
+    "Show album year in track subtitles": "Show album year in track subtitles",
     "Gapless playback": "Gapless playback",
     "Preload the next track to minimize pauses. Timing depends on the source and device.": "Preload the next track to minimize pauses. Timing depends on the source and device.",
     "Signal details": "Signal details",

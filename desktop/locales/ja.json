@@ -124,6 +124,7 @@
     "Sound settings": "サウンド設定",
     "Choose device": "デバイスを選択",
     "Output unavailable. Using the system default.": "出力先を利用できないため、システムのデフォルトを使用します。",
+    "Show album year in track subtitles": "曲名の下にアルバムのリリース年を表示",
     "Gapless playback": "ギャップレス再生",
     "Preload the next track to minimize pauses. Timing depends on the source and device.": "次の曲を先読みして曲間の無音を短くします。切り替え時間は音源やデバイスによって異なります。",
     "Signal details": "信号の詳細",

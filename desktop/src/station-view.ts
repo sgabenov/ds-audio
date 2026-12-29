@@ -1,5 +1,6 @@
+import {trackCaption} from "./track-caption";
 import {searchPanel} from "./advanced-search";
-import {miniMetadata,miniSubtitle} from "./mini-player";
+import {miniMetadata} from "./mini-player";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {includesSource} from "./library-sources";
 import {tableLink} from "./table-link";
@@ -234,10 +235,9 @@ export function stationView(context:StationContext) {
   const target=suggestions?"songs":"history";
   return `<div class="library-home"><div class="library-overview">
   <section class="library-session" aria-label="${h(t("Continue listening"))}"><div class="session-feature"><button class="session-art" data-listen="${h(song.id)}" aria-label="${h(t(playing?"Pause":"Play")+" · "+song.title)}"><img src="${h(cover(song))}" data-cover="${h(song.album)}" alt="${h(song.album||song.title)}"><span>${icon(playing?"pause":"play")}</span></button><div class="session-copy"><p class="session-caption">${isCurrent?t(playing?"Now playing":"Continue listening"):t(recent.length?"Continue listening":"From your library")}</p><h2>${h(song.title)}</h2><div class="session-meta">
-   ${musicLink(song,"artist","session-artist",t("Unknown artist"))}
-   ${song.album?`<span aria-hidden="true">·</span>${musicLink(song,"album","session-album")}`:""}
+   ${linkedCaption(song,"session")}
   </div><div class="session-bottom"><button class="button session-play" data-listen="${h(song.id)}">${icon(playing?"pause":"play")}${t(playing?"Pause":"Play")}</button><span class="session-format">${song.codec?`<span>${h(song.codec.toUpperCase())}</span>`:""}<span>${duration(song.duration)}</span></span></div></div></div>
-  <div class="session-history"><div class="session-history-heading"><h3>${t(suggestions?"More to explore":"Recently played")}</h3><button data-view="${target}">${t("See all")}${icon("chevron-right")}</button></div>${tracks.length?tracks.map(item=>`<button class="session-track" title="${h([item.title,item.artist,item.album].filter(Boolean).join(" · "))}" data-listen="${h(item.id)}"><span class="session-track-art"><img src="${h(cover(item))}" data-cover="${h(item.album)}" alt="">${icon("play")}</span><span><strong>${h(item.title)}</strong><small>${h(item.artist)}</small></span><time>${duration(item.duration)}</time></button>`).join(""):`<p class="session-empty">${t("No listening history yet")}</p>`}</div></section></div>
+  <div class="session-history"><div class="session-history-heading"><h3>${t(suggestions?"More to explore":"Recently played")}</h3><button data-view="${target}">${t("See all")}${icon("chevron-right")}</button></div>${tracks.length?tracks.map(item=>`<button class="session-track" title="${h([item.title,trackCaption(item,state.settings).text].filter(Boolean).join(" — "))}" data-listen="${h(item.id)}"><span class="session-track-art"><img src="${h(cover(item))}" data-cover="${h(item.album)}" alt="">${icon("play")}</span><span><strong>${h(item.title)}</strong><small>${h(trackCaption(item,state.settings).text)}</small></span><time>${duration(item.duration)}</time></button>`).join(""):`<p class="session-empty">${t("No listening history yet")}</p>`}</div></section></div>
   ${homePins(context,albums)+recommendedGenres()}${collectionShortcuts()}<div class="section-title"><h2>${t("Albums")}</h2><button data-view="albums">${t("See all")}${icon("chevron-right")}</button></div>${artworkMode()?`<div class="album-grid">${albums.slice(0,12).map(albumCard).join("")}</div>`:albumList(albums,0,12)}<div class="section-title favorites-heading"><h2>${t("Favorites")}</h2><button data-view="favorites">${t("See all")}${icon("chevron-right")}</button></div>${favoriteSongs().length?songTable(orderSongs(favoriteSongs().slice(0,5))):compactEmpty("heart","No favorites yet","Mark tracks with a heart to find them here.")}</div>`;
  }
 
@@ -345,13 +345,17 @@ export function stationView(context:StationContext) {
     </div></details></div></div>`;})}</div>`;
  }
 
- function musicLink(song:Song,kind:"artist"|"album",className:string,fallback=""){
-  const text=kind==="artist"?song.artist||song.albumArtist:song.album;
-  const label=className==="queue-artist"?`<i>${h(text||fallback)}</i>`:h(text||fallback);
-  if(className==="queue-artist")className+=" scroll-label";
-  if(!text||["radio","podcast"].includes(song.profileID))return `<span class="${className}">${label}</span>`;
-  const target=kind==="artist"?"artist:"+text:"album:"+albumID(song);
-  return `<button type="button" class="${className}" data-view="${h(target)}" data-song-source="${h(song.profileID)}" title="${h(text)}">${label}</button>`;
+ function linkedCaption(song:Song,area:"session"|"queue"){
+  const {artist,album,year}=trackCaption(song,state.settings);
+  function link(text:string,kind:"artist"|"album"){
+   if(!text)return "";
+   const cls=area+"-"+kind+(area==="queue"?" scroll-label":"");
+   const label=area==="queue"?`<i>${h(text)}</i>`:h(text);
+   if(["radio","podcast"].includes(song.profileID))return `<span class="${cls}">${label}</span>`;
+   const target=kind==="artist"?"artist:"+(song.artist||song.albumArtist):"album:"+albumID(song);
+   return `<button type="button" class="${cls}" data-view="${h(target)}" data-song-source="${h(song.profileID)}" title="${h(text)}">${label}</button>`;
+  }
+  return [link(artist,"artist"),link(album,"album")].filter(Boolean).join('<span class="caption-divider" aria-hidden="true">—</span>')+(year?`<span class="caption-year">(${h(year)})</span>`:"");
  }
 
  function queueAlbum(song:Song,content?:string){
@@ -361,15 +365,15 @@ export function stationView(context:StationContext) {
 
  function queueDetails(song:Song){
   const music=!["radio","podcast"].includes(song.profileID);
-  const artist=song.artist||song.albumArtist;
+  const {artist,year}=trackCaption(song,state.settings);
   const field=(glyph:string,label:string,value:string,body?:string)=>
    `<div class="queue-field" title="${h(t(label)+" · "+value)}">${icon(glyph)}${body||`<span>${h(value||"—")}</span>`}</div>`;
   const info=h(t("Song information"));
   return `<div class="queue-meta">
    ${field("music","Title",song.title,`<div class="queue-title scroll-label"><strong>${h(song.title)}</strong></div>`)}
-   ${field("disc-3","Album",song.album,queueAlbum(song))}
    ${field("mic-vocal","Artist",artist||"",music&&artist?`<button class="queue-album scroll-label" data-song-source="${h(song.profileID)}" data-view="artist:${h(artist)}"><i>${h(artist)}</i></button>`:"")}
-   ${field("calendar-days","Year",song.year?String(song.year):"")}
+   ${field("disc-3","Album",song.album,queueAlbum(song))}
+   ${year?field("calendar-days","Year",year):""}
    <button class="queue-info" data-action="queue-info">${icon("info")}${info}</button>
   </div>`;
  }
@@ -388,17 +392,13 @@ export function stationView(context:StationContext) {
  function queueRow(song:Song,i:number){
   // Virtual rows may be mounted after playback has moved to another track.
   const active=context.isCurrentQueueRow(i);
-  const music=!["radio","podcast"].includes(song.profileID);
-  const artist=song.artist||song.albumArtist;
-  const album=music?song.album:"";
-  const year=music&&song.year&&song.year>0?String(song.year):"";
-  const heading=`<strong class="scroll-label" title="${h(song.title)}"><i>${h(song.title)}</i></strong>${artist?`<span class="queue-divider">—</span>${musicLink(song,"artist","queue-artist")}`:""}`;
-  const release=album||year?`<small>${album?`${icon("disc-3")}${musicLink(song,"album","queue-release")}`:""}${album&&year?'<span class="queue-divider">·</span>':""}${h(year)}</small>`:"";
+  const heading=`<strong class="scroll-label" title="${h(song.title)}"><i>${h(song.title)}</i></strong>`;
+  const subtitle=linkedCaption(song,"queue");
   return `<div class="queue-row ${context.needsServer(song)?"needs-server":""} ${active?"current":""}" data-queue-row="${i}">
     <span class="queue-grip" title="${h(t("Reorder"))}" aria-hidden="true">${icon("grip-vertical")}</span>
     <div class="queue-entry">
      ${context.queueItem(song,i)}
-     <span class="queue-copy"><span class="queue-track">${heading}</span>${release}</span>
+     <span class="queue-copy"><span class="queue-track">${heading}</span>${subtitle?`<small>${subtitle}</small>`:""}</span>
     </div>
     ${active?playingMeter:""}<time>${duration(song.duration)}</time>
     <div class="queue-actions"><button class="icon-button" data-queue-edit="remove" data-index="${i}" aria-label="${h(t("Remove from queue"))}">${icon("x")}</button></div></div>`;
@@ -728,10 +728,6 @@ export function stationView(context:StationContext) {
   return `<button type="button" class="station-button ${action==="toggle"?"play-button":""} ${glyph==="loading"?"is-loading":""}" data-action="${action}" title="${text}" aria-label="${text}" ${disabled?"disabled":""} ${pressed===undefined?"":`aria-pressed="${pressed}"`}>${graphic}${action==="repeat"&&repeat==="one"?"<b>1</b>":""}</button>`;
  }
 
- function playerSubtitle(song?:Song){
-  return song?[song.album,song.artist||song.albumArtist].filter(Boolean).join(" — "):"";
- }
-
  function transportButtons(song?:Song){
   const control=context.playbackControl();
   return `${stationButton("previous","previous","Previous track",!song)}
@@ -766,7 +762,7 @@ export function stationView(context:StationContext) {
     <img src="${h(song?cover(song):defaultAlbum)}" data-cover="" alt="" draggable="false">
     <div class="mini-details">
      <div class="mini-meta">
-      ${miniMetadata(song,h)}
+      ${miniMetadata(song,state.settings,h)}
       ${song?favoriteButton(song,"compact"):""}
      </div>
      <div class="mini-seek">
@@ -790,9 +786,9 @@ export function stationView(context:StationContext) {
     </div>
    </div>
    ${context.miniQueue?`<div class="mini-queue-heading"><strong>${t("Queue")}</strong><small>${countLabel(queue.length,"Tracks")}</small></div>
-    <div class="mini-queue">${continuous(queue,(item,i)=>`<button data-mini-index="${i}" aria-current="${i===current}" title="${h([item.title,miniSubtitle(item)].filter(Boolean).join(" — "))}">
+    <div class="mini-queue">${continuous(queue,(item,i)=>`<button data-mini-index="${i}" aria-current="${i===current}" title="${h([item.title,trackCaption(item,state.settings).text].filter(Boolean).join(" — "))}">
      <img src="${h(cover(item))}" data-cover="" alt="" draggable="false">
-     <span><strong>${h(item.title)}</strong><small>${h(miniSubtitle(item))}</small></span>
+     <span><strong>${h(item.title)}</strong><small>${h(trackCaption(item,state.settings).text)}</small></span>
      <time>${item.profileID==="radio"?t("Live"):duration(item.duration)}</time>
     </button>`)||h(t("No music yet"))}</div>`:""}
   </section>`;
@@ -802,7 +798,7 @@ export function stationView(context:StationContext) {
   const song=queue[current],position=song?(audio.src?audio.currentTime:resumePosition):0;
   const total=song?(Number.isFinite(audio.duration)?audio.duration:song.duration):0;
   const live=song?.profileID==="radio";
-  const line=playerSubtitle(song);
+  const line=trackCaption(song,state.settings).text;
   return `
      ${song?favoriteButton(song,"cover"):`<div class="now-placeholder"></div>`}
      <div class="now-playing-copy" ${song?"":"hidden"}>

@@ -1,15 +1,10 @@
+import {trackCaption} from "./track-caption";
 import type {Song} from "./mygo";
 import {t} from "./i18n";
 
-export function miniSubtitle(song:Song){
- const line=[song.artist||song.albumArtist,song.album].filter(Boolean).join(" — ");
- if(!song.year)return line;
- return line?`${line} (${song.year})`:String(song.year);
-}
-
-export function miniMetadata(song:Song|undefined,h:(value:string)=>string){
+export function miniMetadata(song:Song|undefined,settings:Record<string,string>,h:(value:string)=>string){
  const title=h(song?.title||t("Ready to listen"));
- const subtitle=h(song?miniSubtitle(song):"DS Audio");
+ const subtitle=h(song?trackCaption(song,settings).text:"DS Audio");
  return `<strong class="mini-title scroll-label" title="${title}"><i>${title}</i></strong>
   <div class="mini-line scroll-label" title="${subtitle}"><i>${subtitle}</i></div>`;
 }

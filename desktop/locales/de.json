@@ -124,6 +124,7 @@
     "Sound settings": "Toneinstellungen",
     "Choose device": "Gerät auswählen",
     "Output unavailable. Using the system default.": "Ausgabe nicht verfügbar. Der Systemstandard wird verwendet.",
+    "Show album year in track subtitles": "Albumjahr unter dem Titelnamen anzeigen",
     "Gapless playback": "Lückenlose Wiedergabe",
     "Preload the next track to minimize pauses. Timing depends on the source and device.": "Der nächste Titel wird vorab geladen, um Pausen zu verkürzen. Der Übergang hängt von Quelle und Gerät ab.",
     "Signal details": "Signaldetails",

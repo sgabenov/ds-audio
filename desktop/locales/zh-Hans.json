@@ -124,6 +124,7 @@
     "Sound settings": "声音设置",
     "Choose device": "选择设备",
     "Output unavailable. Using the system default.": "输出设备不可用，已改用系统默认设备。",
+    "Show album year in track subtitles": "在曲名下方显示专辑年份",
     "Gapless playback": "无缝播放",
     "Preload the next track to minimize pauses. Timing depends on the source and device.": "预加载下一首曲目以缩短间隔。切换时间取决于来源和设备。",
     "Signal details": "信号详情",
