@@ -456,6 +456,7 @@ export function stationView(context:StationContext) {
    `<div class="queue-field" title="${h(t(label)+" · "+value)}">${icon(glyph)}${body||`<span>${h(value||"—")}</span>`}</div>`;
   const info=h(t("Song information"));
   return `<div class="queue-meta">
+   ${visualizationControls(state.settings,icon)}
    ${field("music","Title",song.title,`<div class="queue-title scroll-label"><strong>${h(song.title)}</strong></div>`)}
    ${artist?field("mic","Artist",artist,music?`<button class="queue-album scroll-label" data-song-source="${h(song.profileID)}" data-view="artist:${h(artist)}"><i>${h(artist)}</i></button>`:""):""}
    ${song.album?field("disc-3","Album",song.album,queueAlbum(song)):""}
@@ -465,7 +466,6 @@ export function stationView(context:StationContext) {
     ${signal.map((value,i)=>`<div class="queue-field" ${value?"":"hidden"}>${icon(i?"activity":"file-audio")}<span class="signal-data">${value}</span></div>`).join("")}
    </div>
    <button class="queue-info" data-action="queue-info">${icon("info")}${info}</button>
-   ${visualizationControls(state.settings,icon)}
   </div>`;
  }
 

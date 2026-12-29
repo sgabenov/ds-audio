@@ -25,7 +25,7 @@ export function updateSignal(host:HTMLElement,values:string[]){
 
 // Sample a small thumbnail. Ignore nearly black margins, transparent pixels and
 // white lettering. Keep the text on dark shades even for very bright covers.
-type Palette={start:string;end:string;accent:string;ink:string[]};
+type Palette={start:string;end:string;accent:string;ink:string[];reactiveInk:string[]};
 let lastPalette:Palette|undefined;
 function sampleCover(image:HTMLImageElement){
  const canvas=document.createElement("canvas");
@@ -46,15 +46,17 @@ function sampleCover(image:HTMLImageElement){
  const others=buckets.map((n,i)=>Math.abs(i-main)<3||Math.abs(i-main)>21?0:n);
  const second=Math.max(...others)>buckets[main]*.08?others.indexOf(Math.max(...others))*15:main*15+26;
  return {start:'hsl('+main*15+' 38% 17%)',end:'hsl('+second+' 36% 14%)',accent:'hsl('+main*15+' 82% 75%)',
-  ink:[main*15,second,main*15+12,main*15].map((h,i)=>'hsl('+h+' 90% '+[61,65,69,82][i]+'%)')};
+  ink:[main*15,second,main*15+12,main*15].map((h,i)=>'hsl('+h+' 90% '+[61,65,69,82][i]+'%)'),
+  // Keep a contrasting beat accent even when the cover has only one hue.
+  reactiveInk:[main*15,second,main*15+155,main*15-28].map(h=>'hsl('+h+' 88% 66%)')};
 }
 
-export function colorCard(card:HTMLElement,source:string,palette:(colors?:string[])=>void){
+export function colorCard(card:HTMLElement,source:string,palette:(colors?:string[],reactiveColors?:string[])=>void){
  function apply(colors:Palette){
   card.style.setProperty("--np-start",colors.start);
   card.style.setProperty("--np-end",colors.end);
   card.style.setProperty("--np-accent",colors.accent);
-  palette(colors.ink);
+  palette(colors.ink,colors.reactiveInk);
  }
  if(!source){lastPalette=undefined;return;}
  if(lastPalette)apply(lastPalette);

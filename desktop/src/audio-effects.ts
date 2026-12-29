@@ -18,8 +18,10 @@ export class AudioEffects {
  private inputs=new WeakMap<HTMLAudioElement,GainNode>();
  private background?:AnalyserNode;
  private bins=new Uint8Array(1024);
- backgroundSpectrum(){
+ backgroundSpectrum(fast:boolean){
   if(!this.background||this.background.context.state!=="running")return;
+  const smoothing=fast ? .16 : .72;
+  if(this.background.smoothingTimeConstant!==smoothing)this.background.smoothingTimeConstant=smoothing;
   this.background.getByteFrequencyData(this.bins);
   return {bins:this.bins,hz:this.background.context.sampleRate/this.background.fftSize};
  }
@@ -67,7 +69,6 @@ export class AudioEffects {
   if(analyze&&!this.background){
    const tap=this.background=this.context.createAnalyser();
    tap.fftSize=this.bins.length*2;
-   tap.smoothingTimeConstant=.72;
    tap.minDecibels=-90;tap.maxDecibels=-12;
    this.mix!.connect(tap);
   }else if(!analyze&&this.background){

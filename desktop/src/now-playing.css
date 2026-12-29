@@ -1,4 +1,4 @@
-#app.station-queue:not(.queue-page) .queue-panel {grid-template-columns:clamp(205px,26%,320px) minmax(0,1fr)}
+#app.station-queue:not(.queue-page) .queue-panel {grid-template-columns:clamp(276px,26%,320px) minmax(0,1fr)}
 #app.station-queue .queue-meta {grid-template-columns:minmax(0,1fr)}
 .np-signal {border-block:1px solid var(--line);padding:9px 0;margin-top:3px}
 .np-signal .queue-field:not([hidden]) {min-height:26px}
@@ -71,15 +71,27 @@
 #app.station-queue .np-transport button[data-action] {display:grid;place-items:center;border:0;border-radius:50%;width:30px;height:30px;padding:0;background:transparent;color:white;cursor:pointer}
 #app.station-queue .np-transport button[data-action]:hover {background:#ffffff20;color:var(--np-accent)}
 .np-transport button[data-action] svg {width:16px;height:16px;fill:currentColor}
-.np-controls {display:grid;gap:9px;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
-.np-controls label {cursor:pointer}
-#app .np-controls select {min-width:0;width:100%;padding:4px 8px;height:29px;appearance:auto;background:var(--station-control);color:var(--text);border:0;border-radius:5px;cursor:pointer;font:inherit}
-#app .np-controls select:disabled {cursor:default;opacity:.6}
-#app .np-controls input {flex:none;appearance:none;cursor:pointer;border:none;border-radius:12px;width:32px;height:18px;background:var(--muted);margin:0 0 0 auto;padding:2px;display:flex;align-items:center}
+#app.station-queue .queue-meta {padding-top:10px}
+.np-controls {display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:3px;font-size:12px;container-type:inline-size}
+.np-controls label {display:flex;align-items:center;gap:7px;min-width:0;min-height:30px;cursor:pointer;white-space:nowrap}
+.np-controls label svg {width:15px;height:15px;flex:none;color:var(--muted)}
+#app.station-queue .np-controls label span {color:inherit;overflow:hidden;text-overflow:ellipsis}
+.np-controls label:hover,.np-controls label:hover svg {color:var(--accent)}
+.np-style {display:grid;grid-template-columns:26px minmax(0,1fr) 26px;align-items:center;flex:none;width:clamp(118px,45%,144px);background:var(--station-control);border-radius:6px}
+.np-style b {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:center;font-weight:500}
+#app .np-style button {display:grid;place-items:center;height:30px;min-width:0;padding:0;border:0;box-shadow:none;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer}
+#app .np-style button:hover:enabled {color:var(--accent);background:var(--soft)}
+#app .np-style button:disabled {cursor:default}
+.np-style:has(button:disabled) {opacity:.55}
+.np-style svg {width:15px;height:15px}
+@container (max-width:295px){
+ .np-controls label {gap:5px;letter-spacing:-.15px}
+ .np-controls label svg {display:none}
+}
+#app .np-controls input {flex:none;appearance:none;cursor:pointer;border:none;border-radius:12px;width:32px;height:18px;background:var(--muted);margin:0;padding:2px;display:flex;align-items:center}
 #app .np-controls input:checked {background:var(--accent);justify-content:flex-end}
 .np-controls input::before {content:"";width:14px;height:14px;border-radius:50%;background:white}
 @media(max-height:860px){
- #app.station-queue .queue-art > .queue-album img,#app.station-queue .queue-art > img {width:min(100%,max(144px,calc(100vh - 516px)));margin-inline:auto}
+ #app.station-queue .queue-art > .queue-album img,#app.station-queue .queue-art > img {width:min(100%,max(144px,calc(100vh - 476px)));margin-inline:auto}
  #app.station-queue .queue-meta {gap:6px}
- .np-controls {padding-top:8px}
 }

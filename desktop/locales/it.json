@@ -1,6 +1,12 @@
 {
   "name": "Italiano",
   "messages": {
+    "Visualizer": "Visualizzatore",
+    "Pulse": "Impulso",
+    "Mosaic": "Mosaico",
+    "Voltage": "Tensione",
+    "Previous visualization": "Visualizzazione precedente",
+    "Next visualization": "Visualizzazione successiva",
     "Previously played": "Già riprodotti",
     "Up next": "In coda",
     "Light ribbons": "Nastri di luce",

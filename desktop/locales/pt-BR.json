@@ -1,6 +1,12 @@
 {
   "name": "Português (Brasil)",
   "messages": {
+    "Visualizer": "Visualizador",
+    "Pulse": "Pulso",
+    "Mosaic": "Mosaico",
+    "Voltage": "Tensão",
+    "Previous visualization": "Visualização anterior",
+    "Next visualization": "Próxima visualização",
     "Previously played": "Reproduzidas anteriormente",
     "Up next": "A seguir",
     "Light ribbons": "Fitas de luz",

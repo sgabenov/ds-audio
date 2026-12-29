@@ -1,6 +1,12 @@
 {
   "name": "Русский",
   "messages": {
+    "Visualizer": "Визуализатор",
+    "Pulse": "Импульс",
+    "Mosaic": "Мозаика",
+    "Voltage": "Разряд",
+    "Previous visualization": "Предыдущая визуализация",
+    "Next visualization": "Следующая визуализация",
     "Previously played": "Уже проиграно",
     "Up next": "Далее",
     "Light ribbons": "Световые ленты",

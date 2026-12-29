@@ -1,6 +1,12 @@
 {
   "name": "한국어",
   "messages": {
+    "Visualizer": "시각화",
+    "Pulse": "펄스",
+    "Mosaic": "모자이크",
+    "Voltage": "전압",
+    "Previous visualization": "이전 시각화",
+    "Next visualization": "다음 시각화",
     "Previously played": "이전에 재생한 곡",
     "Up next": "다음 곡",
     "Light ribbons": "빛의 리본",

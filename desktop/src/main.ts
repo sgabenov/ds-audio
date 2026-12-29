@@ -1,4 +1,4 @@
-import {mountVisualization} from "./now-playing-visuals";
+import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
 import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
 import {CastPlayer,chooseCastDevice} from "./cast";
 import {bindTrackDisplay} from "./track-display";
@@ -3548,22 +3548,17 @@ function bindNowPlaying(){
  if(history)history.ontoggle=()=>{if(history.isConnected){queueHistoryOpen=history.open;refreshLists();}};
  if(!card||!song)return;
  const visual=mountVisualization(card.querySelector("canvas")!,state.settings,
-  ()=>!transport().paused&&!loadingTrack,()=>cast.device?undefined:effects.backgroundSpectrum());
+  ()=>!transport().paused&&!loadingTrack,fast=>cast.device?undefined:effects.backgroundSpectrum(fast));
  visualization=visual;
  colorCard(card,state.settings.nowPlayingBackground==="default"||!song.artwork?"":cover(song),visual.palette);
- const toggle=app.querySelector<HTMLInputElement>(".np-controls input")!;
- const style=app.querySelector<HTMLSelectElement>(".np-controls select")!;
- toggle.onchange=style.onchange=event=>void run(async()=>{
-  state.settings.nowPlayingVisualization=String(toggle.checked);
-  state.settings.nowPlayingStyle=style.value;
-  style.disabled=!toggle.checked;
+ bindVisualizationControls(app.querySelector(".np-controls")!,state.settings,toggled=>void run(async()=>{
   visual.refresh();
-  if(event.target===toggle&&!cast.device&&audio.src){
+  if(toggled&&!cast.device&&audio.src){
    applyEQ();
    if(!audio.paused)void effects.resume().catch(error=>toast(errorText(error)));
   }
   if(!demo)await Service.saveSettings(state.settings);
- });
+ }));
  const local=song.profileID==="local"||cachedSongs.some(item=>item.id===song.id);
  const input=card.querySelector<HTMLInputElement>(".np-progress input");
  if(input)input.oninput=()=>seekPosition(input.valueAsNumber);

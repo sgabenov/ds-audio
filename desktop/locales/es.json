@@ -1,6 +1,12 @@
 {
   "name": "Español",
   "messages": {
+    "Visualizer": "Visualizador",
+    "Pulse": "Pulso",
+    "Mosaic": "Mosaico",
+    "Voltage": "Voltaje",
+    "Previous visualization": "Visualización anterior",
+    "Next visualization": "Siguiente visualización",
     "Previously played": "Reproducido anteriormente",
     "Up next": "A continuación",
     "Light ribbons": "Cintas de luz",

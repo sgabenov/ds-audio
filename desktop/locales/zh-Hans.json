@@ -1,6 +1,12 @@
 {
   "name": "简体中文",
   "messages": {
+    "Visualizer": "音频可视化",
+    "Pulse": "脉冲",
+    "Mosaic": "马赛克",
+    "Voltage": "电压",
+    "Previous visualization": "上一个可视化效果",
+    "Next visualization": "下一个可视化效果",
     "Previously played": "已播放",
     "Up next": "接下来播放",
     "Light ribbons": "光带",

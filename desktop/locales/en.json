@@ -1,6 +1,12 @@
 {
   "name": "English",
   "messages": {
+    "Visualizer": "Audio visualizer",
+    "Pulse": "Pulse",
+    "Mosaic": "Mosaic",
+    "Voltage": "Voltage",
+    "Previous visualization": "Previous visualization",
+    "Next visualization": "Next visualization",
     "Previously played": "Previously played",
     "Up next": "Up next",
     "Light ribbons": "Light ribbons",
