@@ -754,7 +754,7 @@ export function stationView(context:StationContext) {
     <img src="${h(song?cover(song):defaultAlbum)}" data-cover="" alt="" draggable="false">
     <div class="mini-details">
      <div class="mini-meta">
-      <div>${miniMetadata(song,icon,h)}</div>
+      ${miniMetadata(song,icon,h)}
       ${song?favoriteButton(song,"compact"):""}
      </div>
      <div class="mini-seek">

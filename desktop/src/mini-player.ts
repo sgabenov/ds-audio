@@ -1,20 +1,18 @@
 import type {Song} from "./mygo";
 import {t} from "./i18n";
 
-function albumLine(song:Song){
- return [song.album,song.year].filter(Boolean).join(" · ");
-}
-
 export function miniSubtitle(song:Song){
- return [song.artist||song.albumArtist,albumLine(song)].filter(Boolean).join(" · ");
+ return [song.artist||song.albumArtist,song.album,song.year].filter(Boolean).join(" · ");
 }
 
 export function miniMetadata(song:Song|undefined,icon:(name:string)=>string,h:(value:string)=>string){
- const line=(glyph:string,label:string,text?:string,tag="span")=>text?
-  `<div class="mini-line" title="${h(t(label)+" · "+text)}">${icon(glyph)}<${tag} class="scroll-label"><i>${h(text)}</i></${tag}></div>`:"";
- return line("music","Title",song?.title||t("Ready to listen"),"strong")+
-  line("mic-vocal","Artist",song?song.artist||song.albumArtist:"DS Audio")+
-  line("disc-3","Album",song&&albumLine(song));
+ const title=h(song?.title||t("Ready to listen"));
+ const artist=song?song.artist||song.albumArtist:"DS Audio";
+ const field=(glyph:string,label:string,text?:string)=>text?
+  `<span class="mini-field" title="${h(t(label)+" · "+text)}">${icon(glyph)}<span>${h(text)}</span></span>`:"";
+ const year=song?.year?`<span class="mini-year">${song.album||artist?"· ":""}${h(String(song.year))}</span>`:"";
+ return `<strong class="mini-title scroll-label" title="${title}"><i>${title}</i></strong>
+  <div class="mini-line">${field("mic-vocal","Artist",artist)}${field("disc-3","Album",song?.album)}${year}</div>`;
 }
 
 // Compact and expanded windows share their width. Never overwrite the queue

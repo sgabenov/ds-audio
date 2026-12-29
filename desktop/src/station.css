@@ -1337,10 +1337,10 @@ div.catalog-open { cursor:default; }
 .mini-panel:last-child { margin-block:auto; }
 .mini-panel > img { width:100%; aspect-ratio:1; border-radius:8px; }
 .mini-details { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; }
-.mini-meta, .mini-seek, .mini-controls { display:flex; align-items:center; gap:8px; }
-.mini-meta > div { flex:1; min-width:0; }
-.mini-meta .mini-line + .mini-line { margin-top:2px; }
-.mini-meta .mini-line:nth-child(2) span { color:var(--text); font-weight:500; }
+.mini-seek, .mini-controls { display:flex; align-items:center; gap:8px; }
+.mini-meta { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:8px; }
+.mini-meta .mini-line { grid-area:2/1/3/-1; margin-top:2px; }
+.mini-meta .mini-field:first-child span { color:var(--text); font-weight:500; }
 .mini-meta strong { font-size:17px; font-weight:650; letter-spacing:-.4px; }
 .mini-meta .hearted svg { fill:currentColor; fill-opacity:1; }
 .mini-seek { height:22px; }
