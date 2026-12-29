@@ -617,6 +617,10 @@ export const Service = {
   setStationToolbar(state: string): Promise<boolean> {
     return call("Service.SetStationToolbar", state);
   },
+  /** ShowTrackNotification uses the same ID so a new track replaces the last banner. */
+  showTrackNotification(title: string, body: string, backgroundOnly: boolean, sound: boolean): Promise<void> {
+    return call("Service.ShowTrackNotification", title, body, backgroundOnly, sound);
+  },
   /**
    * SignOut disconnects this device only. Keep the saved profile and keychain entry.
    * A false result means that the remote session could not be confirmed closed.

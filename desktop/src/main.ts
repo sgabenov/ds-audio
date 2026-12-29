@@ -2327,14 +2327,36 @@ function settings(section:SettingsSection=settingsSection):string {
  return settingsPage(section,state,platform,cloudSupported,icon,h,source);
 }
 // A failed history write must never pause a working audio stream.
+let notificationWarning=false;
+async function showTrackNotification(song:Song|undefined,test=false){
+ const {trackNotifications:mode,notificationAlbum,notificationSound}=state.settings;
+ if(!test&&mode!=="always"&&mode!=="background")return;
+ const title=song?.title?.trim()||t("Now playing");
+ const body=[song?.artist?.trim(),notificationAlbum!=="false"&&song?.album?.trim()].filter(Boolean).join(" — ")||"DS Audio";
+ if(demo){if(test)toast(title+" · "+body);return;}
+ try{
+  // Freedesktop notification bodies can contain markup. Treat tags as plain text.
+  await Service.showTrackNotification(title,platform==="linux"?h(body):body,!test&&mode==="background",notificationSound==="true");
+  notificationWarning=false;
+ }catch{
+  if(test||!notificationWarning)toast(t("Could not send notification.")+" "+t("Allow notifications for DS Audio in your system settings."));
+  notificationWarning=true;
+ }
+}
+
 let historyWrites=Promise.resolve();
-function recordHistory(song:Song){
+let lastStartedSong:Song|undefined;
+// Normal, gapless and crossfade playback all reach here after a successful start.
+function trackStarted(song:Song){
+ if(lastStartedSong?.id!==song.id||lastStartedSong.profileID!==song.profileID){
+  lastStartedSong=song;
+  void showTrackNotification(song);
+ }
  historyWrites=historyWrites.then(async()=>{
   await Service.recordPlay(song);
   state.history=[song,...state.history.filter(s=>s.id!==song.id)].slice(0,500);
   if(!stationQueue()&&(view==="history"||view==="library"))render();
  }).catch(error=>{toast(t("History")+" · "+errorText(error));});
- return historyWrites;
 }
 /** 播放登记过的歌曲，避免多个异步播放请求交错覆盖状态。 */
 function unloadTrack(){
@@ -2366,7 +2388,7 @@ async function play(index: number, position=0): Promise<void> {
  requestLyrics();await audio.play();if(generation!==playGeneration)return;
  if(Number.isFinite(audio.duration)&&audio.duration>0)song.duration=audio.duration;
  syncNowPlaying();
- void recordHistory(song);
+ trackStarted(song);
  }catch(error){
   if(generation!==playGeneration)return;
   audio.pause();
@@ -2787,6 +2809,7 @@ async function toggleFavorite(id:string){
  if(song?.profileID==="radio")toast(t("My favorite radio")+" · "+song.title+" · "+t(enabled?"Added":"Removed"));
 }
 async function action(name:string):Promise<void>{
+ if(name==="test-notification")return showTrackNotification(queue[current],true);
  if(name==="system-sound"){if(!demo)await Service.openSoundSettings();return;}
  if(name==="advanced-search"){
   await navigate("advanced");
@@ -3635,7 +3658,7 @@ function startPrepared(){
  requestLyrics(false,false);renderPlayback();
  void started.then(()=>{
   if(generation!==playGeneration)return;
-  syncNowPlaying();void recordHistory(song);
+  syncNowPlaying();trackStarted(song);
  },()=>{if(generation===playGeneration)void run(()=>play(current));});
  return true;
 }
@@ -3658,7 +3681,7 @@ async function crossfadeTick(): Promise<void> {
   audio.pause();[audio,otherAudio]=[otherAudio,audio];current++;listenedSeconds=0;lastListenPosition=audio.currentTime;playCountRecorded=false;applyEQ();attachAudio();
   if(Number.isFinite(audio.duration)&&audio.duration>0)nextSong.duration=audio.duration;
   requestLyrics(false,false);syncNowPlaying();renderPlayback();
-  void recordHistory(nextSong);
+  trackStarted(nextSong);
  }catch(e){if(generation===playGeneration)toast(String(e));}finally{if(generation===playGeneration)crossfading=false;}
 }
 /** 给当前音频对象挂载播放事件，切换音频实例后重新绑定。 */

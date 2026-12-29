@@ -1,6 +1,17 @@
 {
   "name": "Русский",
   "messages": {
+    "Notifications": "Уведомления",
+    "On track change": "При смене трека",
+    "Always": "Всегда",
+    "Only in background": "Только в фоне",
+    "Show the track title and artist in a system notification when a new track starts.": "Когда начинается новый трек, в системном уведомлении появятся его название и исполнитель.",
+    "Include album": "Показывать альбом",
+    "Notification sound": "Звук уведомления",
+    "Preview": "Проверка",
+    "Send test notification": "Отправить тестовое уведомление",
+    "Allow notifications for DS Audio in your system settings.": "Разрешите уведомления для DS Audio в настройках системы.",
+    "Could not send notification.": "Не удалось отправить уведомление.",
     "BPM": "BPM",
     "Comment": "Комментарий",
     "Starts with": "Начинается с",

@@ -1,6 +1,17 @@
 {
   "name": "Español",
   "messages": {
+    "Notifications": "Notificaciones",
+    "On track change": "Al cambiar de pista",
+    "Always": "Siempre",
+    "Only in background": "Solo en segundo plano",
+    "Show the track title and artist in a system notification when a new track starts.": "Muestra el título y el artista en una notificación del sistema al comenzar una pista nueva.",
+    "Include album": "Incluir álbum",
+    "Notification sound": "Sonido de notificación",
+    "Preview": "Vista previa",
+    "Send test notification": "Enviar notificación de prueba",
+    "Allow notifications for DS Audio in your system settings.": "Permite las notificaciones de DS Audio en los ajustes del sistema.",
+    "Could not send notification.": "No se pudo enviar la notificación.",
     "BPM": "BPM",
     "Comment": "Comentario",
     "Starts with": "Empieza por",

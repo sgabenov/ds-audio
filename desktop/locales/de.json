@@ -1,6 +1,17 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Notifications": "Benachrichtigungen",
+    "On track change": "Bei Titelwechsel",
+    "Always": "Immer",
+    "Only in background": "Nur im Hintergrund",
+    "Show the track title and artist in a system notification when a new track starts.": "Bei Beginn eines neuen Titels werden Titel und Interpret in einer Systembenachrichtigung angezeigt.",
+    "Include album": "Album anzeigen",
+    "Notification sound": "Benachrichtigungston",
+    "Preview": "Vorschau",
+    "Send test notification": "Testbenachrichtigung senden",
+    "Allow notifications for DS Audio in your system settings.": "Erlaube Benachrichtigungen für DS Audio in den Systemeinstellungen.",
+    "Could not send notification.": "Die Benachrichtigung konnte nicht gesendet werden.",
     "BPM": "BPM",
     "Comment": "Kommentar",
     "Starts with": "Beginnt mit",

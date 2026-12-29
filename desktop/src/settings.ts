@@ -16,6 +16,7 @@ const sections = [
  ["library","Library","library"],
  ["appearance","Appearance","palette"],
  ["playback","Playback","sliders-horizontal"],
+ ["notifications","Notifications","bell"],
  ["lyrics","Lyrics","captions"],
  ["radio","Internet radio","radio"],
  ["online","Online discography","globe"],
@@ -79,6 +80,17 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
     ${setting("Audio settings",`<button class="button" data-action="audio-settings">${icon("sliders-horizontal")}${t("Customize audio")}</button>`)}
     ${setting("Equalizer",`<select data-setting="equalizer">${["Flat","Bass","Acoustic","Vocal","Electronic","Custom"].map(v=>`<option value="${v}" ${(state.settings.equalizer||"Flat")===v?"selected":""}>${t(v)}</option>`).join("")}</select>`)}
     ${setting("Sleep timer",`<button class="button" data-action="sleep-timer">${icon("timer")}<span data-timer-status></span></button>`)}`;
+   case "notifications": return `
+    ${setting("On track change",`<select data-setting="trackNotifications">
+     <option value="off">${t("Off")}</option>
+     <option value="always" ${state.settings.trackNotifications==="always"?"selected":""}>${t("Always")}</option>
+     <option value="background" ${state.settings.trackNotifications==="background"?"selected":""}>${t("Only in background")}</option>
+    </select>`)}
+    <p class="setting-note">${t("Show the track title and artist in a system notification when a new track starts.")}</p>
+    ${setting("Include album",`<input type="checkbox" data-setting="notificationAlbum" ${state.settings.notificationAlbum!=="false"?"checked":""}>`)}
+    ${setting("Notification sound",`<input type="checkbox" data-setting="notificationSound" ${state.settings.notificationSound==="true"?"checked":""}>`)}
+    ${setting("Preview",`<button class="button" data-action="test-notification">${icon("bell")}${t("Send test notification")}</button>`)}
+    <p class="setting-note">${t("Allow notifications for DS Audio in your system settings.")}</p>`;
    case "lyrics": return `${setting("Follow lyrics",`<input data-setting="lyricAutoScroll" type="checkbox" ${state.settings.lyricAutoScroll!=="false"?"checked":""}>`)}
     ${setting("Text size",`<input data-setting="lyricSize" type="number" min="14" max="42" value="${lyricSize(state.settings.lyricSize)}" required>`)}
     ${setting("Lyric offset",`<input data-setting="lyricOffset" type="number" min="-60" max="60" step="0.1" value="${Number(state.settings.lyricOffset)||0}" required>`)}

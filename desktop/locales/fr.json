@@ -1,6 +1,17 @@
 {
   "name": "Français",
   "messages": {
+    "Notifications": "Notifications",
+    "On track change": "Au changement de piste",
+    "Always": "Toujours",
+    "Only in background": "En arrière-plan uniquement",
+    "Show the track title and artist in a system notification when a new track starts.": "Afficher le titre et l’artiste dans une notification système au début de chaque nouvelle piste.",
+    "Include album": "Inclure l’album",
+    "Notification sound": "Son de notification",
+    "Preview": "Aperçu",
+    "Send test notification": "Envoyer une notification de test",
+    "Allow notifications for DS Audio in your system settings.": "Autorisez les notifications de DS Audio dans les réglages du système.",
+    "Could not send notification.": "Impossible d’envoyer la notification.",
     "BPM": "BPM",
     "Comment": "Commentaire",
     "Starts with": "Commence par",

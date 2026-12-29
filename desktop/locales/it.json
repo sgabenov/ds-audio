@@ -1,6 +1,17 @@
 {
   "name": "Italiano",
   "messages": {
+    "Notifications": "Notifiche",
+    "On track change": "Al cambio di traccia",
+    "Always": "Sempre",
+    "Only in background": "Solo in background",
+    "Show the track title and artist in a system notification when a new track starts.": "Mostra titolo e artista in una notifica di sistema all’inizio di ogni nuova traccia.",
+    "Include album": "Includi album",
+    "Notification sound": "Suono di notifica",
+    "Preview": "Anteprima",
+    "Send test notification": "Invia notifica di prova",
+    "Allow notifications for DS Audio in your system settings.": "Consenti le notifiche di DS Audio nelle impostazioni di sistema.",
+    "Could not send notification.": "Impossibile inviare la notifica.",
     "BPM": "BPM",
     "Comment": "Commento",
     "Starts with": "Inizia con",

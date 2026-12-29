@@ -1,6 +1,17 @@
 {
   "name": "English",
   "messages": {
+    "Notifications": "Notifications",
+    "On track change": "On track change",
+    "Always": "Always",
+    "Only in background": "Only in background",
+    "Show the track title and artist in a system notification when a new track starts.": "Show the track title and artist in a system notification when a new track starts.",
+    "Include album": "Include album",
+    "Notification sound": "Notification sound",
+    "Preview": "Preview",
+    "Send test notification": "Send test notification",
+    "Allow notifications for DS Audio in your system settings.": "Allow notifications for DS Audio in your system settings.",
+    "Could not send notification.": "Could not send notification.",
     "BPM": "BPM",
     "Comment": "Comment",
     "Starts with": "Starts with",

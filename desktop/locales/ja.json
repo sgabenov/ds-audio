@@ -1,6 +1,17 @@
 {
   "name": "日本語",
   "messages": {
+    "Notifications": "通知",
+    "On track change": "曲が変わったとき",
+    "Always": "常に表示",
+    "Only in background": "バックグラウンド時のみ",
+    "Show the track title and artist in a system notification when a new track starts.": "新しい曲の再生が始まると、曲名とアーティスト名をシステム通知に表示します。",
+    "Include album": "アルバム名を表示",
+    "Notification sound": "通知音",
+    "Preview": "プレビュー",
+    "Send test notification": "テスト通知を送信",
+    "Allow notifications for DS Audio in your system settings.": "システム設定で DS Audio の通知を許可してください。",
+    "Could not send notification.": "通知を送信できませんでした。",
     "BPM": "BPM",
     "Comment": "コメント",
     "Starts with": "で始まる",
