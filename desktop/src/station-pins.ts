@@ -12,7 +12,7 @@ export function albumPin(song:Song,albumID:StationContext["albumID"]):StationPin
  return {target:"album:"+albumID(song),name:song.album||song.title,songID:song.id};
 }
 const kinds:Record<string,[string,string]>={
- song:["Song","music"],album:["Album","disc-3"],artist:["Artist","mic-vocal"],
+ song:["Song","music"],album:["Album","disc-3"],artist:["Artist","mic"],
  playlist:["Playlist","list-music"],"server-playlist":["Server playlists","list-music"],
  mix:["Smart mixes","shuffle"],folder:["Folder","folder"],genre:["Genre","tags"],composer:["Composer","pen-line"]
 };

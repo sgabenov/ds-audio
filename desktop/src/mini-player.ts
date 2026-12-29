@@ -1,14 +1,3 @@
-import {trackCaption} from "./track-caption";
-import type {Song} from "./mygo";
-import {t} from "./i18n";
-
-export function miniMetadata(song:Song|undefined,settings:Record<string,string>,h:(value:string)=>string){
- const title=h(song?.title||t("Ready to listen"));
- const subtitle=h(song?trackCaption(song,settings).text:"DS Audio");
- return `<strong class="mini-title scroll-label" title="${title}"><i>${title}</i></strong>
-  <div class="mini-line scroll-label" title="${subtitle}"><i>${subtitle}</i></div>`;
-}
-
 // Compact and expanded windows share their width. Never overwrite the queue
 // height with the compact height, or store a position in the scrolling list.
 const sizeKey="dsaudio.miniPlayer";

@@ -4,7 +4,7 @@ import {t} from "./i18n";
 import "./online-settings.css";
 
 const kinds=[
- ["artist","Artist details","mic-vocal",["MusicBrainz","Last.fm"]],
+ ["artist","Artist details","mic",["MusicBrainz","Last.fm"]],
  ["releases","Discography","disc-3",["MusicBrainz","Deezer"]],
  ["photos","Artist photos","user-round",["Deezer","fanart.tv"]],
  ["covers","Album covers","image",["Cover Art Archive","Deezer","fanart.tv"]],

@@ -1,3 +1,4 @@
+import {trackDisplay} from "./track-display";
 import {libraryPreferences} from "./library-preferences";
 import {connectionsPage} from "./connections";
 import { lyricSize } from "./lyrics";
@@ -74,7 +75,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
      <span><label for="audio-output">${t("Output device")}</label></span>
      <div class="actions"><select id="audio-output" disabled><option value="">${t("System default")}</option></select>
      ${platform==="darwin"?`<button class="button" id="system-sound" data-action="system-sound" hidden>${t("Sound settings")}</button>`:""}</div></div>
-    ${setting("Show album year in track subtitles",`<input type="checkbox" data-setting="showAlbumYear" ${state.settings.showAlbumYear!=="false"?"checked":""}>`)}
+    ${trackDisplay(state.settings,icon,h)}
     ${setting("Gapless playback",`<input type="checkbox" data-setting="gapless" ${state.settings.gapless==="true"?"checked":""}>`)}
     <p class="setting-note">${t("Preload the next track to minimize pauses. Timing depends on the source and device.")}</p>
     ${setting("Crossfade",`<select data-setting="crossfade" ${state.settings.gapless==="true"?"disabled":""}><option value="0">${t("Off")}</option>${[2,4,6,8].map(n=>`<option value="${n}" ${state.settings.gapless!=="true"&&Number(state.settings.crossfade)===n?"selected":""}>${n} s</option>`).join("")}</select>`)}

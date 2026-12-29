@@ -22,6 +22,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
   for(const item of template.content.querySelectorAll<HTMLElement>("[data-preference]")){
    const label=item.dataset.preference!;
    const aliases=[label];
+   if(label==="Track display")aliases.push(...["Year","Artist","Album","Track title","Icon","Preset","Mini player","Queue"].flatMap(key=>[key,t(key)]));
    if(label==="Audio settings"){
     aliases.push(t("Customize audio"));
     for(const [audio,key] of Object.entries(audioOptions)){
