@@ -330,7 +330,7 @@ function lyricFooter():string {
  const source=lyricSource();
  const format=t(lines[0].time>=0?"Synced lyrics":"Plain lyrics");
  const shortSource=lyricResult?.source==="lrclib"?"LRCLIB":source;
- return `<span class="lyric-status" title="${h(source)}">${icon("audio-lines")}${h(format)}${shortSource?" · "+h(shortSource):""}</span>
+ return `<span class="lyric-status" title="${h(source)}">${h(format)}${shortSource?" · "+h(shortSource):""}</span>
   <details class="lyrics-info">
    <summary class="icon-button" aria-label="${h(t("Lyrics information"))}" title="${h(t("Lyrics information"))}">${icon("info")}</summary>
    <div><b>${t("Lyrics information")}</b>
