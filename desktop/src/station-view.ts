@@ -32,6 +32,11 @@ import type { StationContext } from "./main";
 
 export const playingMeter = `<span class="station-status" aria-hidden="true"><span class="station-meter"><i></i><i></i><i></i><i></i></span>${trackSpeaker}</span>`;
 
+export function queuePositionLabel(current:number,total:number):string {
+ if(!total)return "";
+ return `${current>=0&&current<total?current+1:0}/${total}`;
+}
+
 // Render from a snapshot. Window events, audio and native subscriptions belong to the runtime.
 export function stationView(context:StationContext) {
  const {songs, serverSongs, sourceName, view, cachedSongs, favoriteSongs, state, source, albumID,
@@ -452,6 +457,7 @@ export function stationView(context:StationContext) {
  }
 
  function queueSummary(){
+  if(!queue.length)return "";
   const partial=queue.some(song=>!(song.duration>0));
   const length=queue.some(song=>song.duration>0)?(partial?"≥ ":"")+collectionDuration(queue):"";
   return `${context.queueTitle||t("Queue")} · ${Math.max(0,current+1).toLocaleString()} / ${queue.length.toLocaleString()}${length?" · "+length:""}`;
@@ -667,7 +673,7 @@ export function stationView(context:StationContext) {
  }
 
  function sidebarNavigation(): string {
-  const counts={...libraryCounts(songs),"playing-queue":queue.length,server:serverSongs.length,local:state.imports.length} as Record<string,number>;
+  const counts:Record<string,number|string>={...libraryCounts(songs),"playing-queue":queuePositionLabel(current,queue.length),server:serverSongs.length,local:state.imports.length};
   const groups:Record<string,string>={songs:"My music",playlists:"Collections",radio:"Internet radio",[source==="local"?"local":"server"]:"Sources",history:"Activity"};
   const stationSource=state.profiles.some(p=>p.id===source&&p.providerType==="synologyAudioStation");
   const links=["library","playing-queue","favorites","songs","albums","artists","composers","genres","folders","playlists","mix:random","mix:added",...(stationSource?["shared"]:[]),"mixes","radio","podcasts",...(source==="local"?[]:["server"]),"local","downloads","history","statistics","duplicates"].map(id=>
@@ -687,7 +693,7 @@ export function stationView(context:StationContext) {
    const count=id==="favorites"?state.favorites.length+favoriteAlbums.size||undefined:id==="playlists"?state.playlists.length+serverPlaylists.length:counts[id];
    return `${heading}
     <button class="nav-item ${active?"selected":""}" data-view="${id}" ${active?'aria-current="page"':""}>
-     ${id==="server"?icon("server"):panelIcon(name)}<span>${id==="server"?h(label):stationTitles[id]?t(stationTitles[id],t(label)):t(label)}</span>${id==="playlists"?`<small data-playlist-count ${count?"":"hidden"}>${count}</small>`:count!==undefined?`<small>${count}</small>`:""}
+     ${id==="server"?icon("server"):panelIcon(name)}<span>${id==="server"?h(label):stationTitles[id]?t(stationTitles[id],t(label)):t(label)}</span>${id==="playlists"?`<small data-playlist-count ${count?"":"hidden"}>${count}</small>`:count!==undefined?`<small ${count===""?"hidden":""}>${count}</small>`:""}
     </button>`;
   }).join("");
  }
@@ -974,7 +980,7 @@ export function stationView(context:StationContext) {
     currentStation:queue[current]?.profileID==="radio"?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
     radio:radioView&&!inQueue?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
-    rating:songRating,escape:h,collection:!inQueue&&collection,queueIndex,canUndoQueue:context.canUndoQueue,queueSize:inQueue?queue.length:0};
+    rating:songRating,escape:h,collection:!inQueue&&collection,queueIndex,queuePage:inQueue&&!queueOpen,canUndoQueue:context.canUndoQueue,queueSize:inQueue?queue.length:0};
  }
  function mount(app:HTMLElement){
   app.dataset.layout=layoutKey()?(artworkMode()?"artwork":"list"):"";

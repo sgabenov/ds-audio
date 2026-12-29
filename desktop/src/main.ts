@@ -37,7 +37,7 @@ import {bindQueueFind} from "./queue-find";
 import {bindQueueDrag} from "./queue-drag";
 import {mergedPins,pinRecord,remotePins} from "./station-pin-sync";
 import {type StationPin,albumPin,songPin,pinPicker} from "./station-pins";
-import {stationView,playingMeter} from "./station-view";
+import {stationView,playingMeter,queuePositionLabel} from "./station-view";
 import {setStationStyles} from "./station-styles";
 import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
@@ -1949,9 +1949,13 @@ function renderPlayback(){
   render();
   return;
  }
- // Partial renders keep the sidebar mounted even when playback replaces the queue.
+ // The queue position can change even when consecutive entries share a song ID.
  const queueCount=app.querySelector('#station-sidebar [data-view="playing-queue"] small');
- if(queueCount&&queueCount.textContent!==String(queue.length))queueCount.textContent=String(queue.length);
+ const position=queuePositionLabel(current,queue.length);
+ if(queueCount&&queueCount.textContent!==position){
+  queueCount.toggleAttribute("hidden",!position);
+  queueCount.textContent=position;
+ }
  const previousSong=rendered.song;
  const changed=previousSong!==song.id||(!!list&&list.index!==current);
  if(list){

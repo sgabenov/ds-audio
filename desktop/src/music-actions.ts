@@ -15,7 +15,7 @@ function ratingChoices(filter:boolean,score=-1){
  }).join("");
 }
 type Options={
- advanced?:boolean;canUndoQueue?:boolean;
+ advanced?:boolean;canUndoQueue?:boolean;queuePage?:boolean;
  nowPlaying:boolean;stationQueueTarget:boolean;stationTarget:boolean;currentStation?:Song; editableStation:boolean; items:Song[]; total:number; playlists:Playlist[]; rating:(id:string)=>number;
  escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean; podcastsPage:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
 };
@@ -98,6 +98,7 @@ export function musicActions(options:Options):string {
    <summary title="${filterTitle}" aria-label="${filterTitle}">${filterIcon}</summary>
    <div>${ratingChoices(true)}</div>
   </details>`}
+  ${options.queuePage?`<button class="button" data-action="clear-queue" ${options.queueSize?"":"disabled"}>${t("Clear queue")}</button>`:""}
   ${musicActionMenu(options)}
  </div>`;
 }
