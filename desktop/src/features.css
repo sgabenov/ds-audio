@@ -29,7 +29,10 @@
 .rating-control .rated svg{fill:var(--accent);fill-opacity:.2}
 .rating-control .clear-rating{margin-left:10px;font-size:9px;width:auto;padding:0 10px}
 .stats-summary {display:flex;align-items:center;gap:clamp(24px,4vw,62px);padding:18px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.stats-summary>div {display:grid;gap:5px}
+.stats-summary>:is(div,button) {display:grid;gap:5px}
+.stats-summary>button {position:relative;padding:0;text-align:left;background:none;color:inherit;cursor:pointer}
+.stats-summary>button:is(:hover,[aria-pressed=true]),.stats-summary>button:is(:hover,[aria-pressed=true]) span {color:var(--accent)}
+.stats-summary>button[aria-pressed=true]::after {content:"";position:absolute;inset:auto 0 -19px;height:2px;background:var(--accent)}
 .stats-summary>div:first-child {color:var(--accent);padding-right:clamp(24px,4vw,62px);border-right:1px solid var(--line)}
 .stats-summary strong {font-size:25px;line-height:1.1;letter-spacing:-.6px;font-weight:600}
 .stats-summary span {font-size:12px;color:var(--muted)}

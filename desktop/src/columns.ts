@@ -66,7 +66,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    const min=kind==="track"&&key==="rating"?sizes[key][0]:30;
    return Math.max(min,Math.min(1600,Math.round(width)));
  }
- const trackList=["track","statistics","radio","shoutcast"].includes(kind);
+ const trackList=kind.startsWith("statistics")||["track","radio","shoutcast"].includes(kind);
  function leading(scope:string):Leading{
    if(!scope)return {playback:false,index:false};
    // Previously all track lists shared the All Music switches.
@@ -86,7 +86,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
        return `minmax(${Math.min(floor,preferred)}px,${preferred}px)`;
      }
      if(k==="rating")return `${min}px`;
-     if(kind==="statistics"&&(k==="playCount"||k==="lastPlayed")){
+     if(kind.startsWith("statistics")&&(k==="playCount"||k==="lastPlayed")){
        // Allow for translated labels, the sort arrow and cell padding.
        const labelWidth=t(labels[k]).length*8+42;
        return weight?`minmax(${labelWidth}px,${weight}fr)`:`${Math.max(min,labelWidth)}px`;
@@ -249,10 +249,17 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
 }
 export const trackColumns=columnSet("track",fields,defaults,sizing);
 
+const statSizes={playCount:[160,1.6],lastPlayed:[138,0],tracks:[98,0],albums:[90,0]} satisfies Record<string,Sizing>;
+export const artistStatsColumns=columnSet("statistics-artists",
+ {playCount:"Play count",artist:"Artist",tracks:"Tracks",albums:"Albums",lastPlayed:"Last play"},
+ ["playCount","artist","tracks","albums","lastPlayed"],{...statSizes,artist:sizing.title});
+export const albumStatsColumns=columnSet("statistics-albums",
+ {playCount:"Play count",album:"Album",artist:"Artist",tracks:"Tracks",lastPlayed:"Last play"},
+ ["playCount","album","artist","tracks","lastPlayed"],{...statSizes,album:sizing.title,artist:sizing.artist});
 export const statsColumns=columnSet("statistics",
  {playCount:"Play count",title:"Title",artist:"Artist",album:"Album",lastPlayed:"Last play"},
  ["playCount","title","artist","album","lastPlayed"],
- {playCount:[160,1.6],title:sizing.title,artist:sizing.artist,album:sizing.album,lastPlayed:[138,0]});
+ {...statSizes,title:sizing.title,artist:sizing.artist,album:sizing.album});
 
 export const radioColumns=columnSet("radio",
  {title:"Station",artist:"Country / Info",genre:"Tags",codec:"Format"},

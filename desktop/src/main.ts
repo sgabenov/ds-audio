@@ -39,7 +39,8 @@ import {stationView,playingMeter} from "./station-view";
 import {setStationStyles} from "./station-styles";
 import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
-import {trackColumns,statsColumns,radioColumns,shoutColumns} from "./columns";
+import {listeningArtist,type ListeningGroup} from "./listening-view";
+import {trackColumns,statsColumns,artistStatsColumns,albumStatsColumns,radioColumns,shoutColumns} from "./columns";
 import {bindCatalog} from "./catalog";
 import defaultAlbum from "./audio_default_music_album.png";
 import {type Child,isFolder,folderLocation,sourceRoots,stationFolderView,trail,folderView,folderTracks,localDirectory,remoteDirectory} from "./folders";
@@ -98,9 +99,10 @@ let lyricsLoading=false,lyricsError="",lyricRequest=0,lyricsSong="";
 let parsedLyricsText="",parsedLyrics:LyricLine[]=[];
 let manualLyricTop:number|undefined;
 let resultGroup="";
+let listeningGroup:ListeningGroup="tracks";
 let advanced=newSearch();
 let searchScope: keyof typeof searchFields = "library";
-type LocationState={advanced?:SmartPlaylist;resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
+type LocationState={listeningGroup?:ListeningGroup;advanced?:SmartPlaylist;resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
  label?:string;queueTop?:number;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;folderSelection?:string[];left?:number};
 let settingsSection:SettingsSection="general";
 let backStack: LocationState[] = [], forwardStack: LocationState[] = [];
@@ -577,7 +579,7 @@ function stationSongs(): Song[] {
  const filtered=search.trim()?result.filter(queryMatches):result;
  if(view==="statistics"&&!globalSearch()){
   const ranked=mostPlayed(filtered,state.stats);
-  if(customSort.key==="default"||customSort.key==="playCount"&&customSort.descending)return ranked;
+  if(listeningGroup!=="tracks"||customSort.key==="default"||customSort.key==="playCount"&&customSort.descending)return ranked;
   return orderSongs(ranked,customSort.key,customSort.descending);
  }
  if(globalSearch()&&resultGroup==="Albums"){
@@ -698,7 +700,7 @@ function orderSongs(list: Song[],key=state.settings[libraryPreference("librarySo
 /** 保存浏览历史并加载需要远端请求的页面。 */
 function stationLocation():LocationState {
  const inQueue=stationQueue();
- return {view,radio:radioQuery,feed:radioFeed,search,scope:searchScope,resultGroup,
+ return {view,radio:radioQuery,feed:radioFeed,search,scope:searchScope,resultGroup,listeningGroup,
   advanced:view==="advanced"?structuredClone(advanced):undefined,
   label:globalSearch()?t("Search results"):title(),
   scroll:inQueue?underQueueScroll:contentScroll(),left:inQueue?underQueueLeft:tableScroll()?.scrollLeft,
@@ -714,6 +716,7 @@ async function stationHistory(back:boolean){
  await navigate(target.view,false,target.radio,target.feed);
  if(view!==target.view)return;
  search=target.search;searchScope=target.scope;resultGroup=target.resultGroup||"";
+ if(target.listeningGroup)listeningGroup=target.listeningGroup;
  if(target.advanced)advanced=target.advanced;
  if(target.sort)Object.assign(customSort,target.sort);
  for(const rating of target.ratings||[])ratings.add(rating);
@@ -747,7 +750,7 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
   backStack.push(station?stationLocation():{view,radio:radioQuery,feed:radioFeed,search,scope:searchScope,scroll:contentScroll()});forwardStack=[];
  }
  if(station){
-  if(view!==destination){customSort.key="default";customSort.descending=false;}
+  if(view!==destination){customSort.key="default";customSort.descending=false;listeningGroup="tracks";}
   ratings.clear();rangeStart="";lastRowClick.key="";
   if(stationQueue())queueOpen=false;
  }
@@ -1290,6 +1293,7 @@ function syncCollectionChoice(button:HTMLElement){
 }
 function collectionKey(family?:GenreRoute){
  if(globalSearch()||libraryDashboard()||view.startsWith("artist:"))return "albums";
+ if(view==="statistics"&&listeningGroup!=="tracks")return listeningGroup;
  if(family&&family.album===undefined)return family.artist===undefined?"artists":"albums";
  return view;
 }
@@ -1298,7 +1302,7 @@ function bindCollectionSelection(root:HTMLElement=app){
  const scoped=!globalSearch()&&family&&family.album===undefined;
  const key=collectionKey(family);
  if(!stationActive()||!collectionKeys[key]||globalSearch()&&!collectionOrder.length)return;
- const groups=selectionGroups??=groupSongs(shownSongs,collectionKeys[key]);
+ const groups=selectionGroups??=groupSongs(shownSongs,view==="statistics"&&key==="artists"?listeningArtist:collectionKeys[key]);
  const genre=scoped||key==="genres";
  const prefix=scoped?"genre-path:":key.slice(0,-1)+":";
  root.querySelectorAll<HTMLElement>(`.content [data-view^="${prefix}"]:is(.album-card,.catalog-open)`).forEach(button=>{
@@ -1543,7 +1547,7 @@ function bindStationRows(root:ParentNode){
 function stationQueue(){return queueOpen&&stationActive();}
 function collectionListVisible(){
  const family=familyRoute(view);
- return !globalSearch()&&!artworkMode()&&(!!collectionKeys[view]||!!family&&family.album===undefined);
+ return !globalSearch()&&!artworkMode()&&(!!collectionKeys[view]||!!family&&family.album===undefined||view==="statistics"&&listeningGroup!=="tracks");
 }
 function orderedCollection(onlySelected:boolean):Song[]{
  const key=collectionKey(familyRoute(view));
@@ -1559,7 +1563,7 @@ function orderedCollection(onlySelected:boolean):Song[]{
  return result;
 }
 function playbackSelection(){
- const music=view==="songs"||!!collectionKeys[view]||!!familyRoute(view)||/^(album|artist|composer):/.test(view)||isFolder(view);
+ const music=view==="songs"||view==="statistics"||!!collectionKeys[view]||!!familyRoute(view)||/^(album|artist|composer):/.test(view)||isFolder(view);
  if(stationActive()&&globalSearch()){
   if(selected.size)return actionTracks();
   if(resultGroup==="Albums")return [...groupSongs(shownSongs,albumID).values()].flatMap(albumTracks);
@@ -1790,7 +1794,7 @@ function favoriteAlbumIDs():Set<string>{
 }
 
 function stationContext(){
- return {...viewContext(), advanced, libraryPreference, resultGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
+ return {...viewContext(), advanced, libraryPreference, resultGroup, listeningGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
   get previewColumns(){return Math.max(1,Math.floor(((app.querySelector(".content")?.clientWidth||innerWidth-240)-16)/184));},
   serverSongs, sourceName, needsServer, allShownSelected, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
@@ -3395,11 +3399,22 @@ function bindStationControls(){
   customSort.descending=same&&!customSort.descending;
   restoreScroll(0);render();
  });
- statsColumns.bind(render,key=>{
+ app.querySelectorAll<HTMLButtonElement>("[data-listening]").forEach(button=>{
+  button.onclick=()=>{
+   const group=button.dataset.listening;
+   if(group===listeningGroup||!(group==="tracks"||group==="artists"||group==="albums"))return;
+   const keyboard=button.matches(":focus-visible");
+   listeningGroup=group;
+   customSort.key="default";customSort.descending=false;
+   clearSelection();render();restoreScroll(0);
+   if(keyboard)app.querySelector<HTMLButtonElement>(`[data-listening="${group}"]`)?.focus({preventScroll:true});
+  };
+ });
+ for(const columns of [statsColumns,artistStatsColumns,albumStatsColumns])columns.bind(render,key=>{
   const current=customSort.key==="default"?"playCount":customSort.key;
   const descending=customSort.key==="default"||customSort.descending;
   customSort.key=key;
-  customSort.descending=current===key?!descending:key==="playCount"||key==="lastPlayed";
+  customSort.descending=current===key?!descending:["playCount","lastPlayed","tracks","albums"].includes(key);
   restoreScroll(0);render();
  });
  trackColumns.bind(render,key=>void run(async()=>{

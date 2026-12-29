@@ -8,12 +8,12 @@ import {broadcastRadio} from "./station-icons";
 import {isRadioView,radioContent,stationRowMenu} from "./radio";
 import type { Song, Playlist, RemotePlaylist } from "./mygo";
 import {countLabel, getLanguage, t } from "./i18n";
-import { listeningSummary, playMeter } from "./listening-view";
+import { listeningSummary, listeningArtist, lastPlayCell, playMeter } from "./listening-view";
 import { smartSongs } from "./collection";
 import appIcon from "./icon.svg";
 import {continuous} from "./continuous";
 import {defaultGenres,familyRoute,genrePath,type GenreRoute} from "./genres";
-import {fields,trackColumns,statsColumns,radioColumns,shoutColumns,type Field} from "./columns";
+import {fields,trackColumns,statsColumns,artistStatsColumns,albumStatsColumns,radioColumns,shoutColumns,type Field} from "./columns";
 import {catalog,type Entry} from "./catalog";
 import {isFolder,trail,folderView,type Child} from "./folders";
 import genreIcon from "./icon_genre_24.png";
@@ -92,9 +92,65 @@ export function stationView(context:StationContext) {
  }
 
  function statisticsContent():string {
-  return `${listeningSummary(shownSongs,state.stats,albumID)}
+  const group=context.listeningGroup;
+  const table=group==="tracks"?(shownSongs.length?songTable(shownSongs):""):listeningTable(group);
+  return `${listeningSummary(shownSongs,state.stats,albumID,group)}
    <div class="section-title"><h2>${t("Most played")}</h2></div>
-   ${shownSongs.length?songTable(shownSongs):`<p class="muted">${t(search?"No results":"Listening statistics start from this update.")}</p>`}`;
+   ${table||`<p class="muted">${t(search||shownSongs.length?"No results":"Listening statistics start from this update.")}</p>`}`;
+ }
+
+ function listeningTable(group:"artists"|"albums"){
+  const artists=group==="artists";
+  const columns=artists?artistStatsColumns:albumStatsColumns;
+  const groups=groupSongs(shownSongs,artists?listeningArtist:albumID);
+  const rows=[];
+  let peak=1;
+  for(const [key,tracks] of groups){
+   const song=tracks[0];
+   if(artists?!key:!song.album?.trim())continue;
+   const artist=artists?key:song.albumArtist?.trim()||song.artist;
+   const albums=new Set<string>();
+   let playCount=0,lastPlayed=0;
+   for(const item of tracks){
+    const stats=state.stats[item.id];
+    playCount+=stats.playCount;
+    lastPlayed=Math.max(lastPlayed,stats.lastPlayed);
+    if(artists&&item.album?.trim())albums.add(albumID(item));
+   }
+   peak=Math.max(peak,playCount);
+   rows.push({key,song,artist,album:song.album,playCount,lastPlayed,tracks:tracks.length,albums:albums.size});
+  }
+  if(!rows.length)return "";
+  const visible=columns.columns();
+  const key=visible.find(k=>k===customSort.key)??"playCount";
+  const descending=customSort.key===key?customSort.descending:true;
+  rows.sort((a,b)=>{
+   const x=a[key],y=b[key];
+   const diff=typeof x==="number"&&typeof y==="number"?x-y:collator.compare(String(x),String(y));
+   return (descending?-diff:diff)||b.playCount-a.playCount||b.lastPlayed-a.lastPlayed;
+  });
+  collectionOrder=rows.map(row=>row.key);
+  const primary=artists?"artist":"album";
+  const date=lastPlayCell();
+  const currentID=queue[current]?.id;
+  return `<div class="track-list catalog-list" data-columns="statistics-${group}" data-column-scope="statistics" style="--columns:${columns.grid("statistics")}">
+   ${columns.header(key,descending,"statistics")}
+   ${continuous(rows,row=>{
+    const active=groups.get(row.key)!.some(song=>song.id===currentID);
+    const label=row[primary];
+    const cells=visible.map(k=>{
+     if(k==="playCount")return playMeter(row.playCount,peak);
+     if(k==="lastPlayed")return date(row.lastPlayed);
+     if(k===primary)return `<div class="song-info" title="${h(label)}">${catalogImage(row.song,artists?row.artist:undefined)}<strong>${tableLink(h(label),"data-open-collection")}</strong></div>`;
+     if(k==="artist")return trackCell(row.song,row.song.albumArtist?"albumArtist":"artist",false);
+     return `<span class="track-value">${row[k].toLocaleString(getLanguage())}</span>`;
+    }).join("");
+    return `<div class="song-row catalog-row${active?" playing":""}">
+     ${playbackSlot(label,active?'data-action="toggle"':"data-collection-play",active)}
+     <div class="catalog-open" role="row" tabindex="${visible.some(k=>k===primary)?-1:0}" style="grid-area:1 / 2 / 2 / -1" ${catalogTarget(primary+":"+row.key)} aria-label="${h(label)}">${cells}</div>
+    </div>`;
+   })}
+  </div>`;
  }
 
  function mixesContent():string {
@@ -318,17 +374,13 @@ export function stationView(context:StationContext) {
   const statistics=view==="statistics"&&!globalSearch();
   const columns=statistics?statsColumns:shout?shoutColumns:radio?radioColumns:trackColumns;
   const peak=statistics?list.reduce((max,s)=>Math.max(max,state.stats[s.id].playCount),1):1;
-  const date=statistics?new Intl.DateTimeFormat(getLanguage(),{dateStyle:"medium"}):null;
-  const timestamp=statistics?new Intl.DateTimeFormat(getLanguage(),{dateStyle:"long",timeStyle:"short"}):null;
+  const date=statistics?lastPlayCell():null;
   const scope=layoutKey()||view.split(":")[0];
   const flags=columns.leading(scope);
   const visible=tiles?["title" as const]:columns.columns();
   const cell=(song:Song,key:typeof visible[number])=>{
    if(key==="playCount")return playMeter(state.stats[song.id].playCount,peak);
-   if(key==="lastPlayed"){
-    const time=state.stats[song.id].lastPlayed;
-    return time&&date&&timestamp?`<span class="track-value last-played" title="${h(timestamp.format(time))}">${date.format(time)}</span>`:"<span>—</span>";
-   }
+   if(key==="lastPlayed")return date!(state.stats[song.id].lastPlayed);
    return trackCell(song,key,tiles);
   };
   const custom=radio||customTrackOrder();
@@ -867,7 +919,7 @@ export function stationView(context:StationContext) {
 
  const family=familyRoute(view);
  const albumPage=view.startsWith("album:")||!globalSearch()&&!!family?.album;
- const collection=!globalSearch()&&(!!collectionKeys[view]||!!family&&family.album===undefined);
+ const collection=!globalSearch()&&(!!collectionKeys[view]||!!family&&family.album===undefined||view==="statistics"&&context.listeningGroup!=="tracks");
  const folders=!globalSearch()&&isFolder(view);
  const playlistIndex=!globalSearch()&&view==="playlists";
  const podcastsPage=!globalSearch()&&view==="podcasts";
