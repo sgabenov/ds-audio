@@ -36,7 +36,6 @@ const menu:Record<string,string> = {
  pencil:"M2 22l2-7L16 3a4 4 0 0 1 5 5L9 20zm3-6-1 4 4-1zm8-8 4 4 1-1-4-4zm2-2 4 4 1-1-4-4z",
  added:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M11 7v4H7v2h4v4h2v-4h4v-2h-4V7z",
  shuffle:"M2 5h4c3 0 5 3 6 5l-1.6 2C9 9 8 7.5 6 7.5H2zm0 12h4c5 0 5-12 11-12V2l6 4-6 4V7.5c-4 0-5 12-11 12H2zm10-2 1.4-2Q15 17 17 17v-3l6 4-6 4v-2.5q-3 0-5-4.5z",
- "playing-queue":"M2 2.5h20v7h-7l-3 2.2L9 9.5H2zm2.5 2.4v2.2h15V4.9zM2 13h20v2.8H2zm0 5.6h20v2.8H2z",
  library:"M2 12 12 2l10 10-1.8 1.8L12 5.6l-8.2 8.2zM5 13l7-7 7 7v8H5zm5 2v4h4v-4z",
  heart:"M12 21C9 18 2 13.5 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5.5-7 10-10 13",
  "list-music":"M9 2h13v3H12v13a4.5 4.5 0 1 1-3-4.2zm5 6h8v2.5h-8zm0 5h8v2.5h-8z",
@@ -59,6 +58,7 @@ const menu:Record<string,string> = {
  "grid-2x2":"M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z",
 };
 export function stationGlyph(name:string) {
+ if(name==="playing-queue")return '<svg viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 6H30V16H4ZM7 9V13H27V9ZM4 19H30V22H4ZM4 25H30V28H4Z"/></svg>';
  if(name==="shared")return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 5 6 12l12 7" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="6" cy="12" r="3.5"/><circle cx="18" cy="5" r="3.5"/><circle cx="18" cy="19" r="3.5"/></svg>';
  return menu[name]?`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${menu[name]}"/></svg>`:"";
 }
