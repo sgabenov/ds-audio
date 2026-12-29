@@ -18,6 +18,10 @@
 
 <p align="center"><sub>DS Audio is an unofficial client developed independently of Synology Inc.</sub></p>
 
+## Main Goal
+
+Build a cross-platform desktop client that connects directly to Synology Audio Station and closely follows its visual design and interaction patterns. New features should feel like a natural part of Audio Station, preserving its layout, typography, icons, and controls.
+
 ## Inside the player
 
 Start with the [DS Audio Wiki](https://github.com/sgabenov/ds-audio/wiki) for [installation](https://github.com/sgabenov/ds-audio/wiki/Installation), [server connections](https://github.com/sgabenov/ds-audio/wiki/Server-connections) and [playback](https://github.com/sgabenov/ds-audio/wiki/Playing-Queue). Explore [plugins and skins](https://github.com/sgabenov/ds-audio/wiki/Plugins-and-skins) or [control the player from your phone](https://github.com/sgabenov/ds-audio/wiki/Remote-control).
