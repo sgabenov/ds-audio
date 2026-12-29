@@ -37,7 +37,7 @@ import {bindAccountMenu,dismissAccountMenu,musicServices} from "./account-menu";
 import {playerIcon,trackControlIcon} from "./station-icons";
 import { AudioEffects, equalizerBands, eqFrequencies } from "./audio-effects";
 import { smartSongs, possibleDuplicates, listeningStats } from "./collection";
-import { defaultShortcuts, shortcutChord, shortcutLabel, shortcuts } from "./shortcuts";
+import { defaultShortcuts, reservedShortcut, searchKey, settingsKey, shortcutChord, shortcutLabel, shortcuts } from "./shortcuts";
 import { artistAlbums,bindDiscography,onlineArtist,releaseFallback,resetDiscography } from "./discography";
 import "./discography.css";
 import { bindOnlineSettings } from "./release-types";
@@ -2356,18 +2356,21 @@ function audioSettings():void {
 }
 /** 自定义窗口内快捷键，拒绝重复键和已有的导航、输入快捷键。 */
 function shortcutsModal():void {
- const saved=shortcuts(state.settings),labels:Record<string,string>={toggle:"Play / pause",next:"Next track",previous:"Previous track",mute:"Mute","volume-up":"Volume up","volume-down":"Volume down","seek-forward":"Seek forward","seek-backward":"Seek backward","mini-player":"Mini player","now-playing":stationActive()?"Show current track":"Now playing",queue:"Queue",lyrics:"Lyrics"};
- modal(`<h2>${t("Keyboard shortcuts")}</h2><form id="shortcuts-form"><p class="audio-note muted">${t("Click a field and press a key combination. Shortcuts work in the active app window.")}</p><div class="shortcut-list">${Object.keys(defaultShortcuts).map(action=>`<label><span>${t(labels[action])}</span><input readonly data-shortcut="${action}" data-chord="${h(saved[action])}" value="${h(shortcutLabel(saved[action],platform))}" aria-label="${h(t(labels[action]))}"></label>`).join("")}</div><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" id="reset-shortcuts">${t("Restore defaults")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+ const defaults=defaultShortcuts(platform),saved=shortcuts(state.settings,platform),labels:Record<string,string>={toggle:"Play / pause",stop:"Stop",next:"Next track",previous:"Previous track",mute:"Mute","volume-up":"Volume up","volume-down":"Volume down","seek-forward":"Seek forward","seek-backward":"Seek backward","mini-player":"Mini player","now-playing":stationActive()?"Show current track":"Now playing",queue:"Queue",lyrics:"Lyrics"};
+ const fixed=[[t("Search"),searchKey],[t("Settings"),settingsKey],[t("Back"),platform==="darwin"?"Primary+BracketLeft":"Alt+ArrowLeft"],[t("Forward"),platform==="darwin"?"Primary+BracketRight":"Alt+ArrowRight"]];
+ if(stationActive())fixed.push([t("Show sidebar")+" / "+t("Hide sidebar"),"Primary+KeyB"]);
+ modal(`<h2>${t("Keyboard shortcuts")}</h2><form id="shortcuts-form"><p class="audio-note muted">${t("Click a field and press a key combination. Shortcuts work in the active app window.")}</p><div class="shortcut-list">
+  ${fixed.map(([label,chord])=>`<div class="fixed-shortcut"><span>${h(label)}</span><kbd>${h(shortcutLabel(chord,platform))}</kbd></div>`).join("")}
+  ${Object.keys(defaults).map(action=>`<label><span>${t(labels[action])}</span><input readonly data-shortcut="${action}" data-chord="${h(saved[action]||"")}" value="${h(shortcutLabel(saved[action]||"",platform))}" aria-label="${h(t(labels[action]))}"></label>`).join("")}</div><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" id="reset-shortcuts">${t("Restore defaults")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
  const form=document.querySelector<HTMLFormElement>("#shortcuts-form")!;
  form.querySelectorAll<HTMLInputElement>("[data-shortcut]").forEach(input=>input.onkeydown=event=>{
   if(["Tab","Escape"].includes(event.key))return;
-  event.preventDefault();event.stopPropagation();const chord=shortcutChord(event);if(!chord)return;
-  const reserved=["Primary+KeyK","Primary+KeyA","Primary+KeyC","Primary+KeyV","Primary+KeyX","Primary+KeyZ","Primary+KeyQ","Primary+Shift+KeyQ","Primary+KeyW","Primary+KeyO","Primary+Shift+KeyO","Primary+KeyN","Alt+ArrowLeft","Alt+ArrowRight"];
-  if(reserved.includes(chord)||[...form.querySelectorAll<HTMLInputElement>("[data-shortcut]")].some(other=>other!==input&&other.dataset.chord===chord)){form.querySelector(".form-error")!.textContent=t("This shortcut is already in use.");return;}
+  event.preventDefault();event.stopPropagation();const chord=shortcutChord(event,platform);if(!chord)return;
+  if(reservedShortcut(chord)||[...form.querySelectorAll<HTMLInputElement>("[data-shortcut]")].some(other=>other!==input&&other.dataset.chord===chord)){form.querySelector(".form-error")!.textContent=t("This shortcut is already in use.");return;}
   if(!/[+]/.test(chord)&&!chord.startsWith("Arrow")&&!/^F\d+$/.test(chord)&&chord!=="Space"){form.querySelector(".form-error")!.textContent=t("Include Command, Control or Option for letter shortcuts.");return;}
   input.dataset.chord=chord;input.value=shortcutLabel(chord,platform);form.querySelector(".form-error")!.textContent="";
  });
- form.querySelector<HTMLButtonElement>("#reset-shortcuts")!.onclick=()=>{form.querySelectorAll<HTMLInputElement>("[data-shortcut]").forEach(input=>{input.dataset.chord=defaultShortcuts[input.dataset.shortcut!];input.value=shortcutLabel(input.dataset.chord,platform);});};
+ form.querySelector<HTMLButtonElement>("#reset-shortcuts")!.onclick=()=>{form.querySelectorAll<HTMLInputElement>("[data-shortcut]").forEach(input=>{input.dataset.chord=defaults[input.dataset.shortcut!];input.value=shortcutLabel(input.dataset.chord,platform);});};
  form.onsubmit=event=>{event.preventDefault();void run(async()=>{state.settings.shortcuts=JSON.stringify(Object.fromEntries([...form.querySelectorAll<HTMLInputElement>("[data-shortcut]")].map(input=>[input.dataset.shortcut,input.dataset.chord])));if(!demo)await Service.saveSettings(state.settings);closeModal();});};
 }
 /** 执行工具栏、菜单和快捷键共享的动作。 */
@@ -2450,6 +2453,14 @@ async function toggleFavorite(id:string){
  if(song?.profileID==="radio")toast(t("My favorite radio")+" · "+song.title+" · "+t(enabled?"Added":"Removed"));
 }
 async function action(name:string):Promise<void>{
+ if(name==="focus-search"){
+  if(miniMode)await action("mini-player");
+  if(stationQueue()||nowPlaying)await action("close-panel");
+  closeTrackMenus();
+  const field=app.querySelector<HTMLInputElement>(".catalog-search input, #search");
+  field?.focus();field?.select();
+  return;
+ }
  if(name==="queue"||name==="close-panel"){
   queueSelection=-1;nowPlaying=false;queueOpen=name==="queue"&&!queueOpen;
   render();return;
@@ -2478,10 +2489,10 @@ async function action(name:string):Promise<void>{
   return;
  }
   if(name==="help"){
-   const keys=shortcuts(state.settings);
-   const tips=[["Search your library","Primary+KeyK"],["Play / pause",keys.toggle],["Next track",keys.next],["Playing Queue",keys.queue]];
+   const keys=shortcuts(state.settings,platform);
+   const tips=[["Search",searchKey],["Settings",settingsKey],["Play / pause",keys.toggle],["Next track",keys.next],["Playing Queue",keys.queue]];
    modal(`<h2>DS Audio · ${t("Help")}</h2>
-    <dl class="track-information">${tips.map(([label,chord])=>`<div><dt>${h(t(label))}</dt><dd><kbd>${h(shortcutLabel(chord,platform))}</kbd></dd></div>`).join("")}</dl>
+    <dl class="track-information">${tips.map(([label,chord])=>`<div><dt>${h(t(label))}</dt><dd><kbd>${h(shortcutLabel(chord||"",platform))}</kbd></dd></div>`).join("")}</dl>
     <div class="actions">
     <button class="button" data-action="shortcuts">${t("Keyboard shortcuts")}</button>
     <button class="button" data-action="close-modal">${t("Close")}</button>
@@ -2539,7 +2550,7 @@ async function action(name:string):Promise<void>{
   state.radioFeeds=state.radioFeeds?.filter(f=>f.id!==feed.id);return navigate("user-radio",false,{source:"local"});
  }
  if(stationActive()){
-  if(name==="search-podcasts"){app.querySelector<HTMLInputElement>("#online-search input")?.focus();return;}
+  if(name==="search-podcasts")return action("focus-search");
   if(name==="favorite-station"||name==="favorite-playing"){
    const song=name==="favorite-playing"?queue[current]:actionTracks()[0];
    if(song?.profileID==="radio")await toggleFavorite(song.id);
@@ -2597,7 +2608,7 @@ async function action(name:string):Promise<void>{
  if(name==="show-main"||name==="show-queue"||name==="show-settings"){
   if(miniMode)await action("mini-player");
   if(name==="show-queue"){nowPlaying=false;queueOpen=true;render();}
-  if(name==="show-settings")await navigate("settings");
+  if(name==="show-settings"&&view!=="settings")await navigate("settings");
   return;
  }
  if(name==="retry-lyrics"){requestLyrics(true);return;}
@@ -3103,7 +3114,10 @@ async function start(): Promise<void> {
   }
   cloudSupported=await Service.cloudSupported();await refreshState();audio.volume=Math.min(1,Math.max(0,Number(state.settings.volume??"0.7")||0));source=state.settings.source||state.profiles[0]?.id||"local";if(source!=="local"&&(state.signedOut?.includes(source)||!state.profiles.some(profile=>profile.id===source)))source="local";registerSongs([...state.cached,...state.imports,...state.history,...state.playlists.flatMap(list=>list.songs),...state.favoriteSongs]);cachedSongs=await Service.downloads();songs=await Service.cachedLibrary(source);registerSongs(songs);await restorePlayback();busy=false;render();refreshPins();const profile=source,generation=loadGeneration;void(async()=>{try{const result=await connection.load(profile,true);if(generation===loadGeneration&&source===profile){songs=result;registerSongs(result,true);render();void loadStationGenres(profile,generation);void refreshPlaylists();}}catch(e){if(generation===loadGeneration&&source===profile&&!requiresDSMCode(profile,e))toast(songs.length?t("Using saved library. Server unavailable."):String(e));}})();}}catch(e){error=errorText(e);}finally{busy=false;render();}
  if(!demo&&platform==="darwin"&&cloudSupported&&state.settings.icloud==="true"){void run(async()=>{await Service.syncCloud();await refreshState();render();});setInterval(()=>{if(document.visibilityState==="visible")void run(async()=>{await Service.syncCloud();await refreshState();});},300000);}
- if(!demo){syncNowPlaying();events.playbackCommand.on(command=>void run(()=>action(command)));events.navigationCommand.on(destination=>void run(()=>navigate(destination)));events.seekCommand.on(position=>seekPosition(position));}
+ if(!demo){syncNowPlaying();events.playbackCommand.on(command=>{
+  if(["focus-search","show-settings","shortcuts"].includes(command)&&document.querySelector(".modal-backdrop"))return;
+  void run(()=>action(command));
+ });events.navigationCommand.on(destination=>void run(()=>navigate(destination)));events.seekCommand.on(position=>seekPosition(position));}
  window.addEventListener("pagehide",savePlayback);
  if(!demo&&state.settings.checkUpdates!=="false")void updates.check(true);
 
@@ -3129,15 +3143,19 @@ async function start(): Promise<void> {
  window.addEventListener("resize",()=>{closeTrackMenus();updateLyrics();});
 
  document.addEventListener("keydown",e=>{
-  if(document.querySelector(".sleep-panel[open]"))return;
+  if(e.defaultPrevented||e.isComposing||document.querySelector(".sleep-panel[open]"))return;
   const dialog=document.querySelector<HTMLElement>(".modal-backdrop");
   if(dialog){
    if(e.key==="Escape"){e.preventDefault();closeModal();}
    if(e.key==="Tab"){const nodes=[...dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select,textarea,a[href]')];const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}
    return;
   }
-  if(stationActive()&&platform==="darwin"&&e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.code==="Comma"){
-   e.preventDefault();void run(()=>action("show-settings"));return;
+  const chord=shortcutChord(e,platform);
+  if(!chord&&e.key!=="Escape")return;
+  if(chord===searchKey||chord===settingsKey){
+   e.preventDefault();
+   if(!e.repeat)void run(()=>action(chord===searchKey?"focus-search":"show-settings"));
+   return;
   }
   if(e.key==="Escape"){
    const info=app.querySelector<HTMLDetailsElement>(".lyrics-info[open]");
@@ -3152,7 +3170,17 @@ async function start(): Promise<void> {
   if(e.key==="Escape"&&view==="settings"&&!nowPlaying&&!miniMode&&!queueOpen&&!e.defaultPrevented){
    e.preventDefault();if(!e.repeat)void run(()=>action("leave-settings"));return;
   }
-  const editing=(e.target as HTMLElement).matches("input,textarea,select,[contenteditable]");const shortcut=!editing?Object.entries(shortcuts(state.settings)).find(([,chord])=>chord===shortcutChord(e))?.[0]:undefined;if(shortcut&&!((e.target as HTMLElement).closest("button,a,summary")&&!e.metaKey&&!e.ctrlKey&&!e.altKey)){e.preventDefault();void run(()=>action(shortcut));return;}
+  const target=e.target instanceof HTMLElement?e.target:document.body;
+  const editing=target.matches("input,textarea,select")||target.isContentEditable;
+  const interactive=target.closest("button,a,summary,[role=slider],[role=menuitem]");
+  if(!editing&&(!interactive||e.metaKey||e.ctrlKey||e.altKey)){
+   const shortcut=Object.entries(shortcuts(state.settings,platform)).find(([,key])=>key===chord)?.[0];
+   if(shortcut){
+    e.preventDefault();
+    if(!e.repeat||shortcut.startsWith("volume-")||shortcut.startsWith("seek-"))void run(()=>action(shortcut));
+    return;
+   }
+  }
   if(e.key==="Escape"&&stationActive()&&!nowPlaying&&!miniMode&&!e.defaultPrevented&&!app.querySelector("details[open]")&&
    (stationQueue()||(!editing&&!queueOpen&&!globalSearch()&&(view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length))){
    e.preventDefault();if(!e.repeat)void run(()=>action(stationQueue()?"close-panel":"back"));return;
@@ -3160,10 +3188,15 @@ async function start(): Promise<void> {
   if(e.key==="Escape"&&!editing&&stationActive()&&!stationQueue()&&!nowPlaying&&(selectedFolders.size||selected.size&&app.querySelector(".song-row[data-song-id]"))){
    e.preventDefault();void action("clear-selection");return;
   }
-  if(stationActive()&&shortcutChord(e)==="Primary+KeyB"&&(!editing||(e.target as HTMLElement).closest(".catalog-search"))){
+  if(stationActive()&&chord==="Primary+KeyB"&&(!editing||target.closest(".catalog-search"))){
    const toggle=app.querySelector<HTMLButtonElement>("#toggle-sidebar");
    if(toggle){e.preventDefault();if(!e.repeat)toggle.click();return;}
   }
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();document.querySelector<HTMLInputElement>(".catalog-search input, #search")?.focus();}else if((e.altKey&&["ArrowLeft","ArrowRight"].includes(e.key))&&!editing){e.preventDefault();void run(()=>action(e.key==="ArrowLeft"?"back":"forward"));}else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="a"&&!editing){e.preventDefault();void run(()=>action("select-all"));}else if(e.key==="Escape"){if(document.querySelector(".modal-backdrop")){closeModal();return;}if(nowPlaying){nowPlaying=false;render();}}else if(e.code==="Space"&&!editing&&!(e.target as HTMLElement).closest("button,a,summary")){e.preventDefault();void run(()=>toggle());}});
+  if(!editing&&(chord==="Alt+ArrowLeft"||chord==="Primary+BracketLeft"||chord==="Alt+ArrowRight"||chord==="Primary+BracketRight")){
+   e.preventDefault();void run(()=>action(chord.endsWith("Left")?"back":"forward"));
+  }else if(chord==="Primary+KeyA"&&!editing){
+   e.preventDefault();void run(()=>action("select-all"));
+  }else if(e.key==="Escape"&&nowPlaying){nowPlaying=false;render();}
+ });
 }
 void start();

@@ -114,10 +114,12 @@ func openWindow() {
 func setPlayerMenu(language string) {
 	messages := nativeLanguage(language)
 	text := messages.text
+	// Playback shortcuts belong to the web view so text fields, dialogs and
+	// custom bindings take precedence over player commands.
 	playbackItems := []*mygo.MenuItem{
-		{Label: text("Play / pause"), Accelerator: "CmdOrCtrl+P", Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("toggle") }},
-		{Label: text("Next track"), Accelerator: "CmdOrCtrl+Right", Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("next") }},
-		{Label: text("Previous track"), Accelerator: "CmdOrCtrl+Left", Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("previous") }},
+		{Label: text("Play / pause"), Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("toggle") }},
+		{Label: text("Next track"), Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("next") }},
+		{Label: text("Previous track"), Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("previous") }},
 	}
 	if desktopTray != nil {
 		playbackItems = append(playbackItems, mygo.Separator(), desktopTray.controls)
@@ -125,6 +127,9 @@ func setPlayerMenu(language string) {
 	menu := mygo.NewMenu([]*mygo.MenuItem{
 		{Role: mygo.RoleAppMenu, Submenu: []*mygo.MenuItem{
 			{Label: text("About DS Audio"), Click: func(*mygo.MenuItem, *mygo.Window) { openWindow(); playbackCommand.Broadcast("about") }},
+			mygo.Separator(),
+			{Label: text("Settings") + "…", Accelerator: "CmdOrCtrl+,", Click: func(*mygo.MenuItem, *mygo.Window) { openWindow(); playbackCommand.Broadcast("show-settings") }},
+			{Label: text("Keyboard shortcuts") + "…", Click: func(*mygo.MenuItem, *mygo.Window) { openWindow(); playbackCommand.Broadcast("shortcuts") }},
 			mygo.Separator(), {Role: mygo.RoleServices}, mygo.Separator(),
 			{Role: mygo.RoleHide}, {Role: mygo.RoleHideOthers}, {Role: mygo.RoleUnhide},
 			mygo.Separator(), {Role: mygo.RoleQuit},
@@ -133,6 +138,8 @@ func setPlayerMenu(language string) {
 			{Label: text("Import music") + "…", Accelerator: "CmdOrCtrl+O", Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("import") }},
 			{Label: text("Import audio files") + "…", Accelerator: "CmdOrCtrl+Shift+O", Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("import-files") }},
 			{Label: text("Add server") + "…", Accelerator: "CmdOrCtrl+N", Click: func(*mygo.MenuItem, *mygo.Window) { playbackCommand.Broadcast("server") }},
+			mygo.Separator(),
+			{Label: text("Search"), Accelerator: "CmdOrCtrl+F", Click: func(*mygo.MenuItem, *mygo.Window) { openWindow(); playbackCommand.Broadcast("focus-search") }},
 			mygo.Separator(), {Role: mygo.RoleClose},
 		}},
 		{Role: mygo.RoleEditMenu},

@@ -45,7 +45,10 @@
 .expanded-art:has(.audio-spectrum:not([hidden])) .expanded-cover{width:min(100%,calc(100dvh - var(--player-height) - 390px))}
 @media(max-height:740px){.expanded-art:has(.audio-spectrum:not([hidden])) .expanded-cover{width:min(100%,calc(100dvh - var(--player-height) - 365px))}}
 
-.shortcut-list{display:flex;flex-direction:column;gap:0}.modal .shortcut-list label{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}.shortcut-list input{width:150px;text-align:center;cursor:pointer;font-variant-numeric:tabular-nums}
+.shortcut-list {max-height:calc(90vh - 244px);overflow-y:auto;padding:0 6px}
+.modal .shortcut-list :is(label,.fixed-shortcut) {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:4px 0;border-bottom:1px solid var(--line);font-size:12px;min-height:30px}
+.shortcut-list .fixed-shortcut kbd {width:140px;text-align:center;color:var(--muted);font:inherit;border:0;background:none}
+.modal .shortcut-list input {width:140px;height:26px;padding:0 6px;text-align:center;cursor:pointer;font-variant-numeric:tabular-nums}
 
 .settings-body .update-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
 .settings-body .update-controls .button[hidden] {display:none}

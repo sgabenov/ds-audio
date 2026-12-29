@@ -1,17 +1,82 @@
-export const defaultShortcuts:Record<string,string>={toggle:"Primary+KeyP",next:"Primary+ArrowRight",previous:"Primary+ArrowLeft",mute:"Primary+Shift+KeyV","volume-up":"Alt+ArrowUp","volume-down":"Alt+ArrowDown","seek-forward":"ArrowRight","seek-backward":"ArrowLeft","mini-player":"Primary+Shift+KeyM","now-playing":"Primary+Shift+KeyF",queue:"Primary+Shift+KeyU",lyrics:"Primary+Shift+KeyL"};
+export const searchKey="Primary+KeyF";
+export const settingsKey="Primary+Comma";
 
-/** 将平台修饰键转换为稳定的快捷键标识，字母键不受输入语言影响。 */
-export function shortcutChord(event:KeyboardEvent):string {
+export function defaultShortcuts(platform:string):Record<string,string>{
+ const mac=platform==="darwin";
+ return {
+  toggle:"Space",stop:"Primary+Period",
+  next:mac?"ArrowRight":"Primary+ArrowRight",previous:mac?"ArrowLeft":"Primary+ArrowLeft",
+  "seek-forward":mac?"Primary+Alt+ArrowRight":"ArrowRight",
+  "seek-backward":mac?"Primary+Alt+ArrowLeft":"ArrowLeft",
+  "volume-up":"Primary+ArrowUp","volume-down":"Primary+ArrowDown",mute:"Primary+Shift+ArrowDown",
+  "now-playing":"Primary+KeyL",queue:mac?"Primary+Alt+KeyU":"Primary+Shift+KeyU",
+  lyrics:"Primary+Shift+KeyL","mini-player":"Primary+Shift+KeyM"
+ };
+}
+
+// Keep editor, navigation and native menu commands out of the playback bindings.
+const reserved=new Set([
+ searchKey,settingsKey,"Primary+KeyB","Primary+KeyA","Primary+KeyC","Primary+KeyV","Primary+KeyX",
+ "Primary+KeyZ","Primary+Shift+KeyZ","Primary+KeyQ","Primary+Shift+KeyQ","Primary+KeyW",
+ "Primary+KeyO","Primary+Shift+KeyO","Primary+KeyN","Primary+KeyR","Primary+Shift+KeyR",
+ "Primary+KeyM","Primary+KeyH","Primary+Alt+KeyH","Primary+Shift+KeyT","Primary+Alt+KeyI",
+ "Primary+Digit0","Primary+Equal","Primary+Minus","Alt+ArrowLeft","Alt+ArrowRight",
+ "Primary+BracketLeft","Primary+BracketRight"
+]);
+export function reservedShortcut(chord:string){return reserved.has(chord);}
+
+// KeyboardEvent.code stays the same when the input language changes.
+export function shortcutChord(event:KeyboardEvent,platform:string):string {
  if(["Meta","Control","Alt","Shift"].includes(event.key)||!event.code)return "";
+ const mac=platform==="darwin";
+ if(mac?event.ctrlKey:event.metaKey)return "";
  return [event.metaKey||event.ctrlKey?"Primary":"",event.altKey?"Alt":"",event.shiftKey?"Shift":"",event.code].filter(Boolean).join("+");
 }
 
-/** 仅接受已知动作的自定义键，损坏配置回退默认值。 */
-export function shortcuts(settings:Record<string,string>):Record<string,string> {
- try{const saved=JSON.parse(settings.shortcuts||"{}");return Object.fromEntries(Object.entries(defaultShortcuts).map(([key,value])=>[key,typeof saved[key]==="string"?saved[key]:value]));}catch{return {...defaultShortcuts};}
+// The previous shortcut editor saved every row, including untouched defaults.
+// Only carry over overrides when loading one of those older configurations.
+const previousDefaults:Record<string,string>={
+ toggle:"Primary+KeyP",next:"Primary+ArrowRight",previous:"Primary+ArrowLeft",mute:"Primary+Shift+KeyV",
+ "volume-up":"Alt+ArrowUp","volume-down":"Alt+ArrowDown","seek-forward":"ArrowRight","seek-backward":"ArrowLeft",
+ "now-playing":"Primary+Shift+KeyF",queue:"Primary+Shift+KeyU"
+};
+
+export function shortcuts(settings:Record<string,string>,platform:string):Record<string,string> {
+ const defaults=defaultShortcuts(platform);
+ if(!settings.shortcuts)return defaults;
+ let saved:Record<string,string>;
+ try{saved=JSON.parse(settings.shortcuts);}catch{return defaults;}
+ if(!saved||typeof saved!=="object")return defaults;
+ const legacy=!Object.hasOwn(saved,"stop");
+ const result:Record<string,string>={};
+ const used=new Set<string>();
+ for(const action of Object.keys(defaults)){
+  const chord=saved[action];
+  if(legacy&&chord===previousDefaults[action])continue;
+  if(typeof chord!=="string"||!chord||reserved.has(chord)||used.has(chord))continue;
+  result[action]=chord;
+  used.add(chord);
+ }
+ // If a user override occupies a new default, keep the old key when available.
+ for(const fallback of [defaults,previousDefaults]){
+  for(const [action,chord] of Object.entries(fallback)){
+   if(!result[action]&&!used.has(chord)&&chord!=="Primary+KeyP"){
+    result[action]=chord;
+    used.add(chord);
+   }
+  }
+ }
+ return result;
 }
 
-/** 生成 Mac 与 Windows 对应的可读键帽文案。 */
 export function shortcutLabel(chord:string,platform:string):string {
- return chord.replace(/Primary/g,platform==="darwin"?"⌘":"Ctrl").replace(/Alt/g,platform==="darwin"?"⌥":"Alt").replace(/Shift/g,"⇧").replace(/Key|Digit/g,"").replace(/ArrowRight/g,"→").replace(/ArrowLeft/g,"←").replace(/ArrowUp/g,"↑").replace(/ArrowDown/g,"↓").replace(/Space/g,"Space").split("+").join(" ");
+ const mac=platform==="darwin";
+ const names:Record<string,string>={
+  Primary:mac?"⌘":"Ctrl",Alt:mac?"⌥":"Alt",Shift:mac?"⇧":"Shift",
+  ArrowRight:"→",ArrowLeft:"←",ArrowUp:"↑",ArrowDown:"↓",Comma:",",Period:".",
+  BracketLeft:"[",BracketRight:"]",Minus:"-",Equal:"="
+ };
+ const keys=chord.split("+");
+ if(mac&&keys[0]==="Primary"&&keys.length>2){keys.shift();keys.splice(-1,0,"Primary");}
+ return keys.map(k=>names[k]??k.replace(/^(Key|Digit)/,"")).join(mac?" ":"+");
 }
