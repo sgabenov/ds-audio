@@ -1,3 +1,4 @@
+import {bindLibraryPreferences} from "./library-preferences";
 import {bindConnectionGroups,servicePicker,setConnectionExpanded} from "./connections";
 import {bindMusicFolders} from "./music-folders";
 import {initialSource,librarySongs,serverName,recentTracks,combinedSource,includesSource} from "./library-sources";
@@ -129,7 +130,7 @@ function visibleServerPlaylists(){
 
 // Fetch names and counts only. Local playlists stay usable while the server responds.
 async function refreshPlaylists(force=false){
- if(source==="local"||(!force&&(playlistStatus==="loading"||Date.now()-playlistLoadedAt<60000)))return;
+ if(offlineMode()||source==="local"||(!force&&(playlistStatus==="loading"||Date.now()-playlistLoadedAt<60000)))return;
  const request=++playlistRequest,profile=source;
  playlistStatus="loading";
  try{
@@ -319,14 +320,15 @@ let activeInterface:boolean|undefined;
 let stationEvents:AbortController|undefined;
 let refreshToolbar=()=>{};
 const downloadIndex=new WeakMap<Song[],Set<string>>();
+function offlineMode(){return state.settings.libraryOffline==="true";}
 function needsServer(song:Song){
- if(source==="local"||song.profileID!==source)return false;
+ if(song.profileID==="local"||(!offlineMode()&&(source==="local"||song.profileID!==source)))return false;
  let ids=downloadIndex.get(cachedSongs);
  if(!ids)downloadIndex.set(cachedSongs,ids=new Set(cachedSongs.map(s=>s.id)));
  return !ids.has(song.id);
 }
 function unavailable(song:Song){
- return stationActive()&&connection.offline(song.profileID)&&needsServer(song);
+ return (offlineMode()||stationActive()&&connection.offline(song.profileID))&&needsServer(song);
 }
 const connection=stationConnection(app,()=>refreshToolbar(),()=>void refreshServer());
 let genreEpoch=0;
@@ -482,6 +484,7 @@ async function signOut():Promise<void> {
 /** 加载所选服务器的音乐库并保留可恢复的错误状态。 */
 // A background sync must not change the view, current selection or playback.
 async function refreshServer(reuseRecent=false){
+ if(offlineMode())return;
  const profile=source,generation=++loadGeneration;
  try{
   const result=await connection.load(profile,reuseRecent);
@@ -503,6 +506,7 @@ async function loadSource(id: string): Promise<void> {
  try{
   const cached=demo?previousSongs:id==="local"?[]:await Service.cachedLibrary(id);if(generation!==loadGeneration)return;
   if(cached.length){setServerSongs(cached);busy=false;render();}
+  if(offlineMode()){state.settings.source=id;if(!demo)await Service.saveSettings(state.settings);return;}
   const result=demo?previousSongs:await connection.load(id);if(generation!==loadGeneration)return;
   setServerSongs(result,true);state.settings.source=id;void loadStationGenres(id,generation);void refreshPlaylists();
   if(!demo)await Service.saveSettings(state.settings);
@@ -1199,7 +1203,7 @@ function isStationSource(profile:string){
 }
 let pinTask=Promise.resolve();
 function refreshPins(){
- if(!stationActive()||!isStationSource(source)||!songs.length)return;
+ if(offlineMode()||!stationActive()||!isStationSource(source)||!songs.length)return;
  const profile=source,generation=loadGeneration;
  pinTask=pinTask.then(async()=>{
   if(profile!==source||generation!==loadGeneration)return;
@@ -2307,7 +2311,9 @@ function unloadTrack(){
  if(address.startsWith("http://127.0.0.1:"))void Service.releaseRadio(address);
 }
 async function play(index: number, position=0): Promise<void> {
- if(!queue.length)return;resetLyrics();abStart=null;abEnd=null;listenedSeconds=0;lastListenPosition=position;playCountRecorded=false;cancelTransition();current=(index+queue.length)%queue.length;queuePage=-1;const song=queue[current];const generation=playGeneration;
+ if(!queue.length)return;
+ if(offlineMode()&&unavailable(queue[(index+queue.length)%queue.length])){toast(t("Offline mode"));return;}
+ resetLyrics();abStart=null;abEnd=null;listenedSeconds=0;lastListenPosition=position;playCountRecorded=false;cancelTransition();current=(index+queue.length)%queue.length;queuePage=-1;const song=queue[current];const generation=playGeneration;
  if(demo){requestLyrics(false,false);renderPlayback();return;}
  if(song.profileID==="radio")position=0;
  unloadTrack();resumePosition=position;
@@ -2386,6 +2392,7 @@ async function toggle(): Promise<void> {
  if(!queue[current]){await playList(shownSongs);return;}
  if(demo)return;
  if(loadingTrack||!audio.paused){pausePlayback();return;}
+ if(offlineMode()&&unavailable(queue[current])){toast(t("Offline mode"));return;}
  if(!audio.src||audio.error){await play(current,resumePosition);return;}
  const generation=playGeneration;
  await effects.resume();
@@ -3195,7 +3202,6 @@ function showResults(group:string){
  clearSelection();render();restoreScroll(0);
 }
 function bindStationControls(){
- connection.bind(source,demo);
  observeLabels();
  const list=app.querySelector<HTMLElement>(".queue-list");
  if(stationQueue()&&list)bindQueueDrag(list,(from,to)=>{
@@ -3270,11 +3276,64 @@ function bindSourceButtons(){
  document.querySelectorAll<HTMLElement>("[data-switch-source]").forEach(node=>node.onclick=()=>switchSource(node.dataset.switchSource!));
 }
 
+function bindLibrary(){
+ const profile=source;
+ const refresh=()=>{if(view==="settings"&&settingsSection==="library")render();};
+ void run(()=>bindLibraryPreferences(app,{
+  source:profile,offline:offlineMode(),demo,songs:demo?songs:cachedSongs,h,modal,close:closeModal,run,refresh,
+  async change(key,ids){
+   if(key==="offline"){
+    const settings={...state.settings,libraryOffline:String(!offlineMode())};
+    if(!demo)await Service.saveSettings(settings);
+    state.settings=settings;
+    ++loadGeneration;
+    if(offlineMode()){
+     downloadJobs.length=0;
+     discardPrepared();
+     if(!demo&&queue[current]&&needsServer(queue[current])){
+      const position=audio.currentTime||resumePosition;
+      pausePlayback();unloadTrack();resumePosition=position;
+     }
+    }
+    connection.bind(source,demo,offlineMode());
+    if(view!=="settings"||settingsSection!=="library")render();
+    if(!offlineMode()&&!demo&&source!=="local")void refreshServer();
+    return;
+   }
+   if(demo)return;
+   if(key==="sync"){
+    if(profile==="local")await Service.scanMusicFolders();
+    else await refreshServer();
+   }else if(key==="artwork"||key==="lyrics"){
+    await Service.clearLibraryCache(key);
+   }else if(key==="downloads"){
+    try{await Service.removeDownloads(ids);}
+    finally{
+     cachedSongs=await Service.downloads();
+     state.cached=cachedSongs;
+     if(offlineMode()&&queue[current]&&needsServer(queue[current]))pausePlayback();
+    }
+   }else{
+    const generation=++loadGeneration;
+    const result=await Service.recoverLibrary(profile,key==="restore");
+    state.imports=result.imports;
+    registerSongs(state.imports);
+    if(source===profile&&generation===loadGeneration){
+     resetGenres();setServerSongs(result.server,true);
+     if(key==="rebuild"&&!offlineMode()&&profile!=="local")void loadStationGenres(profile,generation);
+    }else rebuildLibrary();
+    if(view!=="settings")render();
+   }
+  }
+ }));
+}
+
 function bind():void {
  sleepTimer.update();
  bindRowControls(document);
  bindAccountMenu(app);
  if(stationActive()||view==="settings")bindSourceButtons();
+ connection.bind(source,demo,offlineMode());
  if(stationActive())bindStationControls();
  else bindClassicControls();
  if(view.startsWith("artist:")){
@@ -3282,6 +3341,7 @@ function bind():void {
  }
  if(view==="settings"){
   bindManager(app,pluginHost());bindRemote(app,h,demo);
+  if(settingsSection==="library")bindLibrary();
   if(settingsSection==="playback"&&!demo)void output.refresh();
   if(settingsSection==="servers"){
    bindConnectionGroups(app);
@@ -3557,6 +3617,7 @@ async function start(): Promise<void> {
    rebuildLibrary();
    if(view!=="settings")render();
   }
+  if(view==="settings"&&settingsSection==="library")bindLibrary();
   if(view==="settings"&&settingsSection==="servers")await bindMusicFolders(app,demo,icon,h,run,mountNewIcons);
  }));
  if(!demo)void run(()=>Service.startMusicIndexing());

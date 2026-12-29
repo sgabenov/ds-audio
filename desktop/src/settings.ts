@@ -1,3 +1,4 @@
+import {libraryPreferences} from "./library-preferences";
 import {connectionsPage} from "./connections";
 import { lyricSize } from "./lyrics";
 import { t, getLanguage, languages } from "./i18n";
@@ -11,6 +12,7 @@ import { version } from "../package.json";
 const sections = [
  ["general","General","settings-2"],
  ["servers","Connections","server"],
+ ["library","Library","library"],
  ["appearance","Appearance","palette"],
  ["playback","Playback","sliders-horizontal"],
  ["lyrics","Lyrics","captions"],
@@ -117,6 +119,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
     <p class="audio-note muted">${t("When lyrics are missing, send song title, artist, album and duration to LRCLIB. Server credentials are never shared.")}</p>`;
    case "cloud": return `${setting("iCloud sync",`<input data-setting="icloud" type="checkbox" ${state.settings.icloud==="true"?"checked":""}>`)}
     <div class="actions"><button class="button" data-preference="Sync now" data-action="sync-cloud" ${state.settings.icloud==="true"?"":"disabled"}>${icon("cloud")}${t("Sync now")}</button></div>${state.settings.lastCloudSync?`<p class="version-label">${h(new Date(state.settings.lastCloudSync).toLocaleString())}</p>`:""}`;
+   case "library": return libraryPreferences(state,source,platform,icon,h);
    case "servers": return connectionsPage(state,source,platform,icon,h,station);
    case "appearance": return appearance(state.settings,icon,h);
   }

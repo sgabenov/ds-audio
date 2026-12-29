@@ -175,3 +175,37 @@
  .connection-group>div {margin-left:0}
  .connections .setting-row {gap:5px}
 }
+
+.library-preferences section {padding-bottom:11px}
+.library-preferences section+section {border-top:1px solid var(--line);padding-top:7px}
+.library-preferences h2 {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;margin:0;font-size:14px;font-weight:600}
+.library-preferences h2 small,.library-preferences .setting-row>small {display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
+.library-preferences .setting-row {display:flex;align-items:center;min-height:51px;gap:11px;padding:7px 0;border:none;font-size:13px;font-weight:400}
+.library-preferences .setting-row+.setting-row {border-top:1px solid var(--line)}
+.library-preferences .setting-row>span,.download-picker label>span {flex:1;min-width:0;overflow-wrap:anywhere;line-height:18px}
+.library-preferences .setting-row strong,.download-picker strong {font-weight:600}
+.library-preferences .setting-row span small,.download-picker small {display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin:2px 0 0;line-height:16px}
+.library-preferences svg {width:16px;height:16px;flex:none}
+.library-preferences .setting-row>svg {color:var(--muted)}
+.library-preferences .setting-row .button {min-height:29px;min-width:101px;justify-content:center;gap:6px;padding:0 10px;font-size:12px}
+.library-preferences .setting-row>small {margin-right:5px}
+.library-preferences .usage-bar {display:flex;height:8px;gap:2px;border-radius:4px;overflow:hidden;background:var(--soft);margin:3px 0 9px}
+.library-preferences .usage-bar i {flex-basis:0;min-width:2px}
+.library-preferences .swatch {width:9px;height:9px;margin:0 3.5px;border-radius:2px;flex:none}
+.library-preferences i.downloads {background:#00a698}
+.library-preferences i.artwork {background:#6496dc}
+.library-preferences i.lyrics {background:#eeab44}
+.library-dialog h2 {font-size:16px;margin:0 0 15px}
+.library-dialog p {font-size:13px;line-height:1.55}
+.library-dialog .actions {display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#app .library-dialog .button.destructive {color:white;background:#bd4041}
+#app .library-dialog .button.destructive:enabled:hover {background:#aa3031}
+.download-picker {max-height:44vh;overflow:auto}
+.modal .download-picker label {display:flex;flex-direction:row;align-items:center;gap:10px;padding:7px 2px;font-size:13px;border-top:1px solid var(--line)}
+.modal .download-picker input {padding:0;flex:none;width:15px;height:15px;accent-color:var(--accent)}
+@container (max-width:480px) {
+ .library-preferences .setting-row {gap:6px}
+ .library-preferences .setting-row .button {min-width:68px;padding:0 7px;white-space:normal;max-width:34%}
+ .library-preferences .setting-row>svg,.library-preferences .setting-row .button svg {display:none}
+ .library-preferences h2 {flex-wrap:wrap}
+}

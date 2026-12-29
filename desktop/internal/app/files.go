@@ -85,28 +85,8 @@ func (s *Service) mergeLocalLocked(songs []Song) (int, error) {
 	if len(songs) == 0 {
 		return 0, nil
 	}
-	positions := make(map[string]int, len(s.state.Imports))
-	for i, song := range s.state.Imports {
-		positions[song.ID] = i
-	}
-	count := 0
-	for i, song := range songs {
-		if pos, ok := positions[song.ID]; ok {
-			previous := s.state.Imports[pos]
-			song.AddedAt = previous.AddedAt
-			if song.Duration == 0 && (previous.FileSize == 0 || previous.FileSize == song.FileSize) {
-				song.Duration = previous.Duration
-			}
-			s.state.Imports[pos] = song
-		} else {
-			song.AddedAt = time.Now().UnixMilli()
-			positions[song.ID] = len(s.state.Imports)
-			s.state.Imports = append(s.state.Imports, song)
-			count++
-		}
-		songs[i] = song
-	}
-	library.SortSongs(s.state.Imports)
+	var count int
+	s.state.Imports, count = mergeImports(s.state.Imports, songs)
 	if err := s.saveLocked(); err != nil {
 		return 0, err
 	}
@@ -132,7 +112,11 @@ func (s *Service) Download(id string) error {
 	defer s.downloadMu.Unlock()
 	s.mu.Lock()
 	song, ok := s.songs[id]
+	offline := s.offlineLocked()
 	s.mu.Unlock()
+	if offline {
+		return errors.New("offline mode")
+	}
 	if !ok {
 		return errors.New("song not found")
 	}
@@ -288,26 +272,38 @@ func (s *Service) Downloads() []Song {
 
 // RemoveDownload 仅移除应用自己的缓存，不删除原始文件。
 func (s *Service) RemoveDownload(id string) error {
+	return s.RemoveDownloads([]string{id})
+}
+
+func (s *Service) RemoveDownloads(ids []string) error {
 	s.downloadMu.Lock()
 	defer s.downloadMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	song, ok := s.songs[id]
-	if !ok {
-		return errors.New("song not found")
+	removed := make(map[string]bool)
+	var failure error
+	for _, id := range ids {
+		song, ok := s.songs[id]
+		if !ok || song.ProfileID == "local" {
+			failure = errors.New("download not found")
+			continue
+		}
+		path := s.downloadPath(song)
+		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+			failure = err
+			continue
+		}
+		_ = os.Remove(path + ".cover")
+		removed[id] = true
 	}
-	if err := os.Remove(s.downloadPath(song)); err != nil && !os.IsNotExist(err) {
-		return err
-	}
-	_ = os.Remove(s.downloadPath(song) + ".cover")
 	result := []Song{}
-	for _, cached := range s.state.Cached {
-		if cached.ID != id {
-			result = append(result, cached)
+	for _, song := range s.state.Cached {
+		if !removed[song.ID] {
+			result = append(result, song)
 		}
 	}
 	s.state.Cached = result
-	return s.saveLocked()
+	return errors.Join(failure, s.saveLocked())
 }
 
 // serveMedia 为系统 WebView 提供已登记条目的媒体与封面，支持 Range 请求。
@@ -335,7 +331,14 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", origin)
 		w.Header().Set("Vary", "Origin")
 	}
+	s.mu.Lock()
+	offline := s.offlineLocked()
+	s.mu.Unlock()
 	if parts[0] == "catalog" {
+		if offline {
+			http.NotFound(w, r)
+			return
+		}
 		if data, err := s.catalog.ReleaseCover(id); err == nil {
 			serveCover(w, r, data)
 		} else {
@@ -350,7 +353,7 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if parts[0] == "artist" {
+	if !offline && parts[0] == "artist" {
 		q := r.URL.Query()
 		if data := s.catalog.ArtistPortrait(song, q.Get("album") == "1", q.Get("mode")); len(data) > 0 {
 			serveCover(w, r, data)
@@ -401,6 +404,10 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 			http.ServeFile(w, r, s.downloadPath(song))
 			return
 		}
+	}
+	if offline {
+		http.NotFound(w, r)
+		return
 	}
 	var resp *http.Response
 	if song.ProfileID == "radio" || song.ProfileID == "podcast" {
@@ -458,4 +465,30 @@ func (s *Service) rememberDownload(song Song) error {
 	}
 	s.state.Cached = append(s.state.Cached, song)
 	return s.saveLocked()
+}
+
+func mergeImports(imports, songs []Song) ([]Song, int) {
+	positions := make(map[string]int, len(imports))
+	for i, song := range imports {
+		positions[song.ID] = i
+	}
+	count := 0
+	for i, song := range songs {
+		if pos, ok := positions[song.ID]; ok {
+			previous := imports[pos]
+			song.AddedAt = previous.AddedAt
+			if song.Duration == 0 && (previous.FileSize == 0 || previous.FileSize == song.FileSize) {
+				song.Duration = previous.Duration
+			}
+			imports[pos] = song
+		} else {
+			song.AddedAt = time.Now().UnixMilli()
+			positions[song.ID] = len(imports)
+			imports = append(imports, song)
+			count++
+		}
+		songs[i] = song
+	}
+	library.SortSongs(imports)
+	return imports, count
 }

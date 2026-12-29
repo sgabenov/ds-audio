@@ -10,6 +10,10 @@ import (
 func (s *Service) RadioStream(id string) (string, error) {
 	started := time.Now()
 	s.mu.Lock()
+	if s.offlineLocked() {
+		s.mu.Unlock()
+		return "", errors.New("offline mode")
+	}
 	song, ok := s.songs[id]
 	s.mu.Unlock()
 	if !ok || song.ProfileID != "radio" || !radioURL(song.Path) {

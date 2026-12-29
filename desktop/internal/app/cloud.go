@@ -24,7 +24,7 @@ func (s *Service) SyncCloud() (bool, error) {
 	snapshot.QueueHistory = nil
 	snapshot.Settings = map[string]string{}
 	for key, value := range s.state.Settings {
-		if key != "stationRatings" {
+		if key != "stationRatings" && key != "libraryOffline" {
 			snapshot.Settings[key] = value
 		}
 	}
@@ -58,6 +58,7 @@ func (s *Service) SyncCloud() (bool, error) {
 		if incoming.Settings == nil {
 			incoming.Settings = map[string]string{}
 		}
+		incoming.Settings["libraryOffline"] = s.state.Settings["libraryOffline"]
 		incoming.Settings["icloud"] = "true"
 		incoming.Settings["stationRatings"] = s.state.Settings["stationRatings"]
 		if incoming.Lyrics == nil {

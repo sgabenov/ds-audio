@@ -44,6 +44,10 @@ func Open(dir string) (*Store, library.State, error) {
 	if err != nil {
 		return nil, library.State{}, err
 	}
+	if _, err = db.Exec(recoverySchema); err != nil {
+		db.Close()
+		return nil, library.State{}, err
+	}
 	store := &Store{db: db}
 	var state library.State
 	if err = readProfile(db, &state); err != nil {
@@ -252,6 +256,9 @@ func writeProfile(tx *sql.Tx, next, live *library.State) error {
 			if _, err := tx.Exec("INSERT INTO profiles VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", p.ID, i, p.Provider, p.Name, p.Scheme, p.Host, p.Port, p.Username, p.LibraryID, p.QuickConnectID, p.IsQuickConnect, p.IgnoreInvalidCertificate, p.Folder, p.BasePath); err != nil {
 				return err
 			}
+		}
+		if _, err := tx.Exec("DELETE FROM index_backup WHERE owner != 'local' AND owner NOT IN (SELECT id FROM profiles)"); err != nil {
+			return err
 		}
 		// Drop only the detached server's library, never its playlist snapshots.
 		if _, err := tx.Exec("DELETE FROM sources WHERE profile_id NOT IN (SELECT id FROM profiles)"); err != nil {

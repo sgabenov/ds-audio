@@ -30,6 +30,13 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
    }
    if(label==="Add folder")aliases.push(t("Access"),t("Folders"),t("Manage folders"));
    if(label==="Grant access")aliases.push("File access",t("File access"));
+   if(section==="library"){
+    if(label==="Sync now")aliases.push(t("Library Sync"),t("Last successful sync"));
+    if(label==="Downloaded music")aliases.push(t("Downloads"),t("Manage"));
+    if(label.endsWith("cache"))aliases.push(t("Clear"));
+    if(label.endsWith("index"))aliases.push(t("Recovery"));
+    if(label==="Downloaded music"||label.endsWith("cache"))aliases.push(t("Storage on This Mac"),t("Storage on This Device"));
+   }
    if(label==="Diagnostics")aliases.push(t("Preview report"),t("Export report"));
    if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
    add(t(label),`[data-preference="${label}"]`,aliases);

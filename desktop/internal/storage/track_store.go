@@ -177,6 +177,7 @@ func querySongs(db songReader, query string, args ...any) ([]library.Song, error
 // by an offline playlist, a download or a historical queue.
 func pruneTracks(tx *sql.Tx) error {
 	_, err := tx.Exec(`DELETE FROM tracks WHERE
+ NOT EXISTS (SELECT 1 FROM backup_tracks WHERE track=tracks.id) AND
  NOT EXISTS (SELECT 1 FROM library_tracks WHERE track=tracks.id) AND
  NOT EXISTS (SELECT 1 FROM user_tracks WHERE track=tracks.id) AND
  NOT EXISTS (SELECT 1 FROM queue_tracks WHERE track=tracks.id) AND

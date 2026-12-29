@@ -71,7 +71,7 @@ func (s *Service) syncLibrary(ctx context.Context, profileID string, reuseRecent
 	defer unlock()
 	if !cached {
 		s.mu.Lock()
-		same := s.clients[profileID] == c
+		same := s.clients[profileID] == c && !s.offlineLocked()
 		s.mu.Unlock()
 		if !same {
 			return nil, errors.New("music source changed during sync")
@@ -84,7 +84,7 @@ func (s *Service) syncLibrary(ctx context.Context, profileID string, reuseRecent
 	if err = ctx.Err(); err != nil {
 		return nil, err
 	}
-	if s.clients[profileID] != c {
+	if s.clients[profileID] != c || s.offlineLocked() {
 		return nil, errors.New("music source changed during sync")
 	}
 	for _, song := range songs {

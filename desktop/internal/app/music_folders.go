@@ -37,7 +37,8 @@ type fileStamp struct{ Size, Modified int64 }
 
 type folderConfig struct {
 	MusicFolders
-	Stamps map[string]fileStamp `json:"stamps"`
+	LastSync int64                `json:"lastSync,omitempty"`
+	Stamps   map[string]fileStamp `json:"stamps"`
 }
 
 type localIndexer struct {
@@ -241,6 +242,32 @@ func (s *Service) scanMusicFolders(ctx context.Context, cfg folderConfig, notify
 	if notify != nil {
 		notify(false)
 	}
+	updates := scanFolders(ctx, &cfg)
+	// Merge only after a completed scan. Offline drives must never erase imports.
+	s.mu.Lock()
+	idx := &s.localIndex
+	if idx.closed {
+		s.mu.Unlock()
+		return
+	}
+	changed := false
+	if ctx.Err() == nil {
+		_, err := s.mergeLocalLocked(updates)
+		if err == nil {
+			changed = len(updates) > 0
+			err = s.saveFoldersLocked(cfg)
+		}
+		idx.Failed = err != nil
+	}
+	idx.Running = false
+	s.scheduleScanLocked(false)
+	s.mu.Unlock()
+	if notify != nil {
+		notify(changed)
+	}
+}
+
+func scanFolders(ctx context.Context, cfg *folderConfig) []Song {
 	previous := cfg.Stamps
 	cfg.Stamps = make(map[string]fileStamp)
 	var updates []Song
@@ -306,26 +333,8 @@ func (s *Service) scanMusicFolders(ctx context.Context, cfg folderConfig, notify
 		}
 		folder.Checked = time.Now().UnixMilli()
 	}
-	// Merge only after a completed scan. Offline drives must never erase imports.
-	s.mu.Lock()
-	idx := &s.localIndex
-	if idx.closed {
-		s.mu.Unlock()
-		return
+	if ctx.Err() == nil && !slices.ContainsFunc(cfg.Folders, func(f MusicFolder) bool { return f.Status != "ok" }) {
+		cfg.LastSync = time.Now().UnixMilli()
 	}
-	changed := false
-	if ctx.Err() == nil {
-		_, err := s.mergeLocalLocked(updates)
-		if err == nil {
-			changed = len(updates) > 0
-			err = s.saveFoldersLocked(cfg)
-		}
-		idx.Failed = err != nil
-	}
-	idx.Running = false
-	s.scheduleScanLocked(false)
-	s.mu.Unlock()
-	if notify != nil {
-		notify(changed)
-	}
+	return updates
 }

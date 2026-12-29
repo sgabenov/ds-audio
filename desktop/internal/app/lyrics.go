@@ -247,6 +247,12 @@ func (s *Service) onlineLyrics(song Song, retry bool) (LyricsResult, error) {
 			result.Mismatch = true
 		}
 	}
+	s.mu.Lock()
+	offline := s.offlineLocked()
+	s.mu.Unlock()
+	if offline {
+		return result, nil
+	}
 	// Validate both the direct lookup and search results. Some synced versions
 	// are misattributed even when the plain text belongs to this recording.
 	accept := func(record lyricsRecord) string {

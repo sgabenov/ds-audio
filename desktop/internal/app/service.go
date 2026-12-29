@@ -253,6 +253,10 @@ func (s *Service) client(id string) (*providers.Client, error) {
 	unlock := s.lockLogin(id)
 	defer unlock()
 	s.mu.Lock()
+	if s.offlineLocked() {
+		s.mu.Unlock()
+		return nil, errors.New("offline mode")
+	}
 	if s.pendingOTP[id] {
 		s.mu.Unlock()
 		return nil, synology.ErrOTP
@@ -290,7 +294,7 @@ func (s *Service) client(id string) (*providers.Client, error) {
 		return nil, err
 	}
 	s.mu.Lock()
-	if slices.Contains(s.state.SignedOut, id) {
+	if s.offlineLocked() || slices.Contains(s.state.SignedOut, id) {
 		s.mu.Unlock()
 		client.CloseSession()
 		return nil, errors.New("Music source is unavailable. Reconnect it in Settings.")
@@ -432,6 +436,12 @@ func (s *Service) SaveSettings(settings map[string]string) error {
 	err := s.saveLocked()
 	if err != nil {
 		s.state.Settings = previous
+	} else if s.offlineLocked() && previous["libraryOffline"] != "true" {
+		_, cancel := s.refresh.Start()
+		cancel()
+		for id := range s.covers {
+			s.stopCoversLocked(id)
+		}
 	}
 	s.mu.Unlock()
 	if err == nil {
@@ -566,3 +576,5 @@ func (s *Service) closeStore() {
 }
 
 func (s *Service) persistLocked() error { return s.store.Save(&s.state, nil) }
+
+func (s *Service) offlineLocked() bool { return s.state.Settings["libraryOffline"] == "true" }

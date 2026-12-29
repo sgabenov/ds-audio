@@ -40,6 +40,20 @@ export interface FolderEntry {
   songID?: string;
 }
 
+export interface LibraryIndex {
+  server: Song[];
+  imports: Song[];
+}
+
+export interface LibraryUsage {
+  lastSync: number;
+  saved: number;
+  tracks: number;
+  downloads: Record<string, number>;
+  artwork: number;
+  lyrics: number;
+}
+
 export interface LyricsResult {
   text: string;
   source: string;
@@ -296,6 +310,9 @@ export const Service = {
   chooseMusicFolders(index: boolean): Promise<boolean> {
     return call("Service.ChooseMusicFolders", index);
   },
+  clearLibraryCache(kind: string): Promise<void> {
+    return call("Service.ClearLibraryCache", kind);
+  },
   /** ClearListeningHistory 清理本机最近播放列表，保留评分、次数与原始音频。 */
   clearListeningHistory(): Promise<void> {
     return call("Service.ClearListeningHistory");
@@ -375,6 +392,9 @@ export const Service = {
   installUpdate(version: string): Promise<void> {
     return call("Service.InstallUpdate", version);
   },
+  libraryStorage(id: string): Promise<LibraryUsage> {
+    return call("Service.LibraryStorage", id);
+  },
   listPlugins(): Promise<PluginPackage[]> {
     return call("Service.ListPlugins");
   },
@@ -448,6 +468,13 @@ export const Service = {
   recordPlay(song: Song): Promise<void> {
     return call("Service.RecordPlay", song);
   },
+  /**
+   * Read all roots before publishing any changes. A disconnected drive or a
+   * failed server scan must leave both the live index and restore point intact.
+   */
+  recoverLibrary(id: string, restore: boolean): Promise<LibraryIndex> {
+    return call("Service.RecoverLibrary", id, restore);
+  },
   refreshLibrary(profileID: string, reuseRecent: boolean): Promise<Song[]> {
     return call("Service.RefreshLibrary", profileID, reuseRecent);
   },
@@ -461,6 +488,9 @@ export const Service = {
   /** RemoveDownload 仅移除应用自己的缓存，不删除原始文件。 */
   removeDownload(id: string): Promise<void> {
     return call("Service.RemoveDownload", id);
+  },
+  removeDownloads(ids: string[]): Promise<void> {
+    return call("Service.RemoveDownloads", ids);
   },
   /** RemoveLocalSong 只移除本机资料库索引与本地歌单引用，不删除用户的原始音频。 */
   removeLocalSong(id: string): Promise<void> {
