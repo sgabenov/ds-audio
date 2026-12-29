@@ -202,16 +202,16 @@ export function stationView(context:StationContext) {
   </div>`;
  }
 
- function playbackSlot(label:string,start:string,active:boolean){
+ function playbackSlot(label:string,action:string,active:boolean){
   const control=context.playbackControl(active);
   return `<div role="gridcell" class="station-control-slot${control.loading?" loading":""}">
     ${active&&!control.loading?playingMeter:""}
-    <button class="station-track-play" ${active?'data-action="toggle"':start} aria-label="${h(t(control.label)+" · "+label)}">${trackControlIcon(control)}</button>
+    <button class="station-track-play" ${action} aria-label="${h(t(control.label)+" · "+label)}">${trackControlIcon(control)}</button>
    </div>`;
  }
 
  function trackControls(song:Song,index:number,tiles:boolean,flags:ReturnType<typeof trackColumns.leading>):string {
-  const active=queue[current]?.id===song.id;
+  const active=context.isCurrentTrack(song);
   const number=albumPage&&song.trackNumber||index+1;
   if(tiles)return `<span class="track-number">${active?playingMeter:""}${number}</span>`;
   const control=playbackSlot(song.title,`data-play="${h(song.id)}"`,active);
@@ -249,7 +249,7 @@ export function stationView(context:StationContext) {
   return `<div role="grid" aria-multiselectable="true" data-column-scope="${h(scope)}" data-playing-index="${playingIndex<0?-1:playingIndex+folders.length}" class="song-table ${tiles?"track-tiles":"track-list"} ${editable?"editable-playlist":""}" data-columns="${shout?"shoutcast":radio?"radio":"track"}" style="--columns:${columns.grid(scope)};--index-width:${indexWidth}px">${headerRow}${continuous<Song|Child>(rows,(song,index)=>{
     if(!("profileID" in song))return folderButton(song,{column:Math.max(0,visible.indexOf("title"))+1,index,flags});
     return `
-    <div role="row" aria-selected="${selected.has(song.id)}" class="song-row ${context.needsServer(song)?"needs-server":""} ${queue[current]?.id===song.id?"playing":""}" data-song-id="${h(song.id)}" ${editable?'data-reorderable="true"':""}>${trackControls(song,index,tiles,flags)}${visible.map(k=>trackCell(song,k,tiles)).join("")}
+    <div role="row" aria-selected="${selected.has(song.id)}" class="song-row ${context.needsServer(song)?"needs-server":""} ${context.isCurrentTrack(song)?"playing":""}" data-song-id="${h(song.id)}" ${editable?'data-reorderable="true"':""}>${trackControls(song,index,tiles,flags)}${visible.map(k=>trackCell(song,k,tiles)).join("")}
     <div class="song-actions">
     ${editable?`<button class="icon-button reorder-handle" data-reorder aria-label="${h(t("Reorder"))}">${icon("grip-vertical")}</button>`:""}
     ${tiles||radio?favoriteButton(song,"compact"):""}
@@ -388,7 +388,7 @@ export function stationView(context:StationContext) {
   for(const row of rows){
    const active=row.key!==undefined&&row.key===currentKey;
    row.playing=active;
-   row.control=()=>playbackSlot(row.label,"data-collection-play",active);
+   row.control=()=>playbackSlot(row.label,active?'data-action="toggle"':"data-collection-play",active);
   }
   // catalog sorts the array in place. Shift selection must follow this order
   // even when the virtual list has rendered only a fraction of the rows.
@@ -457,7 +457,7 @@ export function stationView(context:StationContext) {
   const playing=queue[current];
   const active=!!playing&&!!child.tracks?.some(({song})=>song.id===playing.id);
   return `<div role="row" class="song-row folder-entry${active?" playing":""}" ${attributes}>
-    ${flags.playback?playbackSlot(child.name,"data-folder-play",active):""}
+    ${flags.playback?playbackSlot(child.name,active?'data-action="toggle"':"data-folder-play",active):""}
     ${flags.index?`<span class="station-index">${index+1}</span>`:""}
     <div class="folder-open" style="grid-column:${1+Number(flags.playback)+Number(flags.index)} / -1">
       <span class="folder-name" style="grid-column:${column}">${image}${tableLink(h(child.name),"data-open-folder")}</span>

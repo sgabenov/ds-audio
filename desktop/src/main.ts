@@ -1328,6 +1328,9 @@ function syncStationSelection(){
   if(selectAll)selectAll.hidden=allShownSelected();
   app.querySelectorAll<HTMLElement>('[data-action="clear-selection"]').forEach(button=>button.hidden=!selected.size);
  }
+ syncActionMenu();
+}
+function syncActionMenu(){
  const old=app.querySelector(".music-actions .action-menu");
  if(!old)return;
  const template=document.createElement("template");
@@ -1682,7 +1685,8 @@ function stationContext(){
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
   pins, sourceCounts, nav, stationTitles, serverGenres, matches, title,
   miniMode, miniQueue, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, menuTarget,
-  queueTitle, loadingTrack, repeat, shuffle, resumePosition, isCurrentQueueRow:(index:number)=>index===current};
+  queueTitle, loadingTrack, repeat, shuffle, resumePosition, isCurrentQueueRow:(index:number)=>index===current,
+  isCurrentTrack:(song:Song)=>song.id===queue[current]?.id};
 }
 export type StationContext = ReturnType<typeof stationContext>;
 
@@ -1709,17 +1713,56 @@ function updateQueueRow(index:number){
  if(time.textContent!==duration(song.duration))time.textContent=duration(song.duration);
 }
 
-// Queue edits replace the array and need a new list. Transport events only
-// change the active controls, even when the same song occurs more than once.
+// Keep cover images and focused controls mounted. Offscreen rows read the
+// current track when continuous() creates them on the next scroll.
+function updateTrackRows(table:HTMLElement,song:Song,active:boolean){
+ const control=playbackControl(active);
+ for(const row of table.querySelectorAll<HTMLElement>(`.song-row[data-song-id="${CSS.escape(song.id)}"]`)){
+  row.classList.toggle("playing",active);
+  const slot=row.querySelector<HTMLElement>(".station-control-slot, .track-number");
+  if(slot){
+   const button=slot.querySelector<HTMLButtonElement>(".station-track-play");
+   if(button){
+    slot.classList.toggle("loading",control.loading);
+    button.setAttribute("aria-label",t(control.label)+" · "+song.title);
+    button.innerHTML=trackControlIcon(control);
+   }
+   if(!active||(button&&control.loading))slot.querySelector(".station-status")?.remove();
+   else if(!slot.querySelector(".station-status"))slot.insertAdjacentHTML("afterbegin",playingMeter);
+  }
+  const time=row.querySelector<HTMLElement>(".track-value.duration");
+  if(time&&active&&song.duration){
+   const value=duration(song.duration);
+   if(time.textContent!==value)time.textContent=time.title=value;
+  }
+ }
+}
+
 function renderPlayback(){
  const song=queue[current];
- if(!stationQueue()||miniMode||mountedQueue?.items!==queue||!song){
+ const table=stationActive()&&!miniMode&&!stationQueue()&&!globalSearch()&&["local","songs","server","downloads"].includes(view)
+  ?app.querySelector<HTMLElement>(".content .song-table[data-playing-index]"):null;
+ const list=mountedQueue?.items===queue?mountedQueue:undefined;
+ if(!song||(!table&&!list)){
   render();
   return;
  }
- const previous=mountedQueue.index;
- const changed=previous!==current||rendered.song!==song.id;
- mountedQueue.index=current;
+ const previousSong=rendered.song;
+ const changed=previousSong!==song.id||(!!list&&list.index!==current);
+ if(list){
+  if(changed)updateQueueRow(list.index);
+  list.index=current;
+  updateQueueRow(current);
+ }
+ if(table){
+  if(changed){
+   const previous=shownSongs[Number(table.dataset.playingIndex)];
+   if(previous)updateTrackRows(table,previous,false);
+   const index=shownSongs[current]?.id===song.id?current:shownSongs.findIndex(s=>s.id===song.id);
+   table.dataset.playingIndex=String(index);
+  }
+  updateTrackRows(table,song,true);
+ }
  rendered.song=song.id;
  rendered.playing=!audio.paused;
  app.dataset.playing=String(rendered.playing);
@@ -1729,15 +1772,23 @@ function renderPlayback(){
  toggle.setAttribute("aria-label",toggle.title);
  toggle.classList.toggle("is-loading",control.loading);
  toggle.innerHTML=playerIcon(control.glyph);
+ const player=app.querySelector<HTMLElement>(".station-player")!;
+ player.querySelector('[data-action="shuffle"]')!.setAttribute("aria-pressed",String(shuffle));
  if(changed){
-  updateQueueRow(previous);
   const station=stationView(stationContext());
-  const art=app.querySelector<HTMLElement>(".queue-art")!;
-  const playing=app.querySelector<HTMLElement>(".station-player .now-playing")!;
-  app.querySelector(".queue-summary p")!.textContent=station.queueSummary();
-  app.querySelector<HTMLInputElement>("#progress")!.disabled=song.profileID==="radio";
+  const playing=player.querySelector<HTMLElement>(".now-playing")!;
+  const fragments:[HTMLElement,string][]=[[playing,station.nowPlayingContent()]];
+  if(list){
+   fragments.push([app.querySelector<HTMLElement>(".queue-art")!,station.queueArt()]);
+   app.querySelector(".queue-summary p")!.textContent=station.queueSummary();
+  }
+  if(!previousSong){
+   for(const action of ["previous","next","stop","locate-track","lyrics"])
+    player.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)!.disabled=false;
+  }
+  player.querySelector<HTMLInputElement>("#progress")!.disabled=song.profileID==="radio";
   labelObserver.disconnect();
-  for(const [host,markup] of [[art,station.queueArt()],[playing,station.nowPlayingContent()]] as const){
+  for(const [host,markup] of fragments){
    const image=host.querySelector("img");
    const template=document.createElement("template");
    template.innerHTML=markup;
@@ -1747,13 +1798,12 @@ function renderPlayback(){
    bindCovers(host);bindRowControls(host);mountNewIcons(host);
   }
   observeLabels();
-  syncStationSelection();
+  if(list)syncStationSelection();else if(!selected.size)syncActionMenu();
   if(lyricsOpen){
    app.querySelector(".lyrics-track")!.innerHTML=lyricHeading();
    refreshLyrics();
   }
  }
- updateQueueRow(current);
  updateProgress();
 }
 
@@ -2211,12 +2261,16 @@ function availablePosition(list:Song[],index:number,wrap:boolean){
 }
 async function playList(list:Song[],random=false,index=0):Promise<void>{
  if(!list.length)return;
- const replacement=random?randomizedSongs(list):[...list];
+ const label=title();
+ // Playback persistence detects queue edits by array identity. A new cursor
+ // in the same list should not serialize the entire library back to SQLite.
+ const reuse=!random&&queueTitle===label&&list.length===queue.length&&list.every((song,i)=>song===queue[i]);
+ const replacement=reuse?queue:random?randomizedSongs(list):[...list];
  // Keep the entire queue so temporarily unavailable tracks can recover in place.
  const start=availablePosition(replacement,Math.max(0,index),true);
  if(start<0){toast(t("Server unavailable"));return;}
- await archiveQueue(replacement);
- shuffle=random;queue=replacement;queueTitle=title();
+ if(!reuse)await archiveQueue(replacement);
+ shuffle=random;queue=replacement;queueTitle=label;
  await play(start);savePlayback();
 }
 /** 播放或暂停，不改变队列位置。 */
@@ -2865,7 +2919,10 @@ function bindRowControls(root:ParentNode){
  });
  bindActions(root);
  root.querySelectorAll<HTMLElement>("[data-listen]").forEach(node=>node.onclick=()=>void run(()=>listenToSong(node.dataset.listen!)));
- root.querySelectorAll<HTMLElement>("[data-play]").forEach(node=>node.onclick=()=>void run(async()=>{const list=libraryDashboard()?favoriteSongs():shownSongs;
+ root.querySelectorAll<HTMLElement>("[data-play]").forEach(node=>node.onclick=()=>void run(async()=>{
+  // A virtual row can become active without replacing its focused button.
+  if(node.classList.contains("station-track-play")&&node.dataset.play===queue[current]?.id)return toggle();
+  const list=libraryDashboard()?favoriteSongs():shownSongs;
   const index=list.findIndex(s=>s.id===node.dataset.play);
   if(index<0)return;
   if(unavailable(list[index])){toast(t("Server unavailable"));return;}
