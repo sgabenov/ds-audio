@@ -28,16 +28,17 @@
 .player-bar #progress::-webkit-slider-thumb {width:9px;height:9px}
 .player-bar #progress:disabled {opacity:.5;cursor:default}
 .player-bar #progress:disabled::-webkit-slider-thumb {opacity:0}
-.mini-title { display:block; min-width:0; white-space:nowrap; overflow:hidden; color:var(--text); }
-.mini-line,.mini-field { display:flex; align-items:center; min-width:0; gap:4px; white-space:nowrap; color:var(--muted); }
-.mini-field + .mini-field { margin-left:7px; }
-.mini-field svg { width:13px; height:13px; flex:none; stroke-width:1.75; }
-.mini-field span { overflow:hidden; text-overflow:ellipsis; }
-.mini-year { flex:none; }
+.scroll-label > i { display:block; font-style:normal; width:max-content; }
+#app .scroll-label { text-overflow:clip; }
+
+@media (prefers-reduced-motion:reduce) {
+ #app .scroll-label > i { width:auto; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+}
+.mini-title,.mini-line { display:block; min-width:0; white-space:nowrap; overflow:hidden; }
+.mini-title { color:var(--text); }
+.mini-line { color:var(--muted); }
 .mini-mode .now-playing-copy {flex:1;gap:2px}
-.mini-mode .now-playing-copy .scroll-label i {display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}
-.mini-mode .now-playing-copy .mini-line span {font-size:11px}
-.mini-mode .now-playing-copy .mini-line svg {width:12px;height:12px}
+.mini-mode .now-playing-copy .mini-line {font-size:11px}
 .mini-mode .timeline>span {min-width:36px;font-variant-numeric:tabular-nums}
 .mini-mode .now-placeholder>svg {width:21px;height:21px}
 .mini-mode .player-bar .transport {gap:8px}

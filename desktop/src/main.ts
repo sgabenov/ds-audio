@@ -2298,7 +2298,7 @@ function player(): string {
  const song=queue[current],position=song?(audio.src?audio.currentTime:resumePosition):0;
  const total=song?(Number.isFinite(audio.duration)?audio.duration:song.duration):0;
  return `${nowPlaying?expandedPlayer():""}<footer class="player-bar">
-  <div class="now-playing">${song?`<button class="cover-expand" data-action="now-playing" aria-label="${h(t("Now playing"))}"><img class="now-cover" src="${h(cover(song))}" data-cover="${h(song.album)}" alt=""></button><div class="now-playing-copy">${miniMode?miniMetadata(song,icon,h):`<strong>${h(song.title)}</strong><span>${h(song.artist)}</span>`}</div><button class="icon-button ${state.favorites.includes(song.id)?"hearted":""}" data-favorite="${h(song.id)}" aria-pressed="${state.favorites.includes(song.id)}" aria-label="${h(t(state.favorites.includes(song.id)?"Unlike song":"Like song"))}">${icon("heart")}</button>`:`<div class="now-placeholder" aria-hidden="true">${icon("music-2")}</div><div class="now-playing-copy"><strong>DS Audio</strong><span>${t("Ready to listen")}</span></div>`}</div>
+  <div class="now-playing">${song?`<button class="cover-expand" data-action="now-playing" aria-label="${h(t("Now playing"))}"><img class="now-cover" src="${h(cover(song))}" data-cover="${h(song.album)}" alt=""></button><div class="now-playing-copy">${miniMode?miniMetadata(song,h):`<strong>${h(song.title)}</strong><span>${h(song.artist)}</span>`}</div><button class="icon-button ${state.favorites.includes(song.id)?"hearted":""}" data-favorite="${h(song.id)}" aria-pressed="${state.favorites.includes(song.id)}" aria-label="${h(t(state.favorites.includes(song.id)?"Unlike song":"Like song"))}">${icon("heart")}</button>`:`<div class="now-placeholder" aria-hidden="true">${icon("music-2")}</div><div class="now-playing-copy"><strong>DS Audio</strong><span>${t("Ready to listen")}</span></div>`}</div>
   <div class="transport"><div class="transport-buttons">${tool("shuffle","shuffle","Shuffle",shuffle)}${tool("previous","skip-back","Previous track",false,!song)}<button class="play-button ${loadingTrack?"is-loading":""}" data-action="toggle" ${song||shownSongs.length?"":"disabled"} aria-label="${h(t(control.label))}">${icon(control.glyph)}</button>${tool("next","skip-forward","Next track",false,!song)}${tool("repeat",repeat==="one"?"repeat-1":"repeat",repeat==="one"?"Repeat one":repeat==="all"?"Repeat all":"Repeat off",repeat!=="off")}</div><div class="timeline"><span id="position">${duration(position)}</span><input id="progress" type="range" min="0" max="${total>0?total:1}" step="0.1" value="${position}" ${!song||song.profileID==="radio"?"disabled":""} aria-label="${h(t("Playback position"))}"><span id="duration">${song?.profileID==="radio"?t("Live"):playbackEnd(total,position)}</span></div></div>
   <div class="player-tools"><div class="player-tool-group" role="group" aria-label="${h(t("Audio controls"))}">${tool("audio-settings","sliders-horizontal","Audio settings")}${tool("sleep-timer","timer","Sleep timer")}${platform==="darwin"?tool("airplay","airplay","Audio output"):""}</div><div class="volume-control ${audio.muted?"is-muted":""}" role="group" aria-label="${h(t("Volume"))}"><button class="icon-button volume-button" data-action="mute" title="${h(t(audio.muted?"Unmute":"Mute"))}" aria-label="${h(t(audio.muted?"Unmute":"Mute"))}" aria-pressed="${audio.muted}">${icon(audio.muted?"volume-x":"volume-2")}</button><input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}" style="--volume:${audio.volume*100}%" aria-label="${h(t("Volume"))}"></div><div class="player-tool-group" role="group" aria-label="${h(t("Player views"))}">${tool("lyrics","captions","Lyrics",lyricsOpen)}${tool("queue","list-music","Queue",queueOpen)}${tool("now-playing",nowPlaying?"minimize-2":"maximize-2","Now playing",nowPlaying,!song)}</div></div>
  </footer>`;
@@ -3238,7 +3238,6 @@ function showResults(group:string){
  clearSelection();render();restoreScroll(0);
 }
 function bindStationControls(){
- observeLabels();
  const list=app.querySelector<HTMLElement>(".queue-list");
  if(stationQueue()&&list)bindQueueDrag(list,(from,to)=>{
   lastRowClick.key="";
@@ -3370,6 +3369,7 @@ function bind():void {
  bindAccountMenu(app);
  if(stationActive()||view==="settings")bindSourceButtons();
  connection.bind(source,demo,offlineMode());
+ if(stationActive()||miniMode)observeLabels();
  if(stationActive())bindStationControls();
  else bindClassicControls();
  if(view.startsWith("artist:")){

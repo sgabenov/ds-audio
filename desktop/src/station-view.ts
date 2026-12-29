@@ -733,6 +733,11 @@ export function stationView(context:StationContext) {
    ${stationButton("stop","stop","Stop",!song)}`;
  }
 
+ function playbackModeButtons(){
+  return `${stationButton("repeat","repeat",repeat==="one"?"Repeat one":repeat==="all"?"Repeat all":"Repeat off",false,repeat!=="off")}
+   ${stationButton("shuffle","shuffle","Shuffle",false,shuffle)}`;
+ }
+
  function miniPlayer(){
   const song=queue[current],live=song?.profileID==="radio",muted=audio.muted||audio.volume===0;
   const total=song?(Number.isFinite(audio.duration)?audio.duration:song.duration):0;
@@ -754,7 +759,7 @@ export function stationView(context:StationContext) {
     <img src="${h(song?cover(song):defaultAlbum)}" data-cover="" alt="" draggable="false">
     <div class="mini-details">
      <div class="mini-meta">
-      ${miniMetadata(song,icon,h)}
+      ${miniMetadata(song,h)}
       ${song?favoriteButton(song,"compact"):""}
      </div>
      <div class="mini-seek">
@@ -772,6 +777,7 @@ export function stationView(context:StationContext) {
         <output for="volume">${muted?0:Math.round(audio.volume*100)}%</output>
        </div>
       </details>
+      ${playbackModeButtons()}
       ${stationButton("mini-queue","miniQueue","Switch to playing queue",false,context.miniQueue)}
      </div>
     </div>
@@ -822,8 +828,7 @@ export function stationView(context:StationContext) {
       ${stationButton("mute",muted?"muted":"volume",muted?"Unmute":"Mute",false,muted)}
       <div class="station-popup"><input id="volume" type="range" min="0" max="1" step="0.01" value="${muted?0:audio.volume}" style="--volume:${muted?0:audio.volume*100}%" aria-label="${t("Volume")}" aria-orientation="vertical"></div>
      </div>
-     ${stationButton("repeat","repeat",repeat==="one"?"Repeat one":repeat==="all"?"Repeat all":"Repeat off",false,repeat!=="off")}
-     ${stationButton("shuffle","shuffle","Shuffle",false,shuffle)}
+     ${playbackModeButtons()}
     </div>
     <div class="station-group">
      ${stationButton("sleep-timer","timer","Sleep timer")}
