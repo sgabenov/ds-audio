@@ -113,7 +113,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
       <button class="button subtle" data-remove-server="${h(p.id)}" aria-label="${h(t("Remove server"))}">${icon("trash-2")}</button></div>`;
     }).join("");
     return `${rows}
-     ${station?`<div class="setting-row"><span>${t("Local music")}</span>${switchTo("local")}</div>`:""}
+     ${station?`<div class="setting-row"><span>${t("Local music")}</span><span class="active-connection" role="img" aria-label="${h(t("Local music"))}">${icon("check")}</span></div>`:""}
      <div class="actions"><button class="button" data-action="server">${icon("plus")}${t(station?"Add connection":"Add server")}</button>
       <button class="button" data-action="export">${icon("upload")}${t("Export servers")}</button>
       <button class="button" data-action="import-profiles">${icon("download")}${t("Import servers")}</button></div>

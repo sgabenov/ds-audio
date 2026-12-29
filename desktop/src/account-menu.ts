@@ -37,7 +37,7 @@ export function accountStrip(profiles:Profile[],source:string, icon:(name:string
   return choice(p.id,duplicate?[label,p.username,p.host!==label?p.host:""].filter(Boolean).join(" · "):label);
  }).join("");
  const user=profile?.username?.trim();
- const service=profile?musicServices.get(profile.providerType)||profile.providerType:local;
+ const service=profile?musicServices.get(profile.providerType)||profile.providerType:t("Connect");
  const address=profile?serverAddress(profile):"";
  const station=profile?.providerType==="synologyAudioStation";
  const library=station?t("Shared"):profile?.providerType==="webDAV"?"":profile?.musicLibraryID;
@@ -49,8 +49,8 @@ export function accountStrip(profiles:Profile[],source:string, icon:(name:string
    <button type="button" class="icon-button" id="toggle-sidebar" aria-controls="station-sidebar">${icon("panel-left")}</button>
   </div>
   <div class="window-tools connection-tools">
-   <button type="button" id="connection-info" class="station-connection${profile?"":" local-source"}" aria-haspopup="dialog" aria-controls="connection-stats" aria-expanded="false">
-    <i class="source-icon" aria-hidden="true">${icon(profile?"server":"folder")}</i>
+   <button type="button" id="connection-info" class="station-connection" ${profile?'aria-haspopup="dialog" aria-controls="connection-stats" aria-expanded="false"':'data-action="manage-servers"'}>
+    <i class="source-icon" aria-hidden="true">${icon("server")}</i>
     <strong>${escape(service)}</strong>
    </button>
   </div>
@@ -62,7 +62,8 @@ export function accountStrip(profiles:Profile[],source:string, icon:(name:string
     <section class="station-branch">
      <button type="button" id="connections-btn" aria-haspopup="menu" aria-controls="connection-choices" aria-expanded="false">${icon("server")}${escape(t("Connections"))}</button>
      <div id="connection-choices" class="station-submenu" role="menu" aria-labelledby="connections-btn" hidden>
-      ${choices}${choice("local",local)}
+      ${choices}
+      <button type="button" role="menuitem" data-switch-source="local" aria-pressed="true">${icon("folder-open")}<span>${escape(local)}</span>${icon("check")}</button>
       <hr>
       ${menuItem("manage-servers","settings-2","Manage connections…",icon,escape)}
      </div>
@@ -74,7 +75,7 @@ export function accountStrip(profiles:Profile[],source:string, icon:(name:string
    </div>
   </div>
  </div>
- <section id="connection-stats" role="dialog" aria-labelledby="connection-title" hidden>
+ ${profile?`<section id="connection-stats" role="dialog" aria-labelledby="connection-title" hidden>
   <header><strong id="connection-title">${escape(server)}</strong>${profile?'<span role="status"></span>':""}</header>
   <dl>
    ${address?`<dt>${t("Server")}</dt><dd>${escape(address)}</dd>`:""}
@@ -87,7 +88,7 @@ export function accountStrip(profiles:Profile[],source:string, icon:(name:string
    <dt>${t("Response time")}</dt><dd data-latency></dd>
    <dt>${t("Last check")}</dt><dd data-last-check></dd>
   </dl><button type="button" class="button">${icon("refresh-cw")}${t("Check again")}</button>`:""}
- </section>`;
+ </section>`:""}`;
 }
 
 function menuItem(action:string,glyph:string,label:string,icon:(name:string)=>string,escape:(value:string)=>string){

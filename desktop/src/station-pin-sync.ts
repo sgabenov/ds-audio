@@ -1,5 +1,5 @@
 import {Service,type AudioPin,type Song} from "./mygo";
-import {folderView,stationFolderView,trail} from "./folders";
+import {folderView,stationFolderView,folderLocation} from "./folders";
 import type {StationPin} from "./station-pins";
 import type {StationContext} from "./main";
 
@@ -41,6 +41,7 @@ export function remotePins(records:AudioPin[],{songs,albumID}:Library):StationPi
 
 export async function pinRecord(pin:StationPin,{songs,source,albumID}:Library):Promise<AudioPin|undefined>{
  const {target,name}=pin;
+ if(pin.songID&&!songs.some(song=>song.id===pin.songID))return;
  const i=target.indexOf(":"),type=target.slice(0,i),value=target.slice(i+1);
  switch(type){
   case "album":{
@@ -53,7 +54,8 @@ export async function pinRecord(pin:StationPin,{songs,source,albumID}:Library):P
   case "artist":case "composer":case "genre":return {name,type,criteria:{[type]:value}};
   case "server-playlist":return {name,type:"playlist",criteria:{playlist:value}};
   case "folder":{
-   const parts=trail(target);
+   const {root,parts}=folderLocation(target);
+   if(root==="local"||!parts.length)return;
    const folder=songs.some(s=>s.libraryPath?.includes("/"))?
     await Service.stationPinFolderID(source,parts.map(part=>part.name)):parts.at(-1)?.id;
    if(!folder)throw new Error("Folder not found in Audio Station");

@@ -1,11 +1,26 @@
 import type { Song, FolderEntry } from "./mygo";
 
-export type Child = {id:string; name:string; tracks?:{song:Song;path:string}[]};
+type Folder = {id:string;name:string;root?:"local"|"server"};
+export type Child = Folder & { tracks?:{song:Song;path:string}[]};
 type Directory = {rootName?:string; children:Child[]; files:Song[]; names:Map<string,string>};
-export type Trail = {id:string; name:string}[];
+export type Trail = Folder[];
 export function isFolder(view:string) { return view==="folders"||view.startsWith("folder:"); }
 export function trail(view:string):Trail { return view==="folders"?[]:JSON.parse(view.slice(7)); }
 export function folderView(path:Trail) { return path.length?"folder:"+JSON.stringify(path):"folders"; }
+
+// A virtual source root must never become part of a path sent to DSM.
+// Unmarked trails (old pins and "open containing folder") are provider-relative.
+export function folderLocation(view:string){
+ const path=trail(view),root=path[0]?.root;
+ return {root,parts:root?path.slice(1):path};
+}
+
+export function sourceRoots(server:Song[],local:Song[],serverLabel:string,localLabel:string):Directory{
+ const root=(root:"local"|"server",name:string,list:Song[]):Child=>({
+  id:root,name,root,tracks:list.map(song=>({song,path:song.libraryPath||song.path||song.title}))
+ });
+ return {children:[root("server",serverLabel,server),root("local",localLabel,local)],files:[],names:new Map()};
+}
 
 // A provider's playback key is not necessarily a filesystem path.
 function parts(song:Song,provider:string) {

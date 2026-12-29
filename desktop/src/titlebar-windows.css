@@ -25,12 +25,10 @@
 }
 /* Keep the original SVGs in Windows contrast themes, which override backgrounds. */
 @media (forced-colors: none) {
-  [data-platform=windows] #toggle-sidebar svg,
-  [data-platform=windows] .station-connection.local-source .source-icon svg {
+  [data-platform=windows] #toggle-sidebar svg {
     display: none;
   }
-  [data-platform=windows] #toggle-sidebar::before,
-  [data-platform=windows] .station-connection.local-source .source-icon::before {
+  [data-platform=windows] #toggle-sidebar::before {
     content: "";
     height: 14px;
     background: var(--muted);
@@ -43,10 +41,6 @@
   [data-platform=windows] #toggle-sidebar:is(:hover, [aria-expanded=false])::before {
     background: currentColor;
     opacity: 1;
-  }
-  [data-platform=windows] .station-connection.local-source .source-icon::before {
-    width: 17px;
-    mask: url("./folder-windows.svg") center / contain no-repeat;
   }
 }
 [data-platform=windows] .window-strip .preferences {

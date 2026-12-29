@@ -229,7 +229,7 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
 
     private func sourceBadge(_ status: String) -> NSImage? {
         if status.isEmpty {
-            return NSImage(systemSymbolName: "folder.fill", accessibilityDescription: nil)?
+            return NSImage(systemSymbolName: "server.rack", accessibilityDescription: nil)?
                 .withSymbolConfiguration(.init(pointSize: 15, weight: .regular))
         }
         return NSImage(size: NSSize(width: 20, height: 20), flipped: false) { _ in

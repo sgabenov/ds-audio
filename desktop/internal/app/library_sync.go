@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"net"
 	"time"
 
 	"github.com/sgabenov/ds-audio/desktop/internal/library"
@@ -11,7 +12,14 @@ import (
 func (s *Service) RefreshLibrary(profileID string, reuseRecent bool) ([]Song, error) {
 	ctx, cancel := s.refresh.Start()
 	defer cancel()
-	return s.syncLibrary(ctx, profileID, reuseRecent)
+	songs, err := s.syncLibrary(ctx, profileID, reuseRecent)
+	// Only a failed network connection can be retried without an existing session.
+	// Never repeat rejected credentials or OTP challenges in the background.
+	var op *net.OpError
+	if errors.As(err, &op) && op.Op == "dial" {
+		return nil, errors.New("server unreachable")
+	}
+	return songs, err
 }
 
 func (s *Service) Songs(profileID string) ([]Song, error) {

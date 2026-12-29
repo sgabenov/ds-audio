@@ -4,7 +4,7 @@ import { trackSpeaker } from "./station-icons";
 export const fields = {
   title:"Title", album:"Album", artist:"Artist", albumArtist:"Album Artist",
   composer:"Composer", genre:"Genre", duration:"Duration", year:"Year",
-  discNumber:"Disc", trackNumber:"Track", rating:"Rating",
+  discNumber:"Disc", trackNumber:"Track", rating:"Rating", profileID:"Source",
 };
 type TrackField = keyof typeof fields;
 export type Field = TrackField | "codec";
@@ -12,10 +12,10 @@ const defaults: TrackField[] = ["title","album","artist","duration","year","trac
 const sizing: Record<TrackField,[number,number]> = {
   title:[128,3], album:[112,2], artist:[108,2], albumArtist:[112,2], composer:[112,2],
   genre:[94,1], duration:[84,0], year:[62,0], discNumber:[58,0], trackNumber:[78,0],
-  rating:[136,0], // Five 24px targets and 8px padding on either side.
+  profileID:[100,0], rating:[136,0], // Five 24px targets and 8px padding on either side.
 };
 type Leading = {playback:boolean;index:boolean};
-type Layout<K extends string> = {tracks?:Leading;folders?:Leading;leading?:Record<string,Leading>;order:K[]; visible:K[]; widths:Partial<Record<K,number>>};
+type Layout<K extends string> = {sourceExplicit?:boolean;tracks?:Leading;folders?:Leading;leading?:Record<string,Leading>;order:K[]; visible:K[]; widths:Partial<Record<K,number>>};
 type Sizing = [number,number];
 
 // Each kind of list owns its preferences. Repeated sections can share a layout.
@@ -54,6 +54,13 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    return defaultLayout();
  }
  let layout=readLayout();
+ // Respect an explicit choice even when a server goes offline or imports change.
+ function showSource(show:boolean){
+   const key=keys.find(k=>k==="profileID");
+   if(!key||layout.sourceExplicit||layout.visible.includes(key)===show)return;
+   if(show)layout.visible.push(key);
+   else if(layout.visible.length>1)layout.visible=layout.visible.filter(k=>k!==key);
+ }
  function columns() { return layout.order.filter(k=>layout.visible.includes(k)); }
  function clamp(key:K,width:number){
    const min=kind==="track"&&key==="rating"?sizes[key][0]:30;
@@ -137,6 +144,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    table.querySelectorAll<HTMLInputElement>("[data-column]").forEach(box=>{
      const key=box.dataset.column as K;
      box.onchange=()=>{
+       if(key==="profileID")layout.sourceExplicit=true;
        layout.visible=box.checked?[...layout.visible,key]:layout.visible.filter(k=>k!==key);
        save(true);
      };
@@ -232,7 +240,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    });
   });
  }
- return {columns,leading,grid,header,bind};
+ return {columns,leading,grid,header,bind,showSource};
 }
 export const trackColumns=columnSet("track",fields,defaults,sizing);
 

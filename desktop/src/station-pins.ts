@@ -1,5 +1,6 @@
 import {t} from "./i18n";
 import type {Song} from "./mygo";
+import {includesSource} from "./library-sources";
 import type {StationContext} from "./main";
 
 // Persist references only. Artwork and metadata come from the active library.
@@ -66,7 +67,7 @@ export function pinPicker(ctx:StationContext,modal:(html:string)=>void,add:(pin:
  const search=root.querySelector("input")!,type=root.querySelector("select")!;
  const results=root.nextElementSibling as HTMLElement;
  const existing=new Set(pins().map(p=>p.target));
- const recent=[queue[current],...state.history].filter(s=>s?.profileID===source);
+ const recent=[queue[current],...state.history].filter(s=>s&&includesSource(s.profileID,source));
  const library=new Map(songs.map(s=>[s.id,s]));
  const ordered=[...new Set([...recent.map(s=>library.get(s.id)).filter((s):s is Song=>!!s),...songs])];
  function update(){
@@ -76,7 +77,7 @@ export function pinPicker(ctx:StationContext,modal:(html:string)=>void,add:(pin:
    if(type.value==="3"){
     for(const list of state.playlists){
      const target="playlist:"+list.id;
-     if(!seen.has(target)&&(!list.smart||list.smart.sourceID===source)&&list.name.toLocaleLowerCase().includes(query))
+     if(!seen.has(target)&&(!list.smart||includesSource(list.smart.sourceID,source))&&list.name.toLocaleLowerCase().includes(query))
       yield [{name:list.name,target},list.songs[0]];
     }
     return;

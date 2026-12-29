@@ -81,7 +81,7 @@ export function nativeStationToolbar(app: HTMLElement) {
     const id = ids.get(key)!;
     buttons.set(id, node);
     const label = node.textContent?.trim() || node.getAttribute("aria-label") || node.title;
-    const checked = target?node.getAttribute("aria-checked")==="true":node.getAttribute("aria-pressed")==="true"||node.getAttribute("aria-expanded")==="true";
+    const checked = target?target==="local"||node.getAttribute("aria-checked")==="true":node.getAttribute("aria-pressed")==="true"||node.getAttribute("aria-expanded")==="true";
     const action=target?(target==="local"?"local":"server"):node.dataset.action||node.id;
     return {id,label,checked,action};
    };
@@ -110,8 +110,8 @@ export function nativeStationToolbar(app: HTMLElement) {
 }
 
 // Keep the indicator independent of cached songs, user navigation and playback.
-export function stationConnection(app:HTMLElement, refresh:()=>void) {
- let profile="", serial=0, lastCheck=0;
+export function stationConnection(app:HTMLElement, refresh:()=>void, resync:()=>void) {
+ let profile="", serial=0, lastCheck=0, retryAt=0;
  let checkedAt=0, latency=0, openSource="", probing=false;
  let status:"checking"|"online"|"offline"="checking";
  function show(id:string){
@@ -135,6 +135,7 @@ export function stationConnection(app:HTMLElement, refresh:()=>void) {
  window.addEventListener("blur",()=>{if(openSource)show("");});
  function paint(){
   const info=app.querySelector<HTMLElement>(".station-connection");
+  app.classList.toggle("server-offline",!!profile&&status==="offline");
   if(!profile||!info)return;
   const label=t(status==="online"?"Server online":status==="offline"?"Server unavailable":"Checking connection…");
   info.dataset.connection=status;
@@ -161,6 +162,7 @@ export function stationConnection(app:HTMLElement, refresh:()=>void) {
  }
  async function load(id:string,reuseRecent=false){
   const request=++serial;
+  retryAt=0;
   checkedAt=latency=0;
   probing=false;
   profile=id==="local"?"":id;
@@ -179,7 +181,11 @@ export function stationConnection(app:HTMLElement, refresh:()=>void) {
    }
    return songs;
   }catch(error){
-   if(request===serial)update("offline");
+   if(request===serial){
+    // Retry transport failures only. Authentication and OTP require user action.
+    if(String(error).includes("server unreachable"))retryAt=Date.now()+60000;
+    update("offline");
+   }
    throw error;
   }finally{window.clearTimeout(probe);}
  }
@@ -195,23 +201,26 @@ export function stationConnection(app:HTMLElement, refresh:()=>void) {
   if(duringLoad&&(!available||status==="offline")){paint();return;}
   checkedAt=Date.now();
   latency=available?Math.max(1,Math.round(performance.now()-start)):0;
+  const recovered=available&&status==="offline";
   update(available?"online":"offline");
+  if(recovered)resync();
  }
  async function check(force=false){
   if(!profile||document.hidden||!app.querySelector("#connection-stats button")||status==="checking")return;
   if(!force&&Date.now()-lastCheck<15000)return;
+  if(retryAt&&(force||Date.now()>=retryAt)){resync();return;}
   await probeSource();
  }
- return {load,check,bind(id:string,demo:boolean){
+ return {load,check,offline:(id:string)=>!!profile&&profile===id&&status==="offline",bind(id:string,demo:boolean){
   const trigger=app.querySelector<HTMLButtonElement>("#connection-info");
   const panel=app.querySelector<HTMLElement>("#connection-stats");
   if(openSource!==id||!trigger||trigger.closest("[inert]"))openSource="";
   const next=id==="local"?"":id;
   if(profile!==next){
    profile=next;status=demo?"online":"checking";serial++;
-   probing=false;checkedAt=latency=lastCheck=0;
+   probing=false;checkedAt=latency=lastCheck=retryAt=0;
   }
-  if(!trigger||!panel)return;
+  if(!trigger||!panel){paint();return;}
   panel.hidden=!openSource;
   trigger.setAttribute("aria-expanded",String(!!openSource));
   const retry=panel.querySelector("button");

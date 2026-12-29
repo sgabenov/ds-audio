@@ -1,3 +1,4 @@
+import {combinedSource} from "./library-sources.ts";
 import type { Song, SongStats, SmartPlaylist, PlaylistRule } from "./mygo";
 
 /** 根据真实评分、播放记录与音频标签取得规则字段。 */
@@ -26,7 +27,7 @@ function matches(song:Song,rule:PlaylistRule,stats:Record<string,SongStats>,favo
 
 /** 动态筛选并排序智能歌单，每次查看都反映当前资料库和评分。 */
 export function smartSongs(songs:Song[],smart:SmartPlaylist,stats:Record<string,SongStats>,favorites:string[],downloads:Set<string>):Song[] {
- let result=songs.filter(song=>song.profileID===smart.sourceID&&(!smart.rules.length||(smart.match==="any"?smart.rules.some(rule=>matches(song,rule,stats,favorites,downloads)):smart.rules.every(rule=>matches(song,rule,stats,favorites,downloads)))));
+ let result=songs.filter(song=>(smart.sourceID===combinedSource||song.profileID===smart.sourceID)&&(!smart.rules.length||(smart.match==="any"?smart.rules.some(rule=>matches(song,rule,stats,favorites,downloads)):smart.rules.every(rule=>matches(song,rule,stats,favorites,downloads)))));
  const direction=smart.descending?-1:1;
  result=[...result].sort((a,b)=>{
   if(["rating","playCount","lastPlayed"].includes(smart.sort))return direction*((stats[a.id]?.[smart.sort as "rating"|"playCount"|"lastPlayed"]||0)-(stats[b.id]?.[smart.sort as "rating"|"playCount"|"lastPlayed"]||0))||a.title.localeCompare(b.title);

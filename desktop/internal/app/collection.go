@@ -35,7 +35,8 @@ func (s *Service) SaveSmartPlaylist(playlist Playlist) (Playlist, error) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	validSource := playlist.Smart.SourceID == "local"
+	// "all-music" evaluates against the current desktop library, including local imports.
+	validSource := playlist.Smart.SourceID == "local" || playlist.Smart.SourceID == "all-music"
 	for _, profile := range s.state.Profiles {
 		validSource = validSource || profile.ID == playlist.Smart.SourceID
 	}
