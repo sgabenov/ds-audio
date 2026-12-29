@@ -143,12 +143,12 @@
 .connection-link:enabled:hover {text-decoration:underline}
 .supported-services .connection-link {margin:0 4px}
 .connection-group+.connection-group {border-top:1px solid var(--line)}
-.connection-group>summary {display:flex;align-items:center;gap:8px;list-style:none;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
-.connection-group>summary::-webkit-details-marker {display:none}
-.connection-group>summary:hover {color:var(--accent)}
-.connection-group>summary svg {color:var(--muted)}
-.connection-group[open]>summary svg {transform:rotate(90deg)}
-.connection-group>summary small {margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
+.connection-toggle {display:flex;align-items:center;gap:8px;width:100%;padding:0;text-align:left;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.connection-toggle>* {pointer-events:none}
+.connection-toggle:hover {color:var(--accent)}
+.connection-toggle svg {color:var(--muted)}
+.connection-toggle[aria-expanded=true] svg {transform:rotate(90deg)}
+.connection-toggle small {margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
 .connection-group>div {margin-left:21px;padding-bottom:10px}
 .connections .setting-row {min-height:37px;gap:10px;border:0;padding:4px 0}
 .connections .setting-row+.setting-row,#folder-list:not(:empty)~label:first-of-type {border-top:1px solid var(--line)}

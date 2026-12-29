@@ -5,11 +5,8 @@ type Icon=(name:string)=>string;
 const intervals=[[0,"Manual"],[-1,"At startup"],[15,"Every 15 minutes"],[60,"Every hour"]] as const;
 const access="Adding a folder grants access and scans it immediately. Later scans read only new and changed files.";
 
-export function musicFolderPanel(icon:Icon,platform:string,open:boolean){
- return `<details id="music-folders" class="connection-group" data-provider="local" ${open?"open":""}>
-  <summary data-preference="Local music">${icon("chevron-right")}${t("Local music")}<small id="folder-count"></small></summary>
-  <div>
-  <div id="folder-list" aria-live="polite"></div>
+export function musicFolderPanel(icon:Icon,platform:string){
+ return `<div id="folder-list" aria-live="polite"></div>
   <p class="setting-note" hidden>${t(access)}</p>
   <label class="setting-row" data-preference="Background indexing"><span>${t("Background indexing")}</span>
    <select id="scan-interval">${intervals.map(([n,key])=>`<option value="${n}">${t(key)}</option>`).join("")}</select>
@@ -21,9 +18,7 @@ export function musicFolderPanel(icon:Icon,platform:string,open:boolean){
    <button class="connection-link" id="scan-folders" data-preference="Scan now" disabled>${icon("refresh-cw")}<span>${t("Scan now")}</span></button>
    <button class="connection-link" id="add-folder" data-preference="Add folder" title="${t(access)}" disabled>${icon("plus")}${t("Add folder")}</button>
    ${platform==="darwin"?`<button class="connection-link" id="grant-folder" data-preference="Grant access" title="${t("Allow access to an existing folder without adding it to the scan.")}" disabled>${icon("key-round")}<span>${t("Grant access")}</span></button>`:""}
-  </div>
-  </div>
- </details>`;
+  </div>`;
 }
 
 const example:MusicFolders={folders:[{path:"~/Music/Albums",tracks:124,checked:Date.now(),status:"ok"}],interval:15,recursive:true};

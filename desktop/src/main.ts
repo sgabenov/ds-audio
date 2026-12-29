@@ -1,4 +1,4 @@
-import {bindConnectionGroups,servicePicker} from "./connections";
+import {bindConnectionGroups,servicePicker,setConnectionExpanded} from "./connections";
 import {bindMusicFolders} from "./music-folders";
 import {initialSource,librarySongs,serverName,recentTracks,combinedSource,includesSource} from "./library-sources";
 import {shuffled as randomizedSongs, nextPosition, insertTracks} from "./queue-order";
@@ -2790,8 +2790,8 @@ async function action(name:string):Promise<void>{
  if(name==="manage-folders"){
   settingsSection="servers";
   await navigate("settings");
-  const folders=app.querySelector<HTMLDetailsElement>("#music-folders");
-  if(folders){folders.open=true;folders.scrollIntoView({block:"nearest"});}
+  const folders=app.querySelector<HTMLElement>("#music-folders");
+  if(folders){setConnectionExpanded(folders,true);folders.scrollIntoView({block:"nearest"});}
   return;
  }
  if(name==="manage-servers"){settingsSection="servers";return navigate("settings");}

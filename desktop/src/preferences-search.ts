@@ -1,3 +1,4 @@
+import {setConnectionExpanded} from "./connections";
 import {t} from "./i18n";
 import type {SettingsSection} from "./settings";
 
@@ -58,8 +59,8 @@ export function bindPreferencesSearch(app:HTMLElement,page:(id:SettingsSection)=
   }
   const body=app.querySelector<HTMLElement>(".settings-body")!;
   const target=result.target?body.querySelector<HTMLElement>(result.target):null;
-  const group=target?.closest<HTMLDetailsElement>(".connection-group");
-  if(group)group.open=true;
+  const group=target?.closest<HTMLElement>(".connection-group");
+  if(group)setConnectionExpanded(group,true);
   const control=target?.matches("button,summary")?target:target?.querySelector<HTMLElement>("input:not([type=hidden]),select:enabled,button:not([hidden])")||app.querySelector<HTMLElement>(".settings-navigation [aria-current]");
   control?.focus({preventScroll:true});
   if(!target)return;

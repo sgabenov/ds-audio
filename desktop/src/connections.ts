@@ -37,14 +37,21 @@ export function connectionsPage(state:State,source:string,platform:string,icon:I
    </details>
   </div>`;
  }
+ function group(id:string,title:string,count:string,content:string){
+  const local=id==="local";
+  const open=expanded.get(id)??(local?!active:active?.providerType===id);
+  const panelID="connection-panel-"+h(id);
+  return `<section class="connection-group" data-provider="${h(id)}" ${local?'id="music-folders"':""}>
+   <button type="button" class="connection-toggle" aria-expanded="${open}" aria-controls="${panelID}" ${local?'data-preference="Local music"':""}>
+    ${icon("chevron-right")}${h(title)}<small ${local?'id="folder-count"':""}>${count}</small>
+   </button>
+   <div id="${panelID}" ${open?"":"hidden"}>${content}</div>
+  </section>`;
+ }
  const sections=[...groups].filter(([,items])=>items.length).map(([id,items])=>{
   const count=countLabel(items.length,id==="webDAV"||id==="smb"?"Connections":"Servers");
-  return `<details class="connection-group" data-provider="${h(id)}" ${(expanded.get(id)??(active?.providerType===id))?"open":""}>
-   <summary>${icon("chevron-right")}${h(serviceName(id))}<small>${count}</small></summary>
-   <div>${items.map(row).join("")}
-    ${musicServices.has(id)?`<div class="connection-actions"><button class="connection-link" data-add-provider="${h(id)}">${icon("plus")}${t("Add connection")}</button></div>`:""}
-   </div>
-  </details>`;
+  const add=musicServices.has(id)?`<div class="connection-actions"><button class="connection-link" data-add-provider="${h(id)}">${icon("plus")}${t("Add connection")}</button></div>`:"";
+  return group(id,serviceName(id),count,items.map(row).join("")+add);
  }).join("");
  return `<div class="connections">
   <header>
@@ -58,19 +65,21 @@ export function connectionsPage(state:State,source:string,platform:string,icon:I
     ${providers.map(id=>`<button class="connection-link" data-preference="${serviceName(id)}" data-add-provider="${id}">${serviceName(id)}</button>`).join(" · ")}
    </div>
   </header>
-  ${musicFolderPanel(icon,platform,expanded.get("local")??!active)}
+  ${group("local",t("Local music"),"",musicFolderPanel(icon,platform))}
   ${sections}
  </div>`;
 }
 
+export function setConnectionExpanded(group:HTMLElement,open:boolean){
+ // Persist the click before a library refresh can replace the settings DOM.
+ expanded.set(group.dataset.provider!,open);
+ group.querySelector(".connection-toggle")!.setAttribute("aria-expanded",String(open));
+ group.querySelector<HTMLElement>(":scope > div")!.hidden=!open;
+}
+
 export function bindConnectionGroups(app:HTMLElement){
- for(const group of app.querySelectorAll<HTMLDetailsElement>(".connection-group")){
-  // Ignore the initial toggle event emitted when rendering an open details element.
-  let previous=group.open;
-  group.ontoggle=()=>{
-   if(!group.isConnected||group.open===previous)return;
-   previous=group.open;
-   expanded.set(group.dataset.provider!,group.open);
-  };
+ for(const group of app.querySelectorAll<HTMLElement>(".connection-group")){
+  const button=group.querySelector<HTMLButtonElement>(".connection-toggle")!;
+  button.onclick=()=>setConnectionExpanded(group,button.getAttribute("aria-expanded")!=="true");
  }
 }
