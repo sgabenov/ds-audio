@@ -8,4 +8,8 @@ List the checks you ran and the platforms you tested. Mention anything still unv
 
 ## Compatibility
 
-Describe any effects on saved libraries, queues, installers or updates. For UI changes, attach a sanitized screenshot.
+Describe any effects on saved libraries, queues, installers or updates.
+
+## Interface changes
+
+Identify the matching Synology Audio Station screen or control. Describe how you checked the default skin against it and explain any differences. For visible changes, attach before and after screenshots with demo data.

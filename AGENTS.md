@@ -5,11 +5,20 @@
 - Work in `sgabenov/ds-audio` on GitHub. The default branch is `main`. Keep application code under `desktop/` and GitHub Pages files under `site/`.
 - Keep shared changes separate from branding and packaging changes when practical. Preserve unrelated work and use signed commits.
 
+## Product direction
+
+DS Audio is a cross-platform desktop client that connects directly to Synology Audio Station through its APIs. The default skin should look and behave as close to Synology Audio Station as possible. New features should feel familiar to people who already use Audio Station.
+
+- Before proposing or implementing a UI change, identify the corresponding Audio Station screen or the closest existing interaction. Record the reference and a concrete visual or behavioral acceptance check in the issue.
+- Preserve navigation, layout, row density, spacing, typography, colors, icons and playback controls. Extend existing menus and settings where possible. Keep optional skins and integrations separate from the default experience.
+- Treat exploratory mockups as proposals. When a mockup conflicts with Audio Station, follow Audio Station and flag the discrepancy in the issue. Explain any deviations needed for accessibility or platform conventions. Get agreement before a deliberate redesign.
+- Compare the result with the reference in the default skin. Include before and after screenshots with demo data for visible changes. If a reference is unavailable, state what still needs visual review.
+
 ## Make a change
 
 - Match the conventions of the files you touch. Format changed Go files with gofmt. Keep platform-specific code behind the existing OS file suffixes.
 - Edit service types and methods in Go. Run `npm --prefix desktop run generate` to refresh `desktop/src/mygo.ts` and review the generated diff.
-- Follow the existing localization helpers for UI strings. Check both Audio Station and Syno Music when editing shared components.
+- Follow the existing localization helpers for UI strings. Check the default Audio Station skin and any affected optional skins when editing shared components.
 - Use demo data for screenshots. Never include user libraries, server addresses, session data, signing keys or credentials in fixtures or logs.
 
 ## Verify and ship

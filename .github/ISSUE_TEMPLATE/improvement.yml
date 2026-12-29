@@ -17,3 +17,13 @@ body:
       description: How would the change help you use DS Audio?
     validations:
       required: true
+  - type: textarea
+    id: audio_station_reference
+    attributes:
+      label: Synology Audio Station reference (UI changes only)
+      description: |
+        DS Audio aims to keep the look and behavior of Synology Audio Station.
+        Which screen or control is the closest match? What should look or work the same?
+        Explain any differences. Use demo data in screenshots and remove private details.
+    validations:
+      required: false
