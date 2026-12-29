@@ -21,6 +21,9 @@
 .track-menu summary:focus-visible,.icon-button:focus-visible,.text-link:focus-visible,.queue-item:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .track-number:focus-within input{opacity:1}
 .track-number:focus-within span{opacity:0}
+/* Draw above the entire table, including the fixed column menu. At the top
+   of the scroll viewport the toolbar's own divider occupies this pixel. */
+.track-list, .song-table:has(> .table-header) { box-shadow:0 -1px 0 var(--station-control,var(--line)); }
 .table-header>span:last-child{display:block}
 .content h1,.collection-header h1{overflow-wrap:anywhere}
 .setting-row>span{min-width:0;overflow-wrap:anywhere}
