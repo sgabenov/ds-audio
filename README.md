@@ -1,95 +1,83 @@
-<div align="center">
-  <img src="site/assets/icon.png" width="84" alt="">
-  <h1>DS Audio</h1>
-  <p><strong>A desktop client for Synology Audio Station</strong></p>
-  <p>macOS &nbsp; · &nbsp; Windows &nbsp; · &nbsp; Linux</p>
-  <p>
-    <a href="https://sgabenov.github.io/ds-audio/">Website</a> &nbsp; · &nbsp;
-    <a href="#inside-the-player">Features</a> &nbsp; · &nbsp;
-    <a href="#screenshots">Screenshots</a> &nbsp; · &nbsp;
-    <a href="#download">Download</a> &nbsp; · &nbsp;
-    <a href="https://github.com/sgabenov/ds-audio/wiki">Wiki</a> &nbsp; · &nbsp;
-    <a href="https://github.com/sgabenov/ds-audio/issues">Issues</a> &nbsp; · &nbsp;
-    <a href="https://github.com/sgabenov/ds-audio/discussions">Discussions</a>
-  </p>
-</div>
+# DS Audio
 
-[![DS Audio album library with records by Arctic Monkeys, Muse, Daft Punk and Pink Floyd](site/assets/library.png)](site/assets/library.png)
+DS Audio is an independent desktop client for Synology Audio Station on macOS, Windows and Linux.
 
-<p align="center"><sub>DS Audio is an unofficial client developed independently of Synology Inc.</sub></p>
+For more than ten years, I waited for Synology to release an Audio Station desktop client. The app I wanted never arrived, so I started DS Audio to fill that gap. I wanted to open my music library on my computer and find the same albums, playlists and playback controls I knew from Audio Station.
 
-## Main Goal
+The goal is to **connect directly to Audio Station and keep its familiar look and behavior**. When we add desktop features, we use the closest Audio Station screen as a reference for navigation, layout, typography, icons and controls.
 
-Build a cross-platform desktop client that connects directly to Synology Audio Station and closely follows its visual design and interaction patterns. New features should feel like a natural part of Audio Station, preserving its layout, typography, icons, and controls.
+[Documentation on the Wiki](https://github.com/sgabenov/ds-audio/wiki) · [Screenshots and player tour](https://sgabenov.github.io/ds-audio/) · [Latest release](https://github.com/sgabenov/ds-audio/releases/latest)
 
-## Inside the player
+## Run a Development Build
 
-Start with the [DS Audio Wiki](https://github.com/sgabenov/ds-audio/wiki) for [installation](https://github.com/sgabenov/ds-audio/wiki/Installation), [server connections](https://github.com/sgabenov/ds-audio/wiki/Server-connections) and [playback](https://github.com/sgabenov/ds-audio/wiki/Playing-Queue). Explore [plugins and skins](https://github.com/sgabenov/ds-audio/wiki/Plugins-and-skins) or [control the player from your phone](https://github.com/sgabenov/ds-audio/wiki/Remote-control).
-
-For offline help, [download the interactive guide](https://raw.githubusercontent.com/sgabenov/ds-audio/main/docs/user-guide.html) and open it in a browser. Search by task, try the queue controls and switch between Mac and Windows/Linux shortcuts.
-
-### The familiar Audio Station experience
-
-- Browse your Synology library by album, artist, composer, genre or folder. Open a genre to see all its albums or narrow the list to one artist.
-- Pin albums, artists and folders in **My Pins**. Changes sync both ways between the desktop app and Audio Station.
-- Rate songs from the track list and sync your ratings with the NAS. Choose which columns to show and drag them into order.
-- Open a folder’s context menu to play it, play it next or add it to the queue.
-
-### Desktop features and improvements
-
-- **Local music.** Switch between Synology Audio Station and folders on your computer.
-- **Online discographies.** An artist’s page opens with your own albums. Turn on online discography to compare them with MusicBrainz or Deezer. Choose which release types to show, including live albums, compilations, EPs, singles and remixes.
-- **Persistent queue.** Drag tracks into order, check the total playing time and jump to the current song. Restarting restores the full queue, current track and playback position, even for All Music.
-- **Internet radio.** Browse SHOUTcast by genre or search Radio Browser by name, tag, codec and minimum bitrate. Save favorite stations or import M3U, M3U8 and PLS playlists.
-- **Mini player.** Keep playback controls in a compact window while you work.
-- **Sound and lyrics.** Adjust the equalizer, set a crossfade between songs and follow synchronized lyrics when available.
-- **Sleep timer.** Stop after a set number of minutes or tracks, or at the end of the queue. Optionally put the computer to sleep or shut it down.
-
-## Screenshots
-
-| Home | All Music |
-| --- | --- |
-| [![Pinned artists and recent tracks](site/assets/home.png)](site/assets/home.png) | [![Track list with customizable columns](site/assets/songs.png)](site/assets/songs.png) |
-| **Albums** | **Artists** |
-| [![Albums by cover and year](site/assets/library.png)](site/assets/library.png) | [![Pink Floyd album collection](site/assets/artist.png)](site/assets/artist.png) |
-| **Playlists** | **Playing Queue** |
-| [![On the road playlist](site/assets/playlists.png)](site/assets/playlists.png) | [![One More Time by Daft Punk in the queue](site/assets/queue.png)](site/assets/queue.png) |
-
-## Download
-
-[Get the latest release](https://github.com/sgabenov/ds-audio/releases/latest) and choose the package for your computer.
-
-| Platform | Architecture | Package |
-| --- | --- | --- |
-| macOS | Apple silicon and Intel | Universal DMG |
-| Windows | x64 and ARM64 | EXE |
-| Linux | x64 and ARM64 | Debian package |
-
-Verify the download against `SHA256SUMS` on the release page. The macOS app is ad hoc signed and has no Apple notarization. Windows installers are unsigned.
-
-## Development
-
-The [desktop app](desktop/) uses Go, MyGo and TypeScript. Start with Go 1.27.3 or later and Node.js 24.
+Install **Go 1.27.3 or later** and **Node.js 24** with npm. From the repository root, install the locked dependencies and run the checks.
 
 ```sh
 npm --prefix desktop ci
 npm --prefix desktop run check
+```
+
+### Preview the Interface Without a NAS
+
+```sh
 npm --prefix desktop run dev:web
 ```
 
-Open the [demo library](http://127.0.0.1:5173/?demo&skin=station) to explore the interface without a NAS.
+Open the [demo library](http://127.0.0.1:5173/?demo&skin=station) to work on the default skin using sample data. Use the native app to test server login, playback, keyboard shortcuts and system menus.
 
-[Development guide](https://github.com/sgabenov/ds-audio/wiki/Development) · [Plugin API](https://github.com/sgabenov/ds-audio/wiki/Plugin-API) · [CLI and HTTP API](https://github.com/sgabenov/ds-audio/wiki/Playback-API) · [Release workflow](https://github.com/sgabenov/ds-audio/wiki/Releases) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+### Start the Native App
 
-## Community
+Stop the browser preview first. Both development modes use port 5173. On macOS, install Xcode Command Line Tools and build the Swift bridge on a fresh checkout and after changes to the native Swift code.
 
-- **Issues** — [report a bug](https://github.com/sgabenov/ds-audio/issues/new?template=bug.yml), [request a new feature](https://github.com/sgabenov/ds-audio/issues/new?template=feature.yml) or [suggest an improvement](https://github.com/sgabenov/ds-audio/issues/new?template=improvement.yml).
-- **Discussions** — [ask a question](https://github.com/sgabenov/ds-audio/discussions/categories/q-a), [discuss an idea](https://github.com/sgabenov/ds-audio/discussions/categories/ideas) or [share your setup](https://github.com/sgabenov/ds-audio/discussions/categories/show-and-tell).
+```sh
+# macOS only
+npm --prefix desktop run build:native
 
-Please remove server addresses, usernames and private file paths from screenshots and logs.
+# All platforms
+npm --prefix desktop run dev
+```
 
----
+## Find Your Way Around the Code
 
-Based on [SynoMusic](https://github.com/ZanwingMak/SynoMusic).
+[The Go entry point](desktop/main.go) embeds application resources and starts [the desktop service](desktop/internal/app/). The TypeScript interface calls Go through bindings generated by MyGo.
 
-DS Audio is distributed under [GPL-3.0-only](LICENSE). Album artwork belongs to its respective rights holders.
+| Area | Where to start |
+| --- | --- |
+| Desktop lifecycle, native menus and service methods | [run.go](desktop/internal/app/run.go) and [service.go](desktop/internal/app/service.go) |
+| Synology authentication, QuickConnect and library requests | [Synology provider](desktop/internal/providers/synology/) and [Audio Station API notes](https://github.com/sgabenov/ds-audio/wiki/Synology-Audio-Station-API) |
+| Library synchronization and persistence | [Library](desktop/internal/library/), [SQLite storage](desktop/internal/storage/) and [schema](desktop/internal/storage/schema.sql) |
+| Playback and queue state | [Player](desktop/src/playback.ts), [playback services](desktop/internal/playback/) and [queue](desktop/internal/queue/) |
+| Interface and translations | [Application logic](desktop/src/main.ts), [Audio Station view](desktop/src/station-view.ts) and [locale files](desktop/locales/) |
+| Packaging | [Build script](desktop/scripts-build.mjs), [MyGo configuration](desktop/mygo.config.ts) and [installers](desktop/installers/) |
+
+If you change a Go method or type exposed to the interface, run `npm --prefix desktop run generate` and review the resulting [TypeScript bindings](desktop/src/mygo.ts) alongside the Go change.
+
+## Build Packages
+
+Run the command for your target platform. By default, the build writes its output under `desktop/build/`.
+
+| Target | Command | Output |
+| --- | --- | --- |
+| macOS | `npm --prefix desktop run build:mac` | Universal app and DMG in `darwin-universal/` |
+| Windows | `npm --prefix desktop run build:windows` | x64 and ARM64 executables in `windows-amd64/` and `windows-arm64/` |
+| Linux | `npm --prefix desktop run build:linux` | Debian packages in `linux-amd64/` and `linux-arm64/` |
+
+Build the Mac app on macOS. Creating a DMG also requires Python 3 with `venv`. For a quick local build, run `npm --prefix desktop run build:mac -- -skip-dmg` and open `desktop/build/darwin-universal/DS Audio.app`. Windows installers require NSIS. Use `-skip-installer` for portable executables.
+
+## Submit a Pull Request
+
+1. Find or open an [issue](https://github.com/sgabenov/ds-audio/issues) describing the behavior you want to change. Use [private reporting](SECURITY.md) for security findings.
+2. Start a branch from the latest `main` in your fork. Keep each pull request focused on one behavior and [sign your commits](CONTRIBUTING.md).
+3. Run `npm --prefix desktop run check` for TypeScript, Node and Go tests. Follow the relevant [smoke checks](tests/smoke.md) on the platforms you can test.
+4. For interface changes, identify the corresponding Audio Station screen. Compare the default skin with it and capture before and after screenshots using demo data. Remove private paths, server addresses and account details from logs and screenshots.
+5. Open a pull request against `main`. Follow the [PR template](.github/PULL_REQUEST_TEMPLATE.md), link the issue and explain what changed, what you tested and what remains unverified. Mention any impact on saved libraries, queues, installers or updates.
+
+## Checks and Releases
+
+The [Desktop workflow](.github/workflows/desktop.yml) checks code pull requests on Linux and Windows. Changes limited to Markdown, documentation and the website skip this workflow. Maintainers can run it manually to build all platforms without publishing a release.
+
+Publishing requires a `MAJOR.MINOR.PATCH` tag without a leading `v` on the current tip of `main`. The workflow checks the tag against [package.json](desktop/package.json) and [package-lock.json](desktop/package-lock.json) before packaging. The [macOS workflow](.github/workflows/desktop-macos.yml) builds a universal app on either Apple silicon or Intel.
+
+## License and Credits
+
+DS Audio is based on [SynoMusic](https://github.com/ZanwingMak/SynoMusic) and distributed under [GPL-3.0-only](LICENSE). It is an unofficial client developed independently of Synology Inc. Album artwork belongs to its respective rights holders.
