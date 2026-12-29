@@ -1500,6 +1500,12 @@ div.catalog-open { cursor:default; }
 }
 #advanced-search select { appearance:auto; cursor:pointer; padding-right:4px; }
 #advanced-search .smart-rule select { background:var(--station-control); border-color:transparent; }
+/* Keep the focus ring on the field edge, including at the scrollport boundaries. */
+#advanced-search :is(select,input):focus,
+#app .search-order select:focus {
+ outline:2px solid var(--accent);
+ outline-offset:-2px;
+}
 #advanced-search .smart-rule button { width:26px; height:28px; color:var(--muted); }
 #advanced-search .search-links button { color:var(--accent); font-weight:550; padding:3px 0; gap:5px; }
 #advanced-search .search-links [data-reset-rules] { color:var(--muted); font-weight:400; }
