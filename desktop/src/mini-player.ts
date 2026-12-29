@@ -2,15 +2,14 @@ import type {Song} from "./mygo";
 import {t} from "./i18n";
 
 export function miniSubtitle(song:Song){
- return [song.artist||song.albumArtist,song.album,song.year].filter(Boolean).join(" · ");
+ const line=[song.artist||song.albumArtist,song.album].filter(Boolean).join(" — ");
+ if(!song.year)return line;
+ return line?`${line} (${song.year})`:String(song.year);
 }
 
 export function miniMetadata(song:Song|undefined,h:(value:string)=>string){
  const title=h(song?.title||t("Ready to listen"));
- const artist=song?song.artist||song.albumArtist:"DS Audio";
- const line=[artist,song?.album].filter(Boolean).join(" — ");
- const year=song?.year?(line?`(${song.year})`:song.year):"";
- const subtitle=h([line,year].filter(Boolean).join(" "));
+ const subtitle=h(song?miniSubtitle(song):"DS Audio");
  return `<strong class="mini-title scroll-label" title="${title}"><i>${title}</i></strong>
   <div class="mini-line scroll-label" title="${subtitle}"><i>${subtitle}</i></div>`;
 }
