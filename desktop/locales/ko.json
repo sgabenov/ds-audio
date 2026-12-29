@@ -1,6 +1,8 @@
 {
   "name": "한국어",
   "messages": {
+    "Servers": "서버",
+    "Supported services": "지원 서비스",
     "Manage folders": "폴더 관리",
     "Add folder": "폴더 추가",
     "Scan now": "지금 스캔",
@@ -548,5 +550,15 @@
     "star": "점",
     "stars": "점"
   },
-  "plurals": {}
+  "plurals": {
+    "Folders": {
+      "other": "개 폴더"
+    },
+    "Servers": {
+      "other": "개 서버"
+    },
+    "Connections": {
+      "other": "개 연결"
+    }
+  }
 }

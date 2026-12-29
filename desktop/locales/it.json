@@ -1,6 +1,8 @@
 {
   "name": "Italiano",
   "messages": {
+    "Servers": "Server",
+    "Supported services": "Servizi supportati",
     "Manage folders": "Gestisci cartelle",
     "Add folder": "Aggiungi cartella",
     "Scan now": "Scansiona ora",
@@ -647,6 +649,17 @@
     "stars": "stelle"
   },
   "plurals": {
+    "Folders": {
+      "one": "cartella",
+      "other": "cartelle"
+    },
+    "Servers": {
+      "other": "server"
+    },
+    "Connections": {
+      "one": "connessione",
+      "other": "connessioni"
+    },
     "Tracks": {
       "one": "brano",
       "other": "brani"

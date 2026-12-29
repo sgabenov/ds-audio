@@ -1,6 +1,8 @@
 {
   "name": "日本語",
   "messages": {
+    "Servers": "サーバー",
+    "Supported services": "対応サービス",
     "Manage folders": "フォルダを管理",
     "Add folder": "フォルダを追加",
     "Scan now": "今すぐスキャン",
@@ -548,5 +550,15 @@
     "star": "つ星",
     "stars": "つ星"
   },
-  "plurals": {}
+  "plurals": {
+    "Folders": {
+      "other": "フォルダ"
+    },
+    "Servers": {
+      "other": "サーバー"
+    },
+    "Connections": {
+      "other": "接続"
+    }
+  }
 }

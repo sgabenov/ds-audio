@@ -1,6 +1,8 @@
 {
   "name": "Español",
   "messages": {
+    "Servers": "Servidores",
+    "Supported services": "Servicios compatibles",
     "Manage folders": "Gestionar carpetas",
     "Add folder": "Añadir carpeta",
     "Scan now": "Analizar ahora",
@@ -647,6 +649,18 @@
     "stars": "estrellas"
   },
   "plurals": {
+    "Folders": {
+      "one": "carpeta",
+      "other": "carpetas"
+    },
+    "Servers": {
+      "one": "servidor",
+      "other": "servidores"
+    },
+    "Connections": {
+      "one": "conexión",
+      "other": "conexiones"
+    },
     "Tracks": {
       "one": "pista",
       "other": "pistas"

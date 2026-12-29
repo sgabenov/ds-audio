@@ -1,6 +1,8 @@
 {
   "name": "简体中文",
   "messages": {
+    "Servers": "服务器",
+    "Supported services": "支持的服务",
     "Manage folders": "管理文件夹",
     "Add folder": "添加文件夹",
     "Scan now": "立即扫描",
@@ -548,5 +550,15 @@
     "star": "星",
     "stars": "星"
   },
-  "plurals": {}
+  "plurals": {
+    "Folders": {
+      "other": "个文件夹"
+    },
+    "Servers": {
+      "other": "台服务器"
+    },
+    "Connections": {
+      "other": "个连接"
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import {musicFolderPanel} from "./music-folders";
+import {connectionsPage} from "./connections";
 import { lyricSize } from "./lyrics";
 import { t, getLanguage, languages } from "./i18n";
 import { previewStyle, selectedScheme, selectedSkin, skins } from "./skins";
@@ -117,25 +117,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
     <p class="audio-note muted">${t("When lyrics are missing, send song title, artist, album and duration to LRCLIB. Server credentials are never shared.")}</p>`;
    case "cloud": return `${setting("iCloud sync",`<input data-setting="icloud" type="checkbox" ${state.settings.icloud==="true"?"checked":""}>`)}
     <div class="actions"><button class="button" data-preference="Sync now" data-action="sync-cloud" ${state.settings.icloud==="true"?"":"disabled"}>${icon("cloud")}${t("Sync now")}</button></div>${state.settings.lastCloudSync?`<p class="version-label">${h(new Date(state.settings.lastCloudSync).toLocaleString())}</p>`:""}`;
-   case "servers": {
-    const switchTo=(id:string)=>id===source
-     ?`<span class="active-connection" role="img" aria-label="${h(t("Current source"))}">${icon("check")}</span>`
-     :`<button class="button subtle" data-switch-source="${h(id)}">${t(state.signedOut?.includes(id)?"Connect":"Switch")}</button>`;
-    const rows=state.profiles.map(p=>{
-     const status=station&&p.id===source?` · <span data-connection-status>${t("Checking connection…")}</span>`:"";
-     const details=station?[p.username,p.host!==p.name||!p.username?p.host:""].filter(Boolean).map(h).join(" · "):h(p.providerType)+" · "+h(p.host);
-     return `<div class="setting-row"><span><strong>${h(p.name)}</strong><small>${details}${status}</small></span>
-      ${station?switchTo(p.id):""}
-      <button class="button subtle" data-edit-server="${h(p.id)}" aria-label="${h(t("Edit server"))}">${icon("pencil")}</button>
-      <button class="button subtle" data-remove-server="${h(p.id)}" aria-label="${h(t("Remove server"))}">${icon("trash-2")}</button></div>`;
-    }).join("");
-    return `${rows}
-     <div class="actions"><button class="button" data-preference="Add connection" data-action="server">${icon("plus")}${t(station?"Add connection":"Add server")}</button>
-      <button class="button" data-preference="Export servers" data-action="export">${icon("upload")}${t("Export servers")}</button>
-      <button class="button" data-preference="Import servers" data-action="import-profiles">${icon("download")}${t("Import servers")}</button></div>
-     ${station&&source!=="local"?`<button class="button subtle disconnect" data-preference="Sign out" data-action="sign-out">${icon("log-out")}${t("Sign out")}…</button>`:""}
-     ${musicFolderPanel(icon,platform)}`;
-   }
+   case "servers": return connectionsPage(state,source,platform,icon,h,station);
    case "appearance": return appearance(state.settings,icon,h);
   }
  }

@@ -1,9 +1,11 @@
 {
   "name": "English",
   "messages": {
+    "Servers": "Servers",
+    "Supported services": "Supported services",
     "Manage folders": "Manage folders",
-    "Add folder": "Add folder",
-    "Scan now": "Scan now",
+    "Add folder": "Add Folder",
+    "Scan now": "Scan Now",
     "Background indexing": "Background indexing",
     "Include subfolders": "Include subfolders",
     "Manual": "Manual",
@@ -18,7 +20,7 @@
     "Folder unavailable": "Folder unavailable",
     "Could not save or load folder settings.": "Could not save or load folder settings.",
     "File access": "File access",
-    "Grant access": "Grant access",
+    "Grant access": "Grant Access",
     "Access granted": "Access granted",
     "Allow access to an existing folder without adding it to the scan.": "Allow access to an existing folder without adding it to the scan.",
     "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.": "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.",
@@ -52,7 +54,7 @@
     "Activity": "Activity",
     "Actual Size": "Actual Size",
     "Add": "Add",
-    "Add connection": "Add connection",
+    "Add connection": "Add Connection",
     "Add pin": "Add pin",
     "Add plugin": "Add plugin",
     "Add rule": "Add rule",
@@ -224,7 +226,7 @@
     "Explore the latest additions to your music source.": "Explore the latest additions to your music source.",
     "Export lyrics": "Export lyrics",
     "Export playlist": "Export playlist",
-    "Export servers": "Export servers",
+    "Export servers": "Export Servers",
     "Favorite": "Favorite",
     "Favorites": "Favorites",
     "Favorites, in one place": "Favorites, in one place",
@@ -270,7 +272,7 @@
     "Import lyrics": "Import lyrics",
     "Import music": "Import music",
     "Import playlist": "Import playlist",
-    "Import servers": "Import servers",
+    "Import servers": "Import Servers",
     "In library": "In library",
     "Include Command, Control or Option for letter shortcuts.": "Include Command, Control or Option for letter shortcuts.",
     "Includes the current track. Skipped tracks do not count.": "Includes the current track. Skipped tracks do not count.",
@@ -676,6 +678,18 @@
     "stars": "stars"
   },
   "plurals": {
+    "Folders": {
+      "one": "folder",
+      "other": "folders"
+    },
+    "Servers": {
+      "one": "server",
+      "other": "servers"
+    },
+    "Connections": {
+      "one": "connection",
+      "other": "connections"
+    },
     "Tracks": {
       "one": "track",
       "other": "tracks"

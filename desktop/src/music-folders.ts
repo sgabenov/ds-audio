@@ -5,28 +5,25 @@ type Icon=(name:string)=>string;
 const intervals=[[0,"Manual"],[-1,"At startup"],[15,"Every 15 minutes"],[60,"Every hour"]] as const;
 const access="Adding a folder grants access and scans it immediately. Later scans read only new and changed files.";
 
-export function musicFolderPanel(icon:Icon,platform:string){
- return `<section id="music-folders" aria-labelledby="folders-title">
-  <div class="setting-row" data-preference="Local music">
-   <h2 id="folders-title">${t("Local music")}</h2>
-   <div class="actions">
-    <button class="button" id="add-folder" data-preference="Add folder">${icon("plus")}${t("Add folder")}</button>
-    <button class="button" id="scan-folders" data-preference="Scan now" disabled>${t("Scan now")}</button>
-   </div>
-  </div>
-  <p class="setting-note">${t(access)}</p>
-  ${platform==="darwin"?`<div class="setting-row" data-preference="File access">
-   <span>${t("File access")}<small>${t("Allow access to an existing folder without adding it to the scan.")}</small></span>
-   <button class="button" id="grant-folder" data-preference="Grant access">${t("Grant access")}</button>
-  </div>`:""}
+export function musicFolderPanel(icon:Icon,platform:string,open:boolean){
+ return `<details id="music-folders" class="connection-group" data-provider="local" ${open?"open":""}>
+  <summary data-preference="Local music">${icon("chevron-right")}${t("Local music")}<small id="folder-count"></small></summary>
+  <div>
   <div id="folder-list" aria-live="polite"></div>
+  <p class="setting-note" hidden>${t(access)}</p>
   <label class="setting-row" data-preference="Background indexing"><span>${t("Background indexing")}</span>
    <select id="scan-interval">${intervals.map(([n,key])=>`<option value="${n}">${t(key)}</option>`).join("")}</select>
   </label>
   <label class="setting-row" data-preference="Include subfolders"><span>${t("Include subfolders")}</span>
    <input type="checkbox" id="scan-recursive">
   </label>
- </section>`;
+  <div class="connection-actions">
+   <button class="connection-link" id="scan-folders" data-preference="Scan now" disabled>${icon("refresh-cw")}<span>${t("Scan now")}</span></button>
+   <button class="connection-link" id="add-folder" data-preference="Add folder" title="${t(access)}" disabled>${icon("plus")}${t("Add folder")}</button>
+   ${platform==="darwin"?`<button class="connection-link" id="grant-folder" data-preference="Grant access" title="${t("Allow access to an existing folder without adding it to the scan.")}" disabled>${icon("key-round")}<span>${t("Grant access")}</span></button>`:""}
+  </div>
+  </div>
+ </details>`;
 }
 
 const example:MusicFolders={folders:[{path:"~/Music/Albums",tracks:124,checked:Date.now(),status:"ok"}],interval:15,recursive:true};
@@ -51,12 +48,14 @@ export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:
  add.disabled=busy||demo;
  if(grant)grant.disabled=busy||demo;
  scan.disabled=!model.folders.length;
- scan.textContent=t(busy?"Stop":"Scan now");
+ panel.querySelector("#folder-count")!.textContent=countLabel(model.folders.length,"Folders");
+ panel.querySelector<HTMLElement>(".setting-note")!.hidden=!!model.folders.length;
+ scan.querySelector("span")!.textContent=t(busy?"Stop":"Scan now");
  list.innerHTML=(model.failed?`<p>${t("Could not save or load folder settings.")}</p>`:"")+model.folders.map((f,i)=>{
   const warning=f.status==="partial"?"Some files could not be read":f.status==="denied"?"Access denied":f.status==="unavailable"?"Folder unavailable":"";
   const status=busy?t("Indexing…"):warning?t(warning):f.checked?countLabel(f.tracks,"Tracks")+" · "+new Date(f.checked).toLocaleString(getLanguage(),{dateStyle:"short",timeStyle:"short"}):"";
   return `<div class="setting-row">${icon("folder-open")}<span><strong>${h(f.path)}</strong><small>${h(status)}</small></span>
-   <button class="button subtle" data-forget="${i}" title="${t("Stop indexing")}" aria-label="${t("Stop indexing")} · ${h(f.path)}" ${busy?"disabled":""}>${icon("x")}</button></div>`;
+   <button class="connection-icon" data-forget="${i}" title="${t("Stop indexing")}" aria-label="${t("Stop indexing")} · ${h(f.path)}" ${busy?"disabled":""}>${icon("x")}</button></div>`;
  }).join("");
  mountIcons(list);
  const change=(task:()=>Promise<void>)=>void run(async()=>{
@@ -67,8 +66,8 @@ export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:
  add.onclick=()=>change(async()=>{await Service.chooseMusicFolders(true)});
  if(grant)grant.onclick=()=>change(async()=>{
   if(await Service.chooseMusicFolders(false)){
-   grant.textContent=t("Access granted");
-   setTimeout(()=>grant.textContent=t("Grant access"),2500);
+   grant.querySelector("span")!.textContent=t("Access granted");
+   setTimeout(()=>grant.querySelector("span")!.textContent=t("Grant access"),2500);
   }
  });
  scan.onclick=()=>change(async()=>{

@@ -28,6 +28,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
     }
    }
    if(label==="Add folder")aliases.push(t("Access"),t("Folders"),t("Manage folders"));
+   if(label==="Grant access")aliases.push("File access",t("File access"));
    if(label==="Diagnostics")aliases.push(t("Preview report"),t("Export report"));
    if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
    add(t(label),`[data-preference="${label}"]`,aliases);
@@ -57,7 +58,9 @@ export function bindPreferencesSearch(app:HTMLElement,page:(id:SettingsSection)=
   }
   const body=app.querySelector<HTMLElement>(".settings-body")!;
   const target=result.target?body.querySelector<HTMLElement>(result.target):null;
-  const control=target?.matches("button")?target:target?.querySelector<HTMLElement>("input:not([type=hidden]),select:enabled,button:not([hidden])")||app.querySelector<HTMLElement>(".settings-navigation [aria-current]");
+  const group=target?.closest<HTMLDetailsElement>(".connection-group");
+  if(group)group.open=true;
+  const control=target?.matches("button,summary")?target:target?.querySelector<HTMLElement>("input:not([type=hidden]),select:enabled,button:not([hidden])")||app.querySelector<HTMLElement>(".settings-navigation [aria-current]");
   control?.focus({preventScroll:true});
   if(!target)return;
   target.scrollIntoView({block:"nearest"});

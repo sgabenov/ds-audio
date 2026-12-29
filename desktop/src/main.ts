@@ -1,3 +1,4 @@
+import {bindConnectionGroups,servicePicker} from "./connections";
 import {bindMusicFolders} from "./music-folders";
 import {initialSource,librarySongs,serverName,recentTracks,combinedSource,includesSource} from "./library-sources";
 import {shuffled as randomizedSongs, nextPosition, insertTracks} from "./queue-order";
@@ -2548,9 +2549,15 @@ function requiresDSMCode(id:string, error:unknown): boolean {
  return true;
 }
 
+function bindProviderButtons(root:ParentNode){
+ for(const button of root.querySelectorAll<HTMLButtonElement>("[data-add-provider]")){
+  button.onclick=()=>serverModal(undefined,button.dataset.addProvider);
+ }
+}
+
 /** 显示服务器配置表单，敏感凭证不预填或保存到网页。 */
-function serverModal(profile?: Profile): void {
- const p=profile||{id:"",providerType:"synologyAudioStation",name:"",host:"",port:0,scheme:"https",username:"",ignoreInvalidCertificate:false,isQuickConnect:false};
+function serverModal(profile?: Profile,providerType="synologyAudioStation"): void {
+ const p=profile||{id:"",providerType,name:"",host:"",port:0,scheme:"https",username:"",ignoreInvalidCertificate:false,isQuickConnect:false};
  modal(`<h2>${t(p.id?"Edit server":"Add server")}</h2><form id="server-form"><label>${t("Music source")}<select name="providerType">${[...musicServices].map(([id,name])=>`<option value="${id}" ${p.providerType===id?"selected":""}>${name}</option>`).join("")}</select></label><div class="form-grid"><label>${t("Name")}<input name="name" value="${h(p.name)}" required></label><label>${t("Server address")}<input name="host" value="${h(profile&&p.providerType!=="smb"?`${p.scheme}://${p.host.includes(":")?`[${p.host}]`:p.host}${p.port?`:${p.port}`:""}${profile.basePath||""}`:p.host)}" placeholder="https://nas.example.com:5001" required></label><label>${t("Username")}<input name="username" value="${h(p.username)}" autocomplete="username"></label><label>${t("Password / token")}<input name="password" type="password" autocomplete="current-password"></label><label>QuickConnect ID<input name="quickConnectID" value="${h(p.quickConnectID||"")}"></label><label>OTP<input name="otp" type="password" autocomplete="one-time-code" inputmode="numeric"></label><label>${t("Library ID (optional)")}<input name="musicLibraryID" value="${h(p.musicLibraryID||"")}"></label><label>${t("Share / folder")}<input name="folder" value="${h(p.folder||"")}" placeholder="Music"></label></div><div id="dsm-remember">${rememberDeviceOption()}</div><label class="checkbox-label"><input name="trust" type="checkbox" ${p.ignoreInvalidCertificate?"checked":""}>${t("Trust self-signed certificate")}</label><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Connect")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
  const provider=document.querySelector<HTMLSelectElement>('#server-form select[name="providerType"]')!;
  const remember=document.querySelector<HTMLElement>("#dsm-remember")!;
@@ -2783,7 +2790,8 @@ async function action(name:string):Promise<void>{
  if(name==="manage-folders"){
   settingsSection="servers";
   await navigate("settings");
-  app.querySelector("#music-folders")?.scrollIntoView({block:"nearest"});
+  const folders=app.querySelector<HTMLDetailsElement>("#music-folders");
+  if(folders){folders.open=true;folders.scrollIntoView({block:"nearest"});}
   return;
  }
  if(name==="manage-servers"){settingsSection="servers";return navigate("settings");}
@@ -2956,6 +2964,11 @@ async function action(name:string):Promise<void>{
  if(name==="save-queue"){playlistModal(queue,true);return;}
  if(name==="clear-queue"){await archiveQueue();sleepTimer.stopSession();resetLyrics();cancelTransition();unloadTrack();queue=[];queueSelection=-1;current=-1;resumePosition=0;abStart=null;abEnd=null;syncNowPlaying();render();return;}
  if(name==="sync-cloud"){if(!demo){toast(t("Syncing…"));await Service.syncCloud();await refreshState();}render();toast(t("Sync now"));return;}
+ if(name==="choose-service"){
+  modal(servicePicker(icon));
+  bindProviderButtons(document.querySelector("#modal-root")!);
+  return;
+ }
  if(name==="server"){serverModal();return;}if(name==="close-modal"){closeModal();return;}
  if(name==="stop"){sleepTimer.stopSession();stopPlayback();return;}
  if(name==="play"){if(audio.paused)await toggle();return;}if(name==="pause"){pausePlayback();return;}
@@ -3243,6 +3256,9 @@ function bindStationControls(){
   const updateSearch=(event:Event):void=>{if(event instanceof InputEvent&&event.isComposing)return;const start=searchInput.selectionStart,end=searchInput.selectionEnd;ratings.clear();resultGroup="";search=searchInput.value;clearSelection();render();const next=document.querySelector<HTMLInputElement>("#search")!;next.focus();next.setSelectionRange(start,end);};
   searchInput.oninput=updateSearch;searchInput.addEventListener("compositionend",updateSearch);
  }
+}
+
+function bindSourceButtons(){
  const sourceSelect=document.querySelector<HTMLSelectElement>("#source");
  function switchSource(id:string){
   if(id==="local"){void run(()=>navigate("local"));return;}
@@ -3258,6 +3274,7 @@ function bind():void {
  sleepTimer.update();
  bindRowControls(document);
  bindAccountMenu(app);
+ if(stationActive()||view==="settings")bindSourceButtons();
  if(stationActive())bindStationControls();
  else bindClassicControls();
  if(view.startsWith("artist:")){
@@ -3266,7 +3283,11 @@ function bind():void {
  if(view==="settings"){
   bindManager(app,pluginHost());bindRemote(app,h,demo);
   if(settingsSection==="playback"&&!demo)void output.refresh();
-  if(settingsSection==="servers")void run(()=>bindMusicFolders(app,demo,icon,h,run,mountNewIcons));
+  if(settingsSection==="servers"){
+   bindConnectionGroups(app);
+   bindProviderButtons(app);
+   void run(()=>bindMusicFolders(app,demo,icon,h,run,mountNewIcons));
+  }
   bindDiagnostics(app,demo,platform,()=>({
    connection:source==="local"?"local":connection.status(),playback:!queue[current]?"idle":audio.paused?"paused":"playing",
    tracks:songs.length,albums:new Set(songs.map(albumID)).size,downloads:cachedSongs.length,queue:queue.length

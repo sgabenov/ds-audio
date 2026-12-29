@@ -1,6 +1,8 @@
 {
   "name": "Français",
   "messages": {
+    "Servers": "Serveurs",
+    "Supported services": "Services pris en charge",
     "Manage folders": "Gérer les dossiers",
     "Add folder": "Ajouter un dossier",
     "Scan now": "Analyser",
@@ -549,6 +551,18 @@
     "stars": "étoiles"
   },
   "plurals": {
+    "Folders": {
+      "one": "dossier",
+      "other": "dossiers"
+    },
+    "Servers": {
+      "one": "serveur",
+      "other": "serveurs"
+    },
+    "Connections": {
+      "one": "connexion",
+      "other": "connexions"
+    },
     "Tracks": {
       "one": "titre",
       "other": "titres"

@@ -9,7 +9,7 @@ export const musicServices=new Map([
  ["emby","Emby"],["webDAV","WebDAV"],["smb","SMB"]
 ]);
 
-function serverAddress(p:Profile):string {
+export function serverAddress(p:Profile):string {
  if(p.isQuickConnect||p.quickConnectID)return "QuickConnect";
  const host=p.host.trim();
  if(!host)return "";

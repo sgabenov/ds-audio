@@ -1,6 +1,8 @@
 {
   "name": "Português (Brasil)",
   "messages": {
+    "Servers": "Servidores",
+    "Supported services": "Serviços compatíveis",
     "Manage folders": "Gerenciar pastas",
     "Add folder": "Adicionar pasta",
     "Scan now": "Verificar agora",
@@ -647,6 +649,18 @@
     "stars": "estrelas"
   },
   "plurals": {
+    "Folders": {
+      "one": "pasta",
+      "other": "pastas"
+    },
+    "Servers": {
+      "one": "servidor",
+      "other": "servidores"
+    },
+    "Connections": {
+      "one": "conexão",
+      "other": "conexões"
+    },
     "Tracks": {
       "one": "faixa",
       "other": "faixas"

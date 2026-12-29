@@ -142,7 +142,7 @@ export function stationConnection(app:HTMLElement, refresh:()=>void, resync:()=>
   info.dataset.status=label;
   info.setAttribute("aria-label",[info.querySelector("strong")?.textContent,label].filter(Boolean).join(" · "));
   const current=app.querySelector<HTMLElement>("[data-connection-status]");
-  if(current)current.textContent=label;
+  if(current){current.dataset.connection=status;current.textContent=status==="online"?t("Connected"):label;}
   const panel=app.querySelector<HTMLElement>("#connection-stats");
   if(!panel)return;
   panel.dataset.connection=status;

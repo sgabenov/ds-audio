@@ -473,10 +473,8 @@
   .station-player .now-playing { padding-left: 10px; gap: 10px; }
 }
 
-.settings-body .setting-row > .active-connection { display:flex; flex:none; color:var(--accent); }
-.settings-body .active-connection svg { width:17px; height:17px; }
-.settings-body .disconnect { margin-top:20px; color:var(--text); }
 .settings-body .actions { flex-wrap:wrap; }
+[data-skin=station] .content:has(> .settings-body > .connections) { padding-top:0; }
 .station-connection {
  display:flex; align-items:center; gap:9px; height:100%; padding:0 0 0 4px;
  text-align:left; color:var(--text); font:13px/15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;

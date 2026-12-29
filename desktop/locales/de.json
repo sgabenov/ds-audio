@@ -1,6 +1,8 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Servers": "Server",
+    "Supported services": "Unterstützte Dienste",
     "Manage folders": "Ordner verwalten",
     "Add folder": "Ordner hinzufügen",
     "Scan now": "Jetzt scannen",
@@ -549,6 +551,16 @@
     "stars": "Sterne"
   },
   "plurals": {
+    "Folders": {
+      "other": "Ordner"
+    },
+    "Servers": {
+      "other": "Server"
+    },
+    "Connections": {
+      "one": "Verbindung",
+      "other": "Verbindungen"
+    },
     "Tracks": {
       "one": "Titel",
       "other": "Titel"
