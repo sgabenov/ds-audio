@@ -132,7 +132,7 @@
 .library-home .section-title>button {display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
 .library-home .section-title>button:hover {color:var(--text)}
 .library-home .section-title>button svg {width:13px;height:13px}
-.setting-note {font-size:11px;color:var(--muted);line-height:1.7;margin:10px 0 25px;max-width:620px}
+.setting-note {font-size:11px;color:var(--muted);line-height:1.7;margin:10px 0 25px}
 @container(max-width:700px) {
  .library-session {grid-template-columns:1fr;gap:20px}
  .session-feature {grid-template-columns:140px minmax(0,1fr)}
