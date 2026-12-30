@@ -1,5 +1,5 @@
 import {t} from "./i18n";
-import {moduleLabel as label,moveBlock,readHome,writeHome,available,type Block,type Layout} from "./home-layout";
+import {moduleLabel as label,moveBlock,defaultHome,readHome,writeHome,available,type Block,type Layout} from "./home-layout";
 import {bindHomeDrag} from "./home-drag";
 import {openStudio,type EditorHost} from "./home-studio";
 
@@ -39,7 +39,7 @@ export function bindHomeEditor(app:HTMLElement,settings:Settings,refresh:()=>voi
  for(const btn of menu.querySelectorAll<HTMLButtonElement>("[data-home-command]")){
   const mode=btn.dataset.homeCommand!;
   if(mode==="add")btn.disabled=!available(layout).length;
-  if(mode==="reset")btn.disabled=JSON.stringify(layout)===JSON.stringify(readHome({},layout.disabled));
+  if(mode==="reset")btn.disabled=JSON.stringify(layout)===JSON.stringify(defaultHome(layout.disabled));
   btn.onclick=()=>{
    menu.removeAttribute("open");
    if(mode==="undo"){

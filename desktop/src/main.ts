@@ -4,7 +4,7 @@ import {bindHomeEditor,rememberHome} from "./home-editor";
 import type {EditorHost} from "./home-studio";
 import {bindHomeGrids} from "./home-fit";
 import {bindHomeRadio,lastStation} from "./home-radio";
-import {itemCount,readHome,writeHome,registerModules} from "./home-layout";
+import {itemCount,defaultHome,readHome,writeHome,registerModules} from "./home-layout";
 import {bindHomeMenu,bindInterface,selectHomeTab} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
 import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
@@ -465,6 +465,7 @@ function syncInterface(){
 function applySettings(): void { document.documentElement.dataset.platform=platform; applySkin(state.settings);syncInterface();if(state.settings.language){setLanguage(state.settings.language);state.settings.language=getLanguage();}startSpectrum(); }
 /** 使用原创虚构音乐资料预览真实界面，不在正式应用中注入演示数据。 */
 function demoState(): void {
+ writeHome(state.settings,defaultHome());
  const albums=["Quiet Architecture","The Blue Hour","Soft Focus","After the Rain","A Place to Stay","Late Light","Sunday Morning","Open Water","Small Hours","Still Life","Golden Air","Slow Motion"];
  songs=albums.flatMap((album,i)=>[0,1,2].map(j=>({id:`demo-${i}-${j}`,profileID:"demo",title:["First Light","Somewhere, Slowly","Home Again"][j],artist:["DS Audio Studio","The Quiet Ensemble","North Window","Soft Signals"][i%4],album,year:i===8||j===2?undefined:2025-i,genre:["Ambient","Jazz","Acoustic"][i%3],duration:184+i*9+j*22,trackNumber:j+1,sampleRate:44100,bitrate:948000+i*1000,libraryPath:`/Music/${i%4}/${album}/${j+1}.flac`,codec:"FLAC",artwork:artwork(album)})));
  state.profiles=[{id:"demo",providerType:"synologyAudioStation",name:t("Demo library"),host:"demo.local",port:5001,scheme:"https",username:"demo",isQuickConnect:false,ignoreInvalidCertificate:false}];

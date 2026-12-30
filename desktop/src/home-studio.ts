@@ -1,7 +1,7 @@
 import {t} from "./i18n";
 import {itemIcon} from "./station-navigation";
 import {fitPreview} from "./home-fit";
-import {addModule,assign,fits,hide,limits,maxRows,maxWidth,minCellWidth,minWidth,moduleLabel,modules,readHome,rowCount,sizes,type Block,type Cell,type Layout} from "./home-layout";
+import {addModule,assign,fits,hide,limits,maxRows,maxWidth,minCellWidth,minWidth,moduleLabel,modules,defaultHome,rowCount,sizes,type Block,type Cell,type Layout} from "./home-layout";
 import {bindStudioDrag} from "./home-studio-drag";
 
 export type EditorHost={
@@ -67,7 +67,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   if(i>=0)selected=i+"-"+layout.rows[i].indexOf(target);
  }
  find(placed);
- if(mode==="reset")layout=readHome({},layout.disabled);
+ if(mode==="reset")layout=defaultHome(layout.disabled);
  if(mode==="add"){
   const empty=layout.rows.flat().find(c=>!c.id);
   if(empty)find(empty);
@@ -323,8 +323,8 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
     break;
    }
    case "reset":
-    if(detail)layout.blocks[c.id]=readHome({},layout.disabled).blocks[c.id];
-    else{layout=readHome({},layout.disabled);selected="0-0";}
+    if(detail)layout.blocks[c.id]=defaultHome(layout.disabled).blocks[c.id];
+    else{layout=defaultHome(layout.disabled);selected="0-0";}
     break;
    case "remove":remove(selected);break;
    case "delete":

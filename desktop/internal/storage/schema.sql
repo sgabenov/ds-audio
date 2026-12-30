@@ -2,6 +2,8 @@
 CREATE TABLE metadata (id INTEGER PRIMARY KEY CHECK(id=1), updated_at INTEGER NOT NULL);
 INSERT INTO metadata VALUES (1,0);
 CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- Only new databases opt in. Existing profiles can still use the original implicit layout.
+INSERT INTO settings VALUES ('station.home.preset', 'albums-history');
 CREATE TABLE profiles (
  id TEXT PRIMARY KEY, pos INTEGER NOT NULL UNIQUE, provider TEXT NOT NULL, name TEXT NOT NULL,
  scheme TEXT, host TEXT, port INTEGER, username TEXT, library_id TEXT, quick_connect_id TEXT,

@@ -2,6 +2,34 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## 0.3.2
+
+### A new starting layout for Home
+
+- New profiles put Continue listening, Favorite stations and Listening stats across the top. A single row of album covers sits beside the six most recent tracks. Genres, playlists and recently added music follow below.
+- Updating keeps your current Home, even if you have never edited it. To try the new layout, choose **Customize Home → Restore defaults**. You can still add My Pins and Favorites from **Customize Home**.
+
+| Home in 0.3.1 | Home in 0.3.2 |
+| --- | --- |
+| ![Previous Home with pins above the genre carousel](docs/screenshots/0.3.2/home-before.png) | ![New Home with album artwork beside listening history](docs/screenshots/0.3.2/home.png) |
+
+### Software updates
+
+- See the installed and available versions together and follow the download progress. Open **Changelog** to browse release notes by version.
+
+| Software updates in 0.3.1 | Software updates in 0.3.2 |
+| --- | --- |
+| ![Previous download status](docs/screenshots/0.3.2/update-details-before.png) | ![Version comparison, progress bar and changelog](docs/screenshots/0.3.2/update-details.png) |
+
+### Desktop controls
+
+- Library pages, menus, tabs and dialogs now share the spacing, typography and controls used on Home. Dialogs group actions in the footer and keep the close button in the header.
+- Apply a rating to one track or a selection immediately, without a confirmation dialog.
+
+| Add pin in 0.3.1 | Add pin in 0.3.2 |
+| --- | --- |
+| ![Previous pin picker](docs/screenshots/0.3.2/add-pin-before.png) | ![Compact pin picker with the shared header and footer](docs/screenshots/0.3.2/add-pin.png) |
+
 ## 0.3.1
 
 ### Audio settings

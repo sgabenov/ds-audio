@@ -10,6 +10,29 @@ export type Block={id:string;view:string;size:string;compact:boolean;detail:bool
 export type Cell={id:string;width:number;previous?:string};
 export type Layout={blocks:Record<string,Block>;rows:Cell[][];disabled:string[]};
 const layoutKey="station.home.layout";
+const presetKey="station.home.preset";
+const defaultPreset="albums-history";
+const albumsHistory={
+ version:2,
+ rows:[
+  [{id:"playing",width:4},{id:"stations",width:4},{id:"statistics",width:4}],
+  [{id:"albums",width:8},{id:"recent",width:4}],
+  [{id:"genres",width:12}],
+  [{id:"playlists",width:8},{id:"added",width:4}]
+ ],
+ blocks:{
+  stations:{view:"Compact",hidden:["stationIcons"]},
+  albums:{view:"Artwork",compact:true,rows:1},
+  recent:{view:"List",rows:6}
+ }
+};
+const presetIds=new Set(albumsHistory.rows.flat().map(cell=>cell.id));
+function usesPreset(settings:Settings){
+ return !settings[layoutKey]&&settings[presetKey]===defaultPreset;
+}
+export function defaultHome(disabled?:string[]){
+ return readHome({[presetKey]:defaultPreset},disabled);
+}
 
 // The web demo uses the same bundled manifests, without access to the user's folder.
 const bundled=Object.entries(import.meta.glob<HomeModule>("../internal/homemodules/builtin/*.json",{eager:true,import:"default"}))
@@ -40,6 +63,7 @@ export function homeVisible(settings:Settings,id:string){
 function onHome(settings:Settings,id:string){
  const value=settings[visibilityKey("home",id)];
  if(value!==undefined)return value!=="false";
+ if(usesPreset(settings))return presetIds.has(id);
  // Older layouts only recorded a flag for statistics when it was explicitly shown.
  if(id==="statistics"&&settings[layoutKey])return false;
  return !modules[id].optional;
@@ -111,7 +135,8 @@ function legacyRows(entries:(Partial<Block>&{width?:number})[],settings:Settings
 }
 export function readHome(settings:Settings,disabled=Object.keys(modules).filter(id=>!moduleEnabled(settings,id))):Layout{
  let data;
- try{data=JSON.parse(settings[layoutKey]||"null");}catch{ /* Defaults below. */ }
+ if(usesPreset(settings))data=albumsHistory;
+ else try{data=JSON.parse(settings[layoutKey]||"null");}catch{ /* Defaults below. */ }
  const legacy=Array.isArray(data)?data:[];
  const blocks:Record<string,Block>=Object.create(null);
  const entries:{id:string;width?:number}[]=[];
@@ -166,6 +191,7 @@ export function writeHome(settings:Settings,layout:Layout){
   const shown=layout.disabled.includes(id)?onHome(settings,id):visible.has(id);
   settings[visibilityKey("home",id)]=String(shown);
  }
+ delete settings[presetKey];
  settings[layoutKey]=JSON.stringify({version:2,blocks:layout.blocks,rows:layout.rows});
  settings["layout.library"]=["Table","List"].includes(layout.blocks.albums.view)?"list":"artwork";
 }
