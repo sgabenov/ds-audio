@@ -28,7 +28,7 @@ export function classicView(context:ViewContext) {
   if(isRadioView(view))result=context.radioList();
   if(view==="user-radio"&&context.radioQuery.source==="browser"&&!search)return result;
   if(view.startsWith("podcast:"))result=episodeSongs;
-  if(view==="favorites")result=favoriteSongs().filter(song=>state.settings.favoritesScope!=="current"||song.profileID===source);
+  if(view==="favorites")result=context.favoriteTracks().filter(song=>state.settings.favoritesScope!=="current"||song.profileID===source);
   if(view==="history")result=state.history||[];
   if(view==="local")result=state.imports||[];
   if(view.startsWith("album:"))result=songs.filter(s=>albumID(s)===view.slice(6));

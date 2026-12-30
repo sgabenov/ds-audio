@@ -38,10 +38,16 @@ DS Audio is a cross-platform desktop client that connects directly to Synology A
 - Under Connect to your NAS, preserve the carousel order and subjects. Show Make Home yours (`layout.png`), Cast from your desktop (`playing.png`), Pick up where you left off (`queue.png`), then Start with your favorites (`pins.png`). Keep two cards visible on desktop and one at 720px or below. Check both arrows, keyboard, touch scrolling, position indicators, reduced motion and full-size links.
 - Preview desktop and mobile widths. Keep all screenshots at the same aspect ratio and check for clipped captions, stale references and private data. Update the gallery script cache key when changing its behavior or image paths.
 
+## Changes reaching main
+
+- Every commit and change that reaches `main` must be covered by a GitHub issue in `sgabenov/ds-audio` and an entry in the root `CHANGELOG.md`. This includes fixes, features, CI, maintenance, documentation and releases, whether pushed directly or merged.
+- Before pushing or merging, find or create the relevant issue, reference it in the changelog under the target version or Unreleased, and check coverage for the entire range being published. Related commits may share one issue and entry. Record the outcome, verification and commit or pull request links in the issue. Include before and after screenshots only for panels with visible UI changes.
+- If publication or issue updates require permission, obtain it before publishing. These requirements do not grant permission to push or release.
+
 ## Verify and ship
 
 - Install dependencies with `npm --prefix desktop ci`. Run `npm --prefix desktop run check` for code changes. For UI or installer changes, use the relevant steps in [the smoke checklist](tests/smoke.md).
 - Keep checks proportional to the change. For documentation alone, verify links and commands. Report any platform that was built but could not be exercised.
 - Check site changes with `node --check site/gallery.js` and `python3 .github/check_site.py`.
-- A push to `main` runs checks. Publish only on an explicit request. Keep versions in `major.minor.patch` form. See [release operations](docs/releases.md).
+- A push to `main` runs checks. A signed version tag on the tip of `main` triggers a stable release. Publish only on an explicit request. Keep versions in `major.minor.patch` form. See [release operations](docs/releases.md).
 - Preserve the GPL license and attribution. Never commit credentials or private server configuration.

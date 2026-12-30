@@ -65,7 +65,9 @@ export function musicActionMenu({downloads,canUndoQueue,nowPlaying,stationQueueT
  ${save}
  ${editableStation?`<hr>${command("edit-station","Edit")}${command("remove-station","Remove")}`:""}
  ${single&&!nowPlaying&&!editableStation?command("copy-station","Save to user-defined radio"):addStation}`;
- const commands=radio?stationActions+"<hr>"+command("refresh","Refresh",true):
+ const commands=radio==="favorites:radio"?command("selection-play","Play")+
+  (single&&items[0].id!==currentStation?.id?favoriteItem(items[0],false):"")+command("selection-info","Song information",single):
+  radio?stationActions+"<hr>"+command("refresh","Refresh",true):
   podcastsPage?`${currentActions?currentActions+"<hr>":""}${command("search-podcasts","Search podcasts",true)}${command("refresh","Refresh",true)}`:
   playlistsPage?`${currentActions?currentActions+"<hr>":""}${command("new-playlist","Create playlist",true)}${command("new-smart-playlist","New smart playlist",true)}<hr>${command("import-playlist","Import playlist",true)}`:
   folderSelection?`${command("selection-play","Play",true)}${command("selection-last","Add selections to queue",true)}${command("selection-next","Add selections next to current",true)}<hr>

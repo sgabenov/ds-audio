@@ -7,7 +7,7 @@ export const fields = {
   discNumber:"Disc", trackNumber:"Track", rating:"Rating", profileID:"Source",
 };
 type TrackField = keyof typeof fields;
-export type Field = TrackField | "codec";
+export type Field = TrackField | "codec" | "bitrate";
 const defaults: TrackField[] = ["title","album","artist","duration","year","trackNumber","rating"];
 const sizing: Record<TrackField,[number,number]> = {
   title:[128,3], album:[112,2], artist:[108,2], albumArtist:[112,2], composer:[112,2],
@@ -68,7 +68,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    const min=songList&&key==="rating"?sizes[key][0]:30;
    return Math.max(min,Math.min(1600,Math.round(width)));
  }
- const trackList=queue||kind.startsWith("statistics")||["track","radio","shoutcast"].includes(kind);
+ const trackList=queue||kind.startsWith("statistics")||["track","radio","favorite-radio","shoutcast"].includes(kind);
  function leading(scope:string):Leading{
    if(!scope)return {playback:false,index:false};
    // Previously all track lists shared the All Music switches.
@@ -247,7 +247,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    });
   });
  }
- return {columns,leading,grid,header,bind,showSource};
+ return {kind,columns,leading,grid,header,bind,showSource};
 }
 export const trackColumns=columnSet("track",fields,defaults,sizing);
 export const queueColumns=columnSet("queue",fields,["title","artist","album","duration"],sizing);
@@ -267,6 +267,11 @@ export const statsColumns=columnSet("statistics",
 export const radioColumns=columnSet("radio",
  {title:"Station",artist:"Country / Info",genre:"Tags",codec:"Format"},
  ["title","artist","genre","codec"],{title:[155,3],artist:[130,1],genre:[100,1],codec:[146,0]});
+
+export const favoriteRadioColumns=columnSet("favorite-radio",
+ {title:"Station",artist:"Country",genre:"Genre",codec:"Codec",bitrate:"Bitrate"},
+ ["title","artist","genre","codec","bitrate"],
+ {title:[155,3],artist:[110,2],genre:[100,2],codec:[84,1],bitrate:[98,1]});
 
 export const shoutColumns=columnSet<"title"|"artist"|"genre"|"codec">("shoutcast",
  {title:"Name",artist:"Description",genre:"Genre",codec:"Format"},

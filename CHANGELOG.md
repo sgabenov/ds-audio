@@ -2,6 +2,36 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## 0.3.3
+
+### Favorites
+
+- Switch between **Tracks** and **Radio stations** to see each collection and its count. **Play All**, **Shuffle** and the Favorites block on Home now queue music only. [#57](https://github.com/sgabenov/ds-audio/issues/57)
+- Use **All sources** on Tracks to filter by a Synology library or Local Music. Your choice stays in place when you switch tabs.
+- Start a live stream from Radio stations. Sort stations by name, country, genre, codec or bitrate and use the heart to remove a station from Favorites.
+
+| Favorites in 0.3.2 | Tracks in 0.3.3 |
+| --- | --- |
+| ![Tracks and radio streams in one list](docs/screenshots/0.3.3/favorites-before.png) | ![Tracks with a separate Radio stations tab](docs/screenshots/0.3.3/favorites.png) |
+
+| Music sources | Radio stations |
+| --- | --- |
+| ![Choosing a source for favorite tracks](docs/screenshots/0.3.3/sources.png) | ![Favorite radio stations with stream details](docs/screenshots/0.3.3/stations.png) |
+
+### Random100 and Show current track
+
+- Return to **Random100** without losing the list. Choose **Regenerate** for a new selection. The current playback queue stays intact. The toolbar drops Shuffle and the rating filter, and the track list starts directly below it. [#58](https://github.com/sgabenov/ds-audio/issues/58)
+- **Show current track** opens the original list and scrolls to the playing track. If the list is unavailable, DS Audio tries the album and All Music before falling back to Now Playing.
+
+| Random100 in 0.3.2 | Random100 in 0.3.3 |
+| --- | --- |
+| ![Previous Random100 toolbar and selection row](docs/screenshots/0.3.3/random100-before.png) | ![Random100 with Regenerate next to the playback controls](docs/screenshots/0.3.3/random100.png) |
+
+### Project maintenance
+
+- Run desktop checks on pushes to main, update GitHub Pages actions and review npm install scripts. [#13](https://github.com/sgabenov/ds-audio/issues/13)
+- Require a GitHub issue and changelog entry for every change reaching main, including maintenance and release commits. [#59](https://github.com/sgabenov/ds-audio/issues/59)
+
 ## 0.3.2
 
 ### A new starting layout for Home

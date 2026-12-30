@@ -88,7 +88,7 @@ export function homeContent(ctx:StationContext,layout:Layout,albums:Song[],song:
    case "albums":return title(b,label,"albums")+(b.view==="Table"?parts.albumTable(n):
     `<div class="album-grid">${albums.slice(0,n).map(parts.albumCard).join("")}</div>`);
    case "favorites":{
-    const items=ctx.orderSongs(ctx.favoriteSongs().slice(0,n));
+    const items=ctx.orderSongs(ctx.favoriteTracks().slice(0,n));
     return title(b,label,"favorites")+(!items.length?empty("No favorites yet"):b.view==="Table"?parts.songTable(items):tracks(b,items));
    }
    case "playlists":return title(b,label,"playlists")+playlists(b,n);

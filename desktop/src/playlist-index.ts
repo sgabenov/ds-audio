@@ -6,7 +6,7 @@ type PlaylistTable=(local:Playlist[],remote:RemotePlaylist[],favorites:boolean)=
 
 // Keep each source's original ID, even when both playlists have the same title.
 export function playlistIndex(context:ViewContext,cover:(name:string)=>string,table?:PlaylistTable,results=false){
- const {search,state,serverPlaylists,serverPlaylistName,icon,h,compactEmpty,favoriteSongs}=context;
+ const {search,state,serverPlaylists,serverPlaylistName,icon,h,compactEmpty,favoriteTracks}=context;
  const needle=search.trim().toLocaleLowerCase();
  const matches=(name:string)=>name.toLocaleLowerCase().includes(needle);
  const local=state.playlists.filter(p=>matches(p.name));
@@ -25,7 +25,7 @@ export function playlistIndex(context:ViewContext,cover:(name:string)=>string,ta
   <span>${t("Server")} · ${countLabel(p.count,"Tracks")}</span>
  </button>`).join("");
  return heading+`<div class="album-grid">${favorites?`<button class="album-card favorites-card" data-view="favorites">
-  <div class="playlist-art">${icon("heart")}</div><strong>${t("Favorites")}</strong><span>${countLabel(favoriteSongs().length,"Tracks")}</span>
+  <div class="playlist-art">${icon("heart")}</div><strong>${t("Favorites")}</strong><span>${countLabel(favoriteTracks().length,"Tracks")}</span>
  </button>`:""}${cards}${serverCards}</div>`;
 }
 
