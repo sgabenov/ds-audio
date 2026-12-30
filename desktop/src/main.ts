@@ -884,7 +884,10 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
   }}
  finally{if(generation===navigationGeneration){
    const keep=isRadioView(destination)&&!busy&&radioSongs.length>0;
-   busy=false;render();if(!keep)document.querySelector(".content")?.scrollTo(0,0);
+   busy=false;render();
+   if(!keep)app.querySelector(".content")?.scrollTo({
+    top:0,left:0,behavior:destination==="library"&&history?"instant":"auto"
+   });
   }}
 }
 /** 绘制专辑或艺人详情及可操作的关联资料库入口。 */
