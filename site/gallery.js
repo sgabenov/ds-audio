@@ -11,6 +11,28 @@ for (const view of views) {
   });
 }
 
+const viewer = document.querySelector(".viewer");
+if (viewer.showModal) {
+  const image = viewer.querySelector("img");
+  const title = viewer.querySelector("#viewer-title");
+  for (const link of document.querySelectorAll('main a[href^="assets/"][href$=".png"]')) {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      title.textContent = (link.closest("article")?.querySelector("h2, h3")
+        ?? document.querySelector('[data-view][aria-pressed="true"]')).textContent.trim();
+      image.alt = link.querySelector("img")?.alt ?? title.textContent + " in DS Audio";
+      image.src = link.href;
+      viewer.showModal();
+    });
+  }
+  viewer.querySelector("button").addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", event => {
+    if (event.target === viewer) viewer.close();
+  });
+}
+
 const carousel = document.querySelector(".carousel");
 const track = carousel.querySelector(".highlights");
 const controls = carousel.querySelector(".carousel-controls");
