@@ -1,3 +1,4 @@
+import {confirmChange, dialogHeading, dialogFooter, submitFooter} from "./dialogs";
 import {nav,stationTitles} from "./station-navigation";
 import {bindHomeEditor,rememberHome} from "./home-editor";
 import type {EditorHost} from "./home-studio";
@@ -66,6 +67,7 @@ import { smartSongs, possibleDuplicates, mostPlayed } from "./collection";
 import { defaultShortcuts, reservedShortcut, searchKey, settingsKey, shortcutChord, shortcutLabel, shortcuts } from "./shortcuts";
 import { artistAlbums,bindDiscography,onlineArtist,releaseFallback,resetDiscography } from "./discography";
 import "./discography.css";
+import "./dialogs.css";
 import {bindOnlineSettings,openDiscographySettings} from "./online-settings";
 import {scrobbler} from "./scrobble";
 import {bindRemote} from "./remote";
@@ -1019,7 +1021,7 @@ async function updatePlaylist(playlist:Playlist): Promise<void> { if(!demo)await
 /** 显示歌单重命名表单，提交前保留原名称。 */
 function renamePlaylist(): void {
  const playlist=state.playlists.find(item=>item.id===view.slice(9));if(!playlist)return;
- modal(`<h2>${t("Rename playlist")}</h2><form id="rename-playlist"><label>${t("Name")}<input name="name" required value="${h(playlist.name)}"></label><div class="actions"><button class="button primary">${t("Save")}</button><button type="button" class="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+ modal(`${dialogHeading(t("Rename playlist"))}<form id="rename-playlist"><label>${t("Name")}<input name="name" required value="${h(playlist.name)}"></label>${submitFooter()}</form>`);
  document.querySelector<HTMLFormElement>("#rename-playlist")!.onsubmit=event=>{event.preventDefault();const name=String(new FormData(event.currentTarget as HTMLFormElement).get("name")||"").trim();if(name)void run(async()=>{await updatePlaylist({...playlist,name});closeModal();});};
 }
 /** 以只读信息展示音轨标签、音质和文件位置。 */
@@ -1033,10 +1035,10 @@ function trackInfo(song:Song): void {
    ["Output device",queue[current]?.id===song.id&&!transport().paused?cast.device?.name||output.current():""],
    ["Track gain",song.trackGain==null?"":`${song.trackGain} dB`],["Album gain",song.albumGain==null?"":`${song.albumGain} dB`]]);
  }
- modal(`<h2>${t("Song information")}</h2>${ratingControl(song)}<p class="audio-note muted">${t("Play count")}: ${state.stats[song.id]?.playCount||0}</p>
+ modal(`${dialogHeading(t("Song information"))}<div class="rating-summary">${ratingControl(song)}<p class="audio-note muted">${t("Play count")}: ${state.stats[song.id]?.playCount||0}</p></div>
   <dl class="track-information">${rows(fields)}${rows([["File path",song.libraryPath||(isStationSource(song.profileID)?"":song.path)]])}</dl>
   <section id="signal-details"><h3>${t("Signal details")}</h3><dl class="track-information">${signal()}</dl></section>
-  <button class="button" data-action="close-modal">${t("Close")}</button>`);
+  ${dialogFooter()}`);
  const details=document.querySelector<HTMLElement>("#signal-details")!;
  const values=details.querySelector("dl")!;
  details.hidden=!values.childElementCount;
@@ -1181,7 +1183,7 @@ function bindTrackMenus():void {
 function smartPlaylistModal(playlist?:Playlist):void {
  const initial=playlist?.smart||{sourceID:stationActive()?combinedSource:source,match:"all",rules:[{field:"favorite",operator:"equals",value:"true"}],sort:"title",descending:false,limit:100};
  const rules:PlaylistRule[]=initial.rules.map(rule=>({...rule}));
- modal(`<h2>${t(playlist?"Edit smart playlist":"New smart playlist")}</h2><form id="smart-playlist-form"><label>${t("Name")}<input name="name" value="${h(playlist?.name||"")}" required></label><label>${t("Match rules")}<select name="match"><option value="all" ${initial.match==="all"?"selected":""}>${t("All rules")}</option><option value="any" ${initial.match==="any"?"selected":""}>${t("Any rule")}</option></select></label><div class="smart-rules"></div><button class="button subtle" type="button" data-add-rule>${icon("plus")}${t("Add rule")}</button><div class="form-grid"><label>${t("Sort by")}<select name="sort">${sortOptions(initial.sort)}</select></label><label>${t("Limit tracks")}<input name="limit" type="number" min="0" max="10000" value="${initial.limit}"></label></div><label class="checkbox-label"><input type="checkbox" name="descending" ${initial.descending?"checked":""}>${t("Descending")}</label><p class="audio-note muted" id="smart-results"></p><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+ modal(`${dialogHeading(t(playlist?"Edit smart playlist":"New smart playlist"))}<form id="smart-playlist-form"><label>${t("Name")}<input name="name" value="${h(playlist?.name||"")}" required></label><label>${t("Match rules")}<select name="match"><option value="all" ${initial.match==="all"?"selected":""}>${t("All rules")}</option><option value="any" ${initial.match==="any"?"selected":""}>${t("Any rule")}</option></select></label><div class="smart-rules"></div><button class="button subtle" type="button" data-add-rule>${icon("plus")}${t("Add rule")}</button><div class="form-grid"><label>${t("Sort by")}<select name="sort">${sortOptions(initial.sort)}</select></label><label>${t("Limit tracks")}<input name="limit" type="number" min="0" max="10000" value="${initial.limit}"></label></div><label class="checkbox-label"><input type="checkbox" name="descending" ${initial.descending?"checked":""}>${t("Descending")}</label><p class="audio-note muted" id="smart-results"></p><p class="form-error" role="alert"></p>${submitFooter()}</form>`);
  const form=document.querySelector<HTMLFormElement>("#smart-playlist-form")!;
  /** 从可见表单读取全部规则，保留用户正在编辑的值。 */
  const read=():SmartPlaylist=>{
@@ -1748,13 +1750,13 @@ async function selectionAction(name:string,folder?:Child|"all"){
 // Do not let a slow NAS response overwrite a newer click on the same song.
 let ratingWrites=Promise.resolve();
 async function applyRating(list:Song[],rating:number){
+ // Single and bulk ratings apply immediately. The sync preference still controls NAS writes.
  const servers=new Set(state.profiles.filter(p=>p.providerType==="synologyAudioStation").map(p=>p.id));
  const local:string[]=[],remote:string[]=[];
  for(const song of new Map(list.map(song=>[song.id,song])).values()){
   const sync=stationActive()&&!demo&&state.settings.stationRatings!=="false"&&servers.has(song.profileID);
   (sync?remote:local).push(song.id);
  }
- if(remote.length>1&&!confirm(`${t("Save ratings to Audio Station")} · ${countLabel(remote.length,"Tracks")}?`))return;
  function update(ids:string[],ratingOrigin:string){
   for(const id of ids){
    const stats=state.stats[id]||{playCount:0,lastPlayed:0};
@@ -2545,12 +2547,11 @@ function updateLyrics():void {
 }
 async function editLyrics(song:Song):Promise<void> {
  const text=state.lyrics[song.id]??(lyricsSong===song.id?lyricResult?.text:undefined);
- modal(`<h2>${t("Edit lyrics")}</h2><p class="muted">${h([song.title,song.artist].filter(Boolean).join(" — "))}</p>
+ modal(`${dialogHeading(t("Edit lyrics"))}<p class="muted">${h([song.title,song.artist].filter(Boolean).join(" — "))}</p>
   <form id="lyric-form"><textarea name="lyrics" rows="14">${h(text||"")}</textarea>
    <div class="actions"><button type="button" class="button" data-action="import-lyrics">${t("Import lyrics")}</button>
     <button type="button" class="button" data-action="export-lyrics">${t("Export lyrics")}</button></div>
-   <div class="actions"><button class="button primary">${t("Save")}</button>
-    <button type="button" class="button" data-action="close-modal">${t("Cancel")}</button></div>
+   ${submitFooter()}
   </form>`);
  const form=document.querySelector<HTMLFormElement>("#lyric-form")!;
  const field=form.querySelector("textarea")!;
@@ -2818,15 +2819,14 @@ async function stationPlaylistModal(library:"personal"|"shared",entire=false){
  const targets=demo?[]:await Service.stationPlaylistTargets(profile,library);
  if(!stationQueue())return;
  const label=t(library==="shared"?"Save to group playlist":"Save to personal playlist");
- modal(`<h2>${h(label)}</h2><form id="station-save">
+ modal(`${dialogHeading(h(label))}<form id="station-save">
   <p class="muted">${h(state.profiles.find(p=>p.id===profile)?.name)} · ${countLabel(items.length,"Tracks")}</p>
   <label>${t("Playlist")}<select name="target"><option value="">${t("New Playlist")}</option>
    ${targets.map(list=>`<option value="${h(list.id)}">${h(list.name)}</option>`).join("")}</select></label>
   <label>${t("Name")}<input name="newName" required></label>
-  <p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button>
-  <button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+  <p class="form-error" role="alert"></p>${submitFooter()}</form>`);
  const form=document.querySelector<HTMLFormElement>("#station-save")!;
- const select=form.querySelector("select")!,input=form.querySelector("input")!,submit=form.querySelector("button")!;
+ const select=form.querySelector("select")!,input=form.querySelector("input")!,submit=form.querySelector<HTMLButtonElement>("[type=submit]")!;
  select.onchange=()=>{input.disabled=input.parentElement!.hidden=!!select.value;};
  form.onsubmit=event=>{
   event.preventDefault();
@@ -2841,12 +2841,17 @@ async function stationPlaylistModal(library:"personal"|"shared",entire=false){
 }
 function playlistModal(items:Song[],createNew=false,query?:SmartPlaylist):void {
  const targets=state.playlists.filter(playlist=>!playlist.smart);
- modal(`<h2>${t(createNew?"Create playlist":"Add to playlist")}</h2><form id="add-to-playlist">${!createNew&&targets.length?`<label>${t("Playlists")}<select name="playlist">${targets.map(playlist=>`<option value="${h(playlist.id)}">${h(playlist.name)}</option>`).join("")}</select></label>`:""}<label>${t(createNew?"Name":"Create playlist")}<input name="newName" placeholder="${h(t("Name"))}" ${createNew||!targets.length?"required":""}></label>
+ modal(`${dialogHeading(t(createNew?"Create playlist":"Add to playlist"))}<form id="add-to-playlist">${!createNew&&targets.length?`<label>${t("Playlists")}<select name="playlist">${targets.map(playlist=>`<option value="${h(playlist.id)}">${h(playlist.name)}</option>`).join("")}</select></label>`:""}<label>${t(createNew?"Name":"Create playlist")}<input name="newName" placeholder="${h(t("Name"))}" ${createNew||!targets.length?"required":""}></label>
  ${query?`<div class="search-playlist-type">
   <label class="checkbox-label"><input type="radio" name="kind" value="snapshot" checked>${t("Playlist")} · ${countLabel(items.length,"Tracks")}</label>
   <label class="checkbox-label"><input type="radio" name="kind" value="smart">${t("Smart playlist")} · ${t("Save rules and sorting")}</label>
- </div>`:""}<p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+ </div>`:""}<p class="form-error" role="alert"></p>${submitFooter()}</form>`);
  const form=document.querySelector<HTMLFormElement>("#add-to-playlist")!;
+ const input=form.querySelector<HTMLInputElement>("[name=newName]")!;
+ const save=form.querySelector<HTMLButtonElement>("[type=submit]")!;
+ const sync=()=>{save.disabled=input.required&&!input.value.trim()};
+ input.oninput=sync;
+ sync();
  form.onsubmit=event=>{
   event.preventDefault();const data=new FormData(form),name=String(data.get("newName")||"").trim(),button=form.querySelector<HTMLButtonElement>('[type="submit"]')!;
   if((createNew||!targets.length)&&!name){form.querySelector(".form-error")!.textContent=t("Name is required");return;}button.disabled=true;
@@ -2873,7 +2878,21 @@ function setModalBackground(blocked:boolean):void {
 /** 显示原生窗口中的可关闭表单弹层。 */
 function modal(content: string): void {
  endAudioPreview();
- if(!document.querySelector(".modal-backdrop"))modalFocus=document.activeElement as HTMLElement;const root=document.querySelector("#modal-root")!;setModalBackground(true);root.innerHTML=`<div class="modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="modal-heading" class="modal">${content}</section></div>`;const heading=root.querySelector("h2");if(heading)heading.id="modal-heading";createIcons({icons});root.querySelector<HTMLElement>("input,textarea,select,button")?.focus();root.querySelectorAll<HTMLElement>("[data-action]").forEach(node=>node.onclick=()=>void run(()=>action(node.dataset.action!)));bindRatingActions(root); }
+ if(!document.querySelector(".modal-backdrop"))modalFocus=document.activeElement as HTMLElement;
+ const root=document.querySelector("#modal-root")!;
+ setModalBackground(true);
+ root.innerHTML=`<div class="modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="modal-heading" class="modal">${content}</section></div>`;
+ const heading=root.querySelector("h2");
+ if(heading)heading.id="modal-heading";
+ if(root.querySelector(".standard-heading"))root.querySelector(".modal")!.classList.add("standard-dialog");
+ createIcons({icons});
+ // The close icon comes first in the DOM. Start editing at the first visible field.
+ const controls=root.querySelectorAll<HTMLElement>("input,textarea,select,button");
+ const initial=[...controls].find(node=>!node.matches(":disabled,.standard-heading button")&&node.getClientRects().length);
+ (initial||root.querySelector<HTMLElement>(".standard-heading button"))?.focus();
+ root.querySelectorAll<HTMLElement>("[data-action]").forEach(node=>node.onclick=()=>void run(()=>action(node.dataset.action!)));
+ bindRatingActions(root);
+}
 /** 收起弹窗时完成退出动画，再释放表单和遮罩。 */
 function closeModal(): void {
  if(audioPreview&&document.querySelector(".modal[inert]"))return;
@@ -2909,19 +2928,19 @@ function showAbout(){
  }
 }
 function rememberDeviceOption(): string {
- return `<label class="checkbox-label"><input type="checkbox" name="rememberDevice">Remember this device for DSM sign-in</label>`;
+ return `<label class="checkbox-label"><input type="checkbox" name="rememberDevice">${t("Remember this device for DSM sign-in")}</label>`;
 }
 
 function promptDSMCode(id: string): void {
  const profile=state.profiles.find(p=>p.id===id && p.providerType==="synologyAudioStation");
  if(!profile || document.querySelector(".modal-backdrop"))return;
- modal(`<h2>Synology Secure SignIn</h2>
+ modal(`${dialogHeading("Synology Secure SignIn")}
   <form id="dsm-otp">
    <p>${h(profile.username)} @ ${h(profile.host)}</p>
-   <label>Verification code (OTP)<input name="otp" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+   <label>${t("Verification code (OTP)")}<input name="otp" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
    ${profile.scheme==="https"&&!profile.ignoreInvalidCertificate?rememberDeviceOption():""}
    <p class="form-error" role="alert"></p>
-   <div class="actions"><button type="submit" class="button primary">${t("Connect")}</button><button type="button" class="button" data-action="close-modal">${t("Cancel")}</button></div>
+   ${submitFooter("Connect")}
   </form>`);
  const form=document.querySelector<HTMLFormElement>("#dsm-otp")!;
  const input=form.querySelector("input")!;
@@ -2960,7 +2979,7 @@ function bindProviderButtons(root:ParentNode){
 /** 显示服务器配置表单，敏感凭证不预填或保存到网页。 */
 function serverModal(profile?: Profile,providerType="synologyAudioStation"): void {
  const p=profile||{id:"",providerType,name:"",host:"",port:0,scheme:"https",username:"",ignoreInvalidCertificate:false,isQuickConnect:false};
- modal(`<h2>${t(p.id?"Edit server":"Add server")}</h2><form id="server-form"><label>${t("Music source")}<select name="providerType">${[...musicServices].map(([id,name])=>`<option value="${id}" ${p.providerType===id?"selected":""}>${name}</option>`).join("")}</select></label><div class="form-grid"><label>${t("Name")}<input name="name" value="${h(p.name)}" required></label><label>${t("Server address")}<input name="host" value="${h(profile&&p.providerType!=="smb"?`${p.scheme}://${p.host.includes(":")?`[${p.host}]`:p.host}${p.port?`:${p.port}`:""}${profile.basePath||""}`:p.host)}" placeholder="https://nas.example.com:5001" required></label><label>${t("Username")}<input name="username" value="${h(p.username)}" autocomplete="username"></label><label>${t("Password / token")}<input name="password" type="password" autocomplete="current-password"></label><label>QuickConnect ID<input name="quickConnectID" value="${h(p.quickConnectID||"")}"></label><label>OTP<input name="otp" type="password" autocomplete="one-time-code" inputmode="numeric"></label><label>${t("Library ID (optional)")}<input name="musicLibraryID" value="${h(p.musicLibraryID||"")}"></label><label>${t("Share / folder")}<input name="folder" value="${h(p.folder||"")}" placeholder="Music"></label></div><div id="dsm-remember">${rememberDeviceOption()}</div><label class="checkbox-label"><input name="trust" type="checkbox" ${p.ignoreInvalidCertificate?"checked":""}>${t("Trust self-signed certificate")}</label><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Connect")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+ modal(`${dialogHeading(t(p.id?"Edit server":"Add server"))}<form id="server-form"><label>${t("Music source")}<select name="providerType">${[...musicServices].map(([id,name])=>`<option value="${id}" ${p.providerType===id?"selected":""}>${name}</option>`).join("")}</select></label><div class="form-grid"><label>${t("Name")}<input name="name" value="${h(p.name)}" required></label><label>${t("Server address")}<input name="host" value="${h(profile&&p.providerType!=="smb"?`${p.scheme}://${p.host.includes(":")?`[${p.host}]`:p.host}${p.port?`:${p.port}`:""}${profile.basePath||""}`:p.host)}" placeholder="https://nas.example.com:5001" required></label><label>${t("Username")}<input name="username" value="${h(p.username)}" autocomplete="username"></label><label>${t("Password / token")}<input name="password" type="password" autocomplete="current-password"></label><label>QuickConnect ID<input name="quickConnectID" value="${h(p.quickConnectID||"")}"></label><label>OTP<input name="otp" type="password" autocomplete="one-time-code" inputmode="numeric"></label><label>${t("Library ID (optional)")}<input name="musicLibraryID" value="${h(p.musicLibraryID||"")}"></label><label>${t("Share / folder")}<input name="folder" value="${h(p.folder||"")}" placeholder="Music"></label></div><div id="dsm-remember">${rememberDeviceOption()}</div><label class="checkbox-label"><input name="trust" type="checkbox" ${p.ignoreInvalidCertificate?"checked":""}>${t("Trust self-signed certificate")}</label><p class="form-error" role="alert"></p>${submitFooter("Connect")}</form>`);
  const provider=document.querySelector<HTMLSelectElement>('#server-form select[name="providerType"]')!;
  const remember=document.querySelector<HTMLElement>("#dsm-remember")!;
  const showRemember=()=>{remember.hidden=provider.value!=="synologyAudioStation";};
@@ -3052,9 +3071,9 @@ function shortcutsModal():void {
  const defaults=defaultShortcuts(platform),saved=shortcuts(state.settings,platform),labels:Record<string,string>={toggle:"Play / pause",stop:"Stop",next:"Next track",previous:"Previous track",mute:"Mute","volume-up":"Volume up","volume-down":"Volume down","seek-forward":"Seek forward","seek-backward":"Seek backward","mini-player":"Mini player","now-playing":stationActive()?"Show current track":"Now playing",queue:stationActive()?"Now playing":"Queue",lyrics:"Lyrics"};
  const fixed=[[t("Search"),searchKey],[t("Settings"),settingsKey],[t("Back"),platform==="darwin"?"Primary+BracketLeft":"Alt+ArrowLeft"],[t("Forward"),platform==="darwin"?"Primary+BracketRight":"Alt+ArrowRight"]];
  if(stationActive())fixed.push([t("Show sidebar")+" / "+t("Hide sidebar"),"Primary+KeyB"]);
- modal(`<h2>${t("Keyboard shortcuts")}</h2><form id="shortcuts-form"><p class="audio-note muted">${t("Click a field and press a key combination. Shortcuts work in the active app window.")}</p><div class="shortcut-list">
+ modal(`${dialogHeading(t("Keyboard shortcuts"))}<form id="shortcuts-form"><p class="audio-note muted">${t("Click a field and press a key combination. Shortcuts work in the active app window.")}</p><div class="shortcut-list">
   ${fixed.map(([label,chord])=>`<div class="fixed-shortcut"><span>${h(label)}</span><kbd>${h(shortcutLabel(chord,platform))}</kbd></div>`).join("")}
-  ${Object.keys(defaults).map(action=>`<label><span>${t(labels[action])}</span><input readonly data-shortcut="${action}" data-chord="${h(saved[action]||"")}" value="${h(shortcutLabel(saved[action]||"",platform))}" aria-label="${h(t(labels[action]))}"></label>`).join("")}</div><p class="form-error" role="alert"></p><div class="actions"><button class="button primary" type="submit">${t("Save")}</button><button class="button" type="button" id="reset-shortcuts">${t("Restore defaults")}</button><button class="button" type="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+  ${Object.keys(defaults).map(action=>`<label><span>${t(labels[action])}</span><input readonly data-shortcut="${action}" data-chord="${h(saved[action]||"")}" value="${h(shortcutLabel(saved[action]||"",platform))}" aria-label="${h(t(labels[action]))}"></label>`).join("")}</div><p class="form-error" role="alert"></p>${submitFooter("Save",`<button class="button" type="button" id="reset-shortcuts">${t("Restore defaults")}</button>`)}</form>`);
  const form=document.querySelector<HTMLFormElement>("#shortcuts-form")!;
  form.querySelectorAll<HTMLInputElement>("[data-shortcut]").forEach(input=>input.onkeydown=event=>{
   if(["Tab","Escape"].includes(event.key))return;
@@ -3085,10 +3104,10 @@ async function saveFeed(load:()=>Promise<RadioFeed>){
  }finally{updatingFeed=false;render();}
 }
 function subscribeRadio(){
- modal(`<h2>${t("Import playlist")}</h2><form id="subscribe-radio">
+ modal(`${dialogHeading(t("Import playlist"))}<form id="subscribe-radio">
   <label>${t("Name")}<input name="name" required></label>
   <label>M3U / M3U8 / PLS · URL<input name="address" type="url" required pattern="https?://.+" placeholder="https://"></label>
-  <div class="actions"><button type="submit" class="button primary">${t("Save")}</button><button type="button" class="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+  ${submitFooter()}</form>`);
  const form=document.querySelector<HTMLFormElement>("#subscribe-radio")!;
  form.onsubmit=e=>{
   e.preventDefault();
@@ -3097,11 +3116,11 @@ function subscribeRadio(){
  };
 }
 function radioModal(station?:Song,edit=false,destination=""){
- modal(`<h2>${t(destination||(edit?"Edit":"Add station"))}</h2><form id="new-station">
+ modal(`${dialogHeading(t(destination||(edit?"Edit station":"Add station")))}<form id="new-station">
   <label>${t("Name")}<input name="name" required></label>
   <label>${t("Description")}<input name="description"></label>
   <label>URL<input name="address" type="url" required pattern="https?://.+" placeholder="https://"></label>
-  <div class="actions"><button type="submit" class="button primary">${t("Save")}</button><button type="button" class="button" data-action="close-modal">${t("Cancel")}</button></div></form>`);
+  ${submitFooter()}</form>`);
  const form=document.querySelector<HTMLFormElement>("#new-station")!;
  if(station){
   form.querySelector<HTMLInputElement>("[name=name]")!.value=station.title;
@@ -3130,7 +3149,7 @@ async function manageStation(item:Song,name:string){
  if(name==="copy-station")return radioModal(item);
  if(radioQuery.source!=="local"||!state.radioStations?.some(s=>s.id===item.id))return;
  if(name==="edit-station")return radioModal(item,true);
- if(name!=="remove-station"||!confirm(t("Remove")+" · "+item.title+"?"))return;
+ if(name!=="remove-station"||!await confirmChange("Remove station?",t("Remove “{name}” from your user-defined stations.").replace("{name}",()=>item.title)))return;
  if(!demo)await Service.removeRadioStation(item.id);
  state.radioStations=state.radioStations.filter(s=>s.id!==item.id);
  selected.delete(item.id);render();
@@ -3262,9 +3281,8 @@ async function action(name:string):Promise<void>{
   if(!stationActive())return signOut();
   const profile=state.profiles.find(p=>p.id===source);
   if(!profile)return;
-  modal(`<h2>${t("Sign out")} · ${h(profile.name)}</h2><p>${t("Tracks from this server will be removed from the playing queue.")}</p>
-   <div class="actions"><button class="button" data-action="close-modal">${t("Cancel")}</button>
-   <button class="button" id="confirm-sign-out">${t("Sign out")}</button></div>`);
+  modal(`${dialogHeading(`${t("Sign out")} · ${h(profile.name)}`)}<p>${t("Tracks from this server will be removed from the playing queue.")}</p>
+   ${dialogFooter(`<button class="button primary" id="confirm-sign-out">${t("Sign out")}</button>`)}`);
   document.querySelector<HTMLButtonElement>("#confirm-sign-out")!.onclick=()=>{
    closeModal();
    if(source===profile.id)void run(signOut);
@@ -3308,7 +3326,7 @@ async function action(name:string):Promise<void>{
   const feed=state.radioFeeds?.find(f=>f.id===radioFeed);
   if(!feed||updatingFeed)return;
   if(name!=="remove-feed")return saveFeed(()=>Service.saveRadioFeed(feed.name,feed.kind,feed.value));
-  if(!confirm(t("Remove")+" · "+feed.name+"?"))return;
+  if(!await confirmChange("Remove radio playlist?",t("Remove the “{name}” subscription and its station list.").replace("{name}",()=>feed.name)))return;
   await Service.removeRadioFeed(feed.id);
   state.radioFeeds=state.radioFeeds?.filter(f=>f.id!==feed.id);return navigate("user-radio",false,{source:"local"});
  }
@@ -3411,7 +3429,7 @@ async function action(name:string):Promise<void>{
  if(name==="edit-smart-playlist"){smartPlaylistModal(state.playlists.find(item=>item.id===view.slice(9)));return;}
  if(name==="import-playlist"){if(demo){toast(t("Available in the desktop app"));return;}const result=await Service.importPlaylist();if(result.playlist?.id){state.playlists.push(result.playlist);await navigate(`playlist:${result.playlist.id}`);if(result.missing)toast(`${result.missing} ${t("Unmatched tracks")}`);}return;}
  if(name==="export-playlist"){const playlist=state.playlists.find(item=>item.id===view.slice(9));if(playlist&&!demo)await Service.exportPlaylist({...playlist,songs:[...shownSongs]});return;}
- if(name==="clear-history"){if(!confirm(t("Clear history")+"?"))return;if(!demo){await historyWrites;await Service.clearListeningHistory();}state.history=[];state.queueHistory=[];render();return;}
+ if(name==="clear-history"){if(!await confirmChange("Clear listening history?",t("Remove recently played tracks and saved queues from History. Your music files will stay in the library."),"Clear history"))return;if(!demo){await historyWrites;await Service.clearListeningHistory();}state.history=[];state.queueHistory=[];render();return;}
  if(name==="finish-audio-settings"){closeModal();render();return;}
  if(name==="mini-minimize"||name==="mini-close"){
   if(!demo&&miniMode&&stationActive())await Service.miniWindowAction(name==="mini-close"?"close":"minimize");
@@ -3478,7 +3496,7 @@ async function action(name:string):Promise<void>{
   queueSelection=-1;current=-1;resumePosition=0;abStart=null;abEnd=null;syncNowPlaying();render();return;}
  if(name==="sync-cloud"){if(!demo){toast(t("Syncing…"));await Service.syncCloud();await refreshState();}render();toast(t("Sync now"));return;}
  if(name==="choose-service"){
-  modal(servicePicker(icon));
+  modal(servicePicker());
   bindProviderButtons(document.querySelector("#modal-root")!);
   return;
  }
@@ -3518,7 +3536,10 @@ async function action(name:string):Promise<void>{
  if(name==="export"){if(!demo)await Service.exportProfiles();return;}if(name==="import-profiles"){if(!demo){await Service.importProfiles();await refreshState();}render();return;}
  if(name==="airplay"){const player=audio as HTMLAudioElement&{webkitShowPlaybackTargetPicker?:()=>void};if(player.webkitShowPlaybackTargetPicker)player.webkitShowPlaybackTargetPicker();return;}
  if(name==="new-playlist"){playlistModal([],true);return;}if(name==="add-selected"){playlistModal(shownSongs.filter(s=>selected.has(s.id)));return;}
- if(name==="delete-playlist"){const id=view.slice(9);if(!confirm(t("Remove")+"?"))return;if(!demo)await Service.deletePlaylist(id);state.playlists=state.playlists.filter(p=>p.id!==id);await navigate("playlists",false);return;}
+ if(name==="delete-playlist"){const id=view.slice(9);
+  const playlist=state.playlists.find(p=>p.id===id);
+  if(!playlist||!await confirmChange("Remove playlist?",t("Remove “{name}” from Playlists. The tracks will stay in your library.").replace("{name}",()=>playlist.name)))return;
+  if(!demo)await Service.deletePlaylist(id);state.playlists=state.playlists.filter(p=>p.id!==id);await navigate("playlists",false);return;}
 }
 
 /** 为曲目信息弹层绑定评分按钮，更新后立即显示新的评分。 */
@@ -3558,7 +3579,7 @@ async function albumCommand(id:string,command:string){
    ["Album",first.album||first.title],["Album Artist",first.albumArtist||first.artist],["Year",albumYear(list)],
    ["Genre",first.genre],["Tracks",list.length],["Duration",collectionDuration(list)]
   ];
-  modal(`<h2>${t("Album information")}</h2><dl class="track-information">${fields.filter(([,v])=>v).map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl><button class="button" data-action="close-modal">${t("Close")}</button>`);
+  modal(`${dialogHeading(t("Album information"))}<dl class="track-information">${fields.filter(([,v])=>v).map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl>${dialogFooter()}`);
   return;
  }
  if(command==="download")return downloadTracks(list);
@@ -3599,7 +3620,10 @@ function bindRowControls(root:ParentNode){
  bindRatingActions(root);
  root.querySelectorAll<HTMLElement>("[data-reveal-download]").forEach(node=>node.onclick=()=>void run(async()=>{if(!demo)await Service.revealDownload(node.dataset.revealDownload!);}));
  root.querySelectorAll<HTMLElement>("[data-reveal]").forEach(node=>node.onclick=()=>void run(async()=>{if(!demo)await Service.revealLocalSong(node.dataset.reveal!);}));
- root.querySelectorAll<HTMLElement>("[data-remove-local]").forEach(node=>node.onclick=()=>void run(async()=>{if(!confirm(t("Remove from library without deleting the original file?") ))return;const id=node.dataset.removeLocal!;if(!demo)await Service.removeLocalSong(id);state.imports=state.imports.filter(song=>song.id!==id);state.playlists=state.playlists.map(playlist=>({...playlist,songs:playlist.songs.filter(song=>song.id!==id)}));rebuildLibrary();render();}));
+ root.querySelectorAll<HTMLElement>("[data-remove-local]").forEach(node=>node.onclick=()=>void run(async()=>{
+  const id=node.dataset.removeLocal!,song=state.imports.find(item=>item.id===id);
+  if(!song||!await confirmChange("Remove from library?",t("Remove “{name}” from Local Music. The original audio file will stay on this computer.").replace("{name}",()=>song.title)))return;
+  if(!demo)await Service.removeLocalSong(id);state.imports=state.imports.filter(song=>song.id!==id);state.playlists=state.playlists.map(playlist=>({...playlist,songs:playlist.songs.filter(song=>song.id!==id)}));rebuildLibrary();render();}));
  root.querySelectorAll<HTMLElement>("[data-edit-lyrics]").forEach(node=>node.onclick=()=>{
   const song=shownSongs.find(item=>item.id===node.dataset.editLyrics)??favoriteSongs().find(item=>item.id===node.dataset.editLyrics);
   if(song)void run(()=>editLyrics(song));
@@ -4070,7 +4094,10 @@ function bind(mode:RenderMode):void {
  document.querySelectorAll<HTMLElement>("[data-delete-queue]").forEach(node=>node.onclick=()=>void run(async()=>{if(!demo)await Service.removeQueueSnapshot(node.dataset.deleteQueue!);state.queueHistory=state.queueHistory.filter(item=>item.id!==node.dataset.deleteQueue);render();}));
  document.querySelectorAll<HTMLElement>("[data-seek]").forEach(node=>node.onclick=()=>{const time=Number(node.dataset.seek);if(time>=0)seekPosition(time);});
  document.querySelectorAll<HTMLElement>("[data-edit-server]").forEach(node=>node.onclick=()=>serverModal(state.profiles.find(p=>p.id===node.dataset.editServer)));
- document.querySelectorAll<HTMLElement>("[data-remove-server]").forEach(node=>node.onclick=()=>void run(async()=>{if(!confirm(t("Remove")+"?"))return;const id=node.dataset.removeServer!;if(!demo)await Service.removeProfile(id);state.profiles=state.profiles.filter(p=>p.id!==id);if(source===id){view="library";await loadSource("local");}else render();}));
+ document.querySelectorAll<HTMLElement>("[data-remove-server]").forEach(node=>node.onclick=()=>void run(async()=>{
+  const id=node.dataset.removeServer!,profile=state.profiles.find(p=>p.id===id);
+  if(!profile||!await confirmChange("Remove server?",t("Remove “{name}” from Connections. This disconnects DS Audio from the server.").replace("{name}",()=>profile.name)))return;
+  if(!demo)await Service.removeProfile(id);state.profiles=state.profiles.filter(p=>p.id!==id);if(source===id){view="library";await loadSource("local");}else render();}));
  bindOnlineSearch();
  if(mode!=="full")return;
  document.querySelector<HTMLInputElement>("#progress")!.oninput=e=>seekPosition(Number((e.target as HTMLInputElement).value));
@@ -4353,11 +4380,11 @@ async function start(): Promise<void> {
  });
 
  document.addEventListener("keydown",e=>{
-  if(e.defaultPrevented||e.isComposing||document.querySelector(".sleep-panel[open]"))return;
+  if(e.defaultPrevented||e.isComposing||document.querySelector("dialog[open]"))return;
   const dialog=document.querySelector<HTMLElement>(".modal-backdrop");
   if(dialog){
    if(e.key==="Escape"){e.preventDefault();closeModal();}
-   if(e.key==="Tab"){const nodes=[...dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select,textarea,a[href]')];const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}
+   if(e.key==="Tab"){const nodes=[...dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select,textarea,a[href]')].filter(node=>node.getClientRects().length);const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}
    return;
   }
   const chord=shortcutChord(e,platform);

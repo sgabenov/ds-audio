@@ -1,3 +1,5 @@
+import {stationGlyph} from "../station-icons";
+import {dialogHeading, dialogFooter} from "../dialogs";
 import {t} from "../i18n";
 import {Service,type Song} from "../mygo";
 import {permissions,pickTracks,type Album,type Extension} from "./package";
@@ -40,9 +42,7 @@ export function pluginSettings(icon:Icon,h:Escape){
  </section>`;
 }
 function ask(host:Host,title:string,body:string,action:string,commit:()=>Promise<void>){
- host.modal(`<h2>${title}</h2>${body}<div class="actions">
-  <button class="button" data-action="close-modal">${t("Cancel")}</button>
-  <button class="button primary" data-plugin-accept>${action}</button></div>`);
+ host.modal(`${dialogHeading(title)}${body}${dialogFooter(`<button class="button primary" data-plugin-accept>${action}</button>`)}`);
  const ok=document.querySelector<HTMLButtonElement>("[data-plugin-accept]")!;
  ok.onclick=()=>void host.run(async()=>{
   ok.disabled=true;
@@ -116,10 +116,10 @@ export function showCommands(host:Host,album?:Album,link?:string){
  const {h,icon}=host;
  const songs=album?[]:host.selection();
  const subtitle=album?h(album.artist+" · "+album.album):songs.length+" · "+t("Tracks");
- host.modal(`<h2>${t("Plugins")}</h2><p class="setting-note">${subtitle}</p>
-  <div class="plugin-choices">${choices.map(({plugin,command},i)=>`<button data-extension="${i}">${icon("puzzle")}<strong>${h(command.title)}</strong><small>${h(plugin.name)}</small></button>`).join("")}
-  ${link?`<button data-catalog-link>${icon("external-link")}${t("Online discography")}</button>`:""}</div>
-  <div class="actions"><button class="button" data-action="close-modal">${t("Close")}</button></div>`);
+ host.modal(`${dialogHeading(t("Plugins"))}<p class="setting-note">${subtitle}</p>
+  <div class="plugin-choices">${choices.map(({plugin,command},i)=>`<button data-extension="${i}">${stationGlyph("puzzle")}<strong>${h(command.title)}</strong><small>${h(plugin.name)}</small></button>`).join("")}
+  ${link?`<button data-catalog-link>${stationGlyph("linkOut")}${t("Online discography")}</button>`:""}</div>
+  ${dialogFooter()}`);
  const catalog=document.querySelector<HTMLButtonElement>("[data-catalog-link]");
  if(catalog)catalog.onclick=()=>void host.run(async()=>{await Service.openLink(link!);host.close()});
  document.querySelectorAll<HTMLButtonElement>("[data-extension]").forEach(button=>button.onclick=()=>void host.run(async()=>{
@@ -131,7 +131,7 @@ export function showCommands(host:Host,album?:Album,link?:string){
    if(!button.isConnected||button.closest("[inert]"))return;
    const name=h(plugin.name);
    if(result.type==="message"&&typeof result.text==="string"){
-    host.modal(`<h2>${name}</h2><div class="plugin-output">${h(result.text)}</div><div class="actions"><button class="button" data-action="close-modal">${t("Close")}</button></div>`);
+    host.modal(`${dialogHeading(name)}<div class="plugin-output">${h(result.text)}</div>${dialogFooter()}`);
    }else if(result.type==="link"&&plugin.permissions.includes("links.open")&&typeof result.url==="string"&&/^https:\/\//.test(result.url)){
     const url=new URL(result.url);
     if(url.protocol!=="https:"||url.username||url.password)throw Error("Plugin failed");

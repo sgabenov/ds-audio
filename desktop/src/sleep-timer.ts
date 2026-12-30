@@ -1,3 +1,4 @@
+import {dialogHeading, dialogFooter} from "./dialogs";
 import {Service,events} from "./mygo";
 import {countLabel, t} from "./i18n";
 import "./sleep-timer.css";
@@ -113,7 +114,7 @@ export function playbackTimer(demo:boolean,pause:()=>void,notify:(message:string
  function open(canCount:boolean){
   if(pendingPower||editor?.open)return;
   const node=editor=dialog(`<form>
-   <header><h2>${t("Sleep timer")}</h2><button type="button" aria-label="${t("Close")}" class="timer-close">×</button></header>
+   ${dialogHeading(t("Sleep timer"))}
    ${plan?`<div class="timer-active"><output data-timer-status>${status()}</output><button type="button" class="timer-cancel">${t("Cancel timer")}</button></div>`:""}
    <label>${t("Stop after")}<select name="mode">
     <option value="minutes">${t("Minutes")}</option>
@@ -124,8 +125,9 @@ export function playbackTimer(demo:boolean,pause:()=>void,notify:(message:string
    <p class="timer-hint"></p>
    <label>${t("When finished")}<select name="action">${Object.entries(actions).map(([key,label])=>`<option value="${key}">${t(label)}</option>`).join("")}</select></label>
    <p class="timer-risk">${t("A 30-second countdown lets you cancel. Save your work first.")}</p>
-   <button type="submit" class="button primary"></button>
+   ${dialogFooter('<button type="submit" class="button primary"></button>')}
   </form>`);
+  node.classList.add("modal","standard-dialog");
   const form=node.querySelector("form")!;
   const [mode,action]=form.querySelectorAll("select");
   const amount=form.querySelector("input")!;
@@ -154,7 +156,7 @@ export function playbackTimer(demo:boolean,pause:()=>void,notify:(message:string
   action.value=plan?.action||"pause";
   mode.onchange=refreshMode;action.onchange=refreshAction;
   refreshMode();refreshAction();
-  form.querySelector<HTMLButtonElement>(".timer-close")!.onclick=()=>node.close();
+  form.querySelectorAll<HTMLButtonElement>("[data-action=close-modal]").forEach(button=>button.onclick=()=>node.close());
   const disarm=form.querySelector<HTMLButtonElement>(".timer-cancel");
   if(disarm)disarm.onclick=()=>{cancel();node.close();};
   form.onsubmit=e=>{

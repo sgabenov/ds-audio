@@ -14,6 +14,13 @@ DS Audio is a cross-platform desktop client that connects directly to Synology A
 - Treat exploratory mockups as proposals. When a mockup conflicts with Audio Station, follow Audio Station and flag the discrepancy in the issue. Explain any deviations needed for accessibility or platform conventions. Get agreement before a deliberate redesign.
 - Compare the result with the reference in the default skin. Include before and after screenshots with demo data for visible changes. If a reference is unavailable, state what still needs visual review.
 
+## Default desktop UI
+
+- Before generating a screen, mockup, screenshot or UI code, read [the Audio Station UI standard](docs/ui-standards.md). Use its component examples and check the live default skin. Home, the sidebar, Audio settings and Interface are the visual references.
+- Prefer the app's own SVG icons. Reuse a matching drawing from `desktop/src/station-icons.ts`. If a drawing is missing, propose a custom SVG matching the main menu first. Lucide SVGs are acceptable when their shape, weight and optical size fit. Never use text characters, emoji or an icon font as controls. Keep the existing sidebar and playback icons intact unless the user explicitly requests a change.
+- For new dialogs use `dialogHeading` and `submitFooter` or `dialogFooter`. For equivalent navigation use `.section-tabs`. Preserve immediate rating changes, including multiple selected tracks.
+- Capture only the panels affected by a UI change, using demo data. Apply the additional landing page rules below to public website assets.
+
 ## Make a change
 
 - Match the conventions of the files you touch. Format changed Go files with gofmt. Keep platform-specific code behind the existing OS file suffixes.

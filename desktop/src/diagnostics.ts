@@ -1,3 +1,4 @@
+import {dialogHeading, dialogFooter} from "./dialogs";
 import {version} from "../package.json";
 import {t} from "./i18n";
 import {Service} from "./mygo";
@@ -34,9 +35,7 @@ export function bindDiagnostics(app:HTMLElement,demo:boolean,platform:string,sna
    if(options.has("errors"))report.recentErrorCodes=[...errors];
    if(!form.isConnected)return;
    const text=JSON.stringify(report,null,2);
-   modal(`<h2>${t("Diagnostics")}</h2><pre class="support-preview"></pre><div class="actions">
-    <button class="button" data-action="close-modal">${t("Cancel")}</button>
-    <button class="button primary" id="export-report" ${demo?"disabled":""}>${t("Export report")}</button></div>`);
+   modal(`${dialogHeading(t("Diagnostics"))}<pre class="support-preview"></pre>${dialogFooter(`<button class="button primary" id="export-report" ${demo?"disabled":""}>${t("Export report")}</button>`)}`);
    document.querySelector(".support-preview")!.textContent=text;
    const save=document.querySelector<HTMLButtonElement>("#export-report")!;
    save.onclick=()=>void run(async()=>{

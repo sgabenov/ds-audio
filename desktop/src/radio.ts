@@ -42,7 +42,7 @@ export function radioContent(c:ViewContext,table:(songs:Song[])=>string,station?
   <input type="search" name="keyword" placeholder="${h(label)}" aria-label="${h(label)}" value="${h(q.keyword)}" minlength="${shout?3:1}">
   <button aria-label="${h(t("Search"))}">${icon("search")}</button></form>`;
  const bar=`<div class="radio-bar station-sources">
-  <div class="radio-sources radio-tabs" role="group" aria-label="${t("Internet radio")}">
+  <div class="radio-sources radio-tabs section-tabs" role="group" aria-label="${t("Internet radio")}">
    ${tabs.map(([id,text])=>`<button data-radio-source="${id}" aria-pressed="${active===id}">${h(text)}</button>`).join("")}
   </div>${browser||station?"":search}</div>`;
  const count=`<span>${shownSongs.length}${radioMore?"+":""}</span>`;

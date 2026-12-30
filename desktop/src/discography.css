@@ -9,9 +9,7 @@
 .discography-message,.discography-bar,.discography-bar>div {flex-wrap:wrap}
 .discography-message {margin:10px 0 18px;font-size:13px;color:var(--muted)}
 .discography-bar {justify-content:space-between;margin-bottom:6px}
-.discography-bar>div {border-bottom:1px solid var(--line);gap:4px}
 .discography-bar button {font-size:13px;padding:8px 11px;color:var(--muted);border-bottom:2px solid transparent}
-.discography-bar button[aria-pressed=true] {border-color:var(--accent);color:var(--accent);font-weight:600}
 .discography-bar [data-disc-settings] {font-size:12px;padding-inline:0;color:var(--accent)}
 .discography svg {width:15px;height:15px}
 .discography-group+.discography-group {border-top:1px solid var(--line)}

@@ -1,3 +1,4 @@
+import {confirmChange} from "./dialogs";
 import {Service,type ServiceAccounts,type State,type OnlineReview} from "./mygo";
 import {enabledTypes,releaseTypes} from "./release-types";
 import {t} from "./i18n";
@@ -24,7 +25,7 @@ const photos=[["artist","With online discography"],["visible","Visible artists"]
 function uses(service:string){return kinds.filter(k=>k[3].some(v=>v===service)).map(k=>t(k[1])).join(" · ")}
 export function onlineSettings(state:State,icon:(name:string)=>string,h:Escape){
  return `<form id="discography-preferences">
- <nav class="online-tabs">${tabs.map((label,i)=>`<button type="button" data-tab="${i}" data-preference="${label}" aria-pressed="${tab===i}">${t(label)}</button>`).join("")}</nav>
+ <nav class="online-tabs section-tabs">${tabs.map((label,i)=>`<button type="button" data-tab="${i}" data-preference="${label}" aria-pressed="${tab===i}">${t(label)}</button>`).join("")}</nav>
  <section data-panel="0">
   <div class="online-matrix">
    <div><span>${t("Type")}</span><span>${t("First choice")}</span><span>${t("Fallback")}</span></div>
@@ -224,7 +225,7 @@ export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,dem
      if(!pending&&(!key||!i&&!secret)){error.textContent=t("API key")+" · "+t(i?"Personal key (optional)":"Shared secret");return}
      await Service.connectOnline(provider,key,secret);
     }else if(connected(provider)){
-     if(!confirm(t("Disconnect")+" "+provider+"?"))return;
+     if(!await confirmChange(i?"Disconnect fanart.tv?":"Disconnect Last.fm?",i?t("Disconnect fanart.tv from DS Audio."):t("Disconnect Last.fm and turn off scrobbling and Now Playing updates."),"Disconnect"))return;
      const next=values();
      if(!i)next.scrobble=next.lastNow="false";
      for(const [kind,,,options] of kinds){

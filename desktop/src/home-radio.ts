@@ -1,3 +1,4 @@
+import {dialogHeading, dialogFooter} from "./dialogs";
 import "./home-radio.css";
 import {t} from "./i18n";
 import {homeTitle} from "./home-editor";
@@ -96,8 +97,8 @@ export function bindHomeRadio(app:HTMLElement,context:()=>StationContext,host:Ra
   const rate=selected.bitrate||Number(info.bitrate);
   const fields=[["Station name",selected.title],["Stations",(index+1)+" / "+stations.length],["Description",selected.artist],["Genre",selected.genre||info.genre],
    ["Now playing",info.title],["Codec",selected.codec||info.codec],["Bitrate",rate>0?rate+" kbps":""]];
-  host.modal(`<h2>${t("Station information")}</h2><dl class="track-information">${fields.filter(([,v])=>v).map(([k,v])=>
-   `<div><dt>${t(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl><button class="button" data-action="close-modal">${t("Close")}</button>`);
+  host.modal(`${dialogHeading(t("Station information"))}<dl class="track-information">${fields.filter(([,v])=>v).map(([k,v])=>
+   `<div><dt>${t(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl>${dialogFooter()}`);
  };
  const strip=body.querySelector<HTMLElement>(".fr-stations");
  if(strip){

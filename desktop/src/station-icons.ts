@@ -33,6 +33,15 @@ export function trackControlIcon(control:{glyph:string;loading:boolean}) {
 export const trackSpeaker = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M2 7h3l5-4v14l-5-4H2z"/><path d="M12.5 7q3 3 0 6M15 4.5q5.5 5.5 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 
 const menu:Record<string,string> = {
+ close:"M4 5.6 5.6 4 12 10.4 18.4 4 20 5.6 13.6 12 20 18.4 18.4 20 12 13.6 5.6 20 4 18.4 10.4 12z",
+ cast:"M2 3h20v17h-8v-2h6V5H4v3H2zM2 10a10 10 0 0 1 10 10h-2a8 8 0 0 0-8-8zm0 4a6 6 0 0 1 6 6H6a4 4 0 0 0-4-4zm0 4a2 2 0 0 1 2 2H2z",
+ cloud:"M7 19a5.5 5.5 0 0 1-1.7-10.7 7 7 0 0 1 13.5 1.3A4.8 4.8 0 0 1 18 19z",
+ star:"M12 1.5 15.2 8l7.3 1-5.3 5.2 1.3 7.3-6.5-3.4-6.5 3.4 1.3-7.3L1.5 9l7.3-1z",
+ nextPage:"M8 3l9 9-9 9-1.8-1.8 7.2-7.2-7.2-7.2z",
+ plus:"M10.5 3h3v7.5H21v3h-7.5V21h-3v-7.5H3v-3h7.5z",
+ check:"M2 12l2-2 5 5L20 4l2 2L9 19z",
+ puzzle:"M3 4h6a3 3 0 0 1 6 0h5v6a3 3 0 0 1 0 6v5h-6a3 3 0 0 0-6 0H3v-6a3 3 0 0 0 0-6z",
+ linkOut:"M3 4h8v2H5v13h13v-6h2v8H3zm10-2h9v9h-2V5.5l-9.5 9.4-1.4-1.4L18.6 4H13z",
  pencil:"M2 22l2-7L16 3a4 4 0 0 1 5 5L9 20zm3-6-1 4 4-1zm8-8 4 4 1-1-4-4zm2-2 4 4 1-1-4-4z",
  added:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M11 7v4H7v2h4v4h2v-4h4v-2h-4V7z",
  shuffle:"M2 5h4c3 0 5 3 6 5l-1.6 2C9 9 8 7.5 6 7.5H2zm0 12h4c5 0 5-12 11-12V2l6 4-6 4V7.5c-4 0-5 12-11 12H2zm10-2 1.4-2Q15 17 17 17v-3l6 4-6 4v-2.5q-3 0-5-4.5z",

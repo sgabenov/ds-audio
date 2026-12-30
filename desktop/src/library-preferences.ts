@@ -1,3 +1,4 @@
+import {dialogHeading, dialogFooter} from "./dialogs";
 import {countLabel,getLanguage,t} from "./i18n";
 import {Service,type LibraryUsage,type Song,type State} from "./mygo";
 
@@ -117,9 +118,8 @@ export async function bindLibraryPreferences(app:HTMLElement,c:Controls){
  }
 
  function confirmAction(key:Action,title:string,text:string,ok:string,ids:string[]=[]){
-  modal(`<div class="library-dialog"><h2>${h(title)}</h2><p>${h(text)}</p>
-   <div class="actions"><button class="button" data-action="close-modal">${t("Cancel")}</button>
-   <button id="library-confirm" class="button ${key==="rebuild"||key==="restore"?"primary":"destructive"}">${t(ok)}</button></div></div>`);
+  modal(`<div class="library-dialog">${dialogHeading(h(title))}<p>${h(text)}</p>
+   ${dialogFooter(`<button id="library-confirm" class="button ${key==="rebuild"||key==="restore"?"primary":"destructive"}">${t(ok)}</button>`)}</div>`);
   document.querySelector<HTMLButtonElement>("#library-confirm")!.onclick=()=>{close();perform(key,ids);};
  }
  function manage(){
@@ -132,11 +132,10 @@ export async function bindLibraryPreferences(app:HTMLElement,c:Controls){
   }
   const albums=Array.from(groups.values());
   const bytes=(list:Song[])=>size(list.reduce((sum,item)=>sum+downloads[item.id],0));
-  modal(`<div class="library-dialog"><h2>${t("Downloaded music")}</h2><div class="download-picker">${albums.map((list,i)=>{
+  modal(`<div class="library-dialog">${dialogHeading(t("Downloaded music"))}<div class="download-picker">${albums.map((list,i)=>{
    const song=list[0];
    return `<label><input type="checkbox" value="${i}"><span><strong>${h(song.album||song.title)}</strong><small>${h(song.albumArtist||song.artist)} · ${countLabel(list.length,"Tracks")}</small></span>${bytes(list)}</label>`;
-  }).join("")}</div><div class="actions"><button class="button" data-action="close-modal">${t("Cancel")}</button>
-  <button class="button destructive" id="remove-downloads" disabled>${t("Remove")}</button></div></div>`);
+  }).join("")}</div>${dialogFooter(`<button class="button destructive" id="remove-downloads" disabled>${t("Remove")}</button>`)}</div>`);
   const picker=document.querySelector<HTMLElement>(".download-picker")!;
   const remove=document.querySelector<HTMLButtonElement>("#remove-downloads")!;
   let selected:Song[]=[];

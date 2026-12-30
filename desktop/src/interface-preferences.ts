@@ -90,7 +90,7 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
  const column=(indices:number[])=>`<div>${indices.map(index=>group(groups[index])).join("")}</div>`;
  return `<div id="interface-preferences">
   <div class="interface-tools">
-   <div role="group" aria-label="${t("Interface")}">
+   <div class="section-tabs" role="group" aria-label="${t("Interface")}">
     <button data-tab="sidebar" data-preference="Sidebar" aria-pressed="${tab==="sidebar"}">${t("Sidebar")}</button>
     <button data-tab="home" data-preference="Home" aria-pressed="${tab==="home"}">${t("Home")}</button>
    </div>

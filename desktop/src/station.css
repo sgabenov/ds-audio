@@ -608,7 +608,7 @@
 .music-actions .rating-filter summary { width:36px; padding:0; }
 .music-actions .rating-filter summary svg { width:20px; height:16px; }
 [data-skin=station] :is(.music-actions,.station-search,.column-menu,.group-add).track-menu > div,
-[data-skin=station] .music-actions .track-menu > div,
+[data-skin=station] :is(.music-actions,.song-actions,.connections) .track-menu > div,
 [data-skin=station] .station-submenu, [data-skin=station] #preferences-menu {
   z-index:31;
   color:var(--station-ink);
@@ -630,8 +630,8 @@
 [data-skin=station] .music-actions .rating-filter > div { min-width:134px; }
 [data-skin=station] .station-submenu { position:fixed; max-height:calc(100vh - 8px); overflow:auto; max-width:320px; }
 [data-skin=station] .station-submenu[hidden] { display:none; }
-[data-skin=station] :is(.music-actions,.catalog-search,.nav-group) .track-menu > div:not([style]) { visibility:hidden; }
-[data-skin=station] :is(.music-actions,.catalog-search,.nav-group) .track-menu > div button,
+[data-skin=station] :is(.music-actions,.catalog-search,.nav-group,.song-actions,.connections) .track-menu > div:not([style]) { visibility:hidden; }
+[data-skin=station] :is(.music-actions,.catalog-search,.nav-group,.song-actions,.connections) .track-menu > div button,
 [data-skin=station] :is(.rating-filter,.customize-home) > div > label, [data-skin=station] #preferences-menu button,
 [data-skin=station] .column-option label {
   display:flex;
@@ -650,7 +650,7 @@
   text-align:left;
 }
 [data-skin=station] .music-actions .track-menu button:disabled { cursor:default; opacity:.42; }
-[data-skin=station] :is(.music-actions,.catalog-search,.nav-group) .track-menu button:is(:hover:enabled,:focus-visible,[aria-expanded=true]),
+[data-skin=station] :is(.music-actions,.catalog-search,.nav-group,.song-actions,.connections) .track-menu button:is(:hover:enabled,:focus-visible,[aria-expanded=true]),
 [data-skin=station] :is(.rating-filter,.customize-home) label:hover, [data-skin=station] .column-option:hover,
 [data-skin=station] #preferences-menu button:is(:hover,:focus-visible) { background:var(--station-hover); }
 [data-skin=station] :is(.action-menu,.customize-home) hr, [data-skin=station] #preferences-menu hr {
@@ -1090,7 +1090,7 @@
  color:var(--station-ink); box-shadow:0 5px 18px #172f4626;
 }
 [data-skin=station] .artwork-tile .track-menu > div:not([style]) { visibility:hidden; }
-[data-skin=station] .artwork-tile .track-menu > div button { font:var(--station-font); padding:0 10px; height:29px; }
+[data-skin=station] .artwork-tile .track-menu > div button { font:var(--station-font); padding:0 12px; height:28px; }
 [data-skin=station] .artwork-tile .track-menu > div button:hover { background:var(--station-hover); }
 .artwork-tile .track-menu > div svg { display:none; }
 .artwork-tile .track-menu hr { border:0; border-top:1px solid var(--station-border); margin:4px 5px; }

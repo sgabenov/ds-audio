@@ -1,3 +1,4 @@
+import {confirmChange} from "./dialogs";
 import {countLabel,getLanguage,t} from "./i18n";
 import {Service,type MusicFolders} from "./mygo";
 
@@ -101,12 +102,13 @@ export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:
   await Service.setMusicIndexing(Number(interval.value),recursive.checked);
  });
  for(const button of list.querySelectorAll<HTMLButtonElement>("[data-forget]")){
-  button.onclick=()=>{
-   const index=Number(button.dataset.forget);
-   if(!confirm(t("Stop indexing this folder? Imported tracks and original files will be kept.")))return;
+  button.onclick=async()=>{
+   const folder=model.folders[Number(button.dataset.forget)];
+   if(!folder||!await confirmChange("Stop indexing this folder?",t("Stop scanning {path}. Imported tracks and original files will be kept.").replace("{path}",()=>folder.path),"Stop indexing"))return;
+   if(!button.isConnected||!model.folders.includes(folder))return;
    change(async()=>{
-    if(demo){model.folders.splice(index,1);return;}
-    await Service.removeMusicFolder(model.folders[index].path);
+    if(demo){model.folders.splice(model.folders.indexOf(folder),1);return;}
+    await Service.removeMusicFolder(folder.path);
    });
   };
  }

@@ -1,3 +1,4 @@
+import {dialogHeading} from "./dialogs";
 import {t} from "./i18n";
 import type {Song} from "./mygo";
 import {includesSource} from "./library-sources";
@@ -55,10 +56,10 @@ export function homePins(ctx:StationContext,albums:Song[],limit:number){
 export function pinPicker(ctx:StationContext,modal:(html:string)=>void,add:(pin:StationPin)=>void,bindCovers:(root:ParentNode)=>void){
  const {songs,albumID,h,pins,state,source,queue,current}=ctx;
  const types=["All songs","Albums","Artists","Playlists"];
- modal(`<h2>${t("Add pin")}</h2><div class="pin-search">
+ modal(`${dialogHeading(t("Add pin"))}<div class="pin-search">
   <input type="search" placeholder="${h(t("Search your library"))}" aria-label="${h(t("Search your library"))}">
   <select aria-label="${h(t("Type"))}">${types.map((name,i)=>`<option value="${i}">${t(name)}</option>`).join("")}</select>
- </div><div class="pin-results"></div><div class="actions"><button class="button" data-action="close-modal">${t("Cancel")}</button></div>`);
+ </div><div class="pin-results"></div><footer class="dialog-footer"><button class="button" data-action="close-modal">${t("Cancel")}</button></footer>`);
  const root=document.querySelector<HTMLElement>(".pin-search")!;
  const search=root.querySelector("input")!,type=root.querySelector("select")!;
  const results=root.nextElementSibling as HTMLElement;

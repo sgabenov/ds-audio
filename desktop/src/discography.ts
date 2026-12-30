@@ -39,7 +39,7 @@ export function artistAlbums(artist:string,local:Song[],library:()=>Song[],card:
   `<button data-availability="${i}" aria-pressed="${v.mode===i}">${t(label)} <small>${rows.filter(r=>matches(r,i)).length}</small></button>`).join("");
  const visible=rows.filter(r=>matches(r,v.mode)).sort(({release:a},{release:b})=>
   (!a.year||!b.year?Number(!a.year)-Number(!b.year):(a.year-b.year)*(settings.artistAlbumYear==="desc"?-1:1))||a.title.localeCompare(b.title));
- const filters=`<div class="discography-bar"><div role="group">${tabs}</div><button data-disc-settings>${icon("sliders-horizontal")}${enabled.length===releaseTypes.length?t("All types"):enabled.length+" / "+releaseTypes.length}</button></div>`;
+ const filters=`<div class="discography-bar"><div class="section-tabs" role="group">${tabs}</div><button data-disc-settings>${icon("sliders-horizontal")}${enabled.length===releaseTypes.length?t("All types"):enabled.length+" / "+releaseTypes.length}</button></div>`;
  function tile({local,release:r}:Row){
   const art=settings["first.covers"]==="off"?"":(r.art||"music://localhost/catalog/lookup")+"?"+new URLSearchParams({artist,album:r.title});
   if(local){

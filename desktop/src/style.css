@@ -136,9 +136,20 @@ button:where(.button,.icon-button,.station-button):where(:not(.play-button)):act
 .toast button {display:block;padding:4px 0 0;color:inherit;text-decoration:underline}
 #radio-feed {max-width:45%;height:31px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:0 6px}
 
-.radio-tabs {gap:0;border-bottom:1px solid var(--line);max-width:100%}
-.radio-tabs button {border-radius:0;padding:9px 13px;border-bottom:2px solid transparent;white-space:nowrap}
-.radio-tabs button[aria-pressed=true] {border-color:var(--accent);color:var(--accent);background:none}
+/* Navigation between peer sections uses the Interface segmented control. */
+[data-skin] .section-tabs {
+ display:flex;align-items:center;gap:2px;width:fit-content;max-width:100%;padding:3px;border-radius:6px;
+ background:var(--station-control,var(--soft));flex-wrap:wrap;
+}
+#discography-preferences .online-tabs {margin-bottom:15px}
+[data-skin] .section-tabs button {
+ min-width:87px;padding:0 10px;min-height:25px;border:0;border-radius:4px;font-size:12px;
+ font-weight:550;transform:none;color:var(--text);background:transparent;
+}
+[data-skin] .section-tabs button:hover {color:var(--accent)}
+[data-skin] .section-tabs button[aria-pressed=true] {
+ background:var(--surface);color:var(--accent);box-shadow:0 1px 3px #0b273226;font-weight:650;
+}
 .radio-bar.station-tools {justify-content:flex-start;gap:10px;font-size:12px;color:var(--muted)}
 .station-tools .radio-sources {margin-left:auto;gap:6px}
 .station-tools .button {height:29px;font-size:12px}

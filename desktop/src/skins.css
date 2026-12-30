@@ -118,8 +118,6 @@
 #grant-folder {margin-left:auto;color:var(--muted);font-weight:500}
 #music-folders .setting-note {font-size:12px;margin:2px 0 12px}
 #music-folders #scan-interval {max-width:60%;padding:4px 6px}
-.service-picker {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
-.service-picker .button {height:50px;justify-content:center;gap:7px}
 @container (max-width:510px) {
  .connections .actions>span,.connections .setting-row>svg {display:none}
  .connection-group>div {margin-left:0}
@@ -147,9 +145,6 @@
 .library-preferences i.lyrics {background:#eeab44}
 .library-dialog h2 {font-size:16px;margin:0 0 15px}
 .library-dialog p {font-size:13px;line-height:1.55}
-.library-dialog .actions {display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-#app .library-dialog .button.destructive {color:white;background:#bd4041}
-#app .library-dialog .button.destructive:enabled:hover {background:#aa3031}
 .download-picker {max-height:44vh;overflow:auto}
 .modal .download-picker label {display:flex;flex-direction:row;align-items:center;gap:10px;padding:7px 2px;font-size:13px;border-top:1px solid var(--line)}
 .modal .download-picker input {padding:0;flex:none;width:15px;height:15px;accent-color:var(--accent)}

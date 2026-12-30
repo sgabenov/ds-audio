@@ -1,3 +1,5 @@
+import {stationGlyph} from "./station-icons";
+import {dialogHeading} from "./dialogs";
 import {musicServices,serverAddress} from "./account-menu";
 import {countLabel,t} from "./i18n";
 import {musicFolderPanel} from "./music-folders";
@@ -7,10 +9,10 @@ type Icon=(name:string)=>string;
 const serviceName=(id:string)=>id==="synologyAudioStation"?"Synology":musicServices.get(id)||id;
 const expanded=new Map<string,boolean>();
 
-export function servicePicker(icon:Icon){
- return `<h2>${t("Add connection")}</h2><div class="service-picker">
-  ${[...musicServices.keys()].map(id=>`<button class="button" data-add-provider="${id}">${icon(id==="smb"?"folder-open":id==="webDAV"?"cloud":"server")}${serviceName(id)}</button>`).join("")}
- </div><div class="actions"><button class="button" data-action="close-modal">${t("Cancel")}</button></div>`;
+export function servicePicker(){
+ return `${dialogHeading(t("Add connection"))}<div class="service-picker">
+  ${[...musicServices.keys()].map(id=>`<button class="button" data-add-provider="${id}">${stationGlyph(id==="smb"?"folders":id==="webDAV"?"cloud":"server")}${serviceName(id)}</button>`).join("")}
+ </div><footer class="dialog-footer"><button class="button" data-action="close-modal">${t("Cancel")}</button></footer>`;
 }
 
 export function connectionsPage(state:State,source:string,platform:string,icon:Icon,h:(s:string)=>string,station:boolean){

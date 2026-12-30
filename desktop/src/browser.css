@@ -120,3 +120,43 @@
 .continuous .queue-item small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .track-list:has(> .continuous) > .table-header { position:relative; z-index:4; }
 .track-list:has(> .continuous) > .table-header:has([open]) { z-index:28; }
+
+/* The page title already lives in the toolbar. Keep the next row for actions and context. */
+.workspace .content .section-tools {
+ display:flex;align-items:center;gap:12px;margin:0 24px 10px;padding:12px 0;
+ border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);
+}
+.section-tools h2,.library-empty h2 {font-size:16px;line-height:21px;font-weight:600;letter-spacing:-.3px;color:var(--text);margin:0}
+.section-tools span {margin-right:auto}
+.section-tools h2+span {font-size:12px}
+.workspace .content :is(.section-tools,.library-empty) .button {
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--text);min-height:28px;
+ padding:4px 13px;font-size:13px;border-radius:4px;background:var(--station-control);font-weight:500;margin:0
+}
+.workspace .content :is(.section-tools,.library-empty) .button:enabled:hover {background:var(--station-hover)}
+.section-tools svg,.library-empty .actions svg {width:18px;height:18px}
+.workspace .content .library-empty :is(.button.primary,.local-import summary) {background:var(--accent);color:var(--on-accent);font-weight:600}
+.workspace .content .library-empty :is(.button.primary,.local-import summary):hover {background:var(--accent);filter:brightness(.92)}
+.workspace .content .mix-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(285px,45%)),1fr));gap:0 32px;margin:0 24px}
+.workspace .content .mix-card {
+ display:grid;align-items:center;grid-template-columns:38px 1fr 18px;grid-template-rows:auto auto;gap:4px 12px;
+ border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;min-height:0;padding:15px 0;
+ text-align:left;background:none;transform:none;
+}
+.workspace .content .mix-card:hover {background:var(--station-hover)}
+.mix-card>svg:first-child {grid-row:span 2;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);border-radius:4px;width:38px;height:38px;padding:8px}
+.mix-card>strong {font-size:14px}
+.mix-card>p {font-size:12px;grid-column:2;line-height:17px;margin:0;color:var(--muted)}
+.mix-card>svg:last-child {grid-row:1/3;grid-column:3;width:18px;height:18px;color:var(--muted)}
+.library-empty {display:flex;align-items:center;flex-direction:column;gap:8px;text-align:center;padding:44px 24px 24px}
+.library-empty>svg {width:44px;height:44px;color:var(--muted);margin-bottom:5px}
+.library-empty p {margin:0;font-size:13px;line-height:19px;color:var(--muted)}
+.library-empty .actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:9px auto 0}
+@media(max-width:900px) {
+ .workspace .content .section-tools {flex-wrap:wrap}
+ .section-tools h2+span {order:1;width:100%}
+ .workspace .content .section-tools .button {margin-left:auto}
+}
+.workspace .content .history-title {font-size:16px;line-height:21px;font-weight:600;margin:12px 24px 10px}
+[data-skin=station] :is(.song-actions,.connections) .track-menu > div button svg {width:17px;height:17px;flex-shrink:0}
+.history-hint {font-size:12px;color:var(--muted);margin:0 24px}

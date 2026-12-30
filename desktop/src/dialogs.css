@@ -1,0 +1,77 @@
+/* Keep the form in charge of its submit button, even when the body scrolls. */
+.modal.standard-dialog {
+ width:min(var(--dialog-width,440px),100%,calc(100vw - 24px));
+ max-height:calc(100dvh - 32px);
+ padding:0 18px;
+ background:var(--surface);
+ color:var(--text);
+ border:1px solid var(--line);
+ box-shadow:0 16px 52px #102f452b;
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+.modal.standard-dialog:not(dialog),dialog.standard-dialog[open],.standard-dialog .library-dialog,.modal.standard-dialog form {
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.modal.standard-dialog :is(form,.library-dialog)>*,.standard-dialog>* {flex-shrink:0;min-width:0}
+.modal.standard-dialog :is(form,.library-dialog) {margin:0;flex-shrink:0}
+.standard-dialog .dialog-heading {margin:0 -18px 2px}
+.standard-dialog .dialog-footer {position:sticky;bottom:0;z-index:1;margin-top:2px;background:var(--surface)}
+.modal.standard-dialog .dialog-footer .button {width:auto;min-height:28px;padding:5px 14px;font-size:12px;line-height:16px;margin:0}
+.modal.standard-dialog .dialog-footer #reset-shortcuts {margin-right:auto}
+.modal.standard-dialog .button.destructive:enabled {background:#b43f45;color:white}
+.modal.standard-dialog .button.destructive:enabled:hover {background:#9c333a}
+dialog.standard-dialog {margin:auto}
+dialog.standard-dialog::backdrop {background:#15151955;backdrop-filter:blur(5px)}
+.standard-dialog.confirm-change p {font-size:13px;line-height:1.5;color:var(--text);white-space:pre-line}
+.standard-dialog :is(p,.setting-note,.audio-note) {font-size:12px;line-height:18px;color:var(--muted);margin:0}
+.standard-dialog .form-error:not(:empty) {color:var(--danger,#bc4048)}
+.standard-dialog h3 {font-size:14px;margin:0 0 4px}
+.modal.standard-dialog label {font-size:13px;line-height:17px;font-weight:400;color:var(--text);gap:5px;margin:0}
+.modal.standard-dialog :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+ min-width:0;height:29px;border:1px solid var(--line);border-radius:4px;
+ font-size:13px;line-height:18px;padding:4px 8px;background:var(--surface);color:var(--text)
+}
+.modal.standard-dialog select {background:var(--station-control,var(--soft));border-color:transparent}
+.modal.standard-dialog input:is([type=checkbox],[type=radio]) {width:14px;height:14px;accent-color:var(--accent);margin:0 3px 0 0;padding:0}
+.modal.standard-dialog textarea {min-height:clamp(120px,36vh,242px);font-size:14px}
+.standard-dialog :is(input,select,textarea,button):focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+.standard-dialog .form-grid {align-items:end;gap:11px 16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.standard-dialog #smart-results {color:var(--accent);font-weight:600}
+.standard-dialog :is(.rating-control,.actions) {margin:0;gap:6px}
+.standard-dialog .rating-summary {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.standard-dialog .shortcut-list {padding:0;max-height:min(420px,48vh)}
+.modal.standard-dialog .shortcut-list input:not([type=checkbox]) {height:25px;width:min(150px,45%);font-size:12px}
+.standard-dialog .track-information {display:block;font-size:13px;line-height:17px;margin:0}
+.standard-dialog .track-information div {display:grid;grid-template-columns:min(138px,34%) minmax(0,1fr);padding:6px 0;gap:8px;border-bottom:1px solid var(--line);margin:0}
+.standard-dialog .track-information div:last-child {border-bottom:none}
+.standard-dialog .track-information :is(dd,dt) {margin:0;font-size:13px;color:var(--text);text-align:left}
+.standard-dialog .track-information dt {color:var(--muted);font-size:12px}
+.standard-dialog .cast-devices {padding:10px 0;font-size:13px;color:var(--text);margin:0}
+.standard-dialog .cast-devices:has(> svg) {display:flex;align-items:center}
+.standard-dialog .cast-devices svg {flex-shrink:0;color:var(--muted);width:24px;height:24px;vertical-align:middle;margin-right:10px}
+.standard-dialog .service-picker {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.standard-dialog :is(.service-picker,.plugin-choices) button {
+ display:flex;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:4px;
+ justify-content:start;font-size:13px;min-height:40px;gap:10px;white-space:normal;
+}
+.standard-dialog :is(.service-picker,.plugin-choices) button:hover {border-color:var(--accent)}
+.standard-dialog :is(.service-picker,.plugin-choices) svg {color:var(--accent);width:20px;height:20px;flex-shrink:0}
+.standard-dialog .plugin-info {display:grid;gap:5px;font-size:13px}
+.standard-dialog :is(.plugin-info,.plugin-choices) small {font-size:12px;color:var(--muted)}
+.standard-dialog .plugin-output {font:inherit;line-height:1.5;background:none;border:none;padding:3px 0}
+.standard-dialog .support-preview {font:12px/1.5 monospace;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:4px;margin:0}
+.standard-dialog .timer-amount button {border-radius:4px;height:28px}
+.modal.standard-dialog .timer-amount input {width:74px}
+.standard-dialog .pin-results {margin:0;height:min(294px,45vh);max-height:none}
+.standard-dialog .pin-results button.pin-open {height:42px;margin:0;padding-block:0}
+.standard-dialog .pin-results .pin-copy strong {font-size:13px}
+.standard-dialog .pin-results .pin-copy small {font-size:12px}
+.standard-dialog:has(#rename-playlist,#add-to-playlist:not(:has(select))),.sleep-panel.standard-dialog {--dialog-width:402px}
+.standard-dialog:has(#signal-details) {--dialog-width:512px}
+.standard-dialog:has(#shortcuts-form,#server-form,#lyric-form,#smart-playlist-form,.pin-results,.download-picker,.support-preview) {--dialog-width:550px}
+@media(max-width:480px) {
+ .standard-dialog :is(.form-grid,.service-picker) {grid-template-columns:minmax(0,1fr)}
+}

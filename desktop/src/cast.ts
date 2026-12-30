@@ -1,3 +1,5 @@
+import {stationGlyph} from "./station-icons";
+import {dialogHeading, dialogFooter} from "./dialogs";
 import {Service,type CastDevice,type Status} from "./mygo";
 import {t} from "./i18n";
 
@@ -86,17 +88,18 @@ export class CastPlayer {
 }
 
 export async function chooseCastDevice(demo:boolean,current:CastDevice|undefined,modal:(html:string)=>void,select:(device:CastDevice)=>void){
- modal(`<h2>Chromecast</h2><div class="cast-devices" role="status">${t("Loading…")}</div>
-  <div class="actions"><button class="button" data-action="close-modal">${t("Cancel")}</button>
-   <button class="button" data-action="chromecast">${t("Refresh")}</button></div>`);
+ modal(`${dialogHeading(`Chromecast`)}<div class="cast-devices" role="status">${t("Loading…")}</div>
+  ${dialogFooter(`<button class="button primary" data-action="chromecast">${t("Refresh")}</button>`)}`);
  const list=document.querySelector<HTMLElement>(".cast-devices")!;
  try{
   const devices=demo?[]:await Service.castDevices();
   list.textContent=devices.length?"":t("No Chromecast devices found on this network.");
+  if(!devices.length)list.insertAdjacentHTML("afterbegin",stationGlyph("cast"));
   for(const device of devices){
    const button=document.createElement("button");
    button.type="button";
-   button.textContent=(device.id===current?.id?"✓ ":"")+device.name;
+   button.textContent=device.name;
+   if(device.id===current?.id)button.insertAdjacentHTML("afterbegin",stationGlyph("check"));
    button.onclick=()=>select(device);
    list.append(button);
   }
