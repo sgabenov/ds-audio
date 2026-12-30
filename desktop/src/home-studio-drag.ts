@@ -14,7 +14,7 @@ export function bindStudioDrag(root:HTMLElement,actions:Actions){
   const btn=(e.target as Element).closest<HTMLButtonElement>("[data-op]");
   const op=btn?.dataset.op;
   if(!btn||btn.disabled||!op||!["row","choose","pick","width","height"].includes(op))return;
-  const key=btn.closest<HTMLElement>("[data-cell]")?.dataset.cell;
+  const key=btn.closest<HTMLElement>("[data-cell]")?.dataset.cell??btn.dataset.origin;
   const id=key?actions.cell(key)?.id:btn.dataset.key;
   const row=Number(btn.closest<HTMLElement>("[data-row]")?.dataset.row);
   if(op==="pick"&&!id)return;

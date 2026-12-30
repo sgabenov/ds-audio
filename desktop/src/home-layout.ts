@@ -136,6 +136,13 @@ export function readHome(settings:Settings,disabled=Object.keys(modules).filter(
  for(const row of source){
   if(!Array.isArray(row)||!row.length||row.length>4||!row.every(c=>fits("",c?.width))||
     row.reduce((sum,c)=>sum+c.width,0)!==12)continue;
+  // Preserve the position of old quarter-width stats when a neighbor can spare a column.
+  const stats=row.find((c:Cell)=>c.id==="statistics"&&c.width<minWidth(c.id));
+  if(stats&&homeVisible(settings,stats.id)){
+   const extra=minWidth(stats.id)-stats.width;
+   const donor=row.find((c:Cell)=>fits(c.id,c.width-extra));
+   if(donor){donor.width-=extra;stats.width+=extra;}
+  }
   rows.push(row.map(({id,width,previous}:Cell)=>{
    if(typeof id==="string"&&blocks[id]&&!seen.has(id)&&fits(id,width)&&!disabled.includes(id)&&onHome(settings,id)){
     seen.add(id);

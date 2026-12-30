@@ -25,7 +25,7 @@ function controls(b:Block){
  const fields:Record<string,string>={metadata:"Artist and album",duration:"Duration",play:"Play button",nowPlaying:"Now playing"};
  const size=b.view!=="Table"&&b.view!=="Text only"&&!(b.id==="genres"&&b.view==="List");
  const detail=def.detail&&b.view!=="Table"&&!(b.id==="genres"&&b.view==="List");
- return `${select("view","View",def.views,b.view)}
+ return `${def.views.length>1?select("view","View",def.views,b.view):""}
   ${size?`<div class="hs-size">${t(b.id==="statistics"?"Text size":"Artwork size")}<div class="home-options">
    ${sizes.map(v=>`<label><input type="radio" name="size" data-option="size" value="${v}" ${b.size===v?"checked":""}><span>${t(v)}</span></label>`).join("")}
   </div></div>`:""}
@@ -38,6 +38,7 @@ function controls(b:Block){
 }
 
 function sketch(b:Block){
+ if(b.id==="statistics")return '<span class="hs-sketch hs-stats" aria-hidden="true"><span><i></i><i></i><i></i><i></i></span></span>';
  const list=["Track","List","Text only","Table"].includes(b.view);
  const n=b.view==="Table"?1:rowCount(b);
  return `<span class="hs-sketch ${list?"hs-list":""}" aria-hidden="true" style="--unit:${[12,17,22][sizes.indexOf(b.size)]-(b.compact?3:0)}px">
@@ -49,7 +50,7 @@ function sketch(b:Block){
 export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layout:Layout)=>void,id=""){
  const {icon}=host;
  const initial=JSON.stringify(layout);
- let selected="0-0",detail=mode==="module",armed="";
+ let selected="0-0",detail=mode==="module",armed="",shelf=0;
  const past:string[]=[],future:string[]=[];
  // A hidden module has no grid coordinates. Preview it without claiming a slot.
  const placed=id?layout.rows.flat().find(c=>c.id===id):undefined;
@@ -103,10 +104,35 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
    </div>`).join("");
  }
  function pool(){
-  const list=available(layout);
-  return `<div class="hs-pool"><strong>${t("Available modules")}</strong> <small>${list.length}</small>
-   <div>${list.map(id=>`<button data-op="choose" data-key="${id}" aria-pressed="${armed===id}">${icon("grip-vertical")}${symbol(id)}${name(id)}</button>`).join("")||t("All modules in use")}</div>
+  const list=Object.keys(layout.blocks).filter(id=>!layout.disabled.includes(id));
+  const positions=new Map<string,string>();
+  layout.rows.forEach((row,i)=>row.forEach((c,j)=>{if(c.id)positions.set(c.id,i+"-"+j);}));
+  return `<div class="hs-pool"><div class="hs-catalog-head"><strong>${t("Available modules")}</strong> <small>${list.length}</small>
+   ${tool("page-up","chevron-up",t("Previous page"),true)}${tool("page-down","chevron-down",t("Next page"),true)}</div>
+   <div class="hs-catalog">${list.map(id=>{
+    const origin=positions.get(id);
+    const label=origin?t("Go to")+" · "+name(id)+" ("+t("Added")+")":name(id);
+    return `<button data-op="choose" data-key="${id}" title="${label}" aria-label="${label}"
+     ${origin?`data-origin="${origin}"`:`aria-pressed="${armed===id}"`}>
+     ${icon("grip-vertical")}${symbol(id)}<span>${name(id)}</span>${origin?icon("check"):""}</button>`;
+   }).join("")}</div>
   </div>`;
+ }
+ function bindCatalog(list:HTMLElement){
+  const up=root.querySelector<HTMLButtonElement>('[data-op="page-up"]')!;
+  const down=root.querySelector<HTMLButtonElement>('[data-op="page-down"]')!;
+  function update(){
+   if(!list.isConnected){observer.disconnect();return;}
+   const end=list.scrollHeight-list.clientHeight;
+   up.hidden=down.hidden=end<=0;
+   up.disabled=list.scrollTop<=0;
+   down.disabled=list.scrollTop>=end-1;
+  }
+  const observer=new ResizeObserver(update);
+  observer.observe(list);
+  list.onscroll=update;
+  list.scrollTop=shelf;
+  update();
  }
  function inspector(){
   const [i,j]=selected.split("-").map(Number);
@@ -133,7 +159,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   const switching=detail!==!!root.querySelector(".hs-preview");
   const top=switching?0:root.querySelector(".hs-scroll")?.scrollTop||0;
   const side=switching?0:root.querySelector(".hs-info")?.scrollTop||0;
-  const shelf=root.querySelector(".hs-pool")?.scrollTop||0;
+  shelf=root.querySelector(".hs-catalog")?.scrollTop??shelf;
   root.innerHTML=`<div class="hs-head">
    ${detached?symbol(id):detail?tool("back","arrow-left",t("Back")):icon("layout-dashboard")}<h2 id="modal-heading">${detail?t("Module settings")+" · "+name(c.id):t("Edit layout")}</h2>
    ${tool("undo","undo-2",t("Undo"),!past.length)}${tool("redo","redo-2",t("Redo"),!future.length)}${tool("cancel","x",t("Close"))}
@@ -158,6 +184,12 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
    const renderPreview=()=>{
     host.preview(preview,b);
     preview.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+    const summary=preview.querySelector<HTMLElement>(".stats-summary");
+    if(summary){
+     const fitted=Math.max(width,summary.scrollWidth);
+     preview.style.width=fitted+"px";
+     preview.style.zoom=String(Math.min(1,(preview.parentElement!.clientWidth-30)/fitted));
+    }
     fitPreview(preview);
    };
    renderPreview();
@@ -166,10 +198,11 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   host.icons(root);
   root.querySelector(".hs-scroll")!.scrollTop=top;
   root.querySelector(".hs-info")!.scrollTop=side;
-  if(!detail)root.querySelector(".hs-pool")!.scrollTop=shelf;
+  if(!detail)bindCatalog(root.querySelector<HTMLElement>(".hs-catalog")!);
   const selectedSlot=root.querySelector<HTMLElement>(`[data-cell="${selected}"]`);
   if(reveal)selectedSlot?.scrollIntoView({block:"nearest"});
   const target=focus&&root.querySelector<HTMLElement>(focus);
+  if(target&&target.closest(".hs-catalog"))target.scrollIntoView({block:"nearest"});
   (target||selectedSlot?.querySelector<HTMLElement>("button")||root).focus({preventScroll:true});
  }
  function finish(before:string,focus=""){
@@ -223,6 +256,11 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   const btn=(e.target as Element).closest<HTMLButtonElement>("[data-op]");
   if(!btn||btn.disabled)return;
   const op=btn.dataset.op!;
+  if(op==="page-up"||op==="page-down"){
+   const list=root.querySelector<HTMLElement>(".hs-catalog")!;
+   list.scrollBy({top:(op==="page-up"?-1:1)*(list.clientHeight-6)});
+   return;
+  }
   if(op==="cancel")return host.close();
   if(op==="save"){host.close();save(layout);return;}
   if(op==="undo"||op==="redo"){
@@ -241,6 +279,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
    case "pick":if(armed)place(armed,selected);break;
    case "row":selected=index+"-0";break;
    case "choose":{
+    if(btn.dataset.origin){selected=btn.dataset.origin;break;}
     const id=btn.dataset.key!;
     if(!c.id&&fits(id,c.width))place(id,selected);
     else if(mode==="add"||armed===id)find(addModule(layout,id));
@@ -327,5 +366,5 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   restore:before=>{layout=JSON.parse(before);draw();},
   resize:(key,axis,d,before)=>{layout=JSON.parse(before);resize(key,axis,d);draw();}
  });
- draw(mode==="add"?".hs-pool button":"",true);
+ draw(mode==="add"?".hs-catalog button:not([data-origin])":"",true);
 }

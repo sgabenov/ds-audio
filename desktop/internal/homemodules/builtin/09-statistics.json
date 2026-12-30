@@ -5,12 +5,9 @@
   "glyph": "chart-no-axes-combined",
   "enabled": true,
   "optional": false,
-  "minWidth": 3,
+  "minWidth": 4,
   "width": 12,
   "maxWidth": 12,
   "maxRows": 1,
-  "views": [
-    "Summary",
-    "List"
-  ]
+  "views": ["Summary"]
 }

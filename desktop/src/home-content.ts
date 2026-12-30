@@ -104,7 +104,7 @@ export function homeContent(ctx:StationContext,layout:Layout,albums:Song[],song:
   }
  }
  function renderBlock(b:Block,column=1,width=12){
-  return `<section class="home-block" data-home-id="${b.id}" data-mode="${b.view}" data-size="${b.size}" data-rows="${rowCount(b)}"
+  return `<section class="home-block" data-home-id="${b.id}" data-mode="${b.view}" data-size="${b.size}" data-rows="${rowCount(b)}" data-columns="${width}"
    style="grid-column:${column}/span ${width}" ${b.compact?"data-compact":""} ${!b.detail?"data-simple":""}>${section(b)}</section>`;
  }
  if(preview)return renderBlock(preview);

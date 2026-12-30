@@ -1,6 +1,17 @@
 // Distribute an incomplete row across the whole block. For example, ten
 // items with room for four per row become 4 + 3 + 3 instead of 4 + 4 + 2.
 function fit(grid:HTMLElement,width:number){
+ if(grid.matches(".home-row")){
+  // Measure the four localized metrics independently of the current stacked state.
+  const summary=grid.querySelector<HTMLElement>(".stats-summary")!;
+  const columns=Number(summary.closest<HTMLElement>(".home-block")!.dataset.columns);
+  const gap=parseFloat(getComputedStyle(grid).columnGap);
+  const space=(width+gap)*columns/12-gap;
+  const required=Array.from(summary.children).reduce((sum,item)=>sum+item.getBoundingClientRect().width,0)
+   +(summary.childElementCount-1)*parseFloat(getComputedStyle(summary).columnGap);
+  grid.classList.toggle("home-stacked",space<required);
+  return;
+ }
  const block=grid.closest<HTMLElement>(".home-block")!;
  const style=getComputedStyle(grid);
  const gap=parseFloat(style.columnGap);
@@ -33,7 +44,7 @@ let observer:ResizeObserver|undefined;
 export function bindHomeGrids(app:HTMLElement){
  observer?.disconnect();
  observer=undefined;
- const grids=app.querySelectorAll<HTMLElement>(".home-block :is(.album-grid,.home-items,.pin-rail,.station-genres)");
+ const grids=app.querySelectorAll<HTMLElement>(".home-row:has(.stats-summary),.home-block :is(.album-grid,.home-items,.pin-rail,.station-genres)");
  if(!grids.length)return;
  // Size before scroll restoration and menu positioning. Ignore height changes
  // caused by wrapping, including when artwork finishes loading.

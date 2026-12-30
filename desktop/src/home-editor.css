@@ -12,6 +12,9 @@
 .home-block[data-compact] {--gap:7px}
 .home-row:has([data-compact]):not(:has(.home-block:not([data-compact]))) {padding-block:6px}
 .home-block+.home-block:before {content:"";position:absolute;inset:0 auto 0 -18px;width:1px;background:var(--line)}
+.home-row.home-stacked {display:block}
+.home-row.home-stacked .home-block+.home-block {border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.home-row.home-stacked .home-block+.home-block:before {display:none}
 @container dashboard (max-width:740px){
  .home-row {display:block}
  .home-block+.home-block {border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
@@ -126,11 +129,10 @@
 .home-block[data-mode=Artwork] .pin-art {width:100%;height:auto;aspect-ratio:1}
 .home-block[data-mode=Artwork] .pin-remove {top:16px;background:var(--surface)}
 .home-block[data-compact] .pin-open {padding-block:1px}
-.home-block .stats-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:var(--gap);margin:0;padding:4px 0;border:none}
+.home-block .stats-summary {display:flex;justify-content:space-between;gap:var(--gap);margin:0;padding:4px 0;border:none;white-space:nowrap;overflow-x:auto}
+.home-block .stats-summary>div {flex:none}
 .home-block .stats-summary>div:first-child {border:none;padding:0}
 .home-block .stats-summary strong {font-size:var(--metric)}
-.home-block[data-mode=List] .stats-summary {grid-template-columns:1fr}
-.home-block[data-mode=List] .stats-summary>div {display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between}
 
 /* The layout and per-module preview share one draft, sidebar and footer. */
 #app .modal:has(#home-editor) {width:min(1100px,100%);padding:0;overflow:hidden}
@@ -177,17 +179,23 @@
 #home-editor [aria-pressed=true] .hs-sketch {--swatch:color-mix(in srgb,var(--accent) 38%,var(--soft))}
 #home-editor .hs-sketch>span {display:grid;gap:5px;grid-auto-rows:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--unit) + 10px)),1fr));height:calc(var(--unit) + 5px);overflow:hidden}
 #home-editor .hs-sketch i {border-radius:3px;background:var(--swatch)}
+#home-editor .hs-sketch.hs-stats>span {height:22px;grid-template-columns:repeat(4,1fr)}
 #home-editor .hs-sketch i:nth-child(3n+2) {opacity:.75}
 #home-editor .hs-sketch i:nth-child(3n) {opacity:.5}
 #home-editor .hs-list>span {height:var(--unit);grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
 #home-editor .hs-list i {position:relative;background:linear-gradient(var(--swatch),var(--swatch)) left center/var(--unit) 100% no-repeat;opacity:1}
 #home-editor .hs-list i:before,#home-editor .hs-list i:after {content:"";position:absolute;left:calc(var(--unit) + 5px);top:15%;right:14%;height:22%;border-radius:2px;background:var(--swatch)}
 #home-editor .hs-list i:after {top:60%;right:32%;opacity:.7}
-#home-editor .hs-pool {padding:13px 18px;border-top:1px solid var(--line);max-height:30%;overflow:auto}
-#home-editor .hs-pool>div {display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:9px;color:var(--muted);font-size:12px}
-#home-editor .hs-pool button {padding:8px 6px;min-height:41px;border:1px solid var(--line);font-size:12px;color:var(--text);cursor:grab;touch-action:none;overflow-wrap:anywhere;text-align:left}
-#home-editor .hs-pool svg:first-child {width:12px;color:var(--muted)}
-#home-editor .hs-pool svg:nth-child(2) {color:var(--accent)}
+#home-editor .hs-pool {display:flex;flex-direction:column;gap:7px;padding:10px 12px 8px 18px;border-top:1px solid var(--line);max-height:33%;min-height:92px}
+#home-editor .hs-catalog {display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));padding:3px 6px 3px 3px;margin-left:-3px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#home-editor .hs-catalog-head {display:flex;align-items:center;gap:5px;height:18px;flex:none}
+#home-editor .hs-catalog-head small {margin-right:auto}
+#home-editor .hs-catalog-head button[hidden] {display:none}
+#home-editor .hs-catalog button {padding:6px;min-height:37px;border:1px solid var(--line);font-size:12px;color:var(--text);cursor:grab;touch-action:none;text-align:left}
+#home-editor .hs-pool button span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#home-editor .hs-pool [data-origin] svg:last-child {margin-left:auto;color:var(--accent);stroke-width:2.5}
+#home-editor .hs-catalog svg:first-child {width:12px;color:var(--muted)}
+#home-editor .hs-catalog svg:nth-child(2) {color:var(--accent)}
 #home-editor .hs-info {display:flex;flex-direction:column;gap:14px;overflow:auto;padding:19px 16px 15px;background:var(--sidebar);border-left:1px solid var(--line);font-size:12px}
 #home-editor .hs-info>strong {font-size:15px;overflow-wrap:anywhere}
 #home-editor .hs-info>small {margin-top:-9px}
