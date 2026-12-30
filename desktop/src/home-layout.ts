@@ -61,7 +61,11 @@ export function writeHome(settings:Settings,blocks:Block[]){
  settings["layout.library"]=["Table","List"].includes(albums.view)?"list":"artwork";
 }
 export function itemCount(b:Block){
- return b.limit||modules[b.id].limit||Infinity;
+ if(b.limit)return b.limit;
+ const limit=modules[b.id].limit;
+ if(!limit||b.view==="Table")return limit||Infinity;
+ // Bound the lazy preview pool independently of library size.
+ return 48;
 }
 export function homeRows(blocks:Block[]){
  const rows:Block[][]=[];

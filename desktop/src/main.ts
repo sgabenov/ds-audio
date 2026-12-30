@@ -1,5 +1,6 @@
 import {nav,stationTitles} from "./station-navigation";
 import {bindHomeEditor,rememberHome} from "./home-editor";
+import {bindHomeGrids} from "./home-fit";
 import {itemCount,readHome,writeHome} from "./home-layout";
 import {bindHomeMenu,bindInterface,selectHomeTab} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
@@ -3914,6 +3915,7 @@ function bind(mode:RenderMode):void {
   connection.bind(source,demo,offlineMode());
  }else bindRowControls(app.querySelector(".workspace")!);
  observeLabels();
+ bindHomeGrids(app);
  if(stationActive())bindStationControls(mode);
  else bindClassicControls();
  if(view.startsWith("artist:")){

@@ -112,39 +112,35 @@
  #app .home-block .session-play svg {height:14px;width:14px}
  #app .home-block[data-mode=Artwork] .session-feature {flex-direction:column;align-items:stretch}
 }
-.home-items {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:4px 12px}
+/* Widths are preferred sizes. Each row shares its available width, including
+   when the user requests fewer items than would otherwise fit. */
+#app .home-block :is(.album-grid,.home-items,.pin-rail,.station-genres) {
+ --item-width:var(--art);display:flex;flex-wrap:wrap;gap:var(--gap);margin-top:0;padding:0;overflow:visible
+}
+#app .home-block :is(.album-grid,.home-items,.pin-rail,.station-genres)>* {
+ min-width:0;flex:1 0 calc((100% + var(--gap)) / var(--columns,1) - var(--gap) - .1px)
+}
+#app .home-block[data-mode=List] :is(.album-grid,.pin-rail,.station-genres) {--item-width:240px;row-gap:calc(var(--gap)*.5)}
+#app .home-block[data-mode=List] .station-genres {--item-width:130px}
+#app .home-block[data-mode=List] .home-items {--item-width:215px;--gap:12px;row-gap:4px}
+#app .home-block[data-mode=Carousel] :is(.album-grid,.home-items,.station-genres,.pin-rail) {
+ display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% + var(--gap)) / var(--columns,1) - var(--gap));
+ overflow-x:auto;overflow-y:hidden;padding:3px 0 6px;scrollbar-width:thin;scroll-snap-type:x proximity
+}
+#app .home-block[data-mode=Carousel] .pin-rail {--item-width:200px}
 #app .home-items .session-track {display:grid;grid-template-columns:var(--thumb) minmax(0,1fr) auto}
 #app .home-items :is(.session-track-art,.home-list-art) {width:var(--thumb);height:var(--thumb);border-radius:4px;overflow:hidden}
 .home-list-art {display:grid;place-items:center;background:var(--station-control);color:var(--accent)}
 .home-list-art img {width:100%;height:100%;object-fit:cover}
 .home-list-art svg {width:40%;height:40%}
-.home-block[data-compact] .home-items {row-gap:1px}
+#app .home-block[data-compact][data-mode=List] .home-items {row-gap:1px}
 #app .home-block[data-compact] .home-items .session-track {gap:5px;padding:0}
-#app .home-block[data-home-id=recent][data-auto][data-mode=List] .home-items {grid-template-columns:repeat(4,minmax(0,1fr))}
-@container module (max-width:900px){
- #app .home-block[data-home-id=recent][data-auto][data-mode=List] .home-items {grid-template-columns:repeat(3,minmax(0,1fr))}
- #app .home-block[data-home-id=recent][data-auto][data-mode=List] .session-track:nth-child(n+7) {display:none}
-}
-@container module (max-width:670px){
- #app .home-block[data-home-id=recent][data-auto][data-mode=List] .home-items {grid-template-columns:repeat(2,minmax(0,1fr))}
- #app .home-block[data-home-id=recent][data-auto][data-mode=List] .session-track:nth-child(n+5) {display:none}
-}
-@container module (max-width:420px){
- #app .home-block[data-home-id=recent][data-auto][data-mode=List] .home-items {grid-template-columns:minmax(0,1fr)}
- #app .home-block[data-home-id=recent][data-auto][data-mode=List] .session-track:nth-child(n+3) {display:none}
-}
-#app .home-block:is([data-mode=Carousel],[data-mode=Artwork]) :is(.album-grid,.home-items,.station-genres.with-covers,.pin-rail) {
- display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--art)),1fr));grid-auto-flow:row;gap:var(--gap);margin-top:0
-}
-#app .home-block[data-mode=Carousel] :is(.album-grid,.home-items,.station-genres.with-covers,.pin-rail) {
- grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(var(--art),100%);overflow-x:auto;padding:3px 2px 6px;scrollbar-width:thin;scroll-snap-type:x proximity
-}
 .home-block[data-mode=Carousel] :is(.artwork-tile,.session-track) {scroll-snap-align:start}
 #app .home-block:is([data-mode=Artwork],[data-mode=Carousel]) .session-track {display:flex;position:relative;align-items:stretch;flex-direction:column;gap:6px;padding:0}
 #app .home-block:is([data-mode=Artwork],[data-mode=Carousel]) .session-track>span:first-child {width:100%;height:auto;aspect-ratio:1}
+#app .home-block :is(.album-grid,.home-items,.pin-rail,.station-genres)>[hidden] {display:none}
+#app .home-block:is([data-mode=Artwork],[data-mode=Carousel]) .session-track>span:nth-child(2) {width:100%}
 .home-block:not([data-mode=List]) .session-track time {position:absolute;right:4px;top:4px;background:#0009;color:white;padding:2px 4px;border-radius:3px}
-#app .home-block[data-mode=List] :is(.album-grid,.pin-rail,.station-genres) {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));grid-auto-flow:row;gap:calc(var(--gap)*.5) var(--gap);margin-top:0}
-#app .home-block[data-mode=List] .station-genres {grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}
 .home-block[data-mode=List] .station-genres button {text-align:left}
 #app .home-block .album-grid .album-caption {min-width:0}
 #app .home-block .album-grid .album-caption>span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -159,7 +155,6 @@
 .home-block[data-mode=List] .tile-overlay {inset:0;aspect-ratio:auto}
 #app .home-block[data-mode=List] .cover-play {left:0;top:50%;transform:translateY(-50%);width:min(32px,var(--thumb));height:min(32px,var(--thumb))}
 #app .home-block[data-mode=List] .song-actions {top:50%;margin-top:-14px}
-#app .home-block[data-home-id=pins][data-mode=Carousel] .pin-rail {grid-auto-columns:min(100%,calc(var(--thumb) + 165px))}
 .home-block .pin-art {width:var(--thumb);height:var(--thumb)}
 .home-block[data-mode=Artwork] .pin-open {flex-direction:column;gap:5px;align-items:stretch;padding:2px}
 .home-block[data-mode=Artwork] .pin-art {width:100%;height:auto;aspect-ratio:1}
