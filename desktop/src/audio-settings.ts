@@ -10,8 +10,7 @@ export function soundPanel(settings:Settings,platform:string,icon:(name:string)=
  const select=(key:string,label:string,options:string[][])=>`<select name="${key}" aria-label="${t(label)}">${options.map(([id,text])=>`<option value="${id}" ${id===settings[key]?"selected":""}>${text}</option>`).join("")}</select>`;
  const speed=[.5,.75,1,1.25,1.5,1.75,2];
  return `<header class="sound-heading"><h2>${t("Audio settings")}</h2>
-  <button type="button" class="icon-button" data-action="finish-audio-settings" aria-label="${t("Close")}">${icon("x")}</button>
-  <button type="reset" class="button" form="audio-settings">${t("Reset audio")}</button></header>
+  <button type="button" class="icon-button" data-action="finish-audio-settings" aria-label="${t("Close")}">${icon("x")}</button></header>
   <div class="sound-content">
    ${outputControls(platform,icon("speaker"))}
    <form id="audio-settings">
@@ -32,16 +31,17 @@ export function soundPanel(settings:Settings,platform:string,icon:(name:string)=
       <label>${t("ReplayGain")}${select("replayGain","ReplayGain",[["off",t("Off")],["track",t("Track")],["album",t("Album")]])}</label>
       <label class="sound-level">${t("Preamp")}<input name="preamp" type="range" min="-12" max="12" step="1" value="${Number(settings.preamp)||0}"><output></output></label>
       <label class="sound-level">${t("Balance")}<input name="balance" type="range" min="-1" max="1" step=".05" value="${Number(settings.balance)||0}"><output></output></label>
+      <label class="sound-speed">${t("Playback speed")}${select("playbackSpeed","Playback speed",speed.map(n=>[String(n),n+"×"]))}</label>
+      ${toggle("preservePitch","Preserve pitch")}
       ${toggle("preventClipping","Prevent clipping")}
+      ${toggle("visualizer","Audio visualizer",false)}
      </div>
     </div>
-    <div class="sound-options">
-     <label>${t("Playback speed")}${select("playbackSpeed","Playback speed",speed.map(n=>[String(n),n+"×"]))}</label>
-     ${toggle("preservePitch","Preserve pitch")}
-     ${toggle("visualizer","Audio visualizer",false)}
-    </div>
     <p class="audio-note muted" hidden>${t("ReplayGain uses existing tags; tracks without tags keep their original level.")}</p>
-    <footer class="sound-footer"><button type="submit" class="button primary" disabled>${t("Save")}</button></footer>
+    <footer class="sound-footer">
+     <button type="reset" class="button">${t("Reset audio")}</button>
+     <button type="submit" class="button primary" disabled>${t("Save")}</button>
+    </footer>
    </form>
   </div>`;
 }
