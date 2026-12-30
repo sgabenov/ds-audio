@@ -1,6 +1,7 @@
 {
   "name": "Français",
   "messages": {
+    "Country": "Pays",
     "Favorite stations": "Stations favorites",
     "Quick select": "Sélection rapide",
     "Stream quality": "Qualité du flux",

@@ -1,4 +1,4 @@
-import {t} from "./i18n";
+import {getLanguage,t} from "./i18n";
 import folderIcon from "./icon_folder_24.png";
 import folderArtwork from "./shout-folder.svg";
 import type {RadioCategory, RadioFilter, Song} from "./mygo";
@@ -46,7 +46,7 @@ export function radioContent(c:ViewContext,table:(songs:Song[])=>string,station?
    ${tabs.map(([id,text])=>`<button data-radio-source="${id}" aria-pressed="${active===id}">${h(text)}</button>`).join("")}
   </div>${browser||station?"":search}</div>`;
  const count=`<span>${shownSongs.length}${radioMore?"+":""}</span>`;
- const status=shout?"":browser?browserPanel(c,!!station):stationTools(c,favorite,server,count);
+ const status=shout?"":browser?browserPanel(c):stationTools(c,favorite,server,count);
  const heading=bar+status;
  if(busy)return heading+`<p class="muted" role="status">${t("Loading…")}</p>`;
  const retry=error?`<p class="form-error" role="alert">${h(error)}</p><button class="button" data-action="refresh">${t("Retry")}</button>`:"";
@@ -64,14 +64,32 @@ export function radioContent(c:ViewContext,table:(songs:Song[])=>string,station?
  return heading+(shownSongs.length?table(shownSongs):retry?"":`<p class="muted">${empty}</p>`)+retry;
 }
 
-function browserPanel(c:ViewContext,sidebarSearch:boolean){
+// Use ISO 3166-1 codes for saved searches, independent of the display language.
+const countryCodes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+let countryLanguage="",countries=new Map<string,string>();
+function countryNames(){
+ const lang=getLanguage();
+ if(countryLanguage!==lang){
+  const names=new Intl.DisplayNames(lang,{type:"region"});
+  const collator=new Intl.Collator(lang);
+  const entries=countryCodes.map(code=>[code,names.of(code)||code] as const);
+  countries=new Map(entries.sort((a,b)=>collator.compare(a[1],b[1])));
+  countryLanguage=lang;
+ }
+ return countries;
+}
+
+function browserPanel(c:ViewContext){
  const {h,icon,radioQuery:q,shownSongs,radioMore,busy,updatingFeed}=c;
  const f=q.draft||q.filters;
  const option=(value:string|number,text:string,selected?:number|string)=>
   `<option value="${h(value)}" ${selected===value?"selected":""}>${h(text)}</option>`;
  const filters=`<form id="directory-search" role="search" autocapitalize="off" autocorrect="off" spellcheck="false">
-  ${sidebarSearch?"":`<label>${t("Station name")}<input type="search" name="station" placeholder="${h(t("Search radio"))}" value="${h(f?.name)}"></label>`}
+  <label>${t("Station name")}<input type="search" name="station" placeholder="${h(t("Search radio"))}" value="${h(f?.name)}"></label>
   <label>${t("Tag")}<input type="search" name="tag" placeholder="rock" value="${h(f?.tag)}"></label>
+  <label>${t("Country")}<select name="country">
+    ${option("",t("Any"))}${Array.from(countryNames(),([code,text])=>option(code,text,f?.country)).join("")}
+  </select></label>
   <label>${t("Minimum bitrate")}<select name="bitrate">
     ${option(0,t("Any"))}${[64,96,128,160,192,256,320].map(n=>option(n,n+" kbps",f?.bitrateMin)).join("")}
   </select></label>
@@ -99,7 +117,7 @@ function browserPanel(c:ViewContext,sidebarSearch:boolean){
 }
 
 export function feedTitle(f:RadioFilter){
- return [f.name,f.tag&&"#"+f.tag,f.bitrateMin&&"≥ "+f.bitrateMin+" kbps",f.codec].filter(Boolean).join(" · ");
+ return [f.name,f.country&&countryNames().get(f.country),f.tag&&"#"+f.tag,f.bitrateMin&&"≥ "+f.bitrateMin+" kbps",f.codec].filter(Boolean).join(" · ");
 }
 
 export function bindDirectory(c:ViewContext,root:HTMLElement,go:(q:RadioQuery)=>void,more:()=>Promise<void>){
@@ -112,20 +130,26 @@ export function bindDirectory(c:ViewContext,root:HTMLElement,go:(q:RadioQuery)=>
   const tag=String(data.get("tag")).trim();
   // Only picking a catalog entry requests an exact tag. Typing also finds related tags.
   const exact=!!q.filters?.exact&&q.filters.tag.toLowerCase()===tag.toLowerCase();
-  return {name:String(data.get("station")).trim(),tag,exact,
+  return {name:String(data.get("station")).trim(),country:String(data.get("country")),tag,exact,
    bitrateMin:Number(data.get("bitrate")),codec:String(data.get("codec")),order:order?.value||"clickcount"};
  }
  const search=(filters:RadioFilter)=>go({source:"browser",filters,tagOrder:q.tagOrder});
  form.onsubmit=e=>{e.preventDefault();search(read());};
  const station=form.elements.namedItem("station") as HTMLInputElement;
- if(station&&!form.contains(station))station.oninput=()=>{
+ const sidebar=form.elements.namedItem("sidebar-station") as HTMLInputElement|null;
+ // Both inputs submit the same filter, including when the sidebar is hidden.
+ const syncName=(value:string)=>{
+  if(sidebar&&sidebar.value!==value)sidebar.value=value;
+  if(station.value!==value)station.value=value;
   q.draft=read();
-  if(!station.value&&q.filters?.name){
+  if(!value&&q.filters?.name){
    if(feedTitle(q.draft))form.requestSubmit();
    else go({source:"browser",tagOrder:q.tagOrder});
   }
  };
+ if(sidebar)sidebar.oninput=()=>syncName(sidebar.value);
  form.oninput=e=>{
+  if(e.target===station)return syncName(station.value);
   q.draft=read();
   if((e.target as HTMLInputElement).name==="tag"){q.letter="";q.tagLimit=undefined;draw();}
  };

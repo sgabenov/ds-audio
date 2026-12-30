@@ -596,7 +596,7 @@ export function stationView(context:StationContext) {
    // Radio Browser combines the sidebar query with its directory filters in a single form.
    const owner=browser?'form="directory-search"':"";
    const field=`<button type="submit" ${owner} aria-label="${label}">${icon("search")}</button>
-    <input type="search" ${owner} name="${browser?"station":"keyword"}" value="${h(value)}" placeholder="${label}" aria-label="${label}" autocomplete="off" ${shout?'minlength="3"':podcastView?"required":""}>`;
+    <input type="search" ${owner} name="${browser?"sidebar-station":"keyword"}" value="${h(value)}" placeholder="${label}" aria-label="${label}" autocomplete="off" ${shout?'minlength="3"':podcastView?"required":""}>`;
    return `<div class="catalog-search">${browser?`<div class="search-field">${field}</div>`:
     `<form class="search-field" id="${podcastView?"online-search":"station-radio-search"}" role="search">${field}</form>`}</div>`;
   }

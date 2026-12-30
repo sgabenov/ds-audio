@@ -1,6 +1,7 @@
 {
   "name": "简体中文",
   "messages": {
+    "Country": "国家",
     "Favorite stations": "收藏的电台",
     "Quick select": "快速选择",
     "Stream quality": "流媒体音质",

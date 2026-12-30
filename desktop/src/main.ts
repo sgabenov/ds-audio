@@ -470,7 +470,7 @@ function radioFailure(song:Song,message:string){
  const notice=toast(song.title+" · "+message);
  const button=document.createElement("button");
  button.textContent=t("Search")+" · Radio Browser";
- button.onclick=()=>{notice.remove();void navigate("user-radio",true,{source:"browser",filters:{name:song.title,tag:"",exact:false,codec:"",bitrateMin:0,order:"clickcount"}});};
+ button.onclick=()=>{notice.remove();void navigate("user-radio",true,{source:"browser",filters:{name:song.title,country:"",tag:"",exact:false,codec:"",bitrateMin:0,order:"clickcount"}});};
  notice.append(button);
 }
 /** 包装异步界面操作并呈现错误。 */

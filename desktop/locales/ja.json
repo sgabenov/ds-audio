@@ -1,6 +1,7 @@
 {
   "name": "日本語",
   "messages": {
+    "Country": "国",
     "Favorite stations": "お気に入りのラジオ局",
     "Quick select": "クイック選択",
     "Stream quality": "ストリーム品質",

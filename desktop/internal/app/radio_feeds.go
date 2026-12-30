@@ -136,7 +136,7 @@ func loadRadioFeed(kind, value string) ([]Song, error) {
 		case "name":
 			filter.Name = value
 		case "browser":
-			if err := json.Unmarshal([]byte(value), &filter); err != nil || (filter.Name == "" && filter.Tag == "" && filter.BitrateMin == 0 && filter.Codec == "") {
+			if err := json.Unmarshal([]byte(value), &filter); err != nil || (filter.Name == "" && filter.Country == "" && filter.Tag == "" && filter.BitrateMin == 0 && filter.Codec == "") {
 				return nil, errors.New("Invalid radio filter")
 			}
 		}

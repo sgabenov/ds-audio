@@ -28,6 +28,7 @@ const radioBatch = 500
 
 type RadioFilter struct {
 	Name       string `json:"name"`
+	Country    string `json:"country"`
 	Tag        string `json:"tag"`
 	Exact      bool   `json:"exact"`
 	BitrateMin int    `json:"bitrateMin"`
@@ -179,6 +180,9 @@ func (p *RadioPage) searchStations(filter RadioFilter, offset int) error {
 	}
 	if name := strings.ToLower(strings.TrimSpace(filter.Name)); name != "" {
 		q.Set("name", name)
+	}
+	if code := strings.ToUpper(strings.TrimSpace(filter.Country)); code != "" {
+		q.Set("countrycode", code)
 	}
 	// Radio Browser compares tags case-sensitively, even for partial searches.
 	// Normalize here so saved feeds and subsequent pages use the same query.

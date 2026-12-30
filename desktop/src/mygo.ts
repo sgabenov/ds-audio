@@ -209,6 +209,7 @@ export interface RadioFeed {
 
 export interface RadioFilter {
   name: string;
+  country: string;
   tag: string;
   exact: boolean;
   bitrateMin: number;

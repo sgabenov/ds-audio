@@ -1,6 +1,7 @@
 {
   "name": "한국어",
   "messages": {
+    "Country": "국가",
     "Favorite stations": "즐겨찾는 방송국",
     "Quick select": "빠른 선택",
     "Stream quality": "스트림 품질",

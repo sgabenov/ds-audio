@@ -108,8 +108,10 @@ button:where(.button,.icon-button,.station-button):active:enabled{transform:scal
 #directory-search label {
  display:grid;gap:6px;flex:1 1 115px;min-width:0;font-size:12px;font-weight:500;color:var(--muted)
 }
-#directory-search label:first-child {flex:3 1 190px}
-#directory-search label:nth-child(2) {flex:2 1 145px}
+#directory-search label:first-child {flex:3 1 140px}
+#directory-search label:nth-child(2) {flex:2 1 90px}
+#directory-search label:nth-child(3) {flex:2 1 110px}
+#directory-search label:nth-child(5) {flex-basis:80px}
 #directory-search :is(input,select),#station-order {
  width:100%;min-width:0;height:31px;padding:0 9px;border-radius:5px;
  color:var(--text);font-size:13px;font-weight:400;background-color:var(--surface);border:1px solid var(--line)

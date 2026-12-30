@@ -1,6 +1,7 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Country": "Land",
     "Favorite stations": "Lieblingssender",
     "Quick select": "Schnellauswahl",
     "Stream quality": "Streamqualität",
