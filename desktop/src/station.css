@@ -601,7 +601,7 @@
 .music-actions .rating-filter.filtered summary { color:#057feb; background:var(--station-hover); }
 .music-actions .button svg { width:20px; height:20px; }
 .music-actions .action-menu summary { min-width:82px; gap:4px; }
-.music-actions .action-menu summary::after, .station-search summary::after,
+.music-actions :is(.action-menu,.customize-home) summary::after, .station-search summary::after,
 .local-import summary::after, .local-sort label span::after {
   content:""; border:3px solid transparent; border-bottom:0; border-top:3px solid currentColor;
 }
@@ -632,7 +632,7 @@
 [data-skin=station] .station-submenu[hidden] { display:none; }
 [data-skin=station] :is(.music-actions,.catalog-search,.nav-group) .track-menu > div:not([style]) { visibility:hidden; }
 [data-skin=station] :is(.music-actions,.catalog-search,.nav-group) .track-menu > div button,
-[data-skin=station] .rating-filter > div > label, [data-skin=station] #preferences-menu button,
+[data-skin=station] :is(.rating-filter,.customize-home) > div > label, [data-skin=station] #preferences-menu button,
 [data-skin=station] .column-option label {
   display:flex;
   align-items:center;
@@ -651,9 +651,9 @@
 }
 [data-skin=station] .music-actions .track-menu button:disabled { cursor:default; opacity:.42; }
 [data-skin=station] :is(.music-actions,.catalog-search,.nav-group) .track-menu button:is(:hover:enabled,:focus-visible,[aria-expanded=true]),
-[data-skin=station] .rating-filter label:hover, [data-skin=station] .column-option:hover,
+[data-skin=station] :is(.rating-filter,.customize-home) label:hover, [data-skin=station] .column-option:hover,
 [data-skin=station] #preferences-menu button:is(:hover,:focus-visible) { background:var(--station-hover); }
-[data-skin=station] .action-menu hr, [data-skin=station] #preferences-menu hr {
+[data-skin=station] :is(.action-menu,.customize-home) hr, [data-skin=station] #preferences-menu hr {
   height:1px; border:0; background:var(--station-control); margin:4px 0;
 }
 [data-skin=station] .action-menu .station-branch > button { padding-right:8px; }
@@ -664,13 +664,13 @@
   display:block; max-width:285px; overflow:hidden; text-overflow:ellipsis;
 }
 [data-skin=station] .music-actions .track-menu button[role=menuitemradio],
-[data-skin=station] .rating-filter > div > label, [data-skin=station] .column-option label { padding-left:9px; }
+[data-skin=station] :is(.rating-filter,.customize-home) > div > label, [data-skin=station] .column-option label { padding-left:9px; }
 [data-skin=station] .column-menu .column-option { padding:0; }
 [data-skin=station] .column-menu .column-option label { padding:0 20px 0 9px; gap:9px; }
 [data-skin=station] .column-menu.track-menu > div { min-width:154px; }
 [data-skin=station] .column-menu .column-option { border-radius:3px; }
 [data-skin=station] .column-menu .column-option:has(:disabled) { opacity:.4; pointer-events:none; }
-[data-skin=station] :is(.rating-filter,.column-menu) input, .station-check {
+[data-skin=station] :is(.rating-filter,.customize-home,.column-menu) input, .station-check {
   appearance:none;
   display:grid;
   place-items:center;
@@ -683,7 +683,7 @@
   background:var(--surface);
   cursor:pointer;
 }
-[data-skin=station] :is(.rating-filter,.column-menu) input:checked::before,
+[data-skin=station] :is(.rating-filter,.customize-home,.column-menu) input:checked::before,
 [aria-checked=true] .station-check::before {
   content:""; width:13px; height:10px; background:#057feb;
   clip-path:polygon(0 46%,14% 29%,39% 61%,87% 0,100% 16%,39% 96%);

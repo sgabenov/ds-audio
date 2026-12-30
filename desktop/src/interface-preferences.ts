@@ -7,16 +7,51 @@ type Area="sidebar"|"home";
 let tab:Area="sidebar";
 export function selectHomeTab(){tab="home";}
 
+function visibilityField(settings:State["settings"],area:Area,id:string){
+ const key=visibilityKey(area,id);
+ return `<input type="checkbox" data-visibility="${key}" ${settings[key]==="false"?"":"checked"}>`;
+}
+
+function updateVisibility(settings:State["settings"],field:HTMLInputElement){
+ const key=field.dataset.visibility!;
+ if(field.checked)delete settings[key];
+ else settings[key]="false";
+}
+
+export function homeMenu(settings:State["settings"]){
+ return `<details class="track-menu customize-home">
+  <summary>${t("Customize Home")}</summary>
+  <div role="group" aria-label="${t("Home sections")}">
+   ${homeSections.items.map(item=>`<label>${visibilityField(settings,"home",item.id)}${t(item.label)}</label>`).join("")}
+   <hr><button data-action="home-settings">${t("Interface")}…</button>
+  </div>
+ </details>`;
+}
+
+export function bindHomeMenu(app:HTMLElement,settings:State["settings"],refresh:()=>void){
+ const menu=app.querySelector<HTMLDetailsElement>(".customize-home");
+ if(!menu)return;
+ menu.onchange=event=>{
+  const field=event.target;
+  if(!(field instanceof HTMLInputElement))return;
+  updateVisibility(settings,field);
+  // The toolbar is rebuilt with the results. Keep the menu open for multiple changes.
+  const position=menu.querySelector("div")!.style.cssText;
+  refresh();
+  const next=app.querySelector<HTMLDetailsElement>(".customize-home")!;
+  next.querySelector("div")!.style.cssText=position;
+  next.open=true;
+  next.querySelector<HTMLInputElement>(`[data-visibility="${field.dataset.visibility}"]`)?.focus({preventScroll:true});
+ };
+}
+
 export function interfacePreferences(state:State,source:string,icon:(name:string)=>string,h:(s:string)=>string){
  const groups=sidebarGroups(state,source);
  function group({label,items}:InterfaceGroup,area:Area){
   return `<section class="interface-group">
    <label class="interface-heading" data-preference="${label}"><span>${t(label)}</span><input type="checkbox" data-group></label>
-   ${items.map(item=>{
-    const key=visibilityKey(area,item.id);
-    return `<label data-preference="${item.label}">${itemIcon(item,icon)}<span>${h(item.text??t(item.label))}</span>
-     <input type="checkbox" data-visibility="${key}" ${state.settings[key]==="false"?"":"checked"}></label>`;
-   }).join("")}
+   ${items.map(item=>`<label data-preference="${item.label}">${itemIcon(item,icon)}<span>${h(item.text??t(item.label))}</span>
+     ${visibilityField(state.settings,area,item.id)}</label>`).join("")}
   </section>`;
  }
  const column=(indices:number[])=>`<div>${indices.map(index=>group(groups[index],"sidebar")).join("")}</div>`;
@@ -33,7 +68,7 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
  </div>`;
 }
 
-export function bindInterface(app:HTMLElement,settings:State["settings"],save:()=>Promise<void>){
+export function bindInterface(app:HTMLElement,settings:State["settings"],save:()=>void){
  const root=app.querySelector<HTMLElement>("#interface-preferences")!;
  const tabs=root.querySelectorAll<HTMLButtonElement>("[data-tab]");
  for(const button of tabs)button.onclick=()=>{
@@ -41,7 +76,6 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
   tabs.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
   root.querySelectorAll<HTMLElement>("[data-panel]").forEach(panel=>panel.hidden=panel.dataset.panel!==tab);
  };
- let pending=Promise.resolve();
  for(const group of root.querySelectorAll<HTMLElement>(".interface-group")){
   const master=group.querySelector<HTMLInputElement>("[data-group]")!;
   const fields=Array.from(group.querySelectorAll<HTMLInputElement>("[data-visibility]"));
@@ -54,12 +88,10 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
   group.onchange=event=>{
    for(const field of fields){
     if(event.target===master)field.checked=master.checked;
-    const key=field.dataset.visibility!;
-    if(field.checked)delete settings[key];
-    else settings[key]="false";
+    updateVisibility(settings,field);
    }
    sync();
-   pending=pending.then(save);
+   save();
   };
  }
 }

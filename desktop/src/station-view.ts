@@ -1,3 +1,4 @@
+import {homeMenu} from "./interface-preferences";
 import {itemIcon,sidebarGroups,visibilityKey} from "./station-navigation";
 import {visualizationControls} from "./now-playing-visuals";
 import {signalRows} from "./now-playing";
@@ -1091,11 +1092,11 @@ export function stationView(context:StationContext) {
   }
   if(inQueue||radioView||podcastView||(!busy&&!error&&(ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
    const options=actionOptions();
-   const label=h(t(context.previewHome?"Back to Interface":"Customize Home"));
    const tools=libraryDashboard()&&!inQueue?`<div class="music-actions">
-    <button class="button customize-home" data-action="${context.previewHome?"back":"customize-home"}" title="${label}" aria-label="${label}">
-     ${icon(context.previewHome?"chevron-left":"sliders-horizontal")}<span>${label}</span>
-    </button>${musicActionMenu(options)}</div>`:musicActions(options);
+    ${context.previewHome?`<button class="button" data-action="back" aria-label="${h(t("Back to Interface"))}">
+     ${icon("chevron-left")}<span>${t("Back to Interface")}</span>
+    </button>`:homeMenu(state.settings)}
+    ${musicActionMenu(options)}</div>`:musicActions(options);
    const anchor=app.querySelector(".toolbar .catalog-search")||app.querySelector(".toolbar .breadcrumbs")!;
    anchor.insertAdjacentHTML("afterend",tools);
    if(playlistIndex)app.querySelector(".content > .page-heading")?.remove();

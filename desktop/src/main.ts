@@ -1,5 +1,5 @@
 import {nav,stationTitles} from "./station-navigation";
-import {bindInterface,selectHomeTab} from "./interface-preferences";
+import {bindHomeMenu,bindInterface,selectHomeTab} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
 import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
 import {CastPlayer,chooseCastDevice} from "./cast";
@@ -1126,7 +1126,11 @@ function bindStationTrackMenus(root:ParentNode=document):void {
  const content=contentScroller();
  if(content){
   let previous=content.scrollTop;
-  content.onscroll=()=>{if(content.scrollTop!==previous)closeTrackMenus();previous=content.scrollTop;};
+  content.onscroll=()=>{
+   // Hiding Home sections can shorten the page. The toolbar stays fixed.
+   if(content.scrollTop!==previous&&!app.querySelector(".customize-home[open]"))closeTrackMenus();
+   previous=content.scrollTop;
+  };
  }
 }
 
@@ -3147,7 +3151,7 @@ async function action(name:string):Promise<void>{
   };
   return;
  }
- if(name==="customize-home"){
+ if(name==="home-settings"){
   settingsSection="interface";
   selectHomeTab();
   return navigate("settings");
@@ -3669,6 +3673,11 @@ function bindNowPlaying(){
  }).catch(()=>{/* Keep the library metadata if the file is unavailable. */});
 }
 
+let interfaceSave=Promise.resolve();
+function saveInterface(){
+ if(!demo)interfaceSave=interfaceSave.then(()=>run(()=>Service.saveSettings(state.settings)));
+}
+
 function bindStationControls(mode:RenderMode){
  bindAdvancedSearch(mode==="rules");
  const list=app.querySelector<HTMLElement>(".queue-list");
@@ -3687,6 +3696,11 @@ function bindStationControls(mode:RenderMode){
  });
  bindPlaylistTargets(app);
  bindCollectionSelection();
+ bindHomeMenu(app,state.settings,()=>{
+  saveInterface();
+  clearSelection();
+  renderView("search",true);
+ });
  bindRatingFilter(app,()=>{clearSelection();render();contentScroller()?.scrollTo(0,0);});
  document.querySelectorAll<HTMLButtonElement>("button[data-layout]").forEach(button=>button.onclick=()=>void run(async()=>{
   const draft=app.querySelector<HTMLInputElement>(".catalog-search input")?.value;
@@ -3854,9 +3868,7 @@ function bind(mode:RenderMode):void {
    bindSkinPicker(app,key=>void run(()=>select(key)));
    bindSkinImport(app,pluginHost(),select);
   }
-  if(settingsSection==="interface")bindInterface(app,state.settings,()=>run(async()=>{
-   if(!demo)await Service.saveSettings(state.settings);
-  }));
+  if(settingsSection==="interface")bindInterface(app,state.settings,saveInterface);
   if(settingsSection==="library")bindLibrary();
   if(settingsSection==="playback"){
    bindTrackDisplay(app,state.settings,render,()=>{if(!demo)void run(()=>Service.saveSettings(state.settings));});
