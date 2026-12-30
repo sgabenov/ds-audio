@@ -13,9 +13,7 @@ function fit(grid:HTMLElement,width:number){
   grid.style.setProperty("--columns",String(columns));
   return;
  }
- // Automatic previews show two rows at most. Never truncate pins or genres.
- const preview=block.hasAttribute("data-auto")&&!grid.matches(".pin-rail,.station-genres");
- const count=preview?Math.min(total,columns*2):total;
+ const count=Math.min(total,columns*Number(block.dataset.rows));
  const rows=Math.ceil(count/columns);
  const short=Math.floor(count/rows);
  const split=(count%rows)*(short+1);
@@ -25,6 +23,10 @@ function fit(grid:HTMLElement,width:number){
   if(item.hidden!==hidden)item.hidden=hidden;
   if(!hidden)item.style.setProperty("--columns",String(i<split?short+1:short));
  }
+}
+
+export function fitPreview(root:HTMLElement){
+ for(const grid of root.querySelectorAll<HTMLElement>(".album-grid,.home-items,.pin-rail,.station-genres"))fit(grid,grid.clientWidth);
 }
 
 let observer:ResizeObserver|undefined;

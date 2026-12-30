@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "genres",
+  "label": "Recommended Genre",
+  "glyph": "tags",
+  "enabled": true,
+  "optional": false,
+  "minWidth": 3,
+  "width": 12,
+  "maxWidth": 12,
+  "maxRows": 6,
+  "views": [
+    "Carousel",
+    "List",
+    "Artwork"
+  ],
+  "detail": "Name"
+}

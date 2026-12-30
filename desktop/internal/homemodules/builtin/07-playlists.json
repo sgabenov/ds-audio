@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "playlists",
+  "label": "Playlists",
+  "glyph": "list-music",
+  "enabled": true,
+  "optional": true,
+  "minWidth": 3,
+  "width": 4,
+  "maxWidth": 12,
+  "maxRows": 6,
+  "views": [
+    "List",
+    "Artwork",
+    "Carousel"
+  ],
+  "detail": "Tracks",
+  "limit": 6
+}

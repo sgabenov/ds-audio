@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "playing",
+  "label": "Now playing",
+  "glyph": "circle-play",
+  "enabled": true,
+  "optional": false,
+  "minWidth": 4,
+  "width": 4,
+  "maxWidth": 12,
+  "maxRows": 1,
+  "views": [
+    "Track",
+    "Artwork",
+    "Text only"
+  ],
+  "detail": "Codec",
+  "fields": [
+    "metadata",
+    "duration",
+    "play"
+  ]
+}

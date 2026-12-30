@@ -2,6 +2,8 @@
 
 A plugin is a small ZIP archive with the extension `.dsplugin`. Use it to add actions to the player, process track metadata, change how a queue is built, or install a color theme. Packages work in the desktop app without rebuilding it.
 
+To add a filtered track selection to Home, use a [Home module](home-modules.md).
+
 For a phone, shell script or external controller, use the [remote control API and CLI](remote-control.md). Those clients run separately from plugins.
 
 ## Install and try a plugin

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "custom.replays",
+  "label": "On repeat",
+  "glyph": "repeat",
+  "enabled": false,
+  "minWidth": 4,
+  "width": 6,
+  "maxWidth": 12,
+  "maxRows": 4,
+  "views": ["List", "Artwork", "Carousel"],
+  "detail": "Duration",
+  "limit": 12,
+  "query": {
+    "match": "all",
+    "rules": [
+      {"field": "playCount", "operator": "atLeast", "value": "2"}
+    ],
+    "sort": "playCount",
+    "descending": true
+  }
+}

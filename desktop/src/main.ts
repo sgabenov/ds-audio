@@ -1,7 +1,7 @@
 import {nav,stationTitles} from "./station-navigation";
 import {bindHomeEditor,rememberHome} from "./home-editor";
 import {bindHomeGrids} from "./home-fit";
-import {itemCount,readHome,writeHome} from "./home-layout";
+import {itemCount,readHome,writeHome,registerModules} from "./home-layout";
 import {bindHomeMenu,bindInterface,selectHomeTab} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
 import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
@@ -1610,7 +1610,7 @@ function bindStationRows(root:ParentNode){
     void run(()=>playList(list,false,list.findIndex(song=>song.id===id)));
     return;
    }
-   const list=libraryDashboard()?orderSongs(favoriteSongs().slice(0,itemCount(readHome(state.settings).find(b=>b.id==="favorites")!))):shownSongs;
+   const list=libraryDashboard()?orderSongs(favoriteSongs().slice(0,itemCount(readHome(state.settings).blocks.favorites))):shownSongs;
    const from=e.shiftKey&&rangeStart?list.findIndex(song=>song.id===rangeStart):-1;
    const to=from>=0?list.findIndex(song=>song.id===id):-1;
    if(!toggle){selected.clear();selectedFolders.clear();}
@@ -2406,8 +2406,8 @@ async function loadStationGenres(profile:string,generation:number){
   await Promise.all([worker(),worker(),worker()]);
  }catch{ /* Older servers may not implement list_default_genre. */ }
 }
-function bindGenreArt(){
- const grid=app.querySelector<HTMLElement>(".station-genres");
+function bindGenreArt(root:ParentNode=app){
+ const grid=root.querySelector<HTMLElement>(".station-genres");
  if(!grid)return;
  grid.querySelectorAll<HTMLElement>("[data-genre-cover]").forEach(node=>{
   const name=node.dataset.genreCover!;
@@ -3445,6 +3445,7 @@ async function action(name:string):Promise<void>{
   else {view="local";await loadSource("local");}
   return;
  }
+ if(name==="home-modules"){if(demo)toast(t("Available in the desktop app"));else await Service.openHomeModulesFolder();return;}
  if(name==="export"){if(!demo)await Service.exportProfiles();return;}if(name==="import-profiles"){if(!demo){await Service.importProfiles();await refreshState();}render();return;}
  if(name==="airplay"){const player=audio as HTMLAudioElement&{webkitShowPlaybackTargetPicker?:()=>void};if(player.webkitShowPlaybackTargetPicker)player.webkitShowPlaybackTargetPicker();return;}
  if(name==="new-playlist"){playlistModal([],true);return;}if(name==="add-selected"){playlistModal(shownSongs.filter(s=>selected.has(s.id)));return;}
@@ -3757,16 +3758,20 @@ function bindStationControls(mode:RenderMode){
   renderView("search",true);
  };
  bindHomeMenu(app,state.settings,refreshHome);
- bindHomeEditor(app,state.settings,refreshHome,{icon,modal,close:closeModal,icons:mountNewIcons});
+ bindHomeEditor(app,state.settings,refreshHome,{icon,modal,close:closeModal,icons:mountNewIcons,
+  preview:(root,b)=>{
+   root.innerHTML=stationView(stationContext()).homePreview(b);
+   bindGenreArt(root);bindCovers(root);
+  }});
  bindRatingFilter(app,()=>{clearSelection();render();contentScroller()?.scrollTo(0,0);});
  document.querySelectorAll<HTMLButtonElement>("button[data-layout]").forEach(button=>button.onclick=()=>void run(async()=>{
   const draft=app.querySelector<HTMLInputElement>(".catalog-search input")?.value;
   if(libraryDashboard()){
-   const blocks=readHome(state.settings);
-   const album=blocks.find(b=>b.id==="albums")!;
+   const layout=readHome(state.settings);
+   const album=layout.blocks.albums;
    rememberHome(state.settings);
    album.view=button.dataset.layout==="list"?"Table":"Artwork";
-   writeHome(state.settings,blocks);
+   writeHome(state.settings,layout);
    return refreshHome();
   }
   state.settings["layout."+layoutKey()]=button.dataset.layout!;
@@ -4193,6 +4198,7 @@ function checkConnection(force=false){
 
 /** 启动桌面应用，浏览器演示必须显式使用 demo 参数。 */
 async function start(): Promise<void> {
+ if(!demo)await Service.homeModules().then(registerModules).catch(()=>toast(t("Plugin failed")));
  if(!demo)await refreshPlugins().catch(()=>toast(t("Plugin failed")));
  restoreSkin(state.settings);
  setStationStyles(stationActive());

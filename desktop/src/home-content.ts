@@ -1,13 +1,12 @@
 import {t,countLabel} from "./i18n";
-import {mostPlayed} from "./collection";
+import {mostPlayed,smartSongs} from "./collection";
 import {listeningSummary} from "./listening-view";
 import {compactMetadata} from "./track-caption";
 import {defaultGenres} from "./genres";
-import {includesSource} from "./library-sources";
+import {combinedSource,includesSource} from "./library-sources";
 import {homePins} from "./station-pins";
-import {homeSections} from "./station-navigation";
 import {homeTitle} from "./home-editor";
-import {homeRows,itemCount,type Block} from "./home-layout";
+import {modules,rowCount,itemCount,type Block,type Layout} from "./home-layout";
 import type {StationContext} from "./main";
 import type {Song} from "./mygo";
 
@@ -18,15 +17,15 @@ type HomeParts={
  lines:{first:{html:string};second:{html:string}};
 };
 
-export function homeContent(ctx:StationContext,blocks:Block[],albums:Song[],song:Song,parts:HomeParts){
+export function homeContent(ctx:StationContext,layout:Layout,albums:Song[],song:Song,parts:HomeParts,preview?:Block){
  const {state,source,queue,current,icon,h,duration,cover,albumID}=ctx;
- const visible=blocks.filter(b=>b.visible);
+ const {blocks}=layout;
  const recent=state.history.filter(item=>includesSource(item.profileID,source));
  const history=recent.filter(item=>item.id!==song.id);
  const empty=(text:string)=>`<p class="home-empty">${t(text)}</p>`;
  function title(b:Block,text:string,target="",action=""){
   const more=target?`<button data-view="${target}">${t("See all")}${icon("chevron-right")}</button>`:action;
-  return homeTitle(b,t(text),visible,icon,ctx.previewHome,more);
+  return homeTitle(b,modules[b.id].query?h(text):t(text),icon,!!preview||ctx.previewHome,more);
  }
  function playing(b:Block){
   const active=queue[current]?.id===song.id,playing=active&&!ctx.audio.paused;
@@ -36,11 +35,11 @@ export function homeContent(ctx:StationContext,blocks:Block[],albums:Song[],song
   const image=b.view==="Text only"?"":`<button class="session-art" ${action} aria-label="${h(verb+" · "+song.title)}">
    <img src="${h(cover(song))}" data-cover="${h(song.album)}" alt="${h(song.album||song.title)}"><span>${play}</span></button>`;
   return `<div class="session-feature">${image}<div class="session-copy">
-   ${homeTitle(b,name,visible,icon,ctx.previewHome)}
+   ${homeTitle(b,name,icon,!!preview||ctx.previewHome)}
    <h2 class="track-line">${parts.lines.first.html}</h2>
-   <div class="session-meta track-line">${parts.lines.second.html}</div>
-   <div class="session-bottom"><button class="button session-play" ${action}>${play}${verb}</button>
-    <span class="session-format">${b.detail&&song.codec?`<span>${h(song.codec.toUpperCase())}</span>`:""}<span>${duration(song.duration)}</span></span>
+   ${b.hidden.includes("metadata")?"":`<div class="session-meta track-line">${parts.lines.second.html}</div>`}
+   <div class="session-bottom">${b.hidden.includes("play")?"":`<button class="button session-play" ${action}>${play}${verb}</button>`}
+    <span class="session-format">${b.detail&&song.codec?`<span>${h(song.codec.toUpperCase())}</span>`:""}${b.hidden.includes("duration")?"":`<span>${duration(song.duration)}</span>`}</span>
    </div></div></div>`;
  }
  function tracks(b:Block,items:Song[]){
@@ -49,7 +48,7 @@ export function homeContent(ctx:StationContext,blocks:Block[],albums:Song[],song
    const meta=favorite&&!b.detail?`<span><strong>${h(item.title)}</strong></span>`:compactMetadata(item,state.settings,h,icon);
    return `<button class="session-track" data-${favorite?"play":"listen"}="${h(item.id)}" title="${h([item.title,item.artist,item.album].filter(Boolean).join(" — "))}">
     <span class="session-track-art"><img loading="lazy" src="${h(cover(item))}" data-cover="${h(item.album)}" alt="">${icon("play")}</span>
-    ${meta}${(favorite||b.detail)&&item.duration?`<time>${duration(item.duration)}</time>`:""}</button>`;
+    ${meta}${(favorite||b.detail&&modules[b.id].detail)&&item.duration?`<time>${duration(item.duration)}</time>`:""}</button>`;
   }).join("")}</div>`;
  }
  function playlists(b:Block,n:number){
@@ -65,7 +64,11 @@ export function homeContent(ctx:StationContext,blocks:Block[],albums:Song[],song
  }
  function section(b:Block){
   const n=itemCount(b);
-  const label=homeSections.items.find(item=>item.id===b.id)!.label;
+  const {label,query}=modules[b.id];
+  if(query){
+   const list=smartSongs(ctx.songs,{...query,sourceID:combinedSource,limit:n},state.stats,state.favorites,new Set(ctx.cachedSongs.map(s=>s.id)));
+   return title(b,label)+(list.length?tracks(b,list):empty("No results"));
+  }
   switch(b.id){
    case "playing":return playing(b);
    case "recent":{
@@ -98,10 +101,19 @@ export function homeContent(ctx:StationContext,blocks:Block[],albums:Song[],song
    }
   }
  }
- function renderBlock(b:Block){
-  return `<section class="home-block" data-home-id="${b.id}" data-mode="${b.view}" data-size="${b.size}"
-   style="grid-column:span ${b.width}" ${b.compact?"data-compact":""} ${!b.detail?"data-simple":""} ${!b.limit?"data-auto":""}>${section(b)}</section>`;
+ function renderBlock(b:Block,column=1,width=12){
+  return `<section class="home-block" data-home-id="${b.id}" data-mode="${b.view}" data-size="${b.size}" data-rows="${rowCount(b)}"
+   style="grid-column:${column}/span ${width}" ${b.compact?"data-compact":""} ${!b.detail?"data-simple":""}>${section(b)}</section>`;
  }
- const rows=homeRows(blocks).map(row=>`<div class="home-row">${row.map(renderBlock).join("")}</div>`).join("");
+ if(preview)return renderBlock(preview);
+ const rows=layout.rows.map(row=>{
+  let start=1;
+  const content=row.map(({id,width})=>{
+   const column=start;
+   start+=width;
+   return id?renderBlock(blocks[id],column,width):"";
+  }).join("");
+  return content?`<div class="home-row">${content}</div>`:"";
+ }).join("");
  return `<div class="library-home">${rows||ctx.compactEmpty("layout-panel-left","No visible sections","Choose sections in Interface settings.")}</div>`;
 }

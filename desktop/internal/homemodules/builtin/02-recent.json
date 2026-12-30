@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "recent",
+  "label": "Recently played",
+  "glyph": "history",
+  "enabled": true,
+  "optional": false,
+  "minWidth": 3,
+  "width": 8,
+  "maxWidth": 12,
+  "maxRows": 6,
+  "views": [
+    "List",
+    "Artwork",
+    "Carousel"
+  ],
+  "detail": "Duration",
+  "limit": 8
+}

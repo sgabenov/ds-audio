@@ -47,6 +47,25 @@ export interface FolderEntry {
   songID?: string;
 }
 
+export interface HomeModule {
+  version: number;
+  id: string;
+  label: string;
+  glyph: string;
+  enabled: boolean;
+  optional?: boolean;
+  minWidth: number;
+  width: number;
+  maxWidth: number;
+  maxRows: number;
+  tableMaxRows?: number;
+  views: string[];
+  detail?: string;
+  fields?: string[];
+  limit?: number;
+  query?: Query;
+}
+
 export interface LibraryIndex {
   server: Song[];
   imports: Song[];
@@ -151,6 +170,13 @@ export interface Profile {
   ignoreInvalidCertificate: boolean;
   folder?: string;
   basePath?: string;
+}
+
+export interface Query {
+  match: string;
+  rules: PlaylistRule[];
+  sort: string;
+  descending: boolean;
 }
 
 /** QueueSnapshot 保存被替换的队列与当时歌曲，恢复时由用户决定开始播放。 */
@@ -419,6 +445,9 @@ export const Service = {
   finishPowerWarning(): Promise<void> {
     return call("Service.FinishPowerWarning");
   },
+  homeModules(): Promise<HomeModule[]> {
+    return call("Service.HomeModules");
+  },
   /** ImportLyrics 读取用户选择的 UTF-8 LRC 或纯文本文件，不自动覆盖当前歌曲。 */
   importLyrics(): Promise<string> {
     return call("Service.ImportLyrics");
@@ -489,6 +518,9 @@ export const Service = {
   },
   onlineProgress(): Promise<OnlineReview> {
     return call("Service.OnlineProgress");
+  },
+  openHomeModulesFolder(): Promise<void> {
+    return call("Service.OpenHomeModulesFolder");
   },
   /** OpenLink 仅允许打开公开网页和音乐搜索地址。 */
   openLink(address: string): Promise<void> {

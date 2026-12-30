@@ -9,7 +9,7 @@ import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {includesSource} from "./library-sources";
 import {tableLink} from "./table-link";
 import {homeContent} from "./home-content";
-import {readHome} from "./home-layout";
+import {readHome,type Block} from "./home-layout";
 import {broadcastRadio} from "./station-icons";
 import {isRadioView,radioContent,stationRowMenu} from "./radio";
 import type { Song, Playlist, RemotePlaylist } from "./mygo";
@@ -294,13 +294,19 @@ export function stationView(context:StationContext) {
   return `<div class="page-heading"><p class="eyebrow">${view==="history"?t("Recently played"):t("Browse your own collection")}</p><h1>${h(title())} <small>${shownSongs.length}</small></h1><div class="actions"><button class="button primary" data-action="play-all">${icon("play")}${t("Play all")}</button><button class="button" data-action="shuffle-all">${icon("shuffle")}${t("Shuffle")}</button>${selected.size?`<button class="button" data-action="add-selected">${icon("list-plus")}${t("Add selected to playlist")} (${selected.size})</button>`:""}${view==="history"?`<button class="button" data-action="clear-history">${t("Clear history")}</button>`:""}${view.startsWith("playlist:")?`<button class="button" data-action="rename-playlist">${icon("pencil")}${t("Rename playlist")}</button><button class="button" data-action="export-playlist">${icon("export")}${t("Export playlist")}</button>${state.playlists.find(item=>item.id===view.slice(9))?.smart?`<button class="button" data-action="edit-smart-playlist">${icon("sparkles")}${t("Edit smart playlist")}</button>`:""}<button class="button" data-action="delete-playlist">${icon("trash-2")}${t("Remove")}</button>`:""}</div></div>${libraryControls()}${songTable(shownSongs)}`;
  }
 
- function libraryHome(albums: Song[]): string {
-  const blocks=readHome(state.settings);
+ function homePreview(b:Block){
+  if(!featuredSong())return compactEmpty("music","No results","");
+  const albums=["albums","pins","recent"].includes(b.id)?uniqueAlbums(shownSongs):[];
+  return libraryHome(albums,b);
+ }
+
+ function libraryHome(albums: Song[],preview?:Block): string {
+  const layout=readHome(state.settings);
   const song=featuredSong();
-  if(blocks.some(b=>b.id==="albums"&&b.visible))collectionOrder=albums.map(albumID);
-  return homeContent(context,blocks,albums,song,{
+  if(!preview&&layout.rows.some(row=>row.some(c=>c.id==="albums")))collectionOrder=albums.map(albumID);
+  return homeContent(context,layout,albums,song,{
    albumCard,albumTable:n=>albumList(albums,0,n),songTable,lines:linkedLines(song,"session")
-  });
+  },preview);
  }
 
  function coverPlay(label:string,active:boolean,action=""){
@@ -1112,5 +1118,5 @@ export function stationView(context:StationContext) {
   }
   return collectionOrder;
  }
- return {mount,queueArt,queueSummary,nowPlayingContent,actionMenu:()=>musicActionMenu(actionOptions())};
+ return {homePreview,mount,queueArt,queueSummary,nowPlayingContent,actionMenu:()=>musicActionMenu(actionOptions())};
 }

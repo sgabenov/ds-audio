@@ -1,6 +1,6 @@
-/* Six equal tracks allow thirds and halves in the same layout. */
+/* Use the same twelve columns as the layout editor. */
 .library-home:has(.home-row) {container-name:dashboard}
-.home-row {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:36px;padding:12px 0}
+.home-row {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:36px;padding:12px 0}
 .home-row:first-child {padding-top:0}
 .home-row+.home-row {border-top:1px solid var(--line)}
 .home-block {position:relative;min-width:0;container:module / inline-size;--gap:14px;--art:142px;--thumb:36px;--cover:80px;--metric:23px}
@@ -21,23 +21,23 @@
 #app .home-heading h2 {flex:0 1 auto;min-width:0;margin:0;font:600 16px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;display:block}
 #app .home-block:is([data-home-id=recent],[data-home-id=playing]) .home-heading h2 {font:500 12px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--accent);letter-spacing:0}
 .home-block:is([data-home-id=recent],[data-home-id=playing]) .home-heading {--heading-height:18px;margin-bottom:2px}
-.home-heading>button:not(.home-grip) {display:flex;align-items:center;gap:4px;padding:1px 0 1px 4px;margin-left:auto;color:var(--accent);font-size:12px}
-.home-heading>button:not(.home-grip):hover {text-decoration:underline}
+.home-heading>button:not(.home-grip,.home-settings) {display:flex;align-items:center;gap:4px;padding:1px 0 1px 4px;margin-left:auto;color:var(--accent);font-size:12px}
+.home-heading>button:not(.home-grip,.home-settings):hover {text-decoration:underline}
 .home-heading>button svg {width:13px;height:13px}
 .home-empty {color:var(--muted);margin:5px 0;font-size:12px}
-.home-grip,.home-settings summary {display:grid;place-items:center;color:var(--muted);padding:0;border-radius:4px}
+.home-grip,.home-settings {display:grid;place-items:center;color:var(--muted);padding:0;border-radius:4px}
 .home-grip {width:18px;cursor:grab;touch-action:none;user-select:none}
 .home-grip svg {width:15px;height:16px}
 /* Anchor to the block edge, keeping the flex heading’s vertical alignment even beside artwork. */
 .home-heading .home-grip {position:absolute;right:100%;height:var(--heading-height)}
-.home-heading .home-settings summary {width:23px;height:18px}
-.home-settings summary svg {width:16px;height:16px;stroke-width:3}
+.home-heading .home-settings {width:23px;height:18px;flex:none}
+.home-settings svg {width:16px;height:16px;stroke-width:3}
 @media (hover:hover) and (pointer:fine){
  .home-block:not(:hover,:has(:focus-visible,[open])) .home-grip,
- .home-heading:not(:hover,:has(:focus-visible,[open])) .home-settings summary {opacity:0}
+ .home-heading:not(:hover,:has(:focus-visible,[open])) .home-settings {opacity:0}
 }
-.home-grip:hover,.home-settings[open] summary,.home-settings summary:hover {color:var(--accent);background:var(--station-hover)}
-#app :is(.home-grip,.home-heading button,.home-config button,.home-index button,.home-map button):active {transform:none}
+.home-grip:hover,.home-settings:hover {color:var(--accent);background:var(--station-hover)}
+#app :is(.home-grip,.home-heading button,#home-editor button):active {transform:none}
 .home-ghost {position:fixed;pointer-events:none;z-index:1000;border:1px solid var(--accent);color:var(--accent);background:var(--surface);box-shadow:0 3px 12px #0002;font-size:13px;font-weight:600;padding:6px 14px;border-radius:5px}
 .home-dragging {opacity:.46}
 [data-home-id][data-drop]:after {content:"";position:absolute;pointer-events:none;inset:0;background:var(--accent);z-index:2}
@@ -46,52 +46,18 @@
 [data-home-id][data-drop=left]:after {right:auto;width:2px}
 [data-home-id][data-drop=right]:after {left:auto;width:2px}
 
-/* Both editors share the same field controls. */
-#app .home-settings>div {position:fixed;width:330px;max-width:calc(100vw - 30px);padding:12px 14px;border:1px solid var(--station-border);background:var(--surface);color:var(--station-ink);box-shadow:0 4px 18px #0002;border-radius:7px;font-size:13px;white-space:normal}
-.home-block:has(.track-menu[open]) {z-index:3}
-.home-settings>div:not([style]) {visibility:hidden}
-.home-settings>div>strong {display:block;border-bottom:1px solid var(--line);margin-bottom:5px;padding:0 0 9px}
-.home-config header,.home-settings footer {display:flex;align-items:center}
-.home-settings footer {margin-top:5px;padding-top:6px;border-top:1px solid var(--line)}
-#app .home-settings footer button,.home-config button {display:flex;align-items:center;justify-content:center;gap:6px;width:auto;font-size:12px;padding:6px;border-radius:4px}
-#app .home-settings footer button:hover,.home-config button:hover {background:var(--station-hover);color:var(--accent)}
-.home-settings [data-conceal] {margin-left:auto}
 #app .home-setting {display:flex;flex-direction:row;gap:6px;align-items:center;justify-content:space-between;min-height:36px;margin:0;font-size:12px;color:var(--text)}
 #app .home-setting select {width:auto;max-width:65%;min-height:26px;font:inherit;padding:2px 6px;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:4px}
-#app :is(.home-setting,.home-index) input[type=checkbox] {margin:0;width:15px;height:15px;padding:0;accent-color:var(--accent);cursor:pointer;flex:none}
+#app .home-setting input[type=checkbox] {margin:0;width:15px;height:15px;padding:0;accent-color:var(--accent);cursor:pointer;flex:none}
 .home-options {display:flex;padding:2px;gap:1px;border-radius:5px;background:var(--station-control)}
 #app .home-options label {position:relative;color:var(--station-ink);font-size:12px;cursor:pointer}
 #app .home-options input {position:absolute;opacity:0;inset:0;padding:0;margin:0;width:100%;height:100%;cursor:pointer}
 .home-options label span {display:block;border-radius:4px;min-width:31px;text-align:center;padding:4px 7px}
 .home-options input:checked+span {background:var(--surface);box-shadow:0 1px 3px #0002;color:var(--accent);font-weight:600}
 .home-options input:focus-visible+span {outline:2px solid var(--accent)}
-#app .modal:has(#home-editor) {width:640px;max-width:100%;padding:20px}
-#app .modal:has(#home-editor) h2 {font-size:18px;margin:0 0 14px}
-#app #home-editor {display:grid;grid-template-columns:minmax(190px, .85fr) minmax(280px,1.15fr);gap:14px 18px}
-.home-map {display:grid;gap:3px;grid-column:1/-1;color:var(--muted);font-size:12px;max-height:150px;overflow:auto}
-.home-map>div {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
-.home-map button {background:var(--station-control);border-radius:3px;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:20px;padding:0 4px}
-.home-map button[aria-pressed=true] {color:var(--on-accent);background:var(--accent)}
-.home-index {overflow:auto;max-height:300px}
-.home-index>div {position:relative;display:flex;gap:6px;align-items:center;border-radius:4px;padding-left:3px}
-.home-index .chosen,.home-index>div:hover {background:var(--station-hover);color:var(--accent)}
-.home-index [data-pick] {display:flex;align-items:center;gap:7px;flex:1;min-width:0;text-align:left;padding:7px 2px;font-size:13px}
-.home-index span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.home-index svg,.home-config svg {height:15px;width:15px;flex:none}
-.home-config {border-left:1px solid var(--line);padding-left:18px}
-.home-config header {margin-bottom:6px;font-size:14px}
-.home-config header strong {flex:1}
-.home-config .home-visibility {margin:8px 0 0 auto;color:var(--accent)}
-#app .modal [data-defaults] {margin-right:auto}
-#app .modal #home-editor+.actions {margin-top:14px}
 #app .customize-home>div {max-height:calc(100dvh - 20px);overflow-y:auto}
 #app .home-block .home-heading:last-child {margin-bottom:0}
-#app .home-block .home-heading button:not(.home-grip) {white-space:nowrap}
-#app .home-block .home-options {flex:none}
-#app .home-block .home-options label span {white-space:nowrap}
-#app .home-block .home-setting {flex-wrap:wrap;padding:3px 0}
-@media(max-width:605px){#app #home-editor {grid-template-columns:minmax(0,1fr)}.home-index {max-height:145px}.home-config {padding:0;border:none}}
-
+#app .home-block .home-heading button:not(.home-grip,.home-settings) {white-space:nowrap}
 /* Adapt the content to each module, independent of the window and sidebar. */
 #app .home-block .session-feature {grid-template-columns:min(var(--cover),32%) minmax(0,1fr);gap:12px}
 #app .home-block[data-mode="Text only"] .session-feature {grid-template-columns:minmax(0,1fr)}
@@ -165,3 +131,82 @@
 .home-block .stats-summary strong {font-size:var(--metric)}
 .home-block[data-mode=List] .stats-summary {grid-template-columns:1fr}
 .home-block[data-mode=List] .stats-summary>div {display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between}
+
+/* The layout and per-module preview share one draft, sidebar and footer. */
+#app .modal:has(#home-editor) {width:min(1100px,100%);padding:0;overflow:hidden}
+#home-editor {--soft:color-mix(in srgb,var(--accent) 8%,var(--surface));--dim:color-mix(in srgb,var(--muted) 29%,var(--surface));display:flex;flex-direction:column;height:min(740px,89dvh);font-size:13px;outline:none}
+#home-editor :is(.hs-head,.hs-foot,.hs-bar,.hs-name,.hs-icon,.hs-info>strong,.hs-bin,.hs-step,.hs-step>div,.hs-mode,.hs-insert,.hs-pool button) {display:flex;align-items:center;gap:7px}
+#home-editor :where(.hs-icon,.hs-row,.hs-insert,.hs-bin,.hs-face,.hs-pool button) {padding:0;color:inherit;border-radius:5px;user-select:none}
+#home-editor :is(.hs-head,.hs-foot,.hs-bar,.hs-info,.hs-band,.hs-pool) svg {height:16px;width:16px;flex:none}
+#home-editor .hs-head {padding:12px 18px;border-bottom:1px solid var(--line)}
+#home-editor .hs-head h2 {margin:0 auto 0 2px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home-editor .hs-head>svg,#home-editor .hs-info>strong svg {color:var(--accent);height:19px;width:19px}
+#home-editor .hs-icon {height:26px;width:26px;flex:none;justify-content:center;color:var(--muted)}
+#home-editor button[data-op]:disabled {opacity:.35;cursor:default}
+#home-editor :is(.hs-icon,.hs-row,.hs-insert,.hs-pool button):not(:disabled):hover {color:var(--accent);background:var(--soft)}
+#home-editor .hs-body {display:grid;grid-template-columns:minmax(0,1fr) 275px;min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}
+#home-editor .hs-left {display:flex;flex-direction:column;min-width:0}
+#home-editor .hs-bar {padding:13px 18px 10px}
+#home-editor .hs-bar strong,#home-editor .hs-pool strong {font-size:14px}
+#home-editor :is(.hs-bar,.hs-info,.hs-pool) small {color:var(--muted);font-size:12px}
+#home-editor .hs-bar .button {margin-left:auto;color:var(--accent);background:transparent}
+#home-editor .hs-bar .button:hover {background:var(--soft)}
+#home-editor .hs-scroll {flex:1;overflow:auto;overscroll-behavior:contain;padding:0 12px 5px}
+#home-editor .hs-ruler {display:grid;grid-template-columns:repeat(12,1fr);margin:0 31px 7px 24px;color:var(--muted);text-align:center;font-size:10px;position:sticky;top:0;background:var(--surface);z-index:5}
+#home-editor .hs-ruler span {padding:2px;border-left:1px solid var(--line)}
+#home-editor .hs-ruler .lit {color:var(--accent);border-bottom:2px solid var(--accent);background:var(--soft);font-weight:600}
+#home-editor .hs-band {display:grid;grid-template-columns:24px minmax(0,1fr) 31px;margin-bottom:9px}
+#home-editor .hs-row {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin-right:3px;color:var(--muted);font-size:11px;cursor:grab;touch-action:none}
+#home-editor .hs-slots {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:0 -6px}
+#home-editor .hs-slot {min-width:0;position:relative;margin:0 6px;scroll-margin:26px 0 6px}
+#home-editor .hs-face {display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;height:100%;min-height:80px;padding:9px 11px 12px;cursor:grab;touch-action:none;text-align:left;border:1px solid var(--station-border);background:var(--sidebar)}
+#home-editor .hs-face:hover {border-color:var(--muted)}
+#home-editor .hs-face[aria-pressed=true],#home-editor .hs-slot[data-over=yes] .hs-face,#home-editor .hs-pool [aria-pressed=true] {background:var(--soft);color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#home-editor .hs-name {padding-right:17px;font-size:13px}
+#home-editor .hs-name strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home-editor .hs-measure {font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#home-editor .hs-face[aria-pressed=true] .hs-measure {color:inherit}
+#home-editor .hs-empty {border-style:dashed;background:var(--surface);justify-content:center;align-items:center;color:var(--muted);cursor:pointer}
+#home-editor .hs-empty .hs-name {padding:0}
+#home-editor .hs-rail {display:flex;align-items:end;justify-content:center;gap:4px;flex-direction:column}
+#home-editor .hs-remove {position:absolute;right:3px;top:5px;width:22px;height:22px}
+#home-editor .hs-remove svg {width:13px;height:13px}
+#home-editor .hs-divider {position:absolute;top:0;right:-13px;bottom:0;width:14px;height:auto;z-index:2;cursor:col-resize;touch-action:none}
+#home-editor .hs-height {position:absolute;bottom:-5px;left:calc(50% - 19px);width:38px;height:15px;cursor:row-resize;color:var(--accent);touch-action:none}
+#home-editor .hs-sketch {display:grid;gap:4px;margin-top:2px;--swatch:var(--dim)}
+#home-editor [aria-pressed=true] .hs-sketch {--swatch:color-mix(in srgb,var(--accent) 38%,var(--soft))}
+#home-editor .hs-sketch>span {display:grid;gap:5px;grid-auto-rows:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--unit) + 10px)),1fr));height:calc(var(--unit) + 5px);overflow:hidden}
+#home-editor .hs-sketch i {border-radius:3px;background:var(--swatch)}
+#home-editor .hs-sketch i:nth-child(3n+2) {opacity:.75}
+#home-editor .hs-sketch i:nth-child(3n) {opacity:.5}
+#home-editor .hs-list>span {height:var(--unit);grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
+#home-editor .hs-list i {position:relative;background:linear-gradient(var(--swatch),var(--swatch)) left center/var(--unit) 100% no-repeat;opacity:1}
+#home-editor .hs-list i:before,#home-editor .hs-list i:after {content:"";position:absolute;left:calc(var(--unit) + 5px);top:15%;right:14%;height:22%;border-radius:2px;background:var(--swatch)}
+#home-editor .hs-list i:after {top:60%;right:32%;opacity:.7}
+#home-editor .hs-pool {padding:13px 18px;border-top:1px solid var(--line);max-height:30%;overflow:auto}
+#home-editor .hs-pool>div {display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:9px;color:var(--muted);font-size:12px}
+#home-editor .hs-pool button {padding:8px 6px;min-height:41px;border:1px solid var(--line);font-size:12px;color:var(--text);cursor:grab;touch-action:none;overflow-wrap:anywhere;text-align:left}
+#home-editor .hs-pool svg:first-child {width:12px;color:var(--muted)}
+#home-editor .hs-pool svg:nth-child(2) {color:var(--accent)}
+#home-editor .hs-info {display:flex;flex-direction:column;gap:14px;overflow:auto;padding:19px 16px 15px;background:var(--sidebar);border-left:1px solid var(--line);font-size:12px}
+#home-editor .hs-info>strong {font-size:15px;overflow-wrap:anywhere}
+#home-editor .hs-info>small {margin-top:-9px}
+#home-editor .hs-step,#home-editor .hs-mode {justify-content:space-between;flex-wrap:wrap}
+#home-editor .hs-step>div {width:109px;background:var(--surface);border:1px solid var(--line);border-radius:5px;justify-content:space-between;font-variant-numeric:tabular-nums}
+#home-editor .hs-step .hs-icon svg {width:13px}
+#home-editor .hs-config {border-top:1px solid var(--line);padding-top:10px}
+#home-editor .hs-config .button {width:100%;margin-top:14px}
+#home-editor .hs-size {padding:7px 0}
+#home-editor .home-options {margin-top:6px;flex-wrap:wrap}
+#home-editor .home-options label {flex:1}
+#home-editor .home-options span {padding-inline:4px}
+#home-editor .hs-insert {width:100%;padding:7px 3px;text-align:left;overflow-wrap:anywhere}
+#home-editor .hs-bin {margin-top:auto;justify-content:center;border:1px dashed var(--dim);padding:11px 4px;color:var(--muted)}
+#home-editor .hs-bin[data-over=yes],#home-editor .hs-bin:enabled:hover,#home-editor .hs-remove:enabled:hover,#home-editor [data-op=delete]:hover,#home-editor .hs-slot[data-over=no] .hs-face {color:#cb5044;background:#cc554411;border-color:#cb5044}
+#home-editor .hs-band[data-over=yes] {box-shadow:0 -2px var(--accent)}
+#home-editor .hs-foot {border-top:1px solid var(--line);padding:13px 18px}
+#home-editor .hs-foot button:first-child {margin-right:auto}
+#home-editor .hs-preview {max-width:100%;margin:14px auto;padding-block:14px;border-block:1px solid var(--line);overflow:hidden}
+#home-editor .hs-preview .home-block {pointer-events:none}
+#home-editor .hs-preview h2.track-line {margin:0}
+#app .home-block .session-bottom:not(:has(button,.session-format>span)) {display:none}

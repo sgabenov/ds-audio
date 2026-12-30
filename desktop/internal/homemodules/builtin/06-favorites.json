@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "favorites",
+  "label": "Favorites",
+  "glyph": "heart",
+  "enabled": true,
+  "optional": false,
+  "minWidth": 4,
+  "width": 12,
+  "maxWidth": 12,
+  "maxRows": 6,
+  "tableMaxRows": 24,
+  "views": [
+    "Table",
+    "List",
+    "Artwork",
+    "Carousel"
+  ],
+  "detail": "Artist",
+  "limit": 5
+}

@@ -38,16 +38,4 @@ export function sidebarGroups(state:State,source:string):InterfaceGroup[]{
  ];
 }
 
-export const homeSections:InterfaceGroup={label:"Home sections",items:[
- {id:"playing",label:"Now playing",glyph:"circle-play"},
- {id:"recent",label:"Recently played",glyph:"history"},
- {id:"pins",label:"My Pins",glyph:"pin"},
- {id:"genres",label:"Recommended Genre",glyph:"tags"},
- {id:"albums",label:"Albums",glyph:"disc-3"},
- {id:"favorites",label:"Favorites",glyph:"heart"},
- {id:"playlists",label:"Playlists",glyph:"list-music"},
- {id:"added",label:"Recently Added",glyph:"added"},
- {id:"statistics",label:"Listening stats",glyph:"chart-no-axes-combined"}
-]};
-
 export function visibilityKey(area:"home"|"sidebar",id:string){return `station.${area}.${id}`;}

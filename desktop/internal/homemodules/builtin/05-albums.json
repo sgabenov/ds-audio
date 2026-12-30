@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "albums",
+  "label": "Albums",
+  "glyph": "disc-3",
+  "enabled": true,
+  "optional": false,
+  "minWidth": 4,
+  "width": 12,
+  "maxWidth": 12,
+  "maxRows": 6,
+  "tableMaxRows": 24,
+  "views": [
+    "Artwork",
+    "List",
+    "Carousel",
+    "Table"
+  ],
+  "detail": "Artist",
+  "limit": 12
+}

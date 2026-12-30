@@ -1,9 +1,9 @@
 import "./interface-preferences.css";
 import {t} from "./i18n";
-import {homeVisible,readHome,setHomeVisible} from "./home-layout";
+import {homeSections,homeVisible,readHome,setHomeVisible,available,moduleLabel} from "./home-layout";
 import {homeCommands,rememberHome} from "./home-editor";
 import type {State} from "./mygo";
-import {homeSections,itemIcon,sidebarGroups,visibilityKey,type InterfaceGroup} from "./station-navigation";
+import {itemIcon,sidebarGroups,visibilityKey,type InterfaceGroup} from "./station-navigation";
 
 type Area="sidebar"|"home";
 let tab:Area="sidebar";
@@ -23,11 +23,13 @@ function updateVisibility(settings:State["settings"],field:HTMLInputElement){
 }
 
 export function homeMenu(settings:State["settings"]){
+ const layout=readHome(settings);
+ const order=[...layout.rows.flat().map(c=>c.id).filter(Boolean),...available(layout)];
  return `<details class="track-menu customize-home">
   <summary>${t("Customize Home")}</summary>
   <div role="group" aria-label="${t("Home sections")}">
    ${homeCommands()}
-   ${readHome(settings).map(({id})=>`<label>${visibilityField(settings,"home",id)}${t(homeSections.items.find(i=>i.id===id)!.label)}</label>`).join("")}
+   ${order.map(id=>`<label>${visibilityField(settings,"home",id)}${moduleLabel(id)}</label>`).join("")}
    <hr><button data-action="home-settings">${t("Interface")}…</button>
   </div>
  </details>`;
@@ -56,7 +58,7 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
  function group({label,items}:InterfaceGroup,area:Area){
   return `<section class="interface-group">
    <label class="interface-heading" data-preference="${label}"><span>${t(label)}</span><input type="checkbox" data-group></label>
-   ${items.map(item=>`<label data-preference="${item.label}">${itemIcon(item,icon)}<span>${h(item.text??t(item.label))}</span>
+   ${items.map(item=>`<label data-preference="${h(item.label)}">${itemIcon(item,icon)}<span>${area==="home"?moduleLabel(item.id):h(item.text??t(item.label))}</span>
      ${visibilityField(state.settings,area,item.id)}</label>`).join("")}
   </section>`;
  }
@@ -70,7 +72,7 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
    <button class="button" data-action="preview-home">${icon("eye")}${t("Home preview")}</button>
   </div>
   <div data-panel="sidebar" ${tab==="sidebar"?"":"hidden"}>${column([0,1,3])}${column([2,4,5])}</div>
-  <div data-panel="home" ${tab==="home"?"":"hidden"}>${group(homeSections,"home")}</div>
+  <div data-panel="home" ${tab==="home"?"":"hidden"}>${group(homeSections,"home")}<button class="button" style="margin-top:14px" data-action="home-modules">${icon("folder-open")}${t("Open modules folder")}</button></div>
  </div>`;
 }
 
