@@ -31,5 +31,9 @@
     "mygo-cli": "0.8.3",
     "typescript": "^5.9.3",
     "vite": "^7.2.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents": false
   }
 }
