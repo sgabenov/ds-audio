@@ -1,6 +1,6 @@
 import {countLabel, t} from "./i18n";
 import type {Song,Playlist} from "./mygo";
-import {playerIcon} from "./station-icons";
+import {playerIcon,stationGlyph} from "./station-icons";
 
 export const ratings=new Set<number>();
 const filterIcon=`<svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" fill="currentColor">
@@ -15,7 +15,7 @@ function ratingChoices(filter:boolean,score=-1){
  }).join("");
 }
 type Options={
- downloads?:boolean;advanced?:boolean;canUndoQueue?:boolean;queuePage?:boolean;
+ random100?:boolean;downloads?:boolean;advanced?:boolean;canUndoQueue?:boolean;queuePage?:boolean;
  nowPlaying:boolean;stationQueueTarget:boolean;stationTarget:boolean;currentStation?:Song; editableStation:boolean; items:Song[]; total:number; playlists:Playlist[]; rating:(id:string)=>number;
  escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean; podcastsPage:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
 };
@@ -87,14 +87,15 @@ export function musicActionMenu({downloads,canUndoQueue,nowPlaying,stationQueueT
 }
 
 export function musicActions(options:Options):string {
- const {total,queueIndex,playlistsPage,folder,radio,collection,escape}=options;
+ const {random100,total,queueIndex,playlistsPage,folder,radio,collection,escape}=options;
  const queue=queueIndex!==undefined, folderIndex=folder&&!total&&!ratings.size;
  const canPlay=total||options.hasSubfolders;
  const filterTitle=escape(t("Filter by rating"));
  return `<div class="music-actions">
   ${queue||radio||playlistsPage||options.podcastsPage||folderIndex&&!canPlay?"":`<button class="button primary" data-action="play-all" ${canPlay?"":"disabled"}>${playerIcon("play")}<span>${t("Play all")}</span></button>
-  <button class="button" data-action="shuffle-all" ${canPlay?"":"disabled"}>${playerIcon("shuffle")}<span>${t("Shuffle")}</span></button>`}
-  ${queue||radio||options.advanced||collection||playlistsPage||options.podcastsPage||folderIndex?"":`<details class="track-menu rating-filter ${ratings.size?"filtered":""}">
+  ${random100?`<button class="button" data-action="regenerate-random" title="${escape(t("Regenerate"))}">${stationGlyph("regenerate")}<span>${t("Regenerate")}</span></button>`:
+   `<button class="button" data-action="shuffle-all" ${canPlay?"":"disabled"}>${playerIcon("shuffle")}<span>${t("Shuffle")}</span></button>`}`}
+  ${random100||queue||radio||options.advanced||collection||playlistsPage||options.podcastsPage||folderIndex?"":`<details class="track-menu rating-filter ${ratings.size?"filtered":""}">
    <summary title="${filterTitle}" aria-label="${filterTitle}">${filterIcon}</summary>
    <div>${ratingChoices(true)}</div>
   </details>`}

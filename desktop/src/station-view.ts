@@ -327,6 +327,7 @@ export function stationView(context:StationContext) {
     search?"Try another search or connect another music source.":"Connect your server or import a music folder to get started.",
     `<button class="button primary" data-action="server">${stationGlyph("plus")}${t("Connect a server")}</button><button class="button" data-action="import">${stationGlyph("folders")}${t("Import music")}</button><button class="button" data-action="import-files">${stationGlyph("music-2")}${t("Import audio files")}</button>`);
   }
+  if(view==="mix:random")return songTable(shownSongs);
   const albums=uniqueAlbums(shownSongs);
   if(view==="albums"||view.startsWith("artist:"))collectionOrder=albums.map(albumID);
   if(view==="library"&&!search)return libraryHome(albums);
@@ -1070,7 +1071,7 @@ export function stationView(context:StationContext) {
   const sameStation=(list:Song[])=>inQueue&&list.length>0&&state.profiles.some(p=>p.id===list[0].profileID&&p.providerType==="synologyAudioStation")
    &&list.every(s=>s.profileID===list[0].profileID);
   const stationQueueTarget=sameStation(queue);
-  return {downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
+  return {random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
     currentStation:queue[current]?.profileID==="radio"?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
     radio:radioView&&!inQueue?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
@@ -1117,7 +1118,7 @@ export function stationView(context:StationContext) {
    const category=context.radioQuery.category?.name||context.radioQuery.keyword;
    if(breadcrumbs&&view==="radio"&&category)breadcrumbs.innerHTML=`<strong><button class="shout-root" data-radio-source="SHOUTcast">${h(t("Stations"))}</button><span class="shout-trail">${icon("chevron-right")}${h(category)}</span></strong>`;
   }
-  if(inQueue||radioView||podcastView||(!busy&&!error&&(view==="downloads"&&!globalSearch()||ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
+  if(inQueue||radioView||podcastView||(!busy&&!error&&((view==="downloads"||view==="mix:random")&&!globalSearch()||ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
    const options=actionOptions();
    const tools=libraryDashboard()&&!inQueue?`<div class="music-actions">
     ${context.previewHome?`<button class="button" data-action="back" aria-label="${h(t("Back to Interface"))}">

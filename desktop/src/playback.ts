@@ -1,6 +1,8 @@
 import type {QueueSnapshot, Song} from "./mygo";
+import type {QueueOrigin} from "./main";
 
 type Playback = {
+ origin?:QueueOrigin;
  queue:Song[]; queueTitle:string; current:number; position:number;
  shuffle:boolean; repeat:"off"|"all"|"one";
 };
@@ -45,14 +47,16 @@ export function playbackStore(service:StorageService,report:(error:unknown)=>voi
   const pos=Number(cursor.position);
   const position=song&&song.profileID!=="radio"&&Number.isFinite(pos)&&pos>0&&(!song.duration||pos<song.duration)?pos:0;
   const shuffle=cursor.shuffle===true;
-  return {queue,current,position,shuffle,
+  // Only a cursor matching this queue revision can restore its source.
+  const origin=typeof cursor.origin?.view==="string"&&typeof cursor.origin.source==="string"?cursor.origin:undefined;
+  return {queue,current,position,shuffle,origin,
    queueTitle:disk.title,
    repeat:cursor.repeat==="all"||cursor.repeat==="one"?cursor.repeat:"off"};
  }
 
  function saveCursor(p:Playback){
-  const {current,position,shuffle,repeat}=p;
-  localStorage.setItem(cursorKey,JSON.stringify({revision,current,position,shuffle,repeat}));
+  const {current,position,shuffle,repeat,origin}=p;
+  localStorage.setItem(cursorKey,JSON.stringify({revision,current,position,shuffle,repeat,origin}));
  }
 
  async function flush(){

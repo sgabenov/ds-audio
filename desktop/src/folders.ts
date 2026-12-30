@@ -49,7 +49,7 @@ export function stationRoot(songs:Song[]):string {
   stationRoots.set(songs,root);
   return root;
 }
-export function localDirectory(songs:Song[],provider:string,path:Trail):Directory {
+function directoryPaths(songs:Song[],provider:string){
   const paths=songs.map(song=>({song,parts:parts(song,provider)})).filter(item=>item.parts.length);
   const first=paths[0]?.parts||[];
   // On DSM only the share is the root, even if all tracks belong to one artist.
@@ -57,6 +57,17 @@ export function localDirectory(songs:Song[],provider:string,path:Trail):Director
   const limit=station?Math.min(1,first.length-1):first.length-1;
   let base=0;
   while(base<limit && paths.every(p=>p.parts.length>base+1 && p.parts[base]===first[base]))base++;
+  return {paths,base,station,first};
+}
+export function containingFolder(songs:Song[],provider:string,id:string,prefix:Trail){
+  const {paths,base}=directoryPaths(songs,provider);
+  const track=paths.find(entry=>entry.song.id===id);
+  if(!track)return;
+  const parents=track.parts.slice(base,-1).map(name=>({name,id:name}));
+  return folderView([...prefix,...parents]);
+}
+export function localDirectory(songs:Song[],provider:string,path:Trail):Directory {
+  const {paths,base,station,first}=directoryPaths(songs,provider);
   const depth=base+path.length;
   const children=new Map<string,Child>(),files:Song[]=[],names=new Map<string,string>();
   for(const entry of paths){
