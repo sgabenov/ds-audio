@@ -36,20 +36,29 @@ for section in re.split(r"(?m)^## ", changelog)[1:]:
 tags = set(git("tag", "--merged", "HEAD", "--list", "[0-9]*.[0-9]*.[0-9]*").splitlines())
 builds = filter(VERSION.fullmatch, {current} | tags | sections.keys())
 changes = []
+seen_subjects = set()
 base = previous
 for tag in sorted(builds, key=version):
     if not start < version(tag) <= end:
         continue
     if sections.get(tag):
-        changes.extend(sections[tag].splitlines())
+        # Releases have no relative repository path. Keep Markdown tables and
+        # blank lines intact, and point screenshots at this release's tag.
+        changes.append(sections[tag].replace(
+            "](docs/screenshots/",
+            f"](https://raw.githubusercontent.com/sgabenov/ds-audio/{current}/docs/screenshots/",
+        ))
     else:
         target = "HEAD" if tag == current else tag
         subjects = git("log", "--no-merges", "--format=%s", f"{base}..{target}" if base else target)
-        changes.extend(f"- {subject}" for subject in subjects.splitlines())
+        new = list(dict.fromkeys(s for s in subjects.splitlines() if s not in seen_subjects))
+        if new:
+            changes.append("\n".join(f"- {subject}" for subject in new))
+            seen_subjects.update(new)
     if tag in tags:
         base = tag
 
 if not changes:
     sys.exit("No changes found for release")
 print("## Changelog\n")
-print("\n".join(dict.fromkeys(changes)))
+print("\n\n".join(changes))
