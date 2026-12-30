@@ -2,6 +2,27 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## 0.3.1
+
+### Audio settings
+
+- Open **Audio settings** from the player's output menu. The compact ten-band equalizer now shows a curve as you adjust each band. ReplayGain, preamp, balance, playback speed, pitch, clipping protection and the visualizer sit beside it.
+- Preview changes while listening. **Save** keeps the window open. Closing it or pressing **Esc** discards unsaved changes. **Reset audio** restores the processing defaults and keeps your selected output.
+
+| Audio settings in 0.3.0 | Audio settings in 0.3.1 |
+| --- | --- |
+| ![Previous equalizer and playback controls](docs/screenshots/0.3.1/audio-settings-before.jpg) | ![Compact equalizer with an output picker and playback controls on the right](docs/screenshots/0.3.1/audio-settings.jpg) |
+
+### Output devices and channels
+
+- Follow the system default or choose a local device in **Audio settings** or **Preferences → Playback**. On multichannel devices, select a stereo pair when the driver reports additional outputs. DS Audio remembers the choice on this computer.
+- Use Core Audio on macOS, PipeWire or ALSA on Linux, or an installed ASIO driver on Windows alongside the standard Windows output option. ASIO still needs verification on physical hardware ([#52](https://github.com/sgabenov/ds-audio/issues/52)).
+- If an output is busy or unavailable, retry it or switch back to the system default.
+
+### Website
+
+- The updated landing page includes a feature carousel, an expandable screenshot viewer and more detail about Home customization, NAS connections, casting and online services.
+
 ## 0.3.0
 
 ### Make Home your own
