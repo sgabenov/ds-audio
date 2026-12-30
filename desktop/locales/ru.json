@@ -185,6 +185,7 @@
     "Access granted": "Доступ предоставлен",
     "Allow access to an existing folder without adding it to the scan.": "Разрешите доступ к существующей папке без добавления её в список для сканирования.",
     "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.": "При добавлении папки вы даёте доступ к ней и запускаете первый поиск музыки. Затем считываются только новые и изменённые файлы.",
+    "Search modules": "Поиск модулей",
     "Search settings": "Поиск по настройкам",
     "Advanced": "Дополнительно",
     "Diagnostics": "Диагностика",

@@ -185,6 +185,7 @@
     "Access granted": "Acesso permitido",
     "Allow access to an existing folder without adding it to the scan.": "Permita o acesso a uma pasta existente sem incluí-la na verificação.",
     "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.": "Ao adicionar uma pasta, você concede acesso e inicia a verificação. Depois, apenas arquivos novos e modificados são lidos.",
+    "Search modules": "Buscar módulos",
     "Search settings": "Buscar nas configurações",
     "Advanced": "Avançado",
     "Diagnostics": "Diagnóstico",

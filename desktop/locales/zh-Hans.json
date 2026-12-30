@@ -186,6 +186,7 @@
     "Access granted": "已允许访问",
     "Allow access to an existing folder without adding it to the scan.": "允许访问已有文件夹，无需将其添加到扫描列表。",
     "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.": "添加文件夹会授予访问权限并立即扫描。后续扫描只读取新增和修改的文件。",
+    "Search modules": "搜索模块",
     "Search settings": "搜索设置",
     "Advanced": "高级",
     "Diagnostics": "诊断",

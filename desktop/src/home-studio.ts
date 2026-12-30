@@ -1,7 +1,7 @@
 import {t} from "./i18n";
 import {itemIcon} from "./station-navigation";
 import {fitPreview} from "./home-fit";
-import {addModule,assign,available,fits,hide,limits,maxRows,maxWidth,minCellWidth,minWidth,moduleLabel,modules,readHome,rowCount,sizes,type Block,type Cell,type Layout} from "./home-layout";
+import {addModule,assign,fits,hide,limits,maxRows,maxWidth,minCellWidth,minWidth,moduleLabel,modules,readHome,rowCount,sizes,type Block,type Cell,type Layout} from "./home-layout";
 import {bindStudioDrag} from "./home-studio-drag";
 
 export type EditorHost={
@@ -72,6 +72,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   const empty=layout.rows.flat().find(c=>!c.id);
   if(empty)find(empty);
  }
+ let catalog=mode==="add"||!active().id,query="";
  host.modal('<div id="home-editor" tabindex="-1"></div>');
  const root=document.querySelector<HTMLElement>("#home-editor")!;
  const symbol=(id:string)=>id?itemIcon(modules[id],icon):icon("layout-grid");
@@ -107,32 +108,52 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   const list=Object.keys(layout.blocks).filter(id=>!layout.disabled.includes(id));
   const positions=new Map<string,string>();
   layout.rows.forEach((row,i)=>row.forEach((c,j)=>{if(c.id)positions.set(c.id,i+"-"+j);}));
-  return `<div class="hs-pool"><div class="hs-catalog-head"><strong>${t("Available modules")}</strong> <small>${list.length}</small>
-   ${tool("page-up","chevron-up",t("Previous page"),true)}${tool("page-down","chevron-down",t("Next page"),true)}</div>
+  return `<div class="hs-pool">
+   <div class="hs-search">${icon("search")}<input type="search" aria-label="${t("Search modules")}" placeholder="${t("Search modules")}"></div>
+   <div class="hs-catalog-head"><strong>${t("Available modules")}</strong> <small aria-live="polite"></small></div>
    <div class="hs-catalog">${list.map(id=>{
     const origin=positions.get(id);
     const label=origin?t("Go to")+" · "+name(id)+" ("+t("Added")+")":name(id);
     return `<button data-op="choose" data-key="${id}" title="${label}" aria-label="${label}"
      ${origin?`data-origin="${origin}"`:`aria-pressed="${armed===id}"`}>
      ${icon("grip-vertical")}${symbol(id)}<span>${name(id)}</span>${origin?icon("check"):""}</button>`;
-   }).join("")}</div>
+   }).join("")}<small hidden>${t("No results")}</small></div>
   </div>`;
  }
  function bindCatalog(list:HTMLElement){
-  const up=root.querySelector<HTMLButtonElement>('[data-op="page-up"]')!;
-  const down=root.querySelector<HTMLButtonElement>('[data-op="page-down"]')!;
-  function update(){
-   if(!list.isConnected){observer.disconnect();return;}
-   const end=list.scrollHeight-list.clientHeight;
-   up.hidden=down.hidden=end<=0;
-   up.disabled=list.scrollTop<=0;
-   down.disabled=list.scrollTop>=end-1;
+  const search=root.querySelector<HTMLInputElement>(".hs-search input")!;
+  const buttons=list.querySelectorAll<HTMLButtonElement>("[data-key]");
+  function filter(){
+   const term=query.trim().toLocaleLowerCase();
+   let count=0;
+   for(const btn of buttons){
+    btn.hidden=!btn.textContent.toLocaleLowerCase().includes(term);
+    if(!btn.hidden)count++;
+   }
+   root.querySelector(".hs-catalog-head small")!.textContent=String(count);
+   list.querySelector("small")!.hidden=count>0;
   }
-  const observer=new ResizeObserver(update);
-  observer.observe(list);
-  list.onscroll=update;
+  search.value=query;
+  search.oninput=()=>{
+   query=search.value;
+   armed="";
+   list.querySelector('[aria-pressed=true]')?.setAttribute("aria-pressed","false");
+   filter();
+   list.scrollTop=0;
+  };
+  filter();
   list.scrollTop=shelf;
-  update();
+ }
+ function sidebar(){
+  if(detail)return inspector();
+  const tab=(key:string,label:string,on:boolean)=>
+   `<button role="tab" id="hs-${key}" data-op="${key}" aria-controls="hs-panel" aria-selected="${on}" tabindex="${on?0:-1}">${t(label)}</button>`;
+  return `<div class="hs-side">
+   <div class="hs-tabs" role="tablist" aria-label="${t("Edit layout")}">
+    ${tab("settings","Settings",!catalog)}${tab("modules","Modules",catalog)}
+   </div>
+   <div id="hs-panel" role="tabpanel" aria-labelledby="hs-${catalog?"modules":"settings"}">${catalog?pool():inspector()}</div>
+  </div>`;
  }
  function inspector(){
   const [i,j]=selected.split("-").map(Number);
@@ -147,13 +168,16 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
    ${b?step("Content rows",String(rowCount(b)),"fewer","extra",rowCount(b)<=1,rowCount(b)>=maxRows(b)):""}
    <div class="hs-config">
     ${b?detail?controls(b):`<div class="hs-mode">${t("View")}<b>${t(b.view)}</b></div>${button("edit","Module settings","sliders-horizontal")}`:
-     button("split","Split cell","columns-2",!canSplit(c))+available(layout).map(id=>`<button class="hs-insert" data-op="choose" data-key="${id}" ${fits(id,c.width)?"":"disabled"}>${icon("plus")}${name(id)}</button>`).join("")}
+     button("split","Split cell","columns-2",!canSplit(c))+button("modules","Add block","plus")}
    </div>
    ${detached?"":`<button class="hs-bin" data-op="remove" ${canRemove(row,j)?"":"disabled"}>${icon("trash-2")}${t(b?"Hide block":"Remove")}</button>`}
   </div>`;
  }
  function draw(focus="",reveal=false){
-  if(!cell(selected))selected="0-0";
+  if(!cell(selected)){
+   selected="0-0";
+   catalog=!active().id;
+  }
   const c=active(),b=layout.blocks[c.id];
   if(!b)detail=false;
   const switching=detail!==!!root.querySelector(".hs-preview");
@@ -169,8 +193,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
     <small>${detail?percent(c.width):t("Rows")+" "+layout.rows.length+" · "+t("Columns")+" 12"}</small>
     ${detached?"":detail?button("back","Edit layout","layout-grid"):button("add","Add row","plus")}</div>
    <div class="hs-scroll">${detail?'<div class="hs-preview" inert></div>':grid()}</div>
-   ${detail?"":pool()}
-  </div>${inspector()}</div>
+  </div>${sidebar()}</div>
   <div class="hs-foot">${button("reset","Restore defaults","rotate-ccw")}${button("cancel","Cancel")}
    <button class="button primary" data-op="save" ${JSON.stringify(layout)===initial?"disabled":""}>${t("Save")}</button></div>`;
   const preview=root.querySelector<HTMLElement>(".hs-preview");
@@ -197,8 +220,10 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   }
   host.icons(root);
   root.querySelector(".hs-scroll")!.scrollTop=top;
-  root.querySelector(".hs-info")!.scrollTop=side;
-  if(!detail)bindCatalog(root.querySelector<HTMLElement>(".hs-catalog")!);
+  const info=root.querySelector(".hs-info");
+  if(info)info.scrollTop=side;
+  const list=root.querySelector<HTMLElement>(".hs-catalog");
+  if(list)bindCatalog(list);
   const selectedSlot=root.querySelector<HTMLElement>(`[data-cell="${selected}"]`);
   if(reveal)selectedSlot?.scrollIntoView({block:"nearest"});
   const target=focus&&root.querySelector<HTMLElement>(focus);
@@ -228,7 +253,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
  function remove(key:string){
   const [i,j]=key.split("-").map(Number),row=layout.rows[i],c=row[j];
   selected=key;
-  if(c.id){hide(c);return;}
+  if(c.id){hide(c);catalog=true;query="";return;}
   const other=row.find(o=>o!==c&&fits(o.id,o.width+c.width));
   if(other){other.width+=c.width;row.splice(j,1);find(other);}
  }
@@ -251,21 +276,29 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   }
   assign(dest,id);
   selected=key;
+  catalog=false;
+ }
+ function switchPanel(showCatalog:boolean){
+  catalog=showCatalog;
+  armed="";
+  draw(catalog?"#hs-modules":"#hs-settings");
  }
  root.onclick=e=>{
   const btn=(e.target as Element).closest<HTMLButtonElement>("[data-op]");
   if(!btn||btn.disabled)return;
   const op=btn.dataset.op!;
-  if(op==="page-up"||op==="page-down"){
-   const list=root.querySelector<HTMLElement>(".hs-catalog")!;
-   list.scrollBy({top:(op==="page-up"?-1:1)*(list.clientHeight-6)});
-   return;
-  }
+  if(op==="settings"||op==="modules")return switchPanel(op==="modules");
   if(op==="cancel")return host.close();
   if(op==="save"){host.close();save(layout);return;}
   if(op==="undo"||op==="redo"){
    const [from,to]=op==="undo"?[past,future]:[future,past];
-   if(from.length){to.push(JSON.stringify(layout));layout=JSON.parse(from.pop()!);armed="";draw("",true);}
+   if(from.length){
+    to.push(JSON.stringify(layout));
+    layout=JSON.parse(from.pop()!);
+    armed="";
+    catalog=!cell(selected)?.id;
+    draw("",true);
+   }
    return;
   }
   const before=JSON.stringify(layout);
@@ -276,14 +309,17 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   switch(op){
    case "edit":detail=true;break;
    case "back":detail=false;break;
-   case "pick":if(armed)place(armed,selected);break;
+   case "pick":
+    if(armed)place(armed,selected);
+    else catalog=!c.id;
+    break;
    case "row":selected=index+"-0";break;
    case "choose":{
-    if(btn.dataset.origin){selected=btn.dataset.origin;break;}
+    if(btn.dataset.origin){selected=btn.dataset.origin;catalog=false;break;}
     const id=btn.dataset.key!;
     if(!c.id&&fits(id,c.width))place(id,selected);
-    else if(mode==="add"||armed===id)find(addModule(layout,id));
-    else{armed=id;draw(`[data-key="${id}"]`);return;}
+    else if(mode==="add"){find(addModule(layout,id));catalog=false;}
+    else{armed=armed===id?"":id;draw(`[data-key="${id}"]`);return;}
     break;
    }
    case "reset":
@@ -317,6 +353,10 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
    }
    case "fewer":case "extra":adjustRows(b,rowCount(b)+(op==="extra"?1:-1));break;
   }
+  if(["add","split","remove","delete","row","reset"].includes(op)){
+   catalog=!active().id;
+   query="";
+  }
   finish(before);
  };
  root.onchange=e=>{
@@ -347,6 +387,11 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
  }
  root.onkeydown=e=>{
   const btn=e.target as HTMLElement,op=btn.dataset.op;
+  if(btn.matches('[role="tab"]')&&["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){
+   e.preventDefault();
+   switchPanel(e.key==="End"||(e.key!=="Home"&&!catalog));
+   return;
+  }
   if(!["row","width","height"].includes(op||""))return;
   const d=op==="width"?["ArrowLeft","ArrowRight"]:["ArrowUp","ArrowDown"];
   if(!d.includes(e.key))return;
@@ -366,5 +411,5 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   restore:before=>{layout=JSON.parse(before);draw();},
   resize:(key,axis,d,before)=>{layout=JSON.parse(before);resize(key,axis,d);draw();}
  });
- draw(mode==="add"?".hs-catalog button:not([data-origin])":"",true);
+ draw(mode==="add"?".hs-search input":"",true);
 }

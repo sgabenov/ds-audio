@@ -185,6 +185,7 @@
     "Access granted": "Access granted",
     "Allow access to an existing folder without adding it to the scan.": "Allow access to an existing folder without adding it to the scan.",
     "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.": "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.",
+    "Search modules": "Search modules",
     "Search settings": "Search settings",
     "Advanced": "Advanced",
     "Diagnostics": "Diagnostics",

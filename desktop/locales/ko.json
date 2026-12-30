@@ -186,6 +186,7 @@
     "Access granted": "접근 허용됨",
     "Allow access to an existing folder without adding it to the scan.": "기존 폴더를 스캔 목록에 추가하지 않고 접근을 허용합니다.",
     "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.": "폴더를 추가하면 접근이 허용되고 즉시 스캔됩니다. 이후에는 새 파일과 변경된 파일만 읽습니다.",
+    "Search modules": "모듈 검색",
     "Search settings": "설정 검색",
     "Advanced": "고급",
     "Diagnostics": "진단",

@@ -186,6 +186,7 @@
     "Access granted": "アクセスを許可しました",
     "Allow access to an existing folder without adding it to the scan.": "既存のフォルダをスキャン対象に追加せず、アクセスを許可します。",
     "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.": "フォルダを追加するとアクセスが許可され、すぐにスキャンされます。次回からは新規または変更されたファイルのみを読み込みます。",
+    "Search modules": "モジュールを検索",
     "Search settings": "設定を検索",
     "Advanced": "詳細設定",
     "Diagnostics": "診断",

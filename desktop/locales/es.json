@@ -185,6 +185,7 @@
     "Access granted": "Acceso permitido",
     "Allow access to an existing folder without adding it to the scan.": "Permite el acceso a una carpeta existente sin añadirla al análisis.",
     "Adding a folder grants access and scans it immediately. Later scans read only new and changed files.": "Al añadir una carpeta se concede acceso y se analiza de inmediato. Después solo se leen los archivos nuevos y modificados.",
+    "Search modules": "Buscar módulos",
     "Search settings": "Buscar en ajustes",
     "Advanced": "Avanzado",
     "Diagnostics": "Diagnóstico",
