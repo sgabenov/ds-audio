@@ -132,6 +132,7 @@ export interface OnlineReview {
 
 /** Playlist 保存不受数量限制的本地歌单。 */
 export interface Playlist {
+  artwork?: string;
   id: string;
   name: string;
   songs: Song[];
@@ -434,6 +435,10 @@ export const Service = {
   /** CreatePlaylist 创建本地歌单，名称不能为空。 */
   createPlaylist(name: string): Promise<Playlist> {
     return call("Service.CreatePlaylist", name);
+  },
+  /** CreatePlaylistFromDraft saves the cover and initial track order in one transaction. */
+  createPlaylistFromDraft(p: Playlist): Promise<Playlist> {
+    return call("Service.CreatePlaylistFromDraft", p);
   },
   /** DeletePlaylist 删除指定歌单，不删除原始音乐文件。 */
   deletePlaylist(id: string): Promise<void> {

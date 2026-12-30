@@ -9,9 +9,9 @@ import (
 )
 
 func loadPlaylists(db *sql.DB, st *library.State) error {
-	err := EachRow(db, "SELECT id,name FROM playlists ORDER BY pos", func(r *sql.Rows) error {
+	err := EachRow(db, "SELECT id,name,coalesce(artwork,'') FROM playlists LEFT JOIN playlist_artwork USING(id) ORDER BY pos", func(r *sql.Rows) error {
 		var p library.Playlist
-		if err := r.Scan(&p.ID, &p.Name); err != nil {
+		if err := r.Scan(&p.ID, &p.Name, &p.Artwork); err != nil {
 			return err
 		}
 		st.Playlists = append(st.Playlists, p)
@@ -66,6 +66,15 @@ func writePlaylists(tx *sql.Tx, old, live []library.Playlist) error {
 		if _, err := tx.Exec(`INSERT INTO playlists(id,pos,name) VALUES(?,?,?)
  ON CONFLICT(id) DO UPDATE SET pos=excluded.pos,name=excluded.name`, p.ID, i, p.Name); err != nil {
 			return err
+		}
+		if prior.Artwork != p.Artwork {
+			if p.Artwork == "" {
+				if _, err := tx.Exec("DELETE FROM playlist_artwork WHERE id=?", p.ID); err != nil {
+					return err
+				}
+			} else if _, err := tx.Exec("INSERT OR REPLACE INTO playlist_artwork(id,artwork) VALUES(?,?)", p.ID, p.Artwork); err != nil {
+				return err
+			}
 		}
 		if !reflect.DeepEqual(prior.Songs, p.Songs) {
 			if err := putSongs(tx, "playlist_tracks", p.ID, p.Songs); err != nil {

@@ -54,12 +54,12 @@ export function homeContent(ctx:StationContext,layout:Layout,albums:Song[],song:
  }
  function playlists(b:Block,n:number){
   const lists=[
-   ...state.playlists.map(p=>({target:"playlist:"+p.id,name:p.name,art:p.songs[0],count:p.smart?undefined:p.songs.length,glyph:p.smart?"sparkles":"list-music"})),
-   ...ctx.serverPlaylists.map(p=>({target:"server-playlist:"+p.id,name:ctx.serverPlaylistName(p.name),art:undefined,count:p.count,glyph:"server"}))
+   ...state.playlists.map(p=>({target:"playlist:"+p.id,name:p.name,artwork:p.artwork,art:p.songs[0],count:p.smart?undefined:p.songs.length,glyph:p.smart?"sparkles":"list-music"})),
+   ...ctx.serverPlaylists.map(p=>({target:"server-playlist:"+p.id,name:ctx.serverPlaylistName(p.name),artwork:undefined,art:undefined,count:p.count,glyph:"server"}))
   ];
   if(!lists.length)return empty(ctx.playlistStatus==="loading"?"Fetching your music…":ctx.playlistStatus==="failed"?"Server unavailable":"No results");
   return `<div class="home-items">${lists.slice(0,n).map(p=>`<button class="session-track" data-view="${h(p.target)}" title="${h(p.name)}">
-   <span class="home-list-art">${p.art?`<img src="${h(cover(p.art))}" data-cover="${h(p.art.album)}" alt="">`:icon(p.glyph)}</span>
+   <span class="home-list-art">${p.artwork?`<img src="${h(p.artwork)}" alt="">`:p.art?`<img src="${h(cover(p.art))}" data-cover="${h(p.art.album)}" alt="">`:icon(p.glyph)}</span>
    <span><strong>${h(p.name)}</strong>${b.detail?`<small>${p.count===undefined?t("Smart playlist"):countLabel(p.count,"Tracks")}</small>`:""}</span>
    </button>`).join("")}</div>`;
  }

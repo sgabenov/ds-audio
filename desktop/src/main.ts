@@ -1,3 +1,4 @@
+import {playlistEditor,playlistFields,bindPlaylistFields} from "./playlist-editor";
 import {confirmChange, dialogHeading, dialogFooter, submitFooter} from "./dialogs";
 import {nav,stationTitles} from "./station-navigation";
 import {bindHomeEditor,rememberHome} from "./home-editor";
@@ -130,10 +131,11 @@ let backStack: LocationState[] = [], forwardStack: LocationState[] = [];
 
 let selected = new Set<string>();
 const selectedFolders=new Set<string>();
-let folderAnchor="",collectionSelection="";
+let folderAnchor="",collectionSelection="",selectedPlaylist="";
 let collectionAnchor:string|undefined,collectionOrder:string[]=[];
 function clearSelection(){
  selected.clear();
+ selectedPlaylist="";
  selectedFolders.clear();
  collectionSelection=folderAnchor=rangeStart="";
  collectionAnchor=undefined;
@@ -1223,6 +1225,11 @@ function bindStationTrackMenus(root:ParentNode=document):void {
     popup.style.top=`${Math.max(container.top+6,Math.min(anchor.top,container.bottom-height-6))}px`;
     return;
    }
+   if(menu.hasAttribute("data-playlist-menu")&&menu.dataset.x){
+    popup.style.left=Math.max(4,Math.min(Number(menu.dataset.x),innerWidth-width-6))+"px";
+    popup.style.top=Math.max(4,Math.min(Number(menu.dataset.y),innerHeight-height-6))+"px";
+    return;
+   }
    const top=anchor.bottom+gap+height<=container.bottom-8?anchor.bottom+gap:anchor.top-gap-height;
    popup.style.top=`${Math.max(container.top+8,Math.min(top,container.bottom-height-8))}px`;
    popup.style.left=`${Math.max(12,Math.min(anchor.right-width,innerWidth-width-12))}px`;
@@ -1266,8 +1273,9 @@ function bindTrackMenus():void {
 function smartPlaylistModal(playlist?:Playlist):void {
  const initial=playlist?.smart||{sourceID:stationActive()?combinedSource:source,match:"all",rules:[{field:"favorite",operator:"equals",value:"true"}],sort:"title",descending:false,limit:100};
  const rules:PlaylistRule[]=initial.rules.map(rule=>({...rule}));
- modal(`${dialogHeading(t(playlist?"Edit smart playlist":"New smart playlist"))}<form id="smart-playlist-form"><label>${t("Name")}<input name="name" value="${h(playlist?.name||"")}" required></label><label>${t("Match rules")}<select name="match"><option value="all" ${initial.match==="all"?"selected":""}>${t("All rules")}</option><option value="any" ${initial.match==="any"?"selected":""}>${t("Any rule")}</option></select></label><div class="smart-rules"></div><button class="button subtle" type="button" data-add-rule>${icon("plus")}${t("Add rule")}</button><div class="form-grid"><label>${t("Sort by")}<select name="sort">${sortOptions(initial.sort)}</select></label><label>${t("Limit tracks")}<input name="limit" type="number" min="0" max="10000" value="${initial.limit}"></label></div><label class="checkbox-label"><input type="checkbox" name="descending" ${initial.descending?"checked":""}>${t("Descending")}</label><p class="audio-note muted" id="smart-results"></p><p class="form-error" role="alert"></p>${submitFooter()}</form>`);
+ modal(`${dialogHeading(t(playlist?"Edit smart playlist":"New smart playlist"))}<form id="smart-playlist-form">${playlistFields(playlist?.name||"",h)}<label>${t("Match rules")}<select name="match"><option value="all" ${initial.match==="all"?"selected":""}>${t("All rules")}</option><option value="any" ${initial.match==="any"?"selected":""}>${t("Any rule")}</option></select></label><div class="smart-rules"></div><button class="button subtle" type="button" data-add-rule>${icon("plus")}${t("Add rule")}</button><div class="form-grid"><label>${t("Sort by")}<select name="sort">${sortOptions(initial.sort)}</select></label><label>${t("Limit tracks")}<input name="limit" type="number" min="0" max="10000" value="${initial.limit}"></label></div><label class="checkbox-label"><input type="checkbox" name="descending" ${initial.descending?"checked":""}>${t("Descending")}</label><p class="audio-note muted" id="smart-results"></p><p class="form-error" role="alert"></p>${submitFooter()}</form>`);
  const form=document.querySelector<HTMLFormElement>("#smart-playlist-form")!;
+ const artwork=bindPlaylistFields(form,playlist?.artwork);
  /** 从可见表单读取全部规则，保留用户正在编辑的值。 */
  const read=():SmartPlaylist=>{
   const data=new FormData(form);
@@ -1284,7 +1292,7 @@ function smartPlaylistModal(playlist?:Playlist):void {
  form.oninput=preview;
  form.onsubmit=event=>{
   event.preventDefault();const name=String(new FormData(form).get("name")||"").trim();if(!name)return;
-  const updated:Playlist={id:playlist?.id||"",name,songs:[],smart:read()};const button=form.querySelector<HTMLButtonElement>('[type="submit"]')!;button.disabled=true;
+  const updated:Playlist={id:playlist?.id||"",name,songs:[],artwork:artwork(),smart:read()};const button=form.querySelector<HTMLButtonElement>('[type="submit"]')!;button.disabled=true;
   void(async()=>{try{const saved=demo?{...updated,id:updated.id||crypto.randomUUID()}:await Service.saveSmartPlaylist(updated);state.playlists=[...state.playlists.filter(item=>item.id!==saved.id),saved];closeModal();await navigate(`playlist:${saved.id}`);}catch(error){form.querySelector(".form-error")!.textContent=String(error);button.disabled=false;}})();
  };
 }
@@ -2045,7 +2053,7 @@ function queueItem(song:Song,index:number,content=""){
 }
 
 function viewContext() {
- return {radioQuery,radioProfile:radioProfile(),radioCategories,radioMore,radioFeed,radioList,updatingFeed,songs, view, cachedSongs, radioSongs, episodeSongs, favoriteSongs, favoriteTracks, state, source, albumID,
+ return {radioQuery,radioProfile:radioProfile(),radioCategories,radioMore,radioFeed,radioList,updatingFeed,songs, view, cachedSongs, radioSongs, episodeSongs, favoriteSongs, favoriteTracks, stationActive, state, source, albumID,
   serverPlaylistSongs, builtInMixSongs, search, searchScope, builtInMixes, serverPlaylistName,
   serverPlaylists:visibleServerPlaylists(), playlistStatus, shows, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums, onlineKeyword,
   busy, error, onlineError, cover, artistImage, queue, queueItem, playbackControl, current, duration, collectionShortcuts,
@@ -3070,6 +3078,46 @@ async function stationPlaylistModal(library:"personal"|"shared",entire=false){
   }).catch(e=>{form.querySelector(".form-error")!.textContent=errorText(e);submit.disabled=false;});
  };
 }
+function editPlaylist(playlist?:Playlist,items?:Song[],name?:string){
+ if(playlist?.smart)return smartPlaylistModal(playlist);
+ playlistEditor({playlist,items,name,library:songs,h,modal,save:async draft=>{
+  if(playlist){
+   if(!demo)await Service.savePlaylist(draft);
+   state.playlists=state.playlists.map(p=>p.id===draft.id?draft:p);
+  }else{
+   const saved=demo?{...draft,id:crypto.randomUUID()}:await Service.createPlaylistFromDraft(draft);
+   state.playlists.push(saved);
+   draft=saved;
+  }
+  closeModal();clearSelection();
+  if(!playlist)await navigate("playlist:"+draft.id);
+  else render();
+ }});
+}
+
+function localPlaylistSongs(playlist:Playlist){
+ return playlist.smart?smartSongs(songs,playlist.smart,state.stats,state.favorites,new Set(cachedSongs.map(s=>s.id))):playlist.songs;
+}
+async function playlistCommand(route:string,command:string){
+ const remote=route.startsWith("server-playlist:");
+ const id=route.slice(remote?16:9);
+ const local=remote?undefined:state.playlists.find(p=>p.id===id);
+ const server=remote?visibleServerPlaylists().find(p=>p.id===id):undefined;
+ if(!local&&!server)return;
+ if(command==="open")return navigate(route);
+ if(local&&command==="edit")return editPlaylist(local);
+ const profile=source;
+ const generation=navigationGeneration;
+ const list=local?localPlaylistSongs(local):
+  demo?songs.slice(0,8):await Service.serverPlaylistSongs(profile,id);
+ if(generation!==navigationGeneration||profile!==source)return;
+ if(remote)registerSongs(list);
+ const label=local?.name??serverPlaylistName(server!.name);
+ if(command==="edit")return editPlaylist(undefined,list,label);
+ if(!list.length){toast(t("This playlist is empty"));return;}
+ await playList(list,false,0,label,route);
+}
+
 function playlistModal(items:Song[],createNew=false,query?:SmartPlaylist):void {
  const targets=state.playlists.filter(playlist=>!playlist.smart);
  modal(`${dialogHeading(t(createNew?"Create playlist":"Add to playlist"))}<form id="add-to-playlist">${!createNew&&targets.length?`<label>${t("Playlists")}<select name="playlist">${targets.map(playlist=>`<option value="${h(playlist.id)}">${h(playlist.name)}</option>`).join("")}</select></label>`:""}<label>${t(createNew?"Name":"Create playlist")}<input name="newName" placeholder="${h(t("Name"))}" ${createNew||!targets.length?"required":""}></label>
@@ -3775,7 +3823,12 @@ async function action(name:string):Promise<void>{
  if(name==="home-modules"){if(demo)toast(t("Available in the desktop app"));else await Service.openHomeModulesFolder();return;}
  if(name==="export"){if(!demo)await Service.exportProfiles();return;}if(name==="import-profiles"){if(!demo){await Service.importProfiles();await refreshState();}render();return;}
  if(name==="airplay"){const player=audio as HTMLAudioElement&{webkitShowPlaybackTargetPicker?:()=>void};if(player.webkitShowPlaybackTargetPicker)player.webkitShowPlaybackTargetPicker();return;}
- if(name==="new-playlist"){playlistModal([],true);return;}if(name==="add-selected"){playlistModal(shownSongs.filter(s=>selected.has(s.id)));return;}
+ if(name==="playlist-play"||name==="playlist-edit"){
+  if(selectedPlaylist)return playlistCommand(selectedPlaylist,name==="playlist-play"?"play":"edit");
+  return;
+ }
+ if(name==="edit-playlist")return playlistCommand(view,"edit");
+ if(name==="new-playlist"){editPlaylist();return;}if(name==="add-selected"){playlistModal(shownSongs.filter(s=>selected.has(s.id)));return;}
  if(name==="delete-playlist"){const id=view.slice(9);
   const playlist=state.playlists.find(p=>p.id===id);
   if(!playlist||!await confirmChange("Remove playlist?",t("Remove “{name}” from Playlists. The tracks will stay in your library.").replace("{name}",()=>playlist.name)))return;
@@ -3825,7 +3878,42 @@ async function albumCommand(id:string,command:string){
  if(command==="next"||command==="last")return enqueue(list,command==="next","album:"+id);
 }
 
+function selectPlaylist(route:string){
+ if(view!=="playlists"||globalSearch())return;
+ selectedPlaylist=route;
+ const nodes=app.querySelectorAll<HTMLElement>(".content :is(.playlist-card-wrap,.catalog-row) [data-view]");
+ for(const node of nodes)node.setAttribute(node.matches(".album-card")?"aria-pressed":"aria-selected",String(node.dataset.view===route));
+ const edit=app.querySelector<HTMLButtonElement>('[data-action="playlist-edit"]');
+ const play=app.querySelector<HTMLButtonElement>('[data-action="playlist-play"]');
+ if(!edit||!play)return;
+ const remote=route.startsWith("server-playlist:");
+ const local=state.playlists.find(p=>"playlist:"+p.id===route);
+ const server=remote&&visibleServerPlaylists().find(p=>"server-playlist:"+p.id===route);
+ edit.disabled=!local&&!server;
+ edit.title=t(remote?"Edit as local copy":"Edit playlist");
+ play.disabled=local?!localPlaylistSongs(local).length:!server||!server.count;
+}
 function bindRowControls(root:ParentNode){
+ if(selectedPlaylist&&root.querySelector('[data-action="playlist-edit"]'))selectPlaylist(selectedPlaylist);
+ root.querySelectorAll<HTMLDetailsElement>("[data-playlist-menu]").forEach(menu=>{
+  const row=menu.closest<HTMLElement>(".catalog-row,.playlist-card-wrap")!;
+  const route=row.querySelector<HTMLElement>("[data-view]")!.dataset.view!;
+  const activate=()=>{
+   selectPlaylist(route);
+   const local=state.playlists.find(p=>"playlist:"+p.id===route);
+   const remote=visibleServerPlaylists().find(p=>"server-playlist:"+p.id===route);
+   menu.querySelector<HTMLButtonElement>('[data-playlist-command="play"]')!.disabled=local?!localPlaylistSongs(local).length:!remote?.count;
+  };
+  menu.querySelector("summary")!.onclick=activate;
+  row.oncontextmenu=e=>{
+   e.preventDefault();e.stopPropagation();activate();
+   menu.dataset.x=String(e.clientX);menu.dataset.y=String(e.clientY);
+   menu.open=true;menu.querySelector("summary")?.focus({preventScroll:true});
+  };
+  menu.querySelectorAll<HTMLElement>("[data-playlist-command]").forEach(button=>{
+   button.onclick=()=>void run(()=>playlistCommand(route,button.dataset.playlistCommand!));
+  });
+ });
  const end=root.querySelector<HTMLButtonElement>("button#duration");
  if(end){
   const sync=()=>{
@@ -3877,6 +3965,13 @@ function bindRowControls(root:ParentNode){
    // Let modified clicks bubble to the collection selection handler.
    if((e.ctrlKey||e.metaKey||e.shiftKey)&&node.closest(".catalog-open[aria-selected]"))return;
    e.stopPropagation();
+  }
+  if(view==="playlists"&&!globalSearch()&&stationActive()&&node.matches(".catalog-open,.album-card")&&
+    !((e.target as Element).closest("[data-open-collection]"))){
+   const route=node.dataset.view!;
+   selectPlaylist(route);
+   if(e.detail===2)void run(()=>playlistCommand(route,"edit"));
+   return;
   }
   if(!openCatalogTarget(node,e))return;
   void run(async()=>{if(await useMusicSource(node.dataset.songSource))await navigate(node.dataset.view!);});

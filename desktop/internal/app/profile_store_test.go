@@ -127,7 +127,7 @@ func TestRelationalLibrary(t *testing.T) {
 	track := Song{ID: "test:1", ProfileID: "test", Title: "Original", Artist: "Artist", AlbumArtist: "Group", Album: "Demo", Year: 2026, Track: 1, StationRating: &rating, TrackGain: &gain, Genre: "Rock", Composer: "Composer", BPM: 120, Comment: "Studio"}
 	s.state.Profiles = []Profile{{ID: "test", Name: "Demo", Provider: "synologyAudioStation", IsQuickConnect: true}}
 	s.state.Imports = []Song{track}
-	s.state.Playlists = []Playlist{{ID: "ordered", Name: "List", Songs: []Song{track, track}}, {ID: "rules", Smart: &SmartPlaylist{SourceID: "test", Match: "all", Sort: "year", Descending: true, Rules: []PlaylistRule{{Field: "title", Operator: "contains", Value: "Demo"}, {Field: "year", Operator: "between", Value: "2000", Upper: "2026"}}}}}
+	s.state.Playlists = []Playlist{{ID: "ordered", Name: "List", Artwork: "data:image/jpeg;base64,dGVzdA==", Songs: []Song{track, track}}, {ID: "rules", Smart: &SmartPlaylist{SourceID: "test", Match: "all", Sort: "year", Descending: true, Rules: []PlaylistRule{{Field: "title", Operator: "contains", Value: "Demo"}, {Field: "year", Operator: "between", Value: "2000", Upper: "2026"}}}}}
 	s.state.Stats[track.ID] = SongStats{Rating: 5, PlayCount: 9}
 	if err := s.saveLocked(); err != nil {
 		t.Fatal(err)
@@ -145,7 +145,7 @@ func TestRelationalLibrary(t *testing.T) {
 	}
 	s.closeStore()
 	s = testProfile(t, dir)
-	if len(s.state.Playlists) != 2 || len(s.state.Playlists[0].Songs) != 2 || s.state.Playlists[0].Songs[1].Title != "Original" || s.state.Playlists[1].Smart.Rules[0].Value != "Demo" || s.state.Stats[track.ID].PlayCount != 9 {
+	if len(s.state.Playlists) != 2 || s.state.Playlists[0].Artwork != "data:image/jpeg;base64,dGVzdA==" || len(s.state.Playlists[0].Songs) != 2 || s.state.Playlists[0].Songs[1].Title != "Original" || s.state.Playlists[1].Smart.Rules[0].Value != "Demo" || s.state.Stats[track.ID].PlayCount != 9 {
 		t.Fatal("lost persistent data")
 	}
 	smart := s.state.Playlists[1].Smart

@@ -50,10 +50,11 @@ type Song struct {
 
 // Playlist 保存不受数量限制的本地歌单。
 type Playlist struct {
-	ID    string         `json:"id"`
-	Name  string         `json:"name"`
-	Songs []Song         `json:"songs"`
-	Smart *SmartPlaylist `json:"smart,omitempty"`
+	Artwork string         `json:"artwork,omitempty"`
+	ID      string         `json:"id"`
+	Name    string         `json:"name"`
+	Songs   []Song         `json:"songs"`
+	Smart   *SmartPlaylist `json:"smart,omitempty"`
 }
 
 // State 保存无需远端账号的用户资料，凭证单独存入钥匙串。

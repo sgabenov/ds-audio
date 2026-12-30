@@ -69,7 +69,7 @@ export function musicActionMenu({downloads,canUndoQueue,nowPlaying,stationQueueT
   (single&&items[0].id!==currentStation?.id?favoriteItem(items[0],false):"")+command("selection-info","Song information",single):
   radio?stationActions+"<hr>"+command("refresh","Refresh",true):
   podcastsPage?`${currentActions?currentActions+"<hr>":""}${command("search-podcasts","Search podcasts",true)}${command("refresh","Refresh",true)}`:
-  playlistsPage?`${currentActions?currentActions+"<hr>":""}${command("new-playlist","Create playlist",true)}${command("new-smart-playlist","New smart playlist",true)}<hr>${command("import-playlist","Import playlist",true)}`:
+  playlistsPage?`${currentActions?currentActions+"<hr>":""}${command("new-smart-playlist","New smart playlist",true)}<hr>${command("import-playlist","Import playlist",true)}`:
   folderSelection?`${command("selection-play","Play",true)}${command("selection-last","Add selections to queue",true)}${command("selection-next","Add selections next to current",true)}<hr>
    ${command("selection-info","Song information",false)}${command("selection-search","Search information online",false)}${command("","Open containing folder",false)}${branch("Rating","",false)}<hr>
    ${branch("Save to personal playlist","",false)}${branch("Save to group playlist","",false)}${command("selection-download","Download selected song(s)",false)}${command("","Share with the public",false)}${pin?"<hr>"+pin:""}`:
@@ -94,6 +94,9 @@ export function musicActions(options:Options):string {
  const canPlay=total||options.hasSubfolders;
  const filterTitle=escape(t("Filter by rating"));
  return `<div class="music-actions">
+  ${playlistsPage?`<button class="button primary" data-action="playlist-play" disabled>${playerIcon("play")}<span>${t("Play")}</span></button>
+   <button class="button" data-action="new-playlist">${stationGlyph("plus")}<span>${t("Create")}</span></button>
+   <button class="button" data-action="playlist-edit" disabled>${stationGlyph("pencil")}<span>${t("Edit")}</span></button>`:""}
   ${queue||radio||playlistsPage||options.podcastsPage||folderIndex&&!canPlay?"":`<button class="button primary" data-action="play-all" ${canPlay?"":"disabled"}>${playerIcon("play")}<span>${t("Play all")}</span></button>
   ${random100?`<button class="button" data-action="regenerate-random" title="${escape(t("Regenerate"))}">${stationGlyph("regenerate")}<span>${t("Regenerate")}</span></button>`:
    `<button class="button" data-action="shuffle-all" ${canPlay?"":"disabled"}>${playerIcon("shuffle")}<span>${t("Shuffle")}</span></button>`}`}

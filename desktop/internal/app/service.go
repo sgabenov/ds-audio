@@ -342,19 +342,43 @@ func (s *Service) CachedLibrary(profileID string) []Song {
 
 // CreatePlaylist 创建本地歌单，名称不能为空。
 func (s *Service) CreatePlaylist(name string) (Playlist, error) {
-	name = strings.TrimSpace(name)
-	if name == "" {
-		return Playlist{}, errors.New("name is required")
+	return s.CreatePlaylistFromDraft(Playlist{Name: name, Songs: []Song{}})
+}
+
+// CreatePlaylistFromDraft saves the cover and initial track order in one transaction.
+func (s *Service) CreatePlaylistFromDraft(p Playlist) (Playlist, error) {
+	p.Name = strings.TrimSpace(p.Name)
+	if p.Name == "" || p.Smart != nil {
+		return Playlist{}, errors.New("an ordinary playlist needs a name")
 	}
-	p := Playlist{ID: newID(), Name: name, Songs: []Song{}}
+	if err := validatePlaylistArtwork(p.Artwork); err != nil {
+		return Playlist{}, err
+	}
+	p.ID = newID()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.state.Playlists = append(s.state.Playlists, p)
-	return p, s.saveLocked()
+	if err := s.saveLocked(); err != nil {
+		return Playlist{}, err
+	}
+	for _, song := range p.Songs {
+		s.songs[song.ID] = song
+	}
+	return p, nil
+}
+
+func validatePlaylistArtwork(data string) error {
+	if data != "" && (len(data) > 512*1024 || !strings.HasPrefix(data, "data:image/jpeg;base64,")) {
+		return errors.New("invalid playlist artwork")
+	}
+	return nil
 }
 
 // SavePlaylist 更新歌单内容并保存播放所需的条目快照。
 func (s *Service) SavePlaylist(p Playlist) error {
+	if err := validatePlaylistArtwork(p.Artwork); err != nil {
+		return err
+	}
 	if err := validateSmartPlaylist(p.Smart); err != nil {
 		return err
 	}

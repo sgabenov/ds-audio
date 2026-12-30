@@ -30,6 +30,9 @@ func validateSmartPlaylist(smart *SmartPlaylist) error {
 
 // SaveSmartPlaylist 在一次本机保存中创建或更新规则，避免产生空白中间歌单。
 func (s *Service) SaveSmartPlaylist(playlist Playlist) (Playlist, error) {
+	if err := validatePlaylistArtwork(playlist.Artwork); err != nil {
+		return Playlist{}, err
+	}
 	if err := validateSmartPlaylist(playlist.Smart); err != nil {
 		return Playlist{}, err
 	}

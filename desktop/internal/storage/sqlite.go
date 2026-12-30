@@ -48,6 +48,8 @@ func openDatabase(dir string) (*sql.DB, error) {
 		_, err = db.Exec(`CREATE TABLE IF NOT EXISTS track_search_tags (
    track INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
    bpm INTEGER NOT NULL, comment TEXT NOT NULL);
+   CREATE TABLE IF NOT EXISTS playlist_artwork (
+   id TEXT PRIMARY KEY REFERENCES playlists(id) ON DELETE CASCADE, artwork TEXT NOT NULL);
    CREATE VIEW IF NOT EXISTS searchable_songs AS
    SELECT d.*,coalesce(x.bpm,0) AS bpm,coalesce(x.comment,'') AS comment
    FROM song_details d LEFT JOIN track_search_tags x ON x.track=d.revision_id;`)

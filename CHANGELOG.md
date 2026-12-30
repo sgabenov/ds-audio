@@ -2,6 +2,27 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## 0.3.5
+
+### Creating and editing playlists
+
+- The Playlists toolbar now shows **Play**, **Create** and **Edit**. Select a playlist to enable Edit, or double-click it to open the editor. Play becomes available when the selected playlist has tracks.
+- Right-click a playlist or use its menu to play it, open its track list or edit it. Empty views now offer a centered prompt to get started.
+- Give a playlist a cover and search your library by title, artist or album. Add tracks, change their order and remove them before saving.
+- Smart playlists keep their rule editor and can have covers too. Editing a server playlist creates a local copy and leaves the original on the NAS unchanged.
+
+[Playlist editor and controls · #61](https://github.com/sgabenov/ds-audio/issues/61)
+
+| In 0.3.4 | In 0.3.5 |
+| --- | --- |
+| ![Playlist list](docs/screenshots/0.3.5/lists-before.png) | ![Play, Create and Edit with the playlist menu open](docs/screenshots/0.3.5/lists.png) |
+| ![Create playlist dialog](docs/screenshots/0.3.5/editor-before.png) | ![Playlist editor with cover, library search and selected tracks](docs/screenshots/0.3.5/editor.png) |
+| ![Playlist artwork view](docs/screenshots/0.3.5/cards-before.png) | ![Playlist grid with a custom cover](docs/screenshots/0.3.5/cards.png) |
+| ![Smart playlist rules](docs/screenshots/0.3.5/smart-before.png) | ![Cover and rules for a smart playlist](docs/screenshots/0.3.5/smart.png) |
+| ![Playlist tracks](docs/screenshots/0.3.5/detail-before.png) | ![Playlist track list and updated controls](docs/screenshots/0.3.5/detail.png) |
+| ![Empty playlist library](docs/screenshots/0.3.5/empty-before.png) | ![Centered prompt to create a playlist](docs/screenshots/0.3.5/empty.png) |
+| ![Playlist without tracks](docs/screenshots/0.3.5/empty-detail-before.png) | ![Centered prompt for an empty playlist](docs/screenshots/0.3.5/empty-detail.png) |
+
 ## 0.3.4
 
 ### Six ways to browse Favorites
