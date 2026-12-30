@@ -51,8 +51,8 @@ func (m HomeModule) validCustom(file string) bool {
 	if !customID.MatchString(m.ID) || file != m.ID+".json" || m.Version != 1 || m.Query == nil ||
 		strings.TrimSpace(m.Label) == "" || len(m.Label) > 120 || strings.ContainsAny(m.Label, "<>\n\r\x00") ||
 		!slices.Contains([]string{"music", "headphones", "repeat", "heart", "history", "star", "disc-3", "list-music", "sparkles"}, m.Glyph) ||
-		m.MinWidth < 3 || m.MinWidth > m.Width || m.Width > m.MaxWidth || m.MaxWidth > 12 ||
-		m.TableMaxRows != 0 || (m.Width > 9 && m.Width < 12) || m.MaxRows < 1 || m.MaxRows > 6 || len(m.Views) < 1 || len(m.Views) > 3 ||
+		m.MinWidth < 2 || m.MinWidth > m.Width || m.Width > m.MaxWidth || m.MaxWidth > 12 ||
+		m.TableMaxRows != 0 || m.Width == 11 || m.MaxRows < 1 || m.MaxRows > 6 || len(m.Views) < 1 || len(m.Views) > 3 ||
 		len(m.Fields) > 0 || m.Limit < 1 || m.Limit > 48 || (m.Detail != "" && m.Detail != "Duration") {
 		return false
 	}

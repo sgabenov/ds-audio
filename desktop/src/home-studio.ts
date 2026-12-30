@@ -1,7 +1,7 @@
 import {t} from "./i18n";
 import {itemIcon} from "./station-navigation";
 import {fitPreview} from "./home-fit";
-import {addModule,assign,available,fits,hide,limits,maxRows,maxWidth,minWidth,moduleLabel,modules,readHome,rowCount,sizes,type Block,type Cell,type Layout} from "./home-layout";
+import {addModule,assign,available,fits,hide,limits,maxRows,maxWidth,minCellWidth,minWidth,moduleLabel,modules,readHome,rowCount,sizes,type Block,type Cell,type Layout} from "./home-layout";
 import {bindStudioDrag} from "./home-studio-drag";
 
 export type EditorHost={
@@ -11,7 +11,7 @@ export type EditorHost={
 const name=(id:string)=>id?moduleLabel(id):t("Empty cell");
 const percent=(w:number)=>Math.round(w*100/12)+"%";
 const address=(el:Element)=>el.closest<HTMLElement>("[data-cell]")?.dataset.cell;
-const canSplit=(c:Cell)=>c.width>=minWidth(c.id)+3;
+const canSplit=(c:Cell)=>c.width>=minWidth(c.id)+minCellWidth;
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 
 function controls(b:Block){
@@ -89,7 +89,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
      const key=i+"-"+index,on=key===selected,b=layout.blocks[id];
      const next=row[index+1];
      const canResize=next&&[1,-1].some(d=>fits(id,width+d)&&fits(next.id,next.width-d));
-     return `<div class="hs-slot" data-cell="${key}" style="grid-column:span ${width}">
+     return `<div class="hs-slot" data-cell="${key}" data-columns="${width}" style="grid-column:span ${width}">
       <button class="hs-face ${id?"":"hs-empty"}" data-op="pick" aria-pressed="${on}" title="${name(id)}" aria-label="${name(id)} · ${percent(width)}">
        <span class="hs-name">${id?symbol(id):icon("plus")}<strong>${name(id)}</strong></span>
        <span class="hs-measure">${width}/12 · ${percent(width)} ${id?" · "+t("Rows")+" "+rowCount(b):""}</span>
@@ -308,7 +308,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
    case "less":case "more":{
     const d=op==="less"?-1:1,other=neighbor(row,j,d);
     if(other){other.width-=d;c.width+=d;}
-    else if(d===-1&&canSplit(c)){c.width-=3;row.splice(j+1,0,{id:"",width:3});}
+    else if(d===-1&&canSplit(c)){c.width-=minCellWidth;row.splice(j+1,0,{id:"",width:minCellWidth});}
     else if(d===1){
      const empty=absorb(row,c);
      if(empty){c.width+=empty.width;row.splice(row.indexOf(empty),1);find(c);}

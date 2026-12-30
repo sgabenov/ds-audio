@@ -5,7 +5,7 @@
   "glyph": "circle-play",
   "enabled": true,
   "optional": false,
-  "minWidth": 4,
+  "minWidth": 2,
   "width": 4,
   "maxWidth": 12,
   "maxRows": 1,

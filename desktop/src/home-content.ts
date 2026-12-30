@@ -15,7 +15,7 @@ type HomeParts={
  albumCard:(song:Song)=>string;
  albumTable:(limit:number)=>string;
  songTable:(tracks:Song[])=>string;
- lines:{first:{html:string};second:{html:string}};
+ lines:{first:{html:string;text:string};second:{html:string;text:string}};
 };
 
 export function homeContent(ctx:StationContext,layout:Layout,albums:Song[],song:Song,parts:HomeParts,preview?:Block){
@@ -37,9 +37,9 @@ export function homeContent(ctx:StationContext,layout:Layout,albums:Song[],song:
    <img src="${h(cover(song))}" data-cover="${h(song.album)}" alt="${h(song.album||song.title)}"><span>${play}</span></button>`;
   return `<div class="session-feature">${image}<div class="session-copy">
    ${homeTitle(b,name,icon,!!preview||ctx.previewHome)}
-   <h2 class="track-line">${parts.lines.first.html}</h2>
-   ${b.hidden.includes("metadata")?"":`<div class="session-meta track-line">${parts.lines.second.html}</div>`}
-   <div class="session-bottom">${b.hidden.includes("play")?"":`<button class="button session-play" ${action}>${play}${verb}</button>`}
+   <h2 class="track-line" title="${h(parts.lines.first.text)}">${parts.lines.first.html}</h2>
+   ${b.hidden.includes("metadata")?"":`<div class="session-meta track-line" title="${h(parts.lines.second.text)}">${parts.lines.second.html}</div>`}
+   <div class="session-bottom">${b.hidden.includes("play")?"":`<button class="button session-play" ${action} aria-label="${h(verb)}" title="${h(verb)}">${play}<span>${verb}</span></button>`}
     <span class="session-format">${b.detail&&song.codec?`<span>${h(song.codec.toUpperCase())}</span>`:""}${b.hidden.includes("duration")?"":`<span>${duration(song.duration)}</span>`}</span>
    </div></div></div>`;
  }

@@ -44,7 +44,8 @@ function onHome(settings:Settings,id:string){
  if(id==="statistics"&&settings[layoutKey])return false;
  return !modules[id].optional;
 }
-export function minWidth(id:string){return modules[id]?.minWidth??3;}
+export const minCellWidth=2;
+export function minWidth(id:string){return modules[id]?.minWidth??minCellWidth;}
 export function maxWidth(id:string){return modules[id]?.maxWidth??12;}
 export function fits(id:string,w:number){return Number.isInteger(w)&&w>=minWidth(id)&&w<=maxWidth(id);}
 export function maxRows(b:Block){
@@ -95,7 +96,7 @@ function legacyRows(entries:(Partial<Block>&{width?:number})[],settings:Settings
  const rows:Cell[][]=[];
  let remaining=0;
  function finish(){
-  if(remaining>=3)rows.at(-1)!.push({id:"",width:remaining});
+  if(remaining>=minCellWidth)rows.at(-1)!.push({id:"",width:remaining});
   else if(remaining)rows.at(-1)!.at(-1)!.width+=remaining;
  }
  for(const {id,width} of entries){
@@ -134,7 +135,7 @@ export function readHome(settings:Settings,disabled=Object.keys(modules).filter(
  const seen=new Set<string>();
  const source=data?.version===2&&Array.isArray(data.rows)?data.rows:legacyRows(entries,settings);
  for(const row of source){
-  if(!Array.isArray(row)||!row.length||row.length>4||!row.every(c=>fits("",c?.width))||
+  if(!Array.isArray(row)||!row.length||row.length>12/minCellWidth||!row.every(c=>fits("",c?.width))||
     row.reduce((sum,c)=>sum+c.width,0)!==12)continue;
   // Preserve the position of old quarter-width stats when a neighbor can spare a column.
   const stats=row.find((c:Cell)=>c.id==="statistics"&&c.width<minWidth(c.id));

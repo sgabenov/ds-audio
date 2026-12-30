@@ -38,26 +38,27 @@ export function homeRadio(ctx:StationContext,b:Block,preview:boolean){
  const compact=b.view==="Compact",icons=!b.hidden.includes("stationIcons");
  const stationArt=(s:Song)=>`<span class="fr-art">${s.artwork?`<img loading="lazy" src="${h(cover(s))}" data-cover="${h(s.title)}" alt="">`:icon("radio")}</span>`;
  const meter='<span class="fr-meter" aria-hidden="true"><i></i><i></i><i></i></span>';
- const picker=compact?"":`<div class="fr-switch" role="group" aria-label="${t("View")}">${["List","Icons"].map((name,i)=>
-  `<button data-fr-mode="${name}" aria-pressed="${icons===!!i}" aria-label="${t(name)}" title="${t(name)}">${stationGlyph(i?"grid-2x2":"list")||icon(i?"grid-2x2":"list")}</button>`).join("")}</div>`;
- const header=heading(`<div class="fr-tools"><span>${index+1} / ${stations.length}</span>
-  <button data-fr-info aria-label="${t("Station information")}" title="${t("Station information")}">${icon("info")}</button>${picker}</div>`);
+ const mode=icons?"List":"Icons",glyph=icons?"list":"grid-2x2";
+ const picker=compact?"":`<button data-fr-mode="${mode}" aria-label="${t(mode)}" title="${t(mode)}">${stationGlyph(glyph)||icon(glyph)}</button>`;
+ const header=heading("");
  const switcher=compact?`${icon("chevron-down")}<select aria-label="${t("Favorite stations")}">${stations.map((s,i)=>
   `<option value="${i}" ${i===index?"selected":""}>${h(s.title)}</option>`).join("")}</select>`:"";
- const list=compact?"":`<div class="fr-rack"><div class="fr-stations ${icons?"fr-icons":""}" role="group" aria-label="${t("Favorite stations")}">
+ const list=compact?"":`<div class="fr-rack">${header}<div class="fr-stations ${icons?"fr-icons":""}" role="group" aria-label="${t("Favorite stations")}">
   ${stations.map((s,i)=>`<button data-fr-station="${i}" title="${h(s.title)}" aria-pressed="${i===index}">
    ${icons?stationArt(s):""}<span class="fr-label"><strong>${h(s.title)}</strong><small>${h(s.genre||s.artist)}</small></span>
-   ${i===index?active&&!loading?meter:icon("check"):""}</button>`).join("")}</div></div>`;
+   ${i===index&&active&&!loading?meter:""}</button>`).join("")}</div></div>`;
  const step=(delta:number,name:string,label:string)=>`<button data-fr-step="${delta}" aria-label="${t(label)}" title="${t(label)}" ${stations.length<2?"disabled":""}>${playerIcon(name)}</button>`;
  const {line,meta}=description(selected,{},b.detail,false);
- return header+`<div class="fr-body" data-fr-index="${index}" data-active="${active}" data-title="${!b.hidden.includes("nowPlaying")}">
-  <div class="fr-player">${stationArt(selected)}<div class="fr-copy">
+ const verb=t(loading?"Cancel":active?"Stop":"Play");
+ return `<div class="fr-body" data-fr-index="${index}" data-active="${active}" data-title="${!b.hidden.includes("nowPlaying")}">
+  <div class="fr-player">${stationArt(selected)}<div class="fr-copy">${compact?header:""}
    <div class="fr-top"><div class="fr-name" title="${h(selected.title)}"><strong>${h(selected.title)}</strong>${switcher}</div>
-   ${active?`<span class="fr-live">${loading?t("Loading…"):meter+t("Live")}</span>`:""}</div>
-   <div class="fr-description" aria-live="polite" title="${h(line)}">${h(line)}</div><div class="fr-quality">${h(meta)}</div>
+   ${active?`<span class="fr-live">${loading?t("Loading…"):meter+t("Live")}</span>`:""}
+   <button data-fr-info aria-label="${t("Station information")}" title="${t("Station information")}">${icon("info")}</button></div>
+   <div class="fr-details"><div class="fr-description" aria-live="polite" title="${h(line)}">${h(line)}</div><div class="fr-quality" title="${h(meta)}">${h(meta)}</div></div>
    <div class="fr-transport">${step(-1,"previous","Previous station")}
-    <button data-fr-play>${playerIcon(active?"stop":"play")}${t(loading?"Cancel":active?"Stop":"Play")}</button>
-    ${step(1,"next","Next station")}</div></div></div>${list}</div>`;
+    <button data-fr-play aria-label="${h(verb)}" title="${h(verb)}">${playerIcon(active?"stop":"play")}<span>${h(verb)}</span></button>
+    ${step(1,"next","Next station")}${picker}</div></div></div>${list}</div>`;
 }
 
 type RadioHost={
@@ -80,9 +81,8 @@ export function bindHomeRadio(app:HTMLElement,context:()=>StationContext,host:Ra
   host.select(stations[i].id);
   if(active)host.play(stations,i);else host.refresh();
  }
- for(const btn of root.querySelectorAll<HTMLButtonElement>("[data-fr-mode]")){
-  btn.onclick=()=>{if(btn.getAttribute("aria-pressed")!=="true")host.mode(btn.dataset.frMode==="Icons");};
- }
+ const toggle=root.querySelector<HTMLButtonElement>("[data-fr-mode]");
+ if(toggle)toggle.onclick=()=>host.mode(toggle.dataset.frMode==="Icons");
  const picker=body.querySelector("select");
  if(picker)picker.onchange=()=>choose(Number(picker.value));
  for(const btn of body.querySelectorAll<HTMLButtonElement>("[data-fr-station]"))btn.onclick=()=>choose(Number(btn.dataset.frStation));
@@ -94,7 +94,7 @@ export function bindHomeRadio(app:HTMLElement,context:()=>StationContext,host:Ra
  };
  root.querySelector<HTMLButtonElement>("[data-fr-info]")!.onclick=()=>{
   const rate=selected.bitrate||Number(info.bitrate);
-  const fields=[["Station name",selected.title],["Description",selected.artist],["Genre",selected.genre||info.genre],
+  const fields=[["Station name",selected.title],["Stations",(index+1)+" / "+stations.length],["Description",selected.artist],["Genre",selected.genre||info.genre],
    ["Now playing",info.title],["Codec",selected.codec||info.codec],["Bitrate",rate>0?rate+" kbps":""]];
   host.modal(`<h2>${t("Station information")}</h2><dl class="track-information">${fields.filter(([,v])=>v).map(([k,v])=>
    `<div><dt>${t(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl><button class="button" data-action="close-modal">${t("Close")}</button>`);
@@ -124,7 +124,7 @@ export function bindHomeRadio(app:HTMLElement,context:()=>StationContext,host:Ra
    if(!row.isConnected)return;
    const {line,meta}=description(selected,info,showQuality,showTitle);
    if(row.textContent!==line)row.textContent=row.title=line;
-   if(quality.textContent!==meta)quality.textContent=meta;
+   if(quality.textContent!==meta)quality.textContent=quality.title=meta;
   }catch{/* Keep directory details if the stream is no longer available. */}
   if(row.isConnected)timer=window.setTimeout(update,4000);
  }
