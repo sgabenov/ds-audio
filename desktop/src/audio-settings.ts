@@ -12,7 +12,7 @@ export function soundPanel(settings:Settings,platform:string,icon:(name:string)=
  return `<header class="sound-heading"><h2>${t("Audio settings")}</h2>
   <button type="button" class="icon-button" data-action="finish-audio-settings" aria-label="${t("Close")}">${icon("x")}</button></header>
   <div class="sound-content">
-   ${outputControls(platform,icon("speaker"))}
+   ${outputControls(platform,true)}
    <form id="audio-settings">
     <div class="sound-mix">
      <section class="sound-equalizer">

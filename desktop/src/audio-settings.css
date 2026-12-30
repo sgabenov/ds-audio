@@ -35,28 +35,13 @@
 .sound-route .output-status {justify-content:flex-start;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px;gap:6px}
 .output-status span {margin-right:auto}
 #app .sound-route .button {min-height:26px;padding:4px 9px}
-.sound-content .sound-route {padding:12px 0}
-.sound-speaker {
- display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:4px;
- background:var(--station-control);color:var(--muted);
-}
-.sound-speaker svg {width:26px;height:26px;stroke-width:1.6}
-.sound-content .sound-devices>div {flex-direction:column;align-items:flex-start;gap:0;flex-basis:185px}
-.sound-content .sound-devices .output-name,.output-detail {font-size:12px;line-height:16px;color:var(--accent)}
-.output-detail {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
-.sound-content .sound-devices>label {font-size:12px;color:var(--muted)}
-.sound-content .sound-devices select,.sound-content #audio-settings select {
+.sound-engine-name {color:var(--muted);font-size:12px;white-space:nowrap}
+.sound-content #audio-settings select {
  appearance:none;font-size:12px;font-weight:500;cursor:pointer;padding:0 25px 0 10px;text-overflow:ellipsis;
  background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 13px center/4px 4px no-repeat,
  linear-gradient(135deg,var(--muted) 50%,transparent 50%) right 9px center/4px 4px no-repeat,var(--station-control);
 }
-.sound-content select.output-engine {order:0}
-.sound-content select.output-device {
- flex:none;width:auto;field-sizing:content;max-width:100%;height:23px;padding-left:0;background-color:transparent;
- font-size:16px;font-weight:600;letter-spacing:-.35px;
-}
-.sound-content select.output-device:disabled {opacity:1;cursor:default;background:none}
-.sound-content select:enabled:hover {color:var(--accent)}
+#audio-settings select:enabled:hover {color:var(--accent)}
 .modal #audio-settings {gap:0;--track:color-mix(in srgb,var(--muted) 23%,var(--surface))}
 .sound-mix {display:grid;grid-template-columns:minmax(0,340px) minmax(218px,1fr);gap:18px;padding:14px 0}
 .sound-equalizer {display:flex;flex-direction:column}
@@ -110,5 +95,4 @@
 @container (max-width:390px) {
  .sound-levels {grid-template-columns:1fr}
  .sound-levels .sound-level {grid-row:auto}
- .sound-speaker {display:none}
 }
