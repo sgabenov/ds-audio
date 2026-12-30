@@ -231,7 +231,7 @@ export function stationView(context:StationContext) {
   return (items.length?`<div class="podcast-grid">${items.map(p=>`<article class="podcast-card"><img src="${h(p.artworkURL||defaultAlbum)}" data-cover="${h(p.title)}" alt=""><h3>${h(p.title)}</h3><p>${h(p.author)}</p><div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button><button class="button subtle" data-subscribe="${h(p.id)}">${t(state.podcasts.some(item=>item.id===p.id)?"Subscribed":"Subscribe")}</button></div></article>`).join("")}</div>`:`<p class="muted">${t(shows===null?"Search for a podcast to get started.":"No results")}</p>`);
  }
 
- function content(): string {
+ function content(keepRules=false): string {
   if(view==="playing-queue"&&!globalSearch())return "";
   if(isRadioView(view)&&!search)return radioContent(context,songTable,{artwork:artworkMode()});
   if(view==="settings"&&!search)return settings();
@@ -239,7 +239,7 @@ export function stationView(context:StationContext) {
   if(error)return `<div class="empty-state">${icon("wifi-off")}<h2>${t("Unable to load music")}</h2><p>${h(error)}</p><button class="button primary" data-action="refresh">${t("Retry")}</button></div>`;
   if(ratings.size&&!shownSongs.length)return `<div class="empty-state"><h2>${t("No results")}</h2><button class="button" data-action="clear-ratings">${t("Clear filter")}</button></div>`;
   if(globalSearch())return searchResults();
-  if(view==="advanced")return searchPanel(context)+(shownSongs.length?songTable(shownSongs):compactEmpty("search","No matching tracks",""));
+  if(view==="advanced")return searchPanel(context,keepRules)+(shownSongs.length?songTable(shownSongs):compactEmpty("search","No matching tracks",""));
   if(family||view==="genres")return genreContent(family);
   if(ratings.size&&view==="library"&&!search)return libraryControls()+songTable(shownSongs);
   if(view==="local")return localMusic();
@@ -601,7 +601,7 @@ export function stationView(context:StationContext) {
   <input id="search" aria-label="${h(t("Search your library"))}" type="search" value="${h(search)}" placeholder="${h(searchScope==="library"?t("Search"):label)}" autocomplete="off">
   <button type="button" ${advanced} aria-label="${h(t("Advanced search"))}">${icon("sliders-horizontal")}</button>
   </div>
-  ${searchScope!=="library"&&search?`<button data-action="clear-scope">${h(label)} ${icon("x")}</button>`:""}</div>`;
+  ${searchScope!=="library"?`<button data-action="clear-scope" ${search?"":"hidden"}>${h(label)} ${icon("x")}</button>`:""}</div>`;
  }
 
  function layoutPicker() {
@@ -631,7 +631,7 @@ export function stationView(context:StationContext) {
   for(const row of rows){
    const active=row.key!==undefined&&row.key===currentKey;
    row.playing=active;
-   row.control=()=>playbackSlot(row.label,active?'data-action="toggle"':"data-collection-play",active);
+   row.control=()=>playbackSlot(row.label,active&&!globalSearch()?'data-action="toggle"':"data-collection-play",active);
   }
   // catalog sorts the array in place. Shift selection must follow this order
   // even when the virtual list has rendered only a fraction of the rows.
@@ -727,16 +727,19 @@ export function stationView(context:StationContext) {
   return counts;
  }
 
+ function activeSection(id:string){
+  const section=isRadioView(view)?"radio":view.startsWith("server-playlist:")?"playlists":isFolder(view)?"folders":family?"genres":
+   view.startsWith("mix:")&&!["mix:random","mix:added"].includes(view)?"mixes":view;
+  return !globalSearch()&&(section===id||id.endsWith("s")&&section.startsWith(id.slice(0,-1)+":"));
+ }
  function sidebarNavigation(): string {
   const counts:Record<string,number|string>={...libraryCounts(songs),"playing-queue":queuePositionLabel(current,queue.length),server:serverSongs.length,local:state.imports.length};
   const groups:Record<string,string>={songs:"My music",playlists:"Collections",radio:"Internet radio",[source==="local"?"local":"server"]:"Sources",history:"Activity"};
   const stationSource=state.profiles.some(p=>p.id===source&&p.providerType==="synologyAudioStation");
   const links=["library","playing-queue","favorites","songs","albums","artists","composers","genres","folders","playlists","mix:random","mix:added",...(stationSource?["shared"]:[]),"mixes","radio","podcasts",...(source==="local"?[]:["server"]),"local","downloads","history","statistics","duplicates"].map(id=>
    id==="playing-queue"?[id,"Playing Queue",id]:id==="server"?[id,sourceName(source),"server"]:id==="shared"?[id,"Shared songs","shared"]:id==="mix:random"?[id,"Random100","shuffle"]:id==="mix:added"?[id,"Recently Added","added"]:nav.find(item=>item[0]===id)!);
-  const section=isRadioView(view)?"radio":view.startsWith("server-playlist:")?"playlists":isFolder(view)?"folders":family?"genres":
-   view.startsWith("mix:")&&!["mix:random","mix:added"].includes(view)?"mixes":view;
   return links.map(([id,label,name])=>{
-   const active=!globalSearch()&&(section===id||id.endsWith("s")&&section.startsWith(id.slice(0,-1)+":"));
+   const active=activeSection(id);
    const labelGroup=groups[id];
    const add=id==="playlists"?[["new-playlist","Playlist"],["new-smart-playlist","Smart playlist"]]:
     labelGroup==="Internet radio"?[["add-user-radio","User-defined radio"],["add-favorite-radio","My favorite radio"]]:[];
@@ -1037,9 +1040,36 @@ export function stationView(context:StationContext) {
     radio:radioView&&!inQueue?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
     rating:songRating,escape:h,collection:!inQueue&&collection,queueIndex,queuePage:inQueue&&!queueOpen,canUndoQueue:context.canUndoQueue,queueSize:inQueue?queue.length:0};
  }
- function mount(app:HTMLElement){
+ // Keep the live search field in place, including when it lives in the collapsed toolbar.
+ function refreshResults(app:HTMLElement,keepRules:boolean){
+  const main=app.querySelector<HTMLElement>(".content")!;
+  main.classList.remove("table-page");
+  main.toggleAttribute("inert",inQueue);
+  const rules=keepRules?main.querySelector("#advanced-search"):null;
+  if(rules){
+   while(rules.nextSibling)rules.nextSibling.remove();
+   rules.insertAdjacentHTML("afterend",content(true));
+  }else main.innerHTML=content();
+  app.querySelector(".queue-panel")?.remove();
+  if(inQueue)main.insertAdjacentHTML("afterend",sidePanel());
+  const toolbar=app.querySelector(".toolbar")!;
+  for(const child of [...toolbar.children]){
+   if(!child.matches(".navigation-controls,.breadcrumbs,.catalog-search"))child.remove();
+  }
+  toolbar.querySelector(".breadcrumbs")!.innerHTML=`<strong>${heading()}</strong>`;
+  toolbar.insertAdjacentHTML("beforeend",layoutPicker());
+  app.querySelector('[data-action="clear-scope"]')?.toggleAttribute("hidden",!search);
+  app.querySelectorAll<HTMLElement>(".nav-item[data-view]").forEach(button=>{
+   const active=activeSection(button.dataset.view!);
+   button.classList.toggle("selected",active);
+   if(active)button.setAttribute("aria-current","page");
+   else button.removeAttribute("aria-current");
+  });
+ }
+ function mount(app:HTMLElement,mode:"full"|"search"|"rules"="full"){
   app.dataset.layout=layoutKey()?(artworkMode()?"artwork":"list"):"";
-  app.innerHTML=html();
+  if(mode==="full")app.innerHTML=html();
+  else refreshResults(app,mode==="rules");
   if(folders&&view==="folders")app.querySelector(".folder-path")?.remove();
   if(inQueue){
    const heading=app.querySelector<HTMLElement>(".breadcrumbs strong")!;
@@ -1053,7 +1083,8 @@ export function stationView(context:StationContext) {
   }
   if(inQueue||radioView||podcastView||(!busy&&!error&&(ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
    const tools=musicActions(actionOptions());
-   app.querySelector(".toolbar .breadcrumbs")!.insertAdjacentHTML("afterend",tools);
+   const anchor=app.querySelector(".toolbar .catalog-search")||app.querySelector(".toolbar .breadcrumbs")!;
+   anchor.insertAdjacentHTML("afterend",tools);
    if(playlistIndex)app.querySelector(".content > .page-heading")?.remove();
    app.querySelectorAll('.content :is([data-action="play-all"],[data-action="shuffle-all"],[data-action="add-selected"],[data-action="queue-selected"],[data-action="download-selected"])').forEach(button=>button.remove());
    app.querySelectorAll(".content .actions:empty").forEach(group=>group.remove());

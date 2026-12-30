@@ -92,19 +92,19 @@ export function bindRules(root:HTMLElement,rules:PlaylistRule[],changed:(structu
  rows.addEventListener("compositionend",()=>changed(false));
 }
 
-export function searchPanel(context:StationContext){
+export function searchPanel(context:StationContext,resultsOnly=false){
  const {h,icon,advanced,source,sourceName,shownSongs,collectionDuration}=context;
  const {sourceID,match,rules,sort,descending}=advanced;
  const sources=source==="local"?[combinedSource,"local"]:[combinedSource,source,"local"];
- return `<div id="advanced-search">
+ const panel=resultsOnly?"":`<div id="advanced-search">
   <div class="search-match">
    <label>${t("Match rules")} <select name="match">${options({all:"All rules",any:"Any rule"},match)}</select></label>
    <label>${t("Source")} <select name="sourceID">${sources.map(id=>`<option value="${h(id)}" ${id===sourceID?"selected":""}>${h(id===combinedSource?t("Entire library"):sourceName(id))}</option>`).join("")}</select></label>
   </div>
   <div class="smart-rules">${ruleRows(rules,context)}</div>
   <div class="search-links"><button data-add-rule>${icon("plus")}${t("Add rule")}</button><button data-reset-rules>${t("Clear all")}</button></div>
- </div>
- <div class="local-controls search-order">
+ </div>`;
+ return `${panel}<div class="local-controls search-order">
   <strong aria-live="polite">${t("Tracks")} <small>${shownSongs.length} · ${collectionDuration(shownSongs)}</small></strong>
   <div class="local-sort">
    <label>${t("Sort by")}<span><select name="search-sort">${sortOptions(sort)}</select></span></label>
