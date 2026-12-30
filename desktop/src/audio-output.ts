@@ -15,6 +15,7 @@ export function audioOutput(elements:HTMLAudioElement[],effects:AudioEffects,pla
  const defaults=(engine=systems()[0]):Choice=>({engine,id:"",name:"",pair:0});
  let selected=defaults(),channels=0,problem="",active=false,revision=0,scan=0;
  let pending:Promise<void>|undefined;
+ let preview:{saved:Choice,changed:()=>void}|undefined;
  let idle=0;
  let dispose=()=>{};
  // Do not monopolize a DAC or an exclusive driver while the player is idle.
@@ -125,11 +126,34 @@ export function audioOutput(elements:HTMLAudioElement[],effects:AudioEffects,pla
   active=true;
   releaseWhenIdle();
  }
- function route(choice:Choice){
+ function persist(choice:Choice){
+  if(!demo)localStorage.setItem(storageKey,JSON.stringify(choice));
+ }
+ // Playback preferences still route immediately. Only the dialog previews a device.
+ function previewRoute(changed:()=>void){
+  const session={saved:selected,changed};
+  preview=session;
+  const dirty=()=>selected.engine!==session.saved.engine||selected.id!==session.saved.id||selected.pair!==session.saved.pair;
+  return {
+   dirty,
+   save(){
+    if(dirty())persist(selected);
+    session.saved=selected;
+   },
+   close(){
+    preview=undefined;
+    if(!dirty())return;
+    if(pending)void pending.then(()=>route(session.saved,false));
+    else void route(session.saved,false);
+   }
+  };
+ }
+ function route(choice:Choice,remember=true){
   if(pending)return pending;
   if(selected.engine!==choice.engine||selected.id!==choice.id)channels=0;
   selected=choice;
-  if(!demo)try{localStorage.setItem(storageKey,JSON.stringify(choice))}catch{/* Session-only selection. */}
+  if(preview)preview.changed();
+  else if(remember)try{persist(choice)}catch{/* Session-only selection. */}
   pending=connect().catch(()=>fault(t("Output unavailable or busy."))).finally(()=>{pending=undefined;void refresh()});
   void refresh();
   return pending;
@@ -184,6 +208,7 @@ export function audioOutput(elements:HTMLAudioElement[],effects:AudioEffects,pla
     if(dev.value==="choose"){
      try{
       const d=await media!.selectAudioOutput!();
+      if(!panel.isConnected||panel.closest("[inert]"))return;
       await route({engine,id:d.deviceId,name:d.label||t("Output device"),pair:0});
      }catch{void refresh()}
     }else void route(dev.value?{engine,id:dev.value,name:dev.selectedOptions[0].text,pair:0}:defaults(engine));
@@ -216,7 +241,7 @@ export function audioOutput(elements:HTMLAudioElement[],effects:AudioEffects,pla
   void refresh();
  });
  window.addEventListener("pagehide",disconnect);
- return {refresh,prepare,current,restore};
+ return {refresh,prepare,current,restore,previewRoute};
 }
 
 export function outputControls(platform:string,dialogIcon?:string){

@@ -11,7 +11,7 @@ export function soundPanel(settings:Settings,platform:string,icon:(name:string)=
  const speed=[.5,.75,1,1.25,1.5,1.75,2];
  return `<header class="sound-heading"><h2>${t("Audio settings")}</h2>
   <button type="button" class="icon-button" data-action="finish-audio-settings" aria-label="${t("Close")}">${icon("x")}</button>
-  <button type="button" class="button" data-action="reset-audio">${t("Reset audio")}</button></header>
+  <button type="reset" class="button" form="audio-settings">${t("Reset audio")}</button></header>
   <div class="sound-content">
    ${outputControls(platform,icon("speaker"))}
    <form id="audio-settings">
@@ -41,15 +41,29 @@ export function soundPanel(settings:Settings,platform:string,icon:(name:string)=
      ${toggle("visualizer","Audio visualizer",false)}
     </div>
     <p class="audio-note muted" hidden>${t("ReplayGain uses existing tags; tracks without tags keep their original level.")}</p>
+    <footer class="sound-footer"><button type="submit" class="button primary" disabled>${t("Save")}</button></footer>
    </form>
   </div>`;
 }
 
-export function bindSoundPanel(settings:Settings,update:()=>void,save:()=>void){
+export function bindSoundPanel(settings:Settings,update:(values:Settings)=>void,save:(values:Settings)=>Promise<boolean>,routeDirty:()=>boolean){
  const form=document.querySelector<HTMLFormElement>("#audio-settings")!;
  const field=(key:string)=>form.elements.namedItem(key) as HTMLInputElement;
  const inputs=Array.from(form.querySelectorAll<HTMLInputElement>(".eq-band input"));
  field("playbackSpeed").value=settings.playbackSpeed||"1";
+ const dialog=form.closest<HTMLElement>(".modal")!;
+ const submit=form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+ function read(){
+  const values:Settings={};
+  for(const key of ["equalizer","preamp","balance","replayGain","playbackSpeed"])values[key]=field(key).value;
+  for(const key of ["preservePitch","preventClipping","visualizer"])values[key]=String(field(key).checked);
+  values.equalizerBands=JSON.stringify(inputs.map(input=>Number(input.value)));
+  return values;
+ }
+ let saved=JSON.stringify(read());
+ function refreshSave(){
+  submit.disabled=dialog.inert||(!routeDirty()&&saved===JSON.stringify(read()));
+ }
  function paint(){
   const points=inputs.map(input=>50-Number(input.value)*50/12);
   let path="M0 "+points[0]+" H5";
@@ -68,6 +82,7 @@ export function bindSoundPanel(settings:Settings,update:()=>void,save:()=>void){
   }
   form.querySelector<HTMLElement>(".audio-note")!.hidden=field("replayGain").value==="off";
  }
+ function preview(){paint();refreshSave();update(read())}
  paint();
  form.oninput=event=>{
   const target=event.target as HTMLInputElement;
@@ -76,10 +91,28 @@ export function bindSoundPanel(settings:Settings,update:()=>void,save:()=>void){
    const preset=equalizerBands({...settings,equalizer:target.value});
    inputs.forEach((input,i)=>input.value=String(preset[i]));
   }
-  for(const key of ["equalizer","preamp","balance","replayGain","playbackSpeed"])settings[key]=field(key).value;
-  for(const key of ["preservePitch","preventClipping","visualizer"])settings[key]=String(field(key).checked);
-  settings.equalizerBands=JSON.stringify(inputs.map(input=>Number(input.value)));
-  paint();update();
+  preview();
  };
- form.onchange=save;
+ form.onreset=event=>{
+  event.preventDefault();
+  field("equalizer").value="Flat";
+  for(const input of [...inputs,field("preamp"),field("balance")])input.value="0";
+  field("replayGain").value="off";
+  field("playbackSpeed").value="1";
+  field("preservePitch").checked=field("preventClipping").checked=true;
+  field("visualizer").checked=false;
+  preview();
+ };
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(submit.disabled)return;
+  const values=read();
+  dialog.inert=true;
+  submit.disabled=true;
+  void save(values).then(ok=>{if(ok)saved=JSON.stringify(values)}).finally(()=>{
+   dialog.inert=false;
+   refreshSave();
+  });
+ };
+ return refreshSave;
 }

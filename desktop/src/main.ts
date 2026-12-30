@@ -2870,9 +2870,13 @@ function setModalBackground(blocked:boolean):void {
  refreshToolbar();
 }
 /** 显示原生窗口中的可关闭表单弹层。 */
-function modal(content: string): void { if(!document.querySelector(".modal-backdrop"))modalFocus=document.activeElement as HTMLElement;const root=document.querySelector("#modal-root")!;setModalBackground(true);root.innerHTML=`<div class="modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="modal-heading" class="modal">${content}</section></div>`;const heading=root.querySelector("h2");if(heading)heading.id="modal-heading";createIcons({icons});root.querySelector<HTMLElement>("input,textarea,select,button")?.focus();root.querySelectorAll<HTMLElement>("[data-action]").forEach(node=>node.onclick=()=>void run(()=>action(node.dataset.action!)));bindRatingActions(root); }
+function modal(content: string): void {
+ endAudioPreview();
+ if(!document.querySelector(".modal-backdrop"))modalFocus=document.activeElement as HTMLElement;const root=document.querySelector("#modal-root")!;setModalBackground(true);root.innerHTML=`<div class="modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="modal-heading" class="modal">${content}</section></div>`;const heading=root.querySelector("h2");if(heading)heading.id="modal-heading";createIcons({icons});root.querySelector<HTMLElement>("input,textarea,select,button")?.focus();root.querySelectorAll<HTMLElement>("[data-action]").forEach(node=>node.onclick=()=>void run(()=>action(node.dataset.action!)));bindRatingActions(root); }
 /** 收起弹窗时完成退出动画，再释放表单和遮罩。 */
 function closeModal(): void {
+ if(audioPreview&&document.querySelector(".modal[inert]"))return;
+ endAudioPreview();
  setModalBackground(false);
  const backdrop=document.querySelector<HTMLElement>(".modal-backdrop");if(!backdrop)return;
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){backdrop.remove();modalFocus?.focus();return;}
@@ -2971,14 +2975,23 @@ async function processDownloads(): Promise<void> {
 }
 /** 建立 Web Audio 均衡器链，供用户实时调整播放音色。 */
 function setupEQ(): void { applyEQ(); }
+let audioPreview:{settings:Record<string,string>,route:ReturnType<typeof output.previewRoute>}|undefined;
+function audioValues(){return audioPreview?.settings??state.settings}
+function endAudioPreview(){
+ if(!audioPreview)return;
+ const {route}=audioPreview;
+ audioPreview=undefined;
+ route.close();
+ applyEQ();applyPlaybackSpeed();startSpectrum();syncNowPlaying();
+}
 /** 将当前音频与预备通道的独立增益应用到音频图。 */
 function applyEQ(): void {
- effects.update(state.settings,audio,otherAudio,queue[current],queue[current+1]);
+ effects.update(audioValues(),audio,otherAudio,queue[current],queue[current+1]);
 }
 /** 同时更新当前和预备音频的速度，默认保持音高。 */
 function applyPlaybackSpeed():void {
- const speed=Math.min(2,Math.max(.5,Number(state.settings.playbackSpeed)||1));
- for(const element of [audio,otherAudio]){element.playbackRate=speed;element.preservesPitch=state.settings.preservePitch!=="false";}
+ const speed=Math.min(2,Math.max(.5,Number(audioValues().playbackSpeed)||1));
+ for(const element of [audio,otherAudio]){element.playbackRate=speed;element.preservesPitch=audioValues().preservePitch!=="false";}
 }
 /** 累积实际播放经过的时间，跳转与恢复位置不增加有效播放次数。 */
 function trackListening():void {
@@ -2999,7 +3012,7 @@ function trackListening():void {
 function startSpectrum():void {
  cancelAnimationFrame(spectrumFrame);
  const canvas=document.querySelector<HTMLCanvasElement>(".audio-spectrum");
- if(!canvas)return;canvas.hidden=state.settings.visualizer!=="true";
+ if(!canvas)return;canvas.hidden=audioValues().visualizer!=="true";
  if(canvas.hidden||cast.device||transport().paused||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const context=canvas.getContext("2d");if(!context)return;
  const color=getComputedStyle(canvas).color;
@@ -3015,12 +3028,23 @@ function startSpectrum():void {
 }
 /** 集中编辑十段均衡器、ReplayGain、声道平衡、速度和真实频谱。 */
 function audioSettings():void {
- const settings=state.settings;
- modal(soundPanel(settings,platform,icon));
+ modal(soundPanel(state.settings,platform,icon));
+ const route=output.previewRoute(()=>refreshSave());
+ const preview={settings:{...state.settings},route};
+ audioPreview=preview;
  void output.refresh();
- bindSoundPanel(settings,()=>{
+ const refreshSave=bindSoundPanel(preview.settings,values=>{
+  Object.assign(preview.settings,values);
   applyEQ();applyPlaybackSpeed();startSpectrum();void effects.resume().catch(error=>toast(String(error)));
- },()=>{syncNowPlaying();if(!demo)void Service.saveSettings(settings).catch(error=>toast(String(error)));});
+ },async values=>{
+  try{
+   if(!demo)await Service.saveSettings({...state.settings,...values});
+   Object.assign(state.settings,values);
+   route.save();
+   syncNowPlaying();
+   return true;
+  }catch(error){toast(errorText(error));return false}
+ },route.dirty);
 }
 /** 自定义窗口内快捷键，拒绝重复键和已有的导航、输入快捷键。 */
 function shortcutsModal():void {
@@ -3370,7 +3394,6 @@ async function action(name:string):Promise<void>{
  if(name==="export-playlist"){const playlist=state.playlists.find(item=>item.id===view.slice(9));if(playlist&&!demo)await Service.exportPlaylist({...playlist,songs:[...shownSongs]});return;}
  if(name==="clear-history"){if(!confirm(t("Clear history")+"?"))return;if(!demo){await historyWrites;await Service.clearListeningHistory();}state.history=[];state.queueHistory=[];render();return;}
  if(name==="finish-audio-settings"){closeModal();render();return;}
- if(name==="reset-audio"){for(const key of ["equalizer","equalizerBands","preamp","balance","replayGain","playbackSpeed","preservePitch","preventClipping","visualizer"])delete state.settings[key];applyEQ();applyPlaybackSpeed();if(!demo)await Service.saveSettings(state.settings);audioSettings();return;}
  if(name==="mini-minimize"||name==="mini-close"){
   if(!demo&&miniMode&&stationActive())await Service.miniWindowAction(name==="mini-close"?"close":"minimize");
   return;
