@@ -1,6 +1,13 @@
 {
   "name": "English",
   "messages": {
+    "Favorite stations": "Favorite stations",
+    "Quick select": "Quick select",
+    "Stream quality": "Stream quality",
+    "Icons": "Icons",
+    "Station information": "Station information",
+    "Previous station": "Previous station",
+    "Next station": "Next station",
     "Modules": "Modules",
     "Built-in modules": "Built-in modules",
     "Custom modules": "Custom modules",

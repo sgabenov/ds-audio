@@ -545,6 +545,9 @@ export const Service = {
   podcastEpisodes(show: Podcast): Promise<Song[]> {
     return call("Service.PodcastEpisodes", show);
   },
+  radioMetadata(address: string): Promise<Record<string, string>> {
+    return call("Service.RadioMetadata", address);
+  },
   radioStream(id: string): Promise<string> {
     return call("Service.RadioStream", id);
   },

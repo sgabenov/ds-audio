@@ -1,6 +1,13 @@
 {
   "name": "Русский",
   "messages": {
+    "Favorite stations": "Избранные радиостанции",
+    "Quick select": "Быстрый выбор",
+    "Stream quality": "Качество потока",
+    "Icons": "Иконки",
+    "Station information": "О радиостанции",
+    "Previous station": "Предыдущая станция",
+    "Next station": "Следующая станция",
     "Modules": "Модули",
     "Built-in modules": "Встроенные модули",
     "Custom modules": "Пользовательские модули",

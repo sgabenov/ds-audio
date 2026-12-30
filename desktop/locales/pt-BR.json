@@ -1,6 +1,13 @@
 {
   "name": "Português (Brasil)",
   "messages": {
+    "Favorite stations": "Estações favoritas",
+    "Quick select": "Seleção rápida",
+    "Stream quality": "Qualidade da transmissão",
+    "Icons": "Ícones",
+    "Station information": "Informações da estação",
+    "Previous station": "Estação anterior",
+    "Next station": "Próxima estação",
     "Modules": "Módulos",
     "Built-in modules": "Módulos integrados",
     "Custom modules": "Módulos personalizados",

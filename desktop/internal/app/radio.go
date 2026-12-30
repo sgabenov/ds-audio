@@ -42,3 +42,7 @@ func (s *Service) ReleaseRadio(address string) {
 		s.radio.Stop(address)
 	}
 }
+
+func (s *Service) RadioMetadata(address string) map[string]string {
+	return s.radio.Metadata(address)
+}

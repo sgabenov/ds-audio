@@ -22,7 +22,7 @@ function controls(b:Block){
  function check(key:string,title:string,on:boolean){
   return `<label class="home-setting"><span>${t(title)}</span><input type="checkbox" data-option="${key}" ${on?"checked":""}></label>`;
  }
- const fields:Record<string,string>={metadata:"Artist and album",duration:"Duration",play:"Play button"};
+ const fields:Record<string,string>={metadata:"Artist and album",duration:"Duration",play:"Play button",nowPlaying:"Now playing"};
  const size=b.view!=="Table"&&b.view!=="Text only"&&!(b.id==="genres"&&b.view==="List");
  const detail=def.detail&&b.view!=="Table"&&!(b.id==="genres"&&b.view==="List");
  return `${select("view","View",def.views,b.view)}
@@ -30,9 +30,11 @@ function controls(b:Block){
    ${sizes.map(v=>`<label><input type="radio" name="size" data-option="size" value="${v}" ${b.size===v?"checked":""}><span>${t(v)}</span></label>`).join("")}
   </div></div>`:""}
   ${(def.query||def.maxRows>1)&&b.view!=="Table"?select("limit","Items",limits,b.limit):""}
-  ${b.view!=="Table"?check("compact","Compact",b.compact):""}
+  ${b.view!=="Table"&&b.id!=="stations"?check("compact","Compact",b.compact):""}
   ${detail?check("detail",def.detail!,b.detail):""}
-  ${(def.fields??[]).map(k=>check(k,fields[k],!b.hidden.includes(k))).join("")}`;
+  ${(def.fields??[]).map(k=>k==="stationIcons"
+   ?b.view==="Compact"?"":select(k,"Stations",["Icons","List"],b.hidden.includes(k)?"List":"Icons")
+   :check(k,fields[k],!b.hidden.includes(k))).join("")}`;
 }
 
 function sketch(b:Block){
@@ -288,6 +290,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
    case "compact":b.compact=field.checked;break;
    case "size":b.size=field.value;break;
    case "detail":b.detail=field.checked;break;
+   case "stationIcons":b.hidden=field.value==="Icons"?b.hidden.filter(k=>k!==option):[...b.hidden,option];break;
    default:b.hidden=field.checked?b.hidden.filter(k=>k!==option):[...b.hidden,option];
   }
   finish(before,`[data-option="${option}"]${option==="size"?":checked":""}`);

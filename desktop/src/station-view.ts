@@ -10,6 +10,7 @@ import {includesSource} from "./library-sources";
 import {tableLink} from "./table-link";
 import {homeContent} from "./home-content";
 import {homeVisible,readHome,type Block} from "./home-layout";
+import {homeRadio} from "./home-radio";
 import {broadcastRadio} from "./station-icons";
 import {isRadioView,radioContent,stationRowMenu} from "./radio";
 import type { Song, Playlist, RemotePlaylist } from "./mygo";
@@ -284,7 +285,11 @@ export function stationView(context:StationContext) {
   if(!shownSongs.length&&(view==="shared"||view.startsWith("server-playlist:")))return `<div class="page-heading"><h1>${h(title())}</h1><p class="muted">${t("This playlist is empty")}</p></div>`;
   if(!shownSongs.length&&view.startsWith("playlist:")&&state.playlists.find(item=>item.id===view.slice(9))?.smart)return `<div class="page-heading"><h1>${h(title())}</h1><p>${t("No matching tracks")}</p><div class="actions"><button class="button primary" data-action="edit-smart-playlist">${t("Edit smart playlist")}</button><button class="button" data-action="export-playlist">${t("Export playlist")}</button><button class="button" data-action="delete-playlist">${t("Remove")}</button></div></div>`;
   if(!shownSongs.length&&view.startsWith("mix:"))return `<div class="page-heading"><p class="eyebrow">${t("Smart mixes")}</p><h1>${h(title())}</h1></div>${compactEmpty("list-music","No matching tracks",view==="mix:rated"?"Rate tracks four stars or higher to build this mix.":view==="mix:recent"||view==="mix:frequent"?"Play some music to build this mix.":view==="mix:downloaded"?"No downloads yet":"No recent additions with a known date.")}<button class="button" data-view="mixes">${t("Back to mixes")}</button>`;
-  if(!shownSongs.length)return `<div class="empty-state">${icon(search?"search-x":"disc-3")}<p class="eyebrow">YOUR OWN MUSIC, EVERYWHERE</p><h1>${t(search?"No results":"No music yet")}</h1><p>${t(search?"Try another search or connect another music source.":"Connect your server or import a music folder to get started.")}</p><div class="actions"><button class="button primary" data-action="server">${icon("plus")}${t("Connect a server")}</button><button class="button" data-action="import">${icon("folder-open")}${t("Import music")}</button><button class="button" data-action="import-files">${icon("file-audio")}${t("Import audio files")}</button></div></div>`;
+  if(!shownSongs.length){
+   const radio=libraryDashboard()&&homeVisible(state.settings,"stations")&&favoriteSongs().some(s=>s.profileID==="radio")
+    ?`<div class="library-home"><div class="home-row">${stationBlock(readHome(state.settings).blocks.stations,false)}</div></div>`:"";
+   return radio+`<div class="empty-state">${icon(search?"search-x":"disc-3")}<p class="eyebrow">YOUR OWN MUSIC, EVERYWHERE</p><h1>${t(search?"No results":"No music yet")}</h1><p>${t(search?"Try another search or connect another music source.":"Connect your server or import a music folder to get started.")}</p><div class="actions"><button class="button primary" data-action="server">${icon("plus")}${t("Connect a server")}</button><button class="button" data-action="import">${icon("folder-open")}${t("Import music")}</button><button class="button" data-action="import-files">${icon("file-audio")}${t("Import audio files")}</button></div></div>`;
+  }
   const albums=uniqueAlbums(shownSongs);
   if(view==="albums"||view.startsWith("artist:"))collectionOrder=albums.map(albumID);
   if(view==="library"&&!search)return libraryHome(albums);
@@ -294,7 +299,11 @@ export function stationView(context:StationContext) {
   return `<div class="page-heading"><p class="eyebrow">${view==="history"?t("Recently played"):t("Browse your own collection")}</p><h1>${h(title())} <small>${shownSongs.length}</small></h1><div class="actions"><button class="button primary" data-action="play-all">${icon("play")}${t("Play all")}</button><button class="button" data-action="shuffle-all">${icon("shuffle")}${t("Shuffle")}</button>${selected.size?`<button class="button" data-action="add-selected">${icon("list-plus")}${t("Add selected to playlist")} (${selected.size})</button>`:""}${view==="history"?`<button class="button" data-action="clear-history">${t("Clear history")}</button>`:""}${view.startsWith("playlist:")?`<button class="button" data-action="rename-playlist">${icon("pencil")}${t("Rename playlist")}</button><button class="button" data-action="export-playlist">${icon("export")}${t("Export playlist")}</button>${state.playlists.find(item=>item.id===view.slice(9))?.smart?`<button class="button" data-action="edit-smart-playlist">${icon("sparkles")}${t("Edit smart playlist")}</button>`:""}<button class="button" data-action="delete-playlist">${icon("trash-2")}${t("Remove")}</button>`:""}</div></div>${libraryControls()}${songTable(shownSongs)}`;
  }
 
+ function stationBlock(b:Block,preview:boolean){
+  return `<section class="home-block" data-home-id="stations" data-size="${b.size}" ${b.detail?"":"data-simple"} style="grid-column:span 12">${homeRadio(context,b,preview)}</section>`;
+ }
  function homePreview(b:Block){
+  if(b.id==="stations")return stationBlock(b,true);
   if(!featuredSong())return compactEmpty("music","No results","");
   const albums=["albums","pins","recent"].includes(b.id)?uniqueAlbums(shownSongs):[];
   return libraryHome(albums,b);

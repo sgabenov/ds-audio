@@ -1,6 +1,13 @@
 {
   "name": "한국어",
   "messages": {
+    "Favorite stations": "즐겨찾는 방송국",
+    "Quick select": "빠른 선택",
+    "Stream quality": "스트림 품질",
+    "Icons": "아이콘",
+    "Station information": "방송국 정보",
+    "Previous station": "이전 방송국",
+    "Next station": "다음 방송국",
     "Modules": "모듈",
     "Built-in modules": "기본 모듈",
     "Custom modules": "사용자 지정 모듈",

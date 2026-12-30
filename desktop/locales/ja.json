@@ -1,6 +1,13 @@
 {
   "name": "日本語",
   "messages": {
+    "Favorite stations": "お気に入りのラジオ局",
+    "Quick select": "クイック選択",
+    "Stream quality": "ストリーム品質",
+    "Icons": "アイコン",
+    "Station information": "ラジオ局の情報",
+    "Previous station": "前の局",
+    "Next station": "次の局",
     "Modules": "モジュール",
     "Built-in modules": "内蔵モジュール",
     "Custom modules": "カスタムモジュール",

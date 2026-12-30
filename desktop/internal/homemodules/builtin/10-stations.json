@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "stations",
+  "label": "Favorite stations",
+  "glyph": "radio",
+  "enabled": true,
+  "optional": false,
+  "minWidth": 4,
+  "width": 12,
+  "maxWidth": 12,
+  "maxRows": 1,
+  "views": ["Quick select", "Compact"],
+  "detail": "Stream quality",
+  "fields": ["nowPlaying", "stationIcons"]
+}

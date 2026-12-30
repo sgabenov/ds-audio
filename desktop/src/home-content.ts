@@ -6,6 +6,7 @@ import {defaultGenres} from "./genres";
 import {combinedSource,includesSource} from "./library-sources";
 import {homePins} from "./station-pins";
 import {homeTitle} from "./home-editor";
+import {homeRadio} from "./home-radio";
 import {modules,rowCount,itemCount,type Block,type Layout} from "./home-layout";
 import type {StationContext} from "./main";
 import type {Song} from "./mygo";
@@ -70,6 +71,7 @@ export function homeContent(ctx:StationContext,layout:Layout,albums:Song[],song:
    return title(b,label)+(list.length?tracks(b,list):empty("No results"));
   }
   switch(b.id){
+   case "stations":return homeRadio(ctx,b,!!preview);
    case "playing":return playing(b);
    case "recent":{
     const items=history.length?history.slice(0,n):albums.slice(0,n+1).filter(item=>albumID(item)!==albumID(song)).slice(0,n);

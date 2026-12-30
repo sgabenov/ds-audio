@@ -1,6 +1,13 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Favorite stations": "Lieblingssender",
+    "Quick select": "Schnellauswahl",
+    "Stream quality": "Streamqualität",
+    "Icons": "Symbole",
+    "Station information": "Senderinformationen",
+    "Previous station": "Vorheriger Sender",
+    "Next station": "Nächster Sender",
     "Modules": "Module",
     "Built-in modules": "Integrierte Module",
     "Custom modules": "Eigene Module",

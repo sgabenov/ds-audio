@@ -18,7 +18,7 @@ func TestCustomModule(t *testing.T) {
 	if !reflect.DeepEqual(before, bundled) {
 		t.Fatal("opening the folder must not change the catalog")
 	}
-	if len(bundled) != 10 || bundled[0].ID != "playing" || bundled[9].Enabled || bundled[9].ID != "custom.replays" {
+	if len(bundled) != 11 || bundled[0].ID != "playing" || bundled[9].ID != "stations" || bundled[10].Enabled || bundled[10].ID != "custom.replays" {
 		t.Fatal("example must start disabled")
 	}
 	file := filepath.Join(Folder(dir), "custom.replays.json")

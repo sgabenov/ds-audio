@@ -2,6 +2,7 @@ import {nav,stationTitles} from "./station-navigation";
 import {bindHomeEditor,rememberHome} from "./home-editor";
 import type {EditorHost} from "./home-studio";
 import {bindHomeGrids} from "./home-fit";
+import {bindHomeRadio,lastStation} from "./home-radio";
 import {itemCount,readHome,writeHome,registerModules} from "./home-layout";
 import {bindHomeMenu,bindInterface,selectHomeTab} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
@@ -2620,6 +2621,10 @@ let historyWrites=Promise.resolve();
 let lastStartedSong:Song|undefined;
 // Normal, gapless and crossfade playback all reach here after a successful start.
 function trackStarted(song:Song){
+ if(song.profileID==="radio"&&state.favorites.includes(song.id)&&state.settings[lastStation]!==song.id){
+  state.settings[lastStation]=song.id;
+  saveInterface();
+ }
  if(!demo)lastFM.start(song,state.settings);
  if(lastStartedSong?.id!==song.id||lastStartedSong.profileID!==song.profileID){
   lastStartedSong=song;
@@ -2717,9 +2722,8 @@ function availablePosition(list:Song[],index:number,wrap:boolean){
  }
  return -1;
 }
-async function playList(list:Song[],random=false,index=0):Promise<void>{
+async function playList(list:Song[],random=false,index=0,label=title()):Promise<void>{
  if(!list.length)return;
- const label=title();
  // Playback persistence detects queue edits by array identity. A new cursor
  // in the same list should not serialize the entire library back to SQLite.
  const reuse=!random&&queueTitle===label&&list.length===queue.length&&list.every((song,i)=>song===queue[i]);
@@ -3775,6 +3779,19 @@ function bindStationControls(mode:RenderMode){
  };
  bindHomeMenu(app,state.settings,refreshHome);
  bindHomeEditor(app,state.settings,refreshHome,homeEditorHost());
+ bindHomeRadio(app,stationContext,{
+  select:id=>{state.settings[lastStation]=id;saveInterface();},
+  mode:icons=>{
+   const layout=readHome(state.settings),b=layout.blocks.stations;
+   rememberHome(state.settings);
+   b.hidden=icons?b.hidden.filter(k=>k!=="stationIcons"):[...b.hidden,"stationIcons"];
+   writeHome(state.settings,layout);
+   refreshHome();
+  },
+  refresh:()=>renderView("search",true),
+  play:(list,index)=>void run(()=>playList(list,false,index,t("Favorite stations"))),
+  stop:stopPlayback,modal
+ });
  bindRatingFilter(app,()=>{clearSelection();render();contentScroller()?.scrollTo(0,0);});
  document.querySelectorAll<HTMLButtonElement>("button[data-layout]").forEach(button=>button.onclick=()=>void run(async()=>{
   const draft=app.querySelector<HTMLInputElement>(".catalog-search input")?.value;

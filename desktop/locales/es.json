@@ -1,6 +1,13 @@
 {
   "name": "Español",
   "messages": {
+    "Favorite stations": "Emisoras favoritas",
+    "Quick select": "Selección rápida",
+    "Stream quality": "Calidad de transmisión",
+    "Icons": "Iconos",
+    "Station information": "Información de la emisora",
+    "Previous station": "Emisora anterior",
+    "Next station": "Emisora siguiente",
     "Modules": "Módulos",
     "Built-in modules": "Módulos integrados",
     "Custom modules": "Módulos personalizados",
