@@ -1,6 +1,8 @@
 {
   "name": "Français",
   "messages": {
+    "Changelog": "Historique des versions",
+    "Could not load the changelog.": "Impossible de charger l’historique des versions.",
     "Audio system": "Système audio",
     "ASIO driver": "Pilote ASIO",
     "Choose driver later": "Choisir le pilote plus tard",

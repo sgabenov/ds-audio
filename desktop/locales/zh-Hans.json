@@ -1,6 +1,8 @@
 {
   "name": "简体中文",
   "messages": {
+    "Changelog": "更新日志",
+    "Could not load the changelog.": "无法加载更新日志。",
     "Audio system": "音频系统",
     "ASIO driver": "ASIO 驱动程序",
     "Choose driver later": "稍后选择驱动程序",

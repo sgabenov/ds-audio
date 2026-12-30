@@ -22,6 +22,7 @@ import {version,publisher} from "../package.json";
 import appIcon from "./icon.svg";
 import {playbackTimer} from "./sleep-timer";
 import {desktopUpdates} from "./updates";
+import {bindChangelog} from "./release-notes";
 import {playbackStore} from "./playback";
 import {centerItem,mountLists,resetLists} from "./continuous";
 import {stationGenreMatches,familyRoute,genrePath,type GenreRoute} from "./genres";
@@ -3206,13 +3207,31 @@ async function action(name:string):Promise<void>{
   render();return;
  }
  if(name==="open-download-folder"){if(!demo)await Service.openDownloadFolder();return;}
- if(name==="update-details"){
-  modal(`<h2>${t("Software updates")}</h2>
-   <p class="muted">DS Audio · ${h(version)}</p>
-   <p data-update-status role="status"></p>
-   <div class="actions"><button class="button" data-action="close-modal">${t("Close")}</button>
-    <button class="button primary" data-action="install-update" hidden></button></div>`);
+ if(name==="update-details"||name==="changelog"){
+  modal(`<header class="dialog-heading"><h2>${t("Software updates")}</h2>
+    <button class="icon-button" data-action="close-modal" aria-label="${h(t("Close"))}">${icon("x")}</button></header>
+   <div id="update-panel">
+    <div class="update-summary">
+     <img src="${appIcon}" width="44" height="44" alt="" draggable="false">
+     <div class="update-info">
+      <div class="update-version"><strong>DS Audio</strong> ${h(version)}
+       <span hidden>${icon("arrow-right")}<b></b></span></div>
+      <div class="update-state"><span role="status"></span><span aria-hidden="true"></span></div>
+     </div>
+    </div>
+    <progress max="100" aria-label="${h(t("Downloading update"))}" hidden></progress>
+    <section id="release-notes" hidden>
+     <div class="release-picker"><select aria-label="${h(t("Version"))}" hidden></select>
+      <a href="${projectURL}/releases" target="_blank" rel="noopener noreferrer">GitHub ${icon("external-link")}</a></div>
+     <div class="release-body" tabindex="0" role="region" aria-label="${h(t("Changelog"))}"></div>
+    </section>
+    <footer class="dialog-footer">
+     <button class="update-history" aria-controls="release-notes" aria-expanded="false">${t("Changelog")}${icon("chevron-down")}</button>
+     <button class="button primary" data-action="install-update" hidden></button>
+    </footer>
+   </div>`);
   updates.draw();
+  bindChangelog(app.querySelector("#update-panel")!,updates.availableVersion()||version,demo,name==="changelog");
   return;
  }
  if(name==="show-updates"){

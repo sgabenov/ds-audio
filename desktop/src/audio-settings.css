@@ -3,18 +3,10 @@
  width:min(620px,100%);padding:0;max-height:calc(100dvh - 64px);
  color:var(--text);font-size:13px;overflow:auto;
 }
-.sound-heading,.sound-title,.sound-devices,.output-status {
+.sound-title,.sound-devices,.output-status {
  display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
-.sound-heading {
- position:sticky;top:0;z-index:2;background:var(--surface);padding:6px 9px 6px 18px;
- min-height:45px;border-bottom:1px solid var(--line);gap:9px;
-}
-.modal .sound-heading h2,.sound-title h3 {margin:0;font-size:16px;line-height:21px;font-weight:600;letter-spacing:-.35px}
-.modal .sound-heading h2 {color:var(--accent);margin-right:auto}
-.sound-heading .icon-button {color:var(--muted);width:28px;height:28px;flex:none}
-.sound-heading .icon-button:hover {color:var(--accent);background:var(--soft)}
-.sound-heading .icon-button svg {width:17px;height:17px}
+.sound-title h3 {margin:0;font-size:16px;line-height:21px;font-weight:600;letter-spacing:-.35px}
 .sound-content {padding:0 18px;container-type:inline-size}
 
 /* The device picker is also used in Playback preferences. */
@@ -83,9 +75,6 @@
 #audio-settings .check {gap:7px;font-size:12px}
 #audio-settings input[type=checkbox] {width:14px;height:14px;flex:none;padding:0;margin:0;accent-color:var(--accent)}
 #audio-settings .audio-note {font-size:12px;margin:0 0 14px}
-.sound-footer {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
-#audio-settings .sound-footer .button {min-width:84px;min-height:28px;padding:5px 14px}
-#audio-settings .sound-footer .button:disabled {background:var(--station-control);color:var(--muted);cursor:default;opacity:1}
 @container (max-width:515px) {
  .sound-mix {grid-template-columns:minmax(0,1fr);gap:14px}
  .sound-equalizer {width:min(100%,358px);margin:auto}

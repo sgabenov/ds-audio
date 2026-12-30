@@ -64,7 +64,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
    case "general": return `${setting("Language",`<select id="language">${languages.map(([code,name])=>`<option value="${code}" ${getLanguage()===code?"selected":""}>${h(name)}</option>`).join("")}</select>`)}${selectedSkin(state.settings.skin).id==="station"&&state.profiles.some(p=>p.providerType==="synologyAudioStation")?setting("Save ratings to Audio Station",`<input data-setting="stationRatings" type="checkbox" ${state.settings.stationRatings!=="false"?"checked":""}>`):""}
     ${setting("Close to tray",`<input data-setting="closeToTray" type="checkbox" ${state.settings.closeToTray!=="false"?"checked":""}>`)}<p class="setting-note">${t("Keep music playing when you close the window. Reopen it from the system tray or menu bar.")}</p>
     ${setting("Check for updates at startup",`<input data-setting="checkUpdates" type="checkbox" ${state.settings.checkUpdates!=="false"?"checked":""}>`)}
-    ${setting("Software updates",`<button class="button" data-action="check-updates">${t("Check for updates")}</button>`)}
+    ${setting("Software updates",`<button class="button" data-action="changelog">${t("Changelog")}</button><button class="button" data-action="check-updates">${t("Check for updates")}</button>`)}
     <div class="update-controls"><span role="status" data-update-status></span><button class="button primary" data-action="install-update" hidden></button></div>
     <p class="version-label">DS Audio · ${platform==="windows"?"Windows":platform==="linux"?"Linux":"macOS"} · ${version}</p>`;
    case "advanced": return `<h2>${t("Diagnostics")}</h2>

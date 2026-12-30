@@ -236,6 +236,11 @@ export interface RadioPage {
   next: number;
 }
 
+export interface ReleaseNote {
+  version: string;
+  body: string;
+}
+
 export interface RemoteInfo {
   addresses: string[];
   running: boolean;
@@ -616,6 +621,10 @@ export const Service = {
   },
   refreshLibrary(profileID: string, reuseRecent: boolean): Promise<Song[]> {
     return call("Service.RefreshLibrary", profileID, reuseRecent);
+  },
+  /** ReleaseNotes is independent of the signed update check and runs only on request. */
+  releaseNotes(): Promise<ReleaseNote[]> {
+    return call("Service.ReleaseNotes");
   },
   /** A late release from the previous track must not interrupt a new stream. */
   releaseRadio(address: string): Promise<void> {

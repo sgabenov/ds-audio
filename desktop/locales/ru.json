@@ -1,6 +1,8 @@
 {
   "name": "Русский",
   "messages": {
+    "Changelog": "История изменений",
+    "Could not load the changelog.": "Не удалось загрузить историю изменений.",
     "Audio system": "Аудиосистема",
     "ASIO driver": "Драйвер ASIO",
     "Choose driver later": "Выбрать драйвер позже",

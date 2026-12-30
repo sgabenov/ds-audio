@@ -9,7 +9,7 @@ export function soundPanel(settings:Settings,platform:string,icon:(name:string)=
  const toggle=(key:string,label:string,on=true)=>`<label class="check"><input type="checkbox" name="${key}" ${(settings[key]??String(on))==="true"?"checked":""}>${t(label)}</label>`;
  const select=(key:string,label:string,options:string[][])=>`<select name="${key}" aria-label="${t(label)}">${options.map(([id,text])=>`<option value="${id}" ${id===settings[key]?"selected":""}>${text}</option>`).join("")}</select>`;
  const speed=[.5,.75,1,1.25,1.5,1.75,2];
- return `<header class="sound-heading"><h2>${t("Audio settings")}</h2>
+ return `<header class="dialog-heading"><h2>${t("Audio settings")}</h2>
   <button type="button" class="icon-button" data-action="finish-audio-settings" aria-label="${t("Close")}">${icon("x")}</button></header>
   <div class="sound-content">
    ${outputControls(platform,true)}
@@ -38,7 +38,7 @@ export function soundPanel(settings:Settings,platform:string,icon:(name:string)=
      </div>
     </div>
     <p class="audio-note muted" hidden>${t("ReplayGain uses existing tags; tracks without tags keep their original level.")}</p>
-    <footer class="sound-footer">
+    <footer class="dialog-footer">
      <button type="reset" class="button">${t("Reset audio")}</button>
      <button type="submit" class="button primary" disabled>${t("Save")}</button>
     </footer>

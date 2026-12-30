@@ -1,6 +1,8 @@
 {
   "name": "日本語",
   "messages": {
+    "Changelog": "変更履歴",
+    "Could not load the changelog.": "変更履歴を読み込めませんでした。",
     "Audio system": "オーディオシステム",
     "ASIO driver": "ASIO ドライバー",
     "Choose driver later": "後でドライバーを選択",

@@ -22,6 +22,20 @@ export function desktopUpdates(root:HTMLElement, demo:boolean, refreshMenu:()=>v
    install.disabled=busy;
    install.textContent=t(installed?"Restart DS Audio":offer?.inPlace?"Update and restart":"Open installer");
   }
+  const panel=root.querySelector<HTMLElement>("#update-panel");
+  if(panel){
+   const target=panel.querySelector<HTMLElement>(".update-version span")!;
+   target.hidden=!offer?.version;
+   target.querySelector("b")!.textContent=offer?.version||"";
+   const downloading=status==="Downloading update";
+   const progress=panel.querySelector("progress")!;
+   progress.hidden=!downloading;
+   progress.value=percent;
+   const message=panel.querySelector<HTMLElement>(".update-state [role=status]")!;
+   const label=t(status||(offer?.version?"Update available":""));
+   if(message.textContent!==label)message.textContent=label;
+   message.nextElementSibling!.textContent=downloading?percent+"%":"";
+  }
   for(const message of root.querySelectorAll("[data-update-status]"))message.textContent=[available,t(status)+(status==="Downloading update"?" · "+percent+"%":"")].filter(Boolean).join(" — ");
  }
  async function check(automatic=false){
@@ -67,5 +81,5 @@ export function desktopUpdates(root:HTMLElement, demo:boolean, refreshMenu:()=>v
    draw();
   }
  }
- return {draw,check,install,show:()=>offer?.version?undefined:check()};
+ return {draw,check,install,availableVersion:()=>offer?.version,show:()=>offer?.version?undefined:check()};
 }

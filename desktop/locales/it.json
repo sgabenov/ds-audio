@@ -1,6 +1,8 @@
 {
   "name": "Italiano",
   "messages": {
+    "Changelog": "Cronologia delle modifiche",
+    "Could not load the changelog.": "Impossibile caricare la cronologia delle modifiche.",
     "Audio system": "Sistema audio",
     "ASIO driver": "Driver ASIO",
     "Choose driver later": "Scegli il driver più tardi",

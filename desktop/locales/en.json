@@ -1,6 +1,8 @@
 {
   "name": "English",
   "messages": {
+    "Changelog": "Changelog",
+    "Could not load the changelog.": "Could not load the changelog.",
     "Audio system": "Audio system",
     "ASIO driver": "ASIO driver",
     "Choose driver later": "Choose driver later",

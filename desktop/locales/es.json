@@ -1,6 +1,8 @@
 {
   "name": "Español",
   "messages": {
+    "Changelog": "Historial de cambios",
+    "Could not load the changelog.": "No se pudo cargar el historial de cambios.",
     "Audio system": "Sistema de audio",
     "ASIO driver": "Controlador ASIO",
     "Choose driver later": "Elegir controlador más tarde",

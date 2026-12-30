@@ -1,6 +1,8 @@
 {
   "name": "한국어",
   "messages": {
+    "Changelog": "변경 내역",
+    "Could not load the changelog.": "변경 내역을 불러오지 못했습니다.",
     "Audio system": "오디오 시스템",
     "ASIO driver": "ASIO 드라이버",
     "Choose driver later": "나중에 드라이버 선택",

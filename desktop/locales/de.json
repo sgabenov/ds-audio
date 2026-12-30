@@ -1,6 +1,8 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Changelog": "Änderungsverlauf",
+    "Could not load the changelog.": "Der Änderungsverlauf konnte nicht geladen werden.",
     "Audio system": "Audiosystem",
     "ASIO driver": "ASIO-Treiber",
     "Choose driver later": "Treiber später wählen",

@@ -17,3 +17,8 @@ func (s *Service) InstallUpdate(version string) error {
 }
 
 func (s *Service) RestartAfterUpdate() error { return s.updates.RestartAfterUpdate() }
+
+// ReleaseNotes is independent of the signed update check and runs only on request.
+func (s *Service) ReleaseNotes() ([]updates.ReleaseNote, error) {
+	return updates.ReleaseNotes()
+}
