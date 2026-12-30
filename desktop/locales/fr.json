@@ -1,6 +1,15 @@
 {
   "name": "Français",
   "messages": {
+    "Interface": "Interface",
+    "Sidebar": "Barre latérale",
+    "Main": "Principal",
+    "Home sections": "Sections de l’accueil",
+    "Customize Home": "Personnaliser l’accueil",
+    "Home preview": "Aperçu",
+    "Back to Interface": "Retour à l’interface",
+    "No visible sections": "Aucune section visible",
+    "Choose sections in Interface settings.": "Choisissez les sections dans les réglages de l’interface.",
     "Visualizer": "Visualiseur",
     "Pulse": "Pulsation",
     "Mosaic": "Mosaïque",

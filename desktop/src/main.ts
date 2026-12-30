@@ -1,3 +1,5 @@
+import {nav,stationTitles} from "./station-navigation";
+import {bindInterface,selectHomeTab} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
 import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
 import {CastPlayer,chooseCastDevice} from "./cast";
@@ -232,7 +234,6 @@ let queueHistoryOpen=false;
 let queueFind:ReturnType<typeof bindQueueFind>|undefined;
 let mountedQueue:{items:Song[];index:number;upcoming:ReturnType<typeof queueTime>}|undefined;
 let rendered = { content: "", queueOpen:false, lyricsOpen:false, expanded: false, song: "", playing: false };
-const nav = [["library","Library","library"],["favorites","Favorites","heart"],["playlists","Playlists","list-music"],["albums","Albums","disc-3"],["artists","Artists","mic-2"],["songs","All songs","music-2"],["mixes","Smart mixes","sparkles"],["folders","Folders","folders"],["composers","Composers","pencil"],["genres","Genres","tags"],["local","Local music","folder-open"],["downloads","Downloads","download"],["history","History","history"],["statistics","Listening stats","chart-no-axes-combined"],["duplicates","Possible duplicates","copy"],["radio","Radio","radio"],["podcasts","Podcasts","podcast"]];
 
 /** 转义用户与服务器内容，禁止音乐标签被解释为 HTML。 */
 function h(value: unknown): string { return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!)); }
@@ -619,7 +620,6 @@ function stationSongs(): Song[] {
 /** 将 Audio Station 的系统歌单文案键转换成当前语言，保留自建歌单的名称。 */
 function serverPlaylistName(name: string): string { return sharedPlaylist(name) ? t("Shared songs") : name; }
 /** 返回当前内容标题。 */
-const stationTitles:Record<string,string>={"playing-queue":"Playing Queue",advanced:"Advanced search",library:"Home",songs:"All Music",folders:"By Folder",albums:"By Album",artists:"By Artist",composers:"By Composer",genres:"By Genre","mix:added":"Recently Added",radio:"Stations"};
 function title(): string {
  if(!stationActive())return classicView(viewContext()).title();
  if(isFolder(view)&&directory.rootName)return trail(view).at(-1)?.name||directory.rootName;
@@ -1847,7 +1847,7 @@ function viewContext() {
   audio:cast.device?{paused:cast.paused,currentTime:cast.currentTime,duration:cast.duration,src:cast.src,volume:audio.volume,muted:audio.muted}:audio,
   localAudio:audio,castName:cast.device?.name,
   activeDownload, downloadJobs, queueOpen, lyricsOpen, tool, lyricsPanel, collectionDuration,
-  settings, settingsNav:()=>settingsNavigation(settingsSection,platform==="darwin"&&cloudSupported,icon), platform, miniPinned:stationActive()?stationMiniPinned:miniPinned, backStack, forwardStack, player, collectionHeader, favoritesContent,
+  settings, settingsNav:()=>settingsNavigation(settingsSection,platform==="darwin"&&cloudSupported,icon,stationActive()), platform, miniPinned:stationActive()?stationMiniPinned:miniPinned, backStack, forwardStack, player, collectionHeader, favoritesContent,
   page, pageSize, queuePage};
 }
 export type ViewContext = ReturnType<typeof viewContext>;
@@ -1864,7 +1864,7 @@ function stationContext(){
   get previewColumns(){return Math.max(1,Math.floor(((app.querySelector(".content")?.clientWidth||innerWidth-240)-16)/184));},
   serverSongs, sourceName, needsServer, allShownSelected, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
-  pins, sourceCounts, nav, stationTitles, serverGenres, matches, title,
+  pins, sourceCounts, previewHome:backStack.at(-1)?.view==="settings"&&settingsSection==="interface", serverGenres, matches, title,
   miniMode, miniQueue, playbackEnd, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, menuTarget,
   canUndoQueue:!!lastQueueEdit(),beforeCurrent:(i:number)=>i<current,
   queueTitle, queueHistoryOpen, loadingTrack, repeat, shuffle, resumePosition, isCurrentQueueRow:(index:number)=>index===current,
@@ -3147,6 +3147,12 @@ async function action(name:string):Promise<void>{
   };
   return;
  }
+ if(name==="customize-home"){
+  settingsSection="interface";
+  selectHomeTab();
+  return navigate("settings");
+ }
+ if(name==="preview-home")return navigate("library");
  if(name==="leave-settings"){
   if(backStack.length)return action("back");
   return navigate("library",false);
@@ -3848,6 +3854,9 @@ function bind(mode:RenderMode):void {
    bindSkinPicker(app,key=>void run(()=>select(key)));
    bindSkinImport(app,pluginHost(),select);
   }
+  if(settingsSection==="interface")bindInterface(app,state.settings,()=>run(async()=>{
+   if(!demo)await Service.saveSettings(state.settings);
+  }));
   if(settingsSection==="library")bindLibrary();
   if(settingsSection==="playback"){
    bindTrackDisplay(app,state.settings,render,()=>{if(!demo)void run(()=>Service.saveSettings(state.settings));});

@@ -1,6 +1,15 @@
 {
   "name": "日本語",
   "messages": {
+    "Interface": "インターフェイス",
+    "Sidebar": "サイドバー",
+    "Main": "メイン",
+    "Home sections": "ホームのセクション",
+    "Customize Home": "ホームをカスタマイズ",
+    "Home preview": "プレビュー",
+    "Back to Interface": "インターフェイス設定に戻る",
+    "No visible sections": "表示するセクションがありません",
+    "Choose sections in Interface settings.": "インターフェイス設定でセクションを選択してください。",
     "Visualizer": "ビジュアライザー",
     "Pulse": "パルス",
     "Mosaic": "モザイク",

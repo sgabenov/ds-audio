@@ -1,6 +1,15 @@
 {
   "name": "Русский",
   "messages": {
+    "Interface": "Интерфейс",
+    "Sidebar": "Боковое меню",
+    "Main": "Основное",
+    "Home sections": "Разделы главной",
+    "Customize Home": "Настроить главную",
+    "Home preview": "Предпросмотр",
+    "Back to Interface": "К настройкам интерфейса",
+    "No visible sections": "Нет видимых разделов",
+    "Choose sections in Interface settings.": "Выберите разделы в настройках интерфейса.",
     "Visualizer": "Визуализатор",
     "Pulse": "Импульс",
     "Mosaic": "Мозаика",

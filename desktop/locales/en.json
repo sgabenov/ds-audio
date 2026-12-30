@@ -1,6 +1,15 @@
 {
   "name": "English",
   "messages": {
+    "Interface": "Interface",
+    "Sidebar": "Sidebar",
+    "Main": "Main",
+    "Home sections": "Home sections",
+    "Customize Home": "Customize Home",
+    "Home preview": "Preview",
+    "Back to Interface": "Back to Interface",
+    "No visible sections": "No visible sections",
+    "Choose sections in Interface settings.": "Choose sections in Interface settings.",
     "Visualizer": "Audio visualizer",
     "Pulse": "Pulse",
     "Mosaic": "Mosaic",

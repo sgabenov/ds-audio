@@ -42,7 +42,11 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
    }
    if(label==="Diagnostics")aliases.push(t("Preview report"),t("Export report"));
    if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
-   if(section==="online"){
+   const area=section==="interface"&&item.closest<HTMLElement>("[data-panel]")?.dataset.panel;
+   if(area){
+    const caption=area==="home"?"Home":"Sidebar";
+    add(t(caption)+" · "+t(label),`[data-panel="${area}"] [data-preference="${label}"]`,[...aliases,caption]);
+   }else if(section==="online"){
     const panel=item.closest<HTMLElement>("[data-panel]");
     if(label==="Source priority")aliases.push(t("Fallback"),t("First choice"));
     if(label==="Library update")aliases.push(t("Check library"),t("What to update"));

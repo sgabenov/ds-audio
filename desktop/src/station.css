@@ -210,10 +210,8 @@
 [data-skin=station] .session-copy .session-meta button[data-view] {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 [data-skin=station] .session-bottom { margin-top: 9px; }
 [data-skin=station] .session-format { font-size: 11px; }
-[data-skin=station] .session-history:has(.session-empty),
-[data-skin=station] .favorites-heading:has(+ .compact-empty),
-[data-skin=station] .favorites-heading + .compact-empty { display: none; }
-[data-skin=station] .library-session:has(.session-empty) { grid-template-columns: 1fr; }
+[data-skin=station] .library-session:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
+[data-skin=station] .session-history:only-child { padding-left:0; border-left:0; }
 [data-skin=station] .section-title { margin: 20px 0 14px; }
 [data-skin=station] .section-title h2 { font-size: 16px; font-weight: 600; }
 [data-skin=station] .section-title > button { color: var(--accent); font-size: 12px; }

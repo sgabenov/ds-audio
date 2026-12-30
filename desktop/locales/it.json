@@ -1,6 +1,15 @@
 {
   "name": "Italiano",
   "messages": {
+    "Interface": "Interfaccia",
+    "Sidebar": "Barra laterale",
+    "Main": "Principale",
+    "Home sections": "Sezioni della Home",
+    "Customize Home": "Personalizza Home",
+    "Home preview": "Anteprima",
+    "Back to Interface": "Torna a Interfaccia",
+    "No visible sections": "Nessuna sezione visibile",
+    "Choose sections in Interface settings.": "Scegli le sezioni nelle impostazioni dell’interfaccia.",
     "Visualizer": "Visualizzatore",
     "Pulse": "Impulso",
     "Mosaic": "Mosaico",

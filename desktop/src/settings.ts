@@ -1,3 +1,4 @@
+import {interfacePreferences} from "./interface-preferences";
 import {trackDisplay} from "./track-display";
 import {libraryPreferences} from "./library-preferences";
 import {connectionsPage} from "./connections";
@@ -16,6 +17,7 @@ const sections = [
  ["servers","Connections","server"],
  ["library","Library","library"],
  ["appearance","Appearance","palette"],
+ ["interface","Interface","layout-panel-left"],
  ["playback","Playback","sliders-horizontal"],
  ["notifications","Notifications","bell"],
  ["lyrics","Lyrics","captions"],
@@ -29,11 +31,11 @@ const sections = [
 export type SettingsSection = typeof sections[number][0];
 type Icon = (name:string)=>string;
 
-export function settingsNavigation(section:SettingsSection,cloud:boolean,icon:Icon) {
+export function settingsNavigation(section:SettingsSection,cloud:boolean,icon:Icon,station:boolean) {
  return `<div class="catalog-search preferences-search"><label class="search-field">${icon("search")}<input type="search" id="settings-search" aria-label="${t("Search settings")}" placeholder="${t("Search settings")}" autocomplete="off" aria-controls="settings-results"></label></div>
   <nav id="settings-results" class="settings-navigation" aria-label="${t("Search results")}" hidden></nav>
   <nav class="settings-navigation" aria-label="${t("Settings")}">
-   ${sections.filter(([id])=>id!=="cloud"||cloud).map(([id,label,glyph])=>
+   ${sections.filter(([id])=>(id!=="cloud"||cloud)&&(id!=="interface"||station)).map(([id,label,glyph])=>
     `<button type="button" class="nav-item ${section===id?"selected":""}" data-section="${id}" data-section-label="${label}" ${section===id?'aria-current="page"':""}>
       ${icon(glyph)}<span>${t(label)}</span></button>`).join("")}
   </nav>`;
@@ -51,6 +53,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
    return `<${tag} class="setting-row" data-preference="${label}"><span>${t(label)}</span>${control}</${tag}>`;
   };
   switch(key){
+   case "interface": return interfacePreferences(state,source,icon,h);
    case "remote": return remotePanel();
    case "plugins": return pluginSettings(icon,h);
    case "online": return onlineSettings(state,icon,h);

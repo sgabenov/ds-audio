@@ -1,6 +1,15 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Interface": "Benutzeroberfläche",
+    "Sidebar": "Seitenleiste",
+    "Main": "Hauptmenü",
+    "Home sections": "Bereiche der Startseite",
+    "Customize Home": "Startseite anpassen",
+    "Home preview": "Vorschau",
+    "Back to Interface": "Zurück zur Oberfläche",
+    "No visible sections": "Keine sichtbaren Bereiche",
+    "Choose sections in Interface settings.": "Wähle die Bereiche in den Einstellungen der Benutzeroberfläche aus.",
     "Visualizer": "Visualisierung",
     "Pulse": "Puls",
     "Mosaic": "Mosaik",
