@@ -1562,17 +1562,31 @@ div.catalog-open { cursor:default; }
  margin-inline:calc(-1 * var(--station-content-inset));
 }
 [data-skin=station] .favorites-bar .section-tabs {
- padding:0; gap:22px; background:transparent; flex-wrap:nowrap;
+ padding:0; gap:clamp(10px,1.6vw,22px); background:transparent; flex-wrap:nowrap; min-width:0; overflow-x:auto; scrollbar-width:thin;
 }
 [data-skin=station] .favorites-bar .section-tabs button {
  display:flex; align-items:center; justify-content:center; white-space:nowrap;
- gap:7px; height:43px; min-width:0; padding:0 2px; border-radius:0;
+ gap:7px; height:43px; flex:none; padding:0 2px; border-radius:0;
  background:transparent; font:var(--station-font); font-weight:500; color:var(--muted);
 }
 [data-skin=station] .favorites-bar .section-tabs button:hover { color:var(--accent); }
 [data-skin=station] .favorites-bar .section-tabs button[aria-pressed=true] {
  color:var(--accent); box-shadow:inset 0 -2px var(--accent);
 }
+[data-skin=station] .content > .favorites-bar + .album-grid,
+[data-skin=station] .favorites-bar + .favorite-shows .podcast-grid {margin-top:16px}
+.favorites-bar .music-actions {flex:none}
+[data-skin=station] .collection-heart {display:inline-grid;place-items:center;vertical-align:middle;color:var(--muted);width:27px;height:26px;flex:none}
+[data-skin=station] .collection-heart svg {width:17px;height:17px}
+[data-skin=station] .collection-heart:is(:hover,[aria-pressed=true]) {color:var(--accent)}
+[data-skin=station] .collection-heart[aria-pressed=true] svg {fill:currentColor}
+.breadcrumbs .collection-heart {margin-left:6px}
+.catalog-row > .collection-heart {grid-area:1 / -2 / 2 / -1;justify-self:end;z-index:1;margin-right:6px}
+.catalog-row:has(> .collection-heart) .catalog-cell:last-child {padding-right:38px}
+.podcast-actions {display:flex;align-items:center;justify-content:end;margin-right:5px}
+[data-skin=station] .podcast-actions .button {font-size:12px;padding:0 6px;height:24px;min-height:0}
+[data-skin=station] .podcast-card {position:relative}
+[data-skin=station] .podcast-card > .collection-heart {position:absolute;right:6px;top:6px;background:var(--surface);border-radius:50%}
 .favorites-bar .section-tabs svg {width:17px; height:17px}
 .favorites-bar small {font-size:11px;font-weight:400;color:inherit}
 .favorite-source summary span,.favorite-source button span {

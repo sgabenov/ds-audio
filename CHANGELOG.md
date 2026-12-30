@@ -2,6 +2,44 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## 0.3.4
+
+### Six ways to browse Favorites
+
+- Switch between **Tracks**, **Albums**, **Artists**, **Playlists**, **Radio stations** and **Podcasts**. Each tab shows its own count. The source filter applies only to Tracks. [#60](https://github.com/sgabenov/ds-audio/issues/60)
+- Browse previously saved albums on their own tab. Use the heart beside an artist’s name to save the artist. Removing an album or artist keeps individual track favorites.
+- Save local, smart and server playlists from their header or the Playlists list. A local playlist and a server playlist with the same name keep separate hearts. Server playlists follow the connected library.
+- Save podcast shows independently of subscriptions. The Podcasts tab also includes individually saved episodes. Playing favorite music skips both episodes and live streams.
+
+| Favorites in 0.3.3 | Tracks in 0.3.4 |
+| --- | --- |
+| ![Albums and episodes alongside favorite tracks](docs/screenshots/0.3.4/favorites-before.png) | ![Six tabs with the music source filter on Tracks](docs/screenshots/0.3.4/favorites.png) |
+
+| Albums | Artists |
+| --- | --- |
+| ![Favorite album covers](docs/screenshots/0.3.4/albums.png) | ![Favorite artists in list view](docs/screenshots/0.3.4/artists.png) |
+
+| Playlists | Podcasts |
+| --- | --- |
+| ![Saved playlists](docs/screenshots/0.3.4/playlists.png) | ![Favorite shows and episodes](docs/screenshots/0.3.4/podcasts.png) |
+
+### A smart mix for favorite tracks
+
+- Open **Smart mixes → Favorites** to play the music tracks you marked with a heart across all sources. Saving an album, artist or playlist leaves the mix unchanged. The built-in shortcut has moved out of Playlists. Your own playlists keep their names and contents.
+
+| Smart mixes in 0.3.3 | Smart mixes in 0.3.4 |
+| --- | --- |
+| ![Previous Smart mixes](docs/screenshots/0.3.4/mixes-before.png) | ![Favorites at the top of Smart mixes](docs/screenshots/0.3.4/mixes.png) |
+
+### Saving artists, playlists and shows
+
+| In 0.3.3 | In 0.3.4 |
+| --- | --- |
+| ![Previous artist header](docs/screenshots/0.3.4/artist-before.png) | ![Artist header with a heart](docs/screenshots/0.3.4/artist.png) |
+| ![Previous playlist browser](docs/screenshots/0.3.4/playlist-list-before.png) | ![Separate hearts for local and server playlists](docs/screenshots/0.3.4/playlist-list.png) |
+| ![Previous playlist header](docs/screenshots/0.3.4/playlist-detail-before.png) | ![Heart next to the playlist name](docs/screenshots/0.3.4/playlist-detail.png) |
+| ![Previous podcast browser](docs/screenshots/0.3.4/show-before.png) | ![A separate heart next to the subscription control](docs/screenshots/0.3.4/show.png) |
+
 ## 0.3.3
 
 ### Favorites
