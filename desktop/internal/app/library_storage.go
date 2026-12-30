@@ -37,28 +37,7 @@ func (s *Service) LibraryStorage(id string) (LibraryUsage, error) {
 	if usage.Lyrics, err = s.cacheFiles("lyrics", false); err != nil {
 		return usage, err
 	}
-	usage.Downloads = map[string]int64{}
-	entries, err := os.ReadDir(filepath.Join(s.dir, "Downloads"))
-	if os.IsNotExist(err) || len(entries) == 0 && err == nil {
-		return usage, nil
-	}
-	if err != nil {
-		return usage, err
-	}
-	sizes := map[string]int64{}
-	for _, entry := range entries {
-		if info, e := entry.Info(); e == nil && info.Mode().IsRegular() {
-			sizes[entry.Name()] = info.Size()
-		}
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for _, song := range s.songs {
-		name := filepath.Base(s.downloadPath(song))
-		if n := sizes[name]; n > 0 {
-			usage.Downloads[song.ID] = n + sizes[name+".cover"]
-		}
-	}
+	_, usage.Downloads = s.downloadInventory()
 	return usage, nil
 }
 

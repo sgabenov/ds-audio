@@ -1707,6 +1707,10 @@ async function selectionAction(name:string,folder?:Child|"all"){
  }
  if(!list.length)return;
  if(name.startsWith("selection-go-")&&list.length===1)return goToMusic(list[0],name.slice(13));
+ if(name==="selection-reveal-download"&&list.length===1){
+  if(!demo)await Service.revealDownload(list[0].id);
+  return;
+ }
  if(name==="selection-folder"&&list.length===1){
   const song=list[0];
   if(song.profileID==="local"){if(!demo)await Service.revealLocalSong(song.id);return;}
@@ -2339,7 +2343,7 @@ function animateRender(previous:typeof rendered,closingPlayer:HTMLElement|null,c
   if(rendered.expanded&&previous.expanded)enter(".expanded-art",[{opacity:.2,transform:"scale(.98)"},{opacity:1,transform:"scale(1)"}],360);
   if(rendered.expanded&&previous.expanded)enter(".expanded-player>.ambient-art",[{opacity:0},{opacity:1}],650);
  }
- if(previous.playing!==rendered.playing)enter(".play-button svg",[{opacity:.3,transform:"scale(.7)"},{opacity:1,transform:"scale(1)"}],200);
+ if(previous.playing!==rendered.playing)enter(".play-button svg",[{opacity:.3},{opacity:1}],200);
 }
 
 /** 封面以小幅透视响应指针；减少动态效果或触控设备使用静态封面。 */
@@ -3179,6 +3183,16 @@ async function action(name:string):Promise<void>{
   nowPlaying=false;lyricsOpen=name==="lyrics"&&!lyricsOpen;manualLyricTop=undefined;
   render();return;
  }
+ if(name==="open-download-folder"){if(!demo)await Service.openDownloadFolder();return;}
+ if(name==="update-details"){
+  modal(`<h2>${t("Software updates")}</h2>
+   <p class="muted">DS Audio · ${h(version)}</p>
+   <p data-update-status role="status"></p>
+   <div class="actions"><button class="button" data-action="close-modal">${t("Close")}</button>
+    <button class="button primary" data-action="install-update" hidden></button></div>`);
+  updates.draw();
+  return;
+ }
  if(name==="show-updates"){
   await action("show-settings");
   return updates.show();
@@ -3543,6 +3557,7 @@ function bindRowControls(root:ParentNode){
   if(item)void run(()=>manageStation(item,button.dataset.stationCommand!));
  });
  bindRatingActions(root);
+ root.querySelectorAll<HTMLElement>("[data-reveal-download]").forEach(node=>node.onclick=()=>void run(async()=>{if(!demo)await Service.revealDownload(node.dataset.revealDownload!);}));
  root.querySelectorAll<HTMLElement>("[data-reveal]").forEach(node=>node.onclick=()=>void run(async()=>{if(!demo)await Service.revealLocalSong(node.dataset.reveal!);}));
  root.querySelectorAll<HTMLElement>("[data-remove-local]").forEach(node=>node.onclick=()=>void run(async()=>{if(!confirm(t("Remove from library without deleting the original file?") ))return;const id=node.dataset.removeLocal!;if(!demo)await Service.removeLocalSong(id);state.imports=state.imports.filter(song=>song.id!==id);state.playlists=state.playlists.map(playlist=>({...playlist,songs:playlist.songs.filter(song=>song.id!==id)}));rebuildLibrary();render();}));
  root.querySelectorAll<HTMLElement>("[data-edit-lyrics]").forEach(node=>node.onclick=()=>{

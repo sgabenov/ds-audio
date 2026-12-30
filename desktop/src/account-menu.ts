@@ -24,6 +24,10 @@ export function serverAddress(p:Profile):string {
  }catch{return "";}
 }
 
+function updateButton(icon:(name:string)=>string){
+ return `<button type="button" class="icon-button" id="update-button" data-action="update-details" aria-haspopup="dialog" hidden>${icon("circle-arrow-down")}</button>`;
+}
+
 export function accountStrip(profiles:Profile[],source:string, icon:(name:string)=>string, escape:(value:string)=>string, songs:Song[],platform:string):string {
  const profile=profiles.find(p=>p.id===source);
  const server=profile?.name||profile?.host||"";
@@ -46,6 +50,7 @@ export function accountStrip(profiles:Profile[],source:string, icon:(name:string
    </button>
   </div>
   <div class="window-tools preferences">
+   ${updateButton(icon)}
    <button type="button" class="icon-button" id="preferences-btn" aria-controls="preferences-menu" aria-expanded="false" aria-label="${escape(t("Settings"))}">${icon("settings")}</button>
    <div id="preferences-menu" hidden>
     <button type="button" data-action="show-settings" data-shortcut-label="${escape(shortcut)}">${escape(t("Settings"))}</button>
@@ -88,7 +93,7 @@ function menuItem(action:string,glyph:string,label:string,icon:(name:string)=>st
 
 export function userMenu(profile:Profile|undefined,icon:(name:string)=>string,escape:(value:string)=>string){
  const label=profile?.username?.trim()||profile?.name||t("Menu");
- return `<div class="account">
+ return `${updateButton(icon)}<div class="account">
   <button type="button" id="user-btn" aria-controls="user-menu" aria-expanded="false">
    <span>${escape(label)}</span>${icon("chevron-down")}
   </button>

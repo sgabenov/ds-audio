@@ -36,6 +36,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
    if(label==="Grant access")aliases.push("File access",t("File access"));
    if(section==="library"){
     if(label==="Sync now")aliases.push(t("Library Sync"),t("Last successful sync"));
+    if(label==="Download folder")aliases.push(t("Downloads"),t("Choose folder…"));
     if(label==="Downloaded music")aliases.push(t("Downloads"),t("Manage"));
     if(label.endsWith("cache"))aliases.push(t("Clear"));
     if(label.endsWith("index"))aliases.push(t("Recovery"));

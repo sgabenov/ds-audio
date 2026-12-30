@@ -1,6 +1,9 @@
 {
   "name": "English",
   "messages": {
+    "Download folder": "Download folder",
+    "Choose folder…": "Choose folder…",
+    "Changing the folder only affects new downloads.": "Changing the folder only affects new downloads.",
     "Favorite stations": "Favorite stations",
     "Quick select": "Quick select",
     "Stream quality": "Stream quality",

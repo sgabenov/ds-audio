@@ -1,6 +1,9 @@
 {
   "name": "한국어",
   "messages": {
+    "Download folder": "다운로드 폴더",
+    "Choose folder…": "폴더 선택…",
+    "Changing the folder only affects new downloads.": "변경한 폴더는 새 다운로드에만 적용됩니다.",
     "Country": "국가",
     "Favorite stations": "즐겨찾는 방송국",
     "Quick select": "빠른 선택",

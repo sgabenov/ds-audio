@@ -27,6 +27,13 @@ export function libraryPreferences(state:State,source:string,icon:Escape,h:Escap
  <section><h2>${t("Library Sync")}<small role="status" ${local?"":"data-connection-status"}>${offline?t("Offline"):local?t("Local music"):t("Checking connection…")}</small></h2>
  <div class="setting-row" data-preference="Sync now">${icon(local?"folder":"server")}<span><strong>${h(name)}</strong><small>${t("Last successful sync")} · <time id="library-date">—</time></small></span>${button("sync","Sync Now")}</div>
  <label class="setting-row" data-preference="Offline mode">${icon("wifi-off")}<span>${t("Offline mode")}<small>${t("Play only Local Music and downloads until you reconnect.")}</small></span><input type="checkbox" id="library-offline" ${offline?"checked":""} ${working?"disabled":""}></label></section>
+ <section><h2>${t("Downloads")}</h2>
+ <div class="setting-row" data-preference="Download folder">${icon("folder-open")}
+  <span><strong>${t("Download folder")}</strong><small id="download-path" aria-live="polite">—</small></span>
+  <button type="button" class="button" id="reset-download-folder" disabled>${t("Reset")}</button>
+  <button type="button" class="button" id="choose-download-folder" disabled>${t("Choose folder…")}</button>
+ </div>
+ <p class="setting-note">${t("Changing the folder only affects new downloads.")}</p></section>
  <section><h2>${t("Local Storage Usage")}<small id="library-used">—</small></h2>
  <div class="usage-bar" aria-hidden="true"><i class="downloads"></i><i class="artwork"></i><i class="lyrics"></i></div>
  ${storage("downloads","Downloaded music")}${storage("artwork","Artwork cache")}${storage("lyrics","Lyrics cache")}</section>
@@ -72,6 +79,21 @@ export async function bindLibraryPreferences(app:HTMLElement,c:Controls){
   });
  }
  field.onchange=()=>perform("offline");
+ const choose=root.querySelector<HTMLButtonElement>("#choose-download-folder")!;
+ const reset=root.querySelector<HTMLButtonElement>("#reset-download-folder")!;
+ async function location(){
+  const folder=demo?{path:"~/Music/DS Station",custom:false}:await Service.downloadFolderSettings();
+  if(!root?.isConnected||root.dataset.request!==request)return;
+  root.querySelector("#download-path")!.textContent=folder.path;
+  choose.disabled=!!working||demo;
+  reset.disabled=choose.disabled||!folder.custom;
+ }
+ for(const control of [choose,reset])control.onclick=()=>void c.run(async()=>{
+  choose.disabled=reset.disabled=true;
+  try{await Service.chooseDownloadFolder(control===reset);}
+  finally{await location();}
+ });
+ void c.run(location);
  if(demo)example??={lastSync:Date.now()-3600000,saved:Date.now()-86400000,tracks:c.songs.length,
   downloads:Object.fromEntries(c.songs.slice(0,12).map((song,i)=>[song.id,248000000+i*4000000])),artwork:482000000,lyrics:58000000};
  const [usage,folders]=await Promise.all([demo?example!:Service.libraryStorage(source),

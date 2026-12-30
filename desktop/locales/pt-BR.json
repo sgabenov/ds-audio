@@ -1,6 +1,9 @@
 {
   "name": "Português (Brasil)",
   "messages": {
+    "Download folder": "Pasta de downloads",
+    "Choose folder…": "Escolher pasta…",
+    "Changing the folder only affects new downloads.": "A alteração da pasta afeta apenas novos downloads.",
     "Favorite stations": "Estações favoritas",
     "Quick select": "Seleção rápida",
     "Stream quality": "Qualidade da transmissão",

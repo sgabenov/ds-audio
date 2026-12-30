@@ -28,9 +28,7 @@
 /* 导航、播放与弹层共用轻量动效，长列表和进度更新不触发布局动画。 */
 button,a,summary{transition:transform 160ms var(--motion-ease),color 160ms ease,background-color 160ms ease,opacity 160ms ease}
 /* Press feedback belongs to action buttons. Menu rows must keep their hit area. */
-button:where(.button,.icon-button,.station-button):active:enabled{transform:scale(.96)}
-.play-button:hover{transform:scale(1.06)}
-.play-button:active:not(:disabled){transform:scale(.94)}
+button:where(.button,.icon-button,.station-button):where(:not(.play-button)):active:enabled{transform:scale(.96)}
 .cover-expand .now-cover{transition:transform 280ms var(--motion-ease)}
 .cover-expand:hover .now-cover{transform:scale(1.06)}
 .cover-play{transform:translateY(5px);transition:opacity 180ms ease,transform 240ms var(--motion-ease)}
@@ -52,7 +50,7 @@ button:where(.button,.icon-button,.station-button):active:enabled{transform:scal
 @keyframes toast-enter{from{opacity:.01;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes menu-enter{from{opacity:.01;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes audio-meter{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
-@media(prefers-reduced-motion:reduce){button:active:not(:disabled),summary:active,.play-button:hover,.cover-expand:hover .now-cover,.lyric-line.current{transform:none}}
+@media(prefers-reduced-motion:reduce){button:active:not(:disabled),summary:active,.cover-expand:hover .now-cover,.lyric-line.current{transform:none}}
 
 .album-caption {display:flex;align-items:baseline;gap:8px;width:100%}
 .album-caption > span {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

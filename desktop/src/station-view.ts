@@ -428,7 +428,7 @@ export function stationView(context:StationContext) {
     ${tiles?"<hr>":""}${song.profileID==="radio"?stationRowMenu(context,song):`${song.profileID==="podcast"?"":`<button data-go-song="${h(song.id)}">${icon("music-2")}${t(song.album?"Show song in album":"Show song in library")}</button>
     <button data-view="album:${h(albumID(song))}" data-song-source="${h(song.profileID)}" ${song.album?"":"disabled"}>${icon("disc-3")}${t("Go to album")}</button>`}<button data-view="artist:${h(song.artist)}" data-song-source="${h(song.profileID)}" ${!song.artist||["radio","podcast"].includes(song.profileID)?"disabled":""}>${icon("mic")}${t("Go to artist")}</button>${tiles?favoriteButton(song,"menu")+"<hr>":""}<button data-info="${h(song.id)}">${icon("info")}${t("Song information")}</button>${song.profileID==="podcast"?"":`<button data-edit-lyrics="${h(song.id)}">${icon("pencil")}${t("Edit lyrics")}</button>`}`}
     ${song.profileID==="local"?`<button data-reveal="${h(song.id)}">${icon("folder-open")}${t("Show in file manager")}</button><button data-remove-local="${h(song.id)}">${icon("list-minus")}${t("Remove from library")}</button>`:""}
-    ${view==="downloads"?`<button data-remove-download="${h(song.id)}">${icon("trash-2")}${t("Remove download")}</button>`:!["local","radio"].includes(song.profileID)?`<button data-download="${h(song.id)}" ${cachedSongs.some(item=>item.id===song.id)||activeDownload===song.id||downloadJobs.includes(song.id)?"disabled":""}>${icon("download")}${t(cachedSongs.some(item=>item.id===song.id)?"Downloaded":activeDownload===song.id||downloadJobs.includes(song.id)?"Downloading…":"Download")}</button>`:""}
+    ${view==="downloads"?`<button data-reveal-download="${h(song.id)}">${icon("folder-open")}${t("Show in file manager")}</button><button data-remove-download="${h(song.id)}">${icon("trash-2")}${t("Remove download")}</button>`:!["local","radio"].includes(song.profileID)?`<button data-download="${h(song.id)}" ${cachedSongs.some(item=>item.id===song.id)||activeDownload===song.id||downloadJobs.includes(song.id)?"disabled":""}>${icon("download")}${t(cachedSongs.some(item=>item.id===song.id)?"Downloaded":activeDownload===song.id||downloadJobs.includes(song.id)?"Downloading…":"Download")}</button>`:""}
     ${editable?`<button data-playlist-remove="${h(song.id)}">${icon("list-minus")}${t("Remove from playlist")}</button>`:""}
     </div></details></div></div>`;})}</div>`;
  }
@@ -1033,7 +1033,7 @@ export function stationView(context:StationContext) {
   const sameStation=(list:Song[])=>inQueue&&list.length>0&&state.profiles.some(p=>p.id===list[0].profileID&&p.providerType==="synologyAudioStation")
    &&list.every(s=>s.profileID===list[0].profileID);
   const stationQueueTarget=sameStation(queue);
-  return {advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
+  return {downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
     currentStation:queue[current]?.profileID==="radio"?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
     radio:radioView&&!inQueue?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
@@ -1080,7 +1080,7 @@ export function stationView(context:StationContext) {
    const category=context.radioQuery.category?.name||context.radioQuery.keyword;
    if(breadcrumbs&&view==="radio"&&category)breadcrumbs.innerHTML=`<strong><button class="shout-root" data-radio-source="SHOUTcast">${h(t("Stations"))}</button><span class="shout-trail">${icon("chevron-right")}${h(category)}</span></strong>`;
   }
-  if(inQueue||radioView||podcastView||(!busy&&!error&&(ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
+  if(inQueue||radioView||podcastView||(!busy&&!error&&(view==="downloads"&&!globalSearch()||ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
    const options=actionOptions();
    const tools=libraryDashboard()&&!inQueue?`<div class="music-actions">
     ${context.previewHome?`<button class="button" data-action="back" aria-label="${h(t("Back to Interface"))}">

@@ -1,6 +1,9 @@
 {
   "name": "简体中文",
   "messages": {
+    "Download folder": "下载文件夹",
+    "Choose folder…": "选择文件夹…",
+    "Changing the folder only affects new downloads.": "更改文件夹只会影响新下载的文件。",
     "Country": "国家",
     "Favorite stations": "收藏的电台",
     "Quick select": "快速选择",

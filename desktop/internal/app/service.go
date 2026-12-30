@@ -41,6 +41,7 @@ type Service struct {
 	radio         playback.Radio
 	mu            sync.Mutex
 	downloadMu    sync.Mutex
+	downloads     downloadConfig
 	plugins       *plugins.Store
 	loginLocks    sync.Map // per-profile login serialization for parallel artwork and stream requests
 	pendingOTP    map[string]bool
@@ -80,6 +81,7 @@ func openProfile(dir string) (*Service, error) {
 		return nil, err
 	}
 	s.loadMusicFolders()
+	s.loadDownloadConfig()
 	s.catalog = metadata.New(dir, s.store.DB())
 	s.plugins = plugins.New(dir)
 	for _, song := range append(append([]Song{}, s.state.Imports...), append(append([]Song{}, s.state.Cached...), s.state.History...)...) {

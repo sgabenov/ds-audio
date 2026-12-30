@@ -1,6 +1,9 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Download folder": "Download-Ordner",
+    "Choose folder…": "Ordner wählen…",
+    "Changing the folder only affects new downloads.": "Die Änderung gilt nur für neue Downloads.",
     "Country": "Land",
     "Favorite stations": "Lieblingssender",
     "Quick select": "Schnellauswahl",

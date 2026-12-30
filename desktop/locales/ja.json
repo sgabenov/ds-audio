@@ -1,6 +1,9 @@
 {
   "name": "日本語",
   "messages": {
+    "Download folder": "ダウンロード先",
+    "Choose folder…": "フォルダを選択…",
+    "Changing the folder only affects new downloads.": "変更後のフォルダには新しいダウンロードのみが保存されます。",
     "Country": "国",
     "Favorite stations": "お気に入りのラジオ局",
     "Quick select": "クイック選択",

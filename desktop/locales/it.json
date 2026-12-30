@@ -1,6 +1,9 @@
 {
   "name": "Italiano",
   "messages": {
+    "Download folder": "Cartella dei download",
+    "Choose folder…": "Scegli cartella…",
+    "Changing the folder only affects new downloads.": "La modifica si applica solo ai nuovi download.",
     "Favorite stations": "Stazioni preferite",
     "Quick select": "Selezione rapida",
     "Stream quality": "Qualità dello streaming",

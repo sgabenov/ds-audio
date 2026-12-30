@@ -1,6 +1,9 @@
 {
   "name": "Español",
   "messages": {
+    "Download folder": "Carpeta de descargas",
+    "Choose folder…": "Elegir carpeta…",
+    "Changing the folder only affects new downloads.": "El cambio de carpeta solo afecta a las descargas nuevas.",
     "Favorite stations": "Emisoras favoritas",
     "Quick select": "Selección rápida",
     "Stream quality": "Calidad de transmisión",

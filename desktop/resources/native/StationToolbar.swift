@@ -11,7 +11,7 @@ private struct ToolbarState: Decodable {
         let action: String?
     }
     let brand: String
-    let sidebar, preferences, details: Action
+    let sidebar, preferences, details, update: Action
     let source, connection, status: String
     let settings: [Action]
     let searchRight: CGFloat
@@ -152,6 +152,7 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
     private let delegate: ToolbarWindowDelegate
     private let bar = NSToolbar(identifier: "DSAudio.AudioStation")
     private let leading = BrandView(frame: NSRect(x: 0, y: 0, width: 236, height: 28))
+    private let update = ToolbarButton(frame: .zero)
     private let preferences = ToolbarButton(frame: .zero)
     private let badge = NSImageView()
     private let details = ToolbarButton(frame: .zero)
@@ -196,10 +197,14 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
             line.heightAnchor.constraint(equalToConstant: 17).isActive = true
             return line
         }
-        preferences.isBordered = false
-        preferences.heightAnchor.constraint(equalToConstant: 28).isActive = true
-        preferences.widthAnchor.constraint(equalToConstant: 26).isActive = true
-        preferences.imagePosition = .imageOnly
+        for button in [update, preferences] {
+            button.isBordered = false
+            button.heightAnchor.constraint(equalToConstant: 28).isActive = true
+            button.widthAnchor.constraint(equalToConstant: 26).isActive = true
+            button.imagePosition = .imageOnly
+        }
+        update.image = NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: nil)
+        update.contentTintColor = .controlAccentColor
         preferences.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
         badge.imageScaling = .scaleProportionallyDown
         details.title = ""
@@ -215,7 +220,7 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
             badge.widthAnchor.constraint(equalToConstant: 20),
             badge.heightAnchor.constraint(equalToConstant: 20)
         ])
-        for view in [details, divider(), preferences] as [NSView] {
+        for view in [details, divider(), update, preferences] as [NSView] {
             tools.addArrangedSubview(view)
         }
         apply(state, to: window)
@@ -276,7 +281,8 @@ private final class StationToolbar: NSObject, NSToolbarDelegate {
         badge.image = sourceBadge(state.connection)
         badge.contentTintColor = state.connection.isEmpty ? .secondaryLabelColor : nil
         badge.setAccessibilityElement(false)
-        for (button, item) in [(leading.sidebar, state.sidebar), (details, state.details),
+        update.isHidden = state.update.id < 0
+        for (button, item) in [(leading.sidebar, state.sidebar), (details, state.details), (update, state.update),
                                (preferences, state.preferences)] {
             button.setAccessibilityLabel(item.label)
             button.toolTip = item.label

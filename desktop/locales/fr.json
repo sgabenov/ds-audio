@@ -1,6 +1,9 @@
 {
   "name": "Français",
   "messages": {
+    "Download folder": "Dossier de téléchargement",
+    "Choose folder…": "Choisir un dossier…",
+    "Changing the folder only affects new downloads.": "Le changement de dossier concerne uniquement les nouveaux téléchargements.",
     "Country": "Pays",
     "Favorite stations": "Stations favorites",
     "Quick select": "Sélection rapide",

@@ -269,7 +269,7 @@ func (s *Service) hasOriginalCover(song Song) bool {
 		m, e := tag.ReadFrom(f)
 		return e == nil && m.Picture() != nil
 	}
-	if _, e := os.Stat(s.downloadPath(song) + ".cover"); e == nil {
+	if _, e := os.Stat(s.cachePath(song) + ".cover"); e == nil {
 		return true
 	}
 	if a := s.songCovers(song.ProfileID); a != nil {

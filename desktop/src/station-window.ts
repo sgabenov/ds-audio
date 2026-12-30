@@ -96,7 +96,7 @@ export function nativeStationToolbar(app: HTMLElement) {
     - parseFloat(sidebar.paddingRight) - parseFloat(sidebar.borderRightWidth);
    next = JSON.stringify({
     brand:strip.querySelector(".brand")?.textContent?.trim(), sidebar:item("#toggle-sidebar"),
-    preferences:item("#preferences-btn"), details:item("#connection-info"),
+    preferences:item("#preferences-btn"), details:item("#connection-info"), update:item("#update-button:not([hidden])"),
     source:info.dataset.service||"",
     settings:Array.from(strip.querySelectorAll("#preferences-menu > *"),action),
     connection:info.dataset.connection||"", status:info.dataset.status||"",

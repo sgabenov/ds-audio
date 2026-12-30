@@ -56,18 +56,10 @@ func (s *Service) SourceAudioFormat(id string) SourceFormat {
 
 // DownloadCacheBytes measures completed files only, on explicit preview.
 func (s *Service) DownloadCacheBytes() (int64, error) {
-	entries, err := os.ReadDir(filepath.Join(s.dir, "Downloads"))
-	if os.IsNotExist(err) {
-		return 0, nil
-	}
-	if err != nil {
-		return 0, err
-	}
+	_, sizes := s.downloadInventory()
 	var size int64
-	for _, entry := range entries {
-		if info, err := entry.Info(); err == nil && info.Mode().IsRegular() && len(entry.Name()) >= 64 {
-			size += info.Size()
-		}
+	for _, n := range sizes {
+		size += n
 	}
 	return size, nil
 }

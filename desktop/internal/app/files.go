@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -96,8 +97,8 @@ func (s *Service) mergeLocalLocked(songs []Song) (int, error) {
 	return count, nil
 }
 
-// downloadPath 将缓存限制在应用数据目录内，不接受前端指定路径。
-func (s *Service) downloadPath(song Song) string {
+// cachePath 将缓存限制在应用数据目录内，不接受前端指定路径。
+func (s *Service) cachePath(song Song) string {
 	sum := sha256.Sum256([]byte(song.ID))
 	ext := filepath.Ext(song.Path)
 	if !library.AudioFile("file" + ext) {
@@ -106,8 +107,12 @@ func (s *Service) downloadPath(song Song) string {
 	return filepath.Join(s.dir, "Downloads", hex.EncodeToString(sum[:])+ext)
 }
 
-// Download 将授权音乐保存到应用缓存，使用临时文件防止中断后留下损坏文件。
+// Download saves an offline copy in the selected music folder.
 func (s *Service) Download(id string) error {
+	return s.download(id, false)
+}
+
+func (s *Service) download(id string, stream bool) error {
 	s.downloadMu.Lock()
 	defer s.downloadMu.Unlock()
 	s.mu.Lock()
@@ -124,13 +129,25 @@ func (s *Service) Download(id string) error {
 		return errors.New("this item cannot be downloaded")
 	}
 	target := s.downloadPath(song)
+	if stream && target == "" {
+		target = s.cachePath(song)
+	}
 	if info, err := os.Stat(target); err == nil && info.Size() > 0 {
 		return s.rememberDownload(song)
 	}
-	if err := os.MkdirAll(filepath.Dir(target), 0700); err != nil {
+	var folder string
+	var err error
+	if stream {
+		// Automatic SMB buffering must not populate the user's music folder.
+		folder = filepath.Dir(s.cachePath(song))
+		err = os.MkdirAll(folder, 0700)
+	} else {
+		folder, err = s.prepareDownloadFolder()
+	}
+	if err != nil {
 		return err
 	}
-	temp, err := os.CreateTemp(filepath.Dir(target), "pending-*")
+	temp, err := os.CreateTemp(folder, ".ds-audio-*")
 	if err != nil {
 		return err
 	}
@@ -165,11 +182,18 @@ func (s *Service) Download(id string) error {
 				_, err = io.Copy(temp, file)
 				return err
 			})
-			temp.Close()
-			if err != nil {
+			if err = errors.Join(err, temp.Close()); err != nil {
 				return err
 			}
-			if err := os.Rename(temp.Name(), target); err != nil {
+			if info, err := os.Stat(temp.Name()); err != nil || info.Size() == 0 {
+				return errors.New("download was empty")
+			}
+			if stream {
+				err = os.Rename(temp.Name(), s.cachePath(song))
+			} else {
+				err = s.finishDownload(song, temp.Name())
+			}
+			if err != nil {
 				return err
 			}
 			return s.rememberDownload(song)
@@ -205,7 +229,7 @@ func (s *Service) Download(id string) error {
 	if written == 0 {
 		return errors.New("download was empty")
 	}
-	if err := os.Rename(temp.Name(), target); err != nil {
+	if err := s.finishDownload(song, temp.Name()); err != nil {
 		return err
 	}
 	s.cacheArtwork(song)
@@ -221,7 +245,7 @@ func (s *Service) cacheArtwork(song Song) {
 	defer cancel()
 	if a := s.songCovers(song.ProfileID); a != nil {
 		if data, _ := a.get(ctx, s, song, nil); len(data) > 0 {
-			_ = storage.WriteAtomicFile(s.downloadPath(song)+".cover", data)
+			_ = storage.WriteAtomicFile(s.cachePath(song)+".cover", data)
 		}
 		return
 	}
@@ -252,22 +276,34 @@ func (s *Service) cacheArtwork(song Song) {
 	}
 	data, err := io.ReadAll(io.LimitReader(response.Body, 8<<20+1))
 	if err == nil && len(data) > 0 && len(data) <= 8<<20 {
-		_ = os.WriteFile(s.downloadPath(song)+".cover", data, 0600)
+		_ = storage.WriteAtomicFile(s.cachePath(song)+".cover", data)
 	}
 }
 
 // Downloads 列出已完整缓存的歌曲。
 func (s *Service) Downloads() []Song {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	songs := []Song{}
-	for _, song := range s.songs {
-		if _, err := os.Stat(s.downloadPath(song)); err == nil {
-			songs = append(songs, song)
-		}
-	}
+	songs, _ := s.downloadInventory()
 	library.SortSongs(songs)
 	return songs
+}
+
+func (s *Service) downloadInventory() ([]Song, map[string]int64) {
+	s.mu.Lock()
+	cached := append([]Song(nil), s.state.Cached...)
+	s.mu.Unlock()
+	songs := []Song{}
+	sizes := map[string]int64{}
+	for _, song := range cached {
+		path := s.downloadPath(song)
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.Size() > 0 {
+			songs = append(songs, song)
+			sizes[song.ID] = info.Size()
+			if cover, err := os.Stat(s.cachePath(song) + ".cover"); err == nil {
+				sizes[song.ID] += cover.Size()
+			}
+		}
+	}
+	return songs, sizes
 }
 
 // RemoveDownload 仅移除应用自己的缓存，不删除原始文件。
@@ -279,22 +315,40 @@ func (s *Service) RemoveDownloads(ids []string) error {
 	s.downloadMu.Lock()
 	defer s.downloadMu.Unlock()
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	cached := make(map[string]Song)
+	for _, song := range s.state.Cached {
+		cached[song.ID] = song
+	}
+	s.mu.Unlock()
 	removed := make(map[string]bool)
 	var failure error
 	for _, id := range ids {
-		song, ok := s.songs[id]
+		song, ok := cached[id]
 		if !ok || song.ProfileID == "local" {
 			failure = errors.New("download not found")
 			continue
 		}
 		path := s.downloadPath(song)
+		if path == "" {
+			failure = errors.New("download changed or unavailable")
+			continue
+		}
 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 			failure = err
 			continue
 		}
-		_ = os.Remove(path + ".cover")
+		_ = os.Remove(s.cachePath(song) + ".cover")
 		removed[id] = true
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	cfg := s.downloads
+	cfg.Files = maps.Clone(cfg.Files)
+	for id := range removed {
+		delete(cfg.Files, id)
+	}
+	if len(removed) > 0 {
+		failure = errors.Join(failure, s.saveDownloadsLocked(cfg))
 	}
 	result := []Song{}
 	for _, song := range s.state.Cached {
@@ -369,8 +423,8 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 	}
 	if artwork {
-		if _, err := os.Stat(s.downloadPath(song) + ".cover"); err == nil {
-			http.ServeFile(w, r, s.downloadPath(song)+".cover")
+		if _, err := os.Stat(s.cachePath(song) + ".cover"); err == nil {
+			http.ServeFile(w, r, s.cachePath(song)+".cover")
 			return
 		}
 		if a := s.songCovers(song.ProfileID); a != nil {
@@ -407,9 +461,11 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !artwork {
-		if _, err := os.Stat(s.downloadPath(song)); err == nil {
-			http.ServeFile(w, r, s.downloadPath(song))
-			return
+		if path := s.downloadPath(song); path != "" {
+			if _, err := os.Stat(path); err == nil {
+				http.ServeFile(w, r, path)
+				return
+			}
 		}
 	}
 	if offline {
@@ -434,11 +490,16 @@ func (s *Service) serveMedia(w http.ResponseWriter, r *http.Request) {
 				missing()
 				return
 			}
-			if err = s.Download(id); err != nil {
+			if err = s.download(id, true); err != nil {
 				http.Error(w, "SMB stream unavailable", 502)
 				return
 			}
-			http.ServeFile(w, r, s.downloadPath(song))
+			path := s.downloadPath(song)
+			if path == "" {
+				// A user-selected download drive can be offline while SMB is available.
+				path = s.cachePath(song)
+			}
+			http.ServeFile(w, r, path)
 			return
 		}
 		resp, err = c.OpenMedia(r.Context(), song, artwork, r.Header.Get("Range"))

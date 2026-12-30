@@ -1,6 +1,9 @@
 {
   "name": "Русский",
   "messages": {
+    "Download folder": "Папка загрузок",
+    "Choose folder…": "Выбрать папку…",
+    "Changing the folder only affects new downloads.": "В выбранную папку будут сохраняться только новые загрузки.",
     "Favorite stations": "Избранные радиостанции",
     "Quick select": "Быстрый выбор",
     "Stream quality": "Качество потока",

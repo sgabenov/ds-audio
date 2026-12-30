@@ -40,6 +40,11 @@ export interface Discography {
   releases: CatalogRelease[];
 }
 
+export interface DownloadFolder {
+  path: string;
+  custom: boolean;
+}
+
 /** FolderEntry references an existing library track or a child directory. */
 export interface FolderEntry {
   id: string;
@@ -385,6 +390,9 @@ export const Service = {
   checkForUpdates(): Promise<UpdateInfo> {
     return call("Service.CheckForUpdates");
   },
+  chooseDownloadFolder(reset: boolean): Promise<void> {
+    return call("Service.ChooseDownloadFolder", reset);
+  },
   /** The native picker is the sole source of new roots, including renewed grants. */
   chooseMusicFolders(index: boolean): Promise<boolean> {
     return call("Service.ChooseMusicFolders", index);
@@ -415,13 +423,16 @@ export const Service = {
   disconnectOnline(name: string): Promise<void> {
     return call("Service.DisconnectOnline", name);
   },
-  /** Download 将授权音乐保存到应用缓存，使用临时文件防止中断后留下损坏文件。 */
+  /** Download saves an offline copy in the selected music folder. */
   download(id: string): Promise<void> {
     return call("Service.Download", id);
   },
   /** DownloadCacheBytes measures completed files only, on explicit preview. */
   downloadCacheBytes(): Promise<number> {
     return call("Service.DownloadCacheBytes");
+  },
+  downloadFolderSettings(): Promise<DownloadFolder> {
+    return call("Service.DownloadFolderSettings");
   },
   /** Downloads 列出已完整缓存的歌曲。 */
   downloads(): Promise<Song[]> {
@@ -519,6 +530,9 @@ export const Service = {
   },
   onlineProgress(): Promise<OnlineReview> {
     return call("Service.OnlineProgress");
+  },
+  openDownloadFolder(): Promise<void> {
+    return call("Service.OpenDownloadFolder");
   },
   openHomeModulesFolder(): Promise<void> {
     return call("Service.OpenHomeModulesFolder");
@@ -626,6 +640,9 @@ export const Service = {
   },
   restartAfterUpdate(): Promise<void> {
     return call("Service.RestartAfterUpdate");
+  },
+  revealDownload(id: string): Promise<void> {
+    return call("Service.RevealDownload", id);
   },
   /** RevealLocalSong 在系统文件管理器显示已经导入并获授权的音频。 */
   revealLocalSong(id: string): Promise<void> {

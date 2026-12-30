@@ -6,19 +6,23 @@ export function desktopUpdates(root:HTMLElement, demo:boolean, refreshMenu:()=>v
  let status="", busy=false, installed=false, percent=0;
  function draw(){
   const available=offer?.version ? t("Update available")+" · "+offer.version : "";
+  const indicator=root.querySelector<HTMLButtonElement>("#update-button");
+  if(indicator){
+   indicator.hidden=!available;
+   indicator.title=available;
+   indicator.setAttribute("aria-label",available);
+  }
   for(const label of root.querySelectorAll("[data-update-label]")){
    label.textContent=available||t("Check for updates");
   }
   const check=root.querySelector<HTMLButtonElement>('[data-action="check-updates"]');
   if(check)check.disabled=busy||demo||installed;
-  const install=root.querySelector<HTMLButtonElement>('[data-action="install-update"]');
-  if(install){
+  for(const install of root.querySelectorAll<HTMLButtonElement>('[data-action="install-update"]')){
    install.hidden=!offer?.version;
    install.disabled=busy;
    install.textContent=t(installed?"Restart DS Audio":offer?.inPlace?"Update and restart":"Open installer");
   }
-  const message=root.querySelector("[data-update-status]");
-  if(message)message.textContent=[available,t(status)+(status==="Downloading update"?" · "+percent+"%":"")].filter(Boolean).join(" — ");
+  for(const message of root.querySelectorAll("[data-update-status]"))message.textContent=[available,t(status)+(status==="Downloading update"?" · "+percent+"%":"")].filter(Boolean).join(" — ");
  }
  async function check(automatic=false){
   if(busy||demo||installed)return;
