@@ -19,7 +19,7 @@ class Website(HTMLParser):
         if tag == "img":
             assert "alt" in fields, "Missing image alt attribute"
         if "data-view" in fields:
-            files.add("assets/" + fields["data-view"] + ".png")
+            files.add("assets/" + fields["data-view"] + ".jpg")
         for key in ("href", "src"):
             url = fields.get(key, "")
             if url.startswith("#"):
@@ -38,6 +38,8 @@ for name in files:
     assert asset.is_file() and asset.stat().st_size, f"Missing asset: {name}"
     if asset.suffix == ".png":
         assert asset.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), name
+    if asset.suffix == ".jpg":
+        assert asset.read_bytes().startswith(b"\xff\xd8\xff"), name
 for name in re.findall(r'site/assets/[\w.-]+', Path("README.md").read_text(encoding="utf-8")):
     assert Path(name).is_file(), f"Broken README image: {name}"
 print(f"Checked {len(files)} site files and {len(anchors)} internal links.")

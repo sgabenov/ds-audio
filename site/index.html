@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DS Audio — Desktop client for Synology Audio Station</title>
-  <meta name="description" content="DS Audio is a desktop client for Synology Audio Station on macOS, Windows and Linux. Play music from your NAS, local folders and internet radio.">
+  <meta name="description" content="DS Audio is a desktop client for Synology Audio Station on macOS, Windows and Linux. Customize Home, stream from your NAS, cast to Chromecast and listen offline.">
   <meta name="theme-color" content="#f8fbfb">
   <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
-  <script src="gallery.js" defer></script>
+  <script src="gallery.js?v=2" defer></script>
 </head>
 <body id="top">
   <header>
@@ -28,30 +28,30 @@
   <main>
     <section class="hero" aria-labelledby="title">
       <h1 id="title">A desktop client for <span>Synology Audio Station</span></h1>
-      <p class="intro">Play your NAS library, local music and internet radio on macOS, Windows and Linux.</p>
+      <p class="intro">Play music from your NAS, local folders and internet radio on macOS, Windows and Linux. Customize Home and cast to your speakers or TV.</p>
       <div class="switch" role="group" aria-label="Explore DS Audio">
-        <button type="button" aria-pressed="false" data-view="home" data-alt="Home with pinned artists, recent tracks and recommended genres">
+        <button type="button" aria-pressed="true" data-view="home" data-alt="Customized Home with Daft Punk’s Discovery, recent tracks, pins, listening stats and albums">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3Z"/></svg>Home
         </button>
-        <button type="button" aria-pressed="false" data-view="songs" data-alt="All Music with track titles, artists, albums, years and ratings">
+        <button type="button" aria-pressed="false" data-view="songs" data-alt="All Music with album covers, track details and star ratings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="15" rx="3" ry="2.6"/></svg>All Music
         </button>
-        <button type="button" aria-pressed="true" data-view="library" data-alt="Album library with records by Arctic Monkeys, Muse, Daft Punk and Pink Floyd">
+        <button type="button" aria-pressed="false" data-view="library" data-alt="Album grid with AM, Origin of Symmetry, Californication, Discovery and Wish You Were Here">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3"/></svg>Albums
         </button>
-        <button type="button" aria-pressed="false" data-view="artist" data-alt="Pink Floyd’s artist page with albums in the library and the online discography switch">
+        <button type="button" aria-pressed="false" data-view="artist" data-alt="Pink Floyd’s artist page with five albums and the Online discography switch">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>Artists
         </button>
-        <button type="button" aria-pressed="false" data-view="playlists" data-alt="On the road playlist with ten songs and controls to rename or export the playlist">
+        <button type="button" aria-pressed="false" data-view="playlists" data-alt="Road Trip playlist with tracks by Muse, Daft Punk and Pink Floyd">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M3 10h10M3 15h5m9 2V5l5 2"/><ellipse cx="14" cy="17" rx="3" ry="2.6"/></svg>Playlists
         </button>
-        <button type="button" aria-pressed="false" data-view="queue" data-alt="Playing queue with One More Time by Daft Punk highlighted and the album cover on the left">
+        <button type="button" aria-pressed="false" data-view="queue" data-alt="Playing Queue with One More Time by Daft Punk third in a queue of 23 tracks">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h9M3 19h7M16 11v10l6-5z"/></svg>Queue
         </button>
       </div>
       <figure>
-        <a class="screen" href="assets/library.png" aria-label="Open the library screenshot at full size">
-          <img id="player" src="assets/library.png" width="1890" height="1193" alt="Album library with records by Arctic Monkeys, Muse, Daft Punk and Pink Floyd" fetchpriority="high">
+        <a class="screen" href="assets/home.jpg" aria-label="Open the Home screenshot at full size">
+          <img id="player" src="assets/home.jpg" width="1280" height="720" alt="Customized Home with Daft Punk’s Discovery, recent tracks, pins, listening stats and albums" fetchpriority="high">
         </a>
         <figcaption>DS Audio is an unofficial client developed independently of Synology Inc.</figcaption>
       </figure>
@@ -69,37 +69,92 @@
         </div>
         <div>
           <h2>Connect to your NAS</h2>
-          <p>Sign in with your NAS account to browse albums, artists and playlists. Pins and ratings sync between DS Audio and the Audio Station web player.</p>
+          <p>Sign in to Synology Audio Station with a server address or QuickConnect ID. Your pins and ratings stay in sync with the web player.</p>
+          <p>For music stored in shared folders, connect over SMB or WebDAV. You can also browse libraries on Plex, Jellyfin and Emby.</p>
         </div>
       </div>
       <div class="highlights">
         <article class="resume">
-          <h2>Pick up where you left off</h2>
-          <p>Drag songs into order and add whole albums to your queue. After a restart, DS Audio restores your queue, current track and playback position.</p>
-          <div class="detail"><img src="assets/queue.png" width="1890" height="1193" alt="Playing queue with the current song highlighted and drag handles for reordering tracks" loading="lazy"></div>
+          <h2>Make Home yours</h2>
+          <p>Pin Pink Floyd beside your listening stats or give album covers a whole row. Drag and resize ten built-in modules, preview your changes and hide sidebar items you rarely use.</p>
+          <a class="detail" href="assets/layout.jpg" aria-label="Open the Home layout editor screenshot at full size">
+            <img src="assets/layout.jpg" width="1280" height="720" alt="Edit layout with a three-row Home grid and ten available modules" loading="lazy">
+          </a>
         </article>
         <article class="browse">
-          <h2>Start with your favorites</h2>
-          <p>Pin artists, albums and folders to Home. Find them next to your recent tracks and keep your pins in sync with Audio Station.</p>
-          <div class="detail"><img src="assets/home.png" width="1890" height="1193" alt="Home with recently played tracks and five artists in My Pins" loading="lazy"></div>
+          <h2>Cast from your desktop</h2>
+          <p>Send Daft Punk’s <em>Discovery</em> to a Chromecast speaker or TV on your network. See the cover and track details on TV while you control the queue from Now Playing. On Mac, you can also use AirPlay.</p>
+          <a class="detail" href="assets/playing.jpg" aria-label="Open the desktop Now Playing screenshot at full size">
+            <img src="assets/playing.jpg" width="1280" height="720" alt="Now Playing on the desktop with Daft Punk’s Discovery, the Spectrum visualizer and upcoming tracks" loading="lazy">
+          </a>
         </article>
       </div>
 
       <div class="tools">
         <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7V5a1 1 0 0 1 1-1h6l2 3h10a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7ZM2 10h20"/></svg>
-          <h3>Local music</h3>
-          <p>Browse music on your computer and add entire folders to the queue, even when your NAS is offline.</p>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 8h6M7 12h3"/></svg>
+          <h3>Advanced search</h3>
+          <p>Find rock tracks from the ’90s with four stars or more. Combine tag and rating filters, sort by year and save the results as a playlist.</p>
+          <a href="assets/search.jpg">See search filters <span aria-hidden="true">↗</span></a>
         </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><path d="M3 15h18M3 20h18"/></svg>
+          <h3>Playing queue</h3>
+          <p>Drag a track into place, add a whole album and choose which columns to see. Reopen DS Audio to pick up where you left off.</p>
+          <a href="assets/queue.jpg">View the queue <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h3v6ZM11 20V9h3v11ZM18 20V4h3v16Z"/></svg>
+          <h3>Listening stats</h3>
+          <p>See which songs, artists and albums you return to most. Compare play counts and check when you last played a track.</p>
+          <a href="assets/stats.jpg">Explore listening stats <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 10v7m-3-3 3 3 3-3"/></svg>
+          <h3>Offline listening</h3>
+          <p>Download tracks from your NAS before a trip. Pick a destination folder, open it from Downloads and play local music even when your server is offline.</p>
+          <a href="assets/downloads.jpg">View Downloads <span aria-hidden="true">↗</span></a>
+        </article>
+
         <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M5.5 12A6.5 6.5 0 0 1 12 5.5M18.5 12a6.5 6.5 0 0 1-6.5 6.5"/></svg>
           <h3>Artist discographies</h3>
-          <p>Compare your collection with an artist’s online catalog to spot missing albums, EPs and singles.</p>
+          <p>Compare the Pink Floyd albums you own with releases listed on MusicBrainz or Deezer. Include live albums, EPs and singles in your search.</p>
+          <a href="assets/artist.jpg">View Pink Floyd’s albums <span aria-hidden="true">↗</span></a>
         </article>
         <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m4 19 6-6 3 3 4-5 4 5"/></svg>
+          <h3>Artwork &amp; metadata</h3>
+          <p>Choose sources like Cover Art Archive or fanart.tv and set a fallback. Review changes before updating DS Audio’s cache. Your music files stay untouched.</p>
+          <a href="assets/priority.jpg">See source priorities <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 10h4m4 0h4M6 14h2m4 0h6"/></svg>
+          <h3>Synced lyrics</h3>
+          <p>Follow the current line as the song plays. Look up lyrics on LRCLIB, adjust their timing and set the panel width and text size for comfortable reading.</p>
+          <a href="assets/lyrics.jpg">See lyrics settings <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l3-8 5 16 3-8h4"/></svg>
+          <h3>Last.fm scrobbling</h3>
+          <p>Connect Last.fm to log new listens. Choose separately whether to share what’s playing right now. Skips, radio and podcasts stay out of your scrobbles.</p>
+          <a href="assets/services.jpg">View online services <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></svg>
-          <h3>Internet radio</h3>
-          <p>Browse by genre or filter stations by codec and bitrate. Save favorites or import a radio playlist.</p>
+          <h3>Radio &amp; podcasts</h3>
+          <p>Find a station by name, country, genre or bitrate. Switch between favorites from Home, or subscribe to a podcast and browse its episodes.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v5m0 4v9m7-18v10m0 4v4m7-18v3m0 4v11"/><circle cx="5" cy="10" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="8" r="2"/></svg>
+          <h3>Sound controls</h3>
+          <p>Play a live album without gaps or crossfade between tracks in a mix. Tune the ten-band equalizer and use ReplayGain to even out volume changes.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2M10 7v6l5-3z"/></svg>
+          <h3>Remote control</h3>
+          <p>Pair your phone with a one-time code to control playback over your local network. At your desk, keep the mini player beside your work.</p>
         </article>
         <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-3"/></svg>
@@ -109,7 +164,7 @@
       </div>
     </section>
 
-    <section class="platforms" id="platforms" aria-labelledby="download-title" data-release="0.1.0">
+    <section class="platforms" id="platforms" aria-labelledby="download-title" data-release="0.3.0">
       <div class="wrap">
         <div class="release">
           <h2 id="download-title">Download DS Audio</h2>
@@ -121,39 +176,39 @@
         <ul class="systems">
           <li>
             <div class="system">
-              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-0.1.0.dmg" title="Download DS Audio 0.1.0 for macOS, Apple silicon &amp; Intel (DMG)" tabindex="-1"><img src="assets/apple.svg" width="34" height="34" alt=""></a>
-              <div><h3>macOS</h3><p>Version 0.1.0 · DMG</p></div>
+              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.3.0/dsaudio-0.3.0.dmg" title="Download DS Audio 0.3.0 for macOS, Apple silicon &amp; Intel (DMG)" tabindex="-1"><img src="assets/apple.svg" width="34" height="34" alt=""></a>
+              <div><h3>macOS</h3><p>Version 0.3.0 · DMG</p></div>
             </div>
             <div class="packages">
-              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-0.1.0.dmg" aria-label="Download DS Audio 0.1.0 for macOS, Apple silicon &amp; Intel (DMG)">
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.3.0/dsaudio-0.3.0.dmg" aria-label="Download DS Audio 0.3.0 for macOS, Apple silicon &amp; Intel (DMG)">
                 <svg aria-hidden="true"><use href="#download-icon"/></svg>Apple silicon &amp; Intel
               </a>
             </div>
           </li>
           <li>
             <div class="system">
-              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-setup-0.1.0-amd64.exe" title="Download DS Audio 0.1.0 for Windows, x64 (EXE)" tabindex="-1"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M0 0h11.4v11.4H0zm12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zm12.6 0H24V24H12.6z"/></svg></a>
-              <div><h3>Windows</h3><p>Version 0.1.0 · EXE</p></div>
+              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.3.0/dsaudio-setup-0.3.0-amd64.exe" title="Download DS Audio 0.3.0 for Windows, x64 (EXE)" tabindex="-1"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M0 0h11.4v11.4H0zm12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zm12.6 0H24V24H12.6z"/></svg></a>
+              <div><h3>Windows</h3><p>Version 0.3.0 · EXE</p></div>
             </div>
             <div class="packages">
-              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-setup-0.1.0-amd64.exe" aria-label="Download DS Audio 0.1.0 for Windows, x64 (EXE)">
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.3.0/dsaudio-setup-0.3.0-amd64.exe" aria-label="Download DS Audio 0.3.0 for Windows, x64 (EXE)">
                 <svg aria-hidden="true"><use href="#download-icon"/></svg>x64
               </a>
-              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio-setup-0.1.0-arm64.exe" aria-label="Download DS Audio 0.1.0 for Windows, ARM64 (EXE)">
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.3.0/dsaudio-setup-0.3.0-arm64.exe" aria-label="Download DS Audio 0.3.0 for Windows, ARM64 (EXE)">
                 <svg aria-hidden="true"><use href="#download-icon"/></svg>ARM64
               </a>
             </div>
           </li>
           <li>
             <div class="system">
-              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio_0.1.0_amd64.deb" title="Download DS Audio 0.1.0 for Linux, x64 (DEB)" tabindex="-1"><img src="assets/linux.svg" width="36" height="36" alt=""></a>
-              <div><h3>Linux</h3><p>Version 0.1.0 · DEB</p></div>
+              <a class="platform-icon" href="https://github.com/sgabenov/ds-audio/releases/download/0.3.0/dsaudio_0.3.0_amd64.deb" title="Download DS Audio 0.3.0 for Linux, x64 (DEB)" tabindex="-1"><img src="assets/linux.svg" width="36" height="36" alt=""></a>
+              <div><h3>Linux</h3><p>Version 0.3.0 · DEB</p></div>
             </div>
             <div class="packages">
-              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio_0.1.0_amd64.deb" aria-label="Download DS Audio 0.1.0 for Linux, x64 (DEB)">
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.3.0/dsaudio_0.3.0_amd64.deb" aria-label="Download DS Audio 0.3.0 for Linux, x64 (DEB)">
                 <svg aria-hidden="true"><use href="#download-icon"/></svg>x64
               </a>
-              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.1.0/dsaudio_0.1.0_arm64.deb" aria-label="Download DS Audio 0.1.0 for Linux, ARM64 (DEB)">
+              <a href="https://github.com/sgabenov/ds-audio/releases/download/0.3.0/dsaudio_0.3.0_arm64.deb" aria-label="Download DS Audio 0.3.0 for Linux, ARM64 (DEB)">
                 <svg aria-hidden="true"><use href="#download-icon"/></svg>ARM64
               </a>
             </div>
@@ -170,7 +225,7 @@
       <a href="https://github.com/sgabenov/ds-audio/discussions">Discussions ↗</a>
     </div>
     <p class="origin">Based on <a href="https://github.com/ZanwingMak/SynoMusic">SynoMusic</a>.</p>
-    <p class="credit">The Synology name and logo are trademarks of Synology, Inc., registered in the Republic of China (Taiwan) and other regions.</p>
+    <p class="credit">The Synology name and logo are trademarks of Synology, Inc., registered in the Republic of China (Taiwan) and other regions. Album artwork belongs to its respective rights holders.</p>
   </footer>
 </body>
 </html>

@@ -57,11 +57,17 @@ h2 { font-size:clamp(27px,2.25vw,34px); font-weight:700; line-height:1.15; lette
 .resume { background:#e6f7f4 }
 .browse { background:#172b34; color:white }
 .browse p { color:#c7d9de }
-.detail { aspect-ratio:2.15; margin-top:auto; overflow:hidden; padding-top:30px }
+.detail { display:block; cursor:zoom-in; aspect-ratio:2.15; margin-top:auto; overflow:hidden; padding-top:30px }
+.detail:focus-visible { outline-offset:-5px }
+.browse .detail:focus-visible { outline-color:white }
 .highlights p { padding-bottom:8px }
-.detail img { width:145%; margin-left:8%; border-radius:10px 0 0; box-shadow:0 5px 28px #041e2922 }
+.detail img { width:106%; margin-left:8%; border-radius:10px 0 0; box-shadow:0 5px 28px #041e2922 }
+.resume img { clip-path:inset(5.4% 7% 5.4% 7% round 10px); margin:-3% 0 0 .6% }
 .browse img { width:117% }
 .tools { display:grid; grid-template-columns:repeat(4,1fr); gap:34px; margin-top:62px }
+.tools article { display:flex; flex-direction:column; align-items:flex-start }
+.tools a { color:var(--accent); font-weight:600; font-size:14px; padding-top:12px; margin-top:auto }
+.tools a:hover { text-decoration:underline; text-underline-offset:3px }
 .tools svg { height:28px; width:28px; color:var(--accent); margin-bottom:10px; stroke-width:1.65 }
 h3 { font-size:20px; line-height:1.25; letter-spacing:-.035em }
 .tools p { margin-top:9px; font-size:15px }
@@ -102,8 +108,8 @@ footer .brand { font-size:18px; gap:7px }
   .features { padding-bottom:54px }
   .highlights { gap:16px }
   .detail { aspect-ratio:1.7 }
-  .detail img { width:160% }
-  .browse img { width:138% }
+  .resume img { width:120%; margin-left:-.4% }
+  .browse img { width:128% }
 }
 @media(max-width:720px) {
   nav { height:68px; gap:16px }
@@ -137,7 +143,7 @@ footer .brand { font-size:18px; gap:7px }
   .tools { grid-template-columns:1fr; gap:24px }
   .tools article { display:grid; grid-template-columns:28px 1fr; gap:0 14px; align-items:center }
   .tools svg { margin:0 }
-  .tools p { grid-column:2 }
+  .tools p,.tools a { grid-column:2 }
   .repo { font-size:0; gap:0 }
   .repo svg { width:21px; height:21px }
 }

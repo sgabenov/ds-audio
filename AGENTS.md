@@ -20,6 +20,7 @@ DS Audio is a cross-platform desktop client that connects directly to Synology A
 - Edit service types and methods in Go. Run `npm --prefix desktop run generate` to refresh `desktop/src/mygo.ts` and review the generated diff.
 - Follow the existing localization helpers for UI strings. Check the default Audio Station skin and any affected optional skins when editing shared components.
 - Use demo data for screenshots. Never include user libraries, server addresses, session data, signing keys or credentials in fixtures or logs.
+- For every landing page refresh, capture the current default interface with a separate demo library of popular albums by real artists. Use matching covers and track names in all screenshots and examples. Stage playlists, queues, listening history and statistics independently of any personal account. Check every image for private details before publishing.
 
 ## Verify and ship
 
