@@ -1,3 +1,4 @@
+import {outputControls} from "./audio-output";
 import {interfacePreferences} from "./interface-preferences";
 import {trackDisplay} from "./track-display";
 import {libraryPreferences} from "./library-preferences";
@@ -74,10 +75,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
      ${setting("Recent error codes",'<input type="checkbox" name="errors">')}
      <div class="actions"><button type="submit" class="button primary" data-preference="Diagnostics">${t("Preview report")}</button></div>
     </form>`;
-   case "playback": return `<div class="setting-row" data-preference="Output device">
-     <span><label for="audio-output">${t("Output device")}</label></span>
-     <div class="actions"><select id="audio-output" disabled><option value="">${t("System default")}</option></select>
-     ${platform==="darwin"?`<button class="button" id="system-sound" data-action="system-sound" hidden>${t("Sound settings")}</button>`:""}</div></div>
+   case "playback": return `${outputControls(platform,false)}
     ${trackDisplay(state.settings,icon,h)}
     ${setting("Gapless playback",`<input type="checkbox" data-setting="gapless" ${state.settings.gapless==="true"?"checked":""}>`)}
     <p class="setting-note">${t("Preload the next track to minimize pauses. Timing depends on the source and device.")}</p>

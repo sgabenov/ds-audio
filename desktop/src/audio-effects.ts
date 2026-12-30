@@ -26,6 +26,14 @@ export class AudioEffects {
   return {bins:this.bins,hz:this.background.context.sampleRate/this.background.fftSize};
  }
  private mix?:GainNode;
+ private destination?:GainNode;
+
+ // A stable stereo bus after all effects. Changing presets must never
+ // reconnect an explicitly routed stream to the system speakers.
+ outputBus(elements:HTMLAudioElement[]):GainNode {
+  if(!this.context)this.connect(elements);
+  return this.destination!;
+ }
  private preamp?:GainNode;
  private balance?:StereoPannerNode;
  private limiter?:DynamicsCompressorNode;
@@ -36,7 +44,10 @@ export class AudioEffects {
  // and limiter until an effect is requested.
  private connect(elements:HTMLAudioElement[]):void {
   const context=this.context=new AudioContext(),input=this.mix=context.createGain();
-  input.connect(context.destination);
+  this.destination=context.createGain();
+  this.destination.channelCount=2;
+  this.destination.channelCountMode="explicit";
+  input.connect(this.destination).connect(context.destination);
   for(const element of elements){
    const gain=context.createGain();
    context.createMediaElementSource(element).connect(gain).connect(input);
@@ -45,13 +56,13 @@ export class AudioEffects {
  }
 
  private connectEffects(context:AudioContext,input:GainNode):void {
-  input.disconnect(context.destination);
+  input.disconnect(this.destination!);
   let output:AudioNode=input;
   this.filters=eqFrequencies.map((frequency,index)=>{const filter=context.createBiquadFilter();filter.type=index===0?"lowshelf":index===eqFrequencies.length-1?"highshelf":"peaking";filter.frequency.value=frequency;filter.Q.value=1;output.connect(filter);output=filter;return filter;});
   this.preamp=context.createGain();this.balance=context.createStereoPanner();this.limiter=context.createDynamicsCompressor();this.analyser=context.createAnalyser();
   this.analyser.fftSize=256;this.analyser.smoothingTimeConstant=.82;
   this.limiter.knee.value=0;this.limiter.ratio.value=20;this.limiter.attack.value=.003;this.limiter.release.value=.15;
-  output.connect(this.preamp);this.preamp.connect(this.balance);this.balance.connect(this.limiter);this.limiter.connect(this.analyser);this.analyser.connect(context.destination);
+  output.connect(this.preamp);this.preamp.connect(this.balance);this.balance.connect(this.limiter);this.limiter.connect(this.analyser);this.analyser.connect(this.destination!);
  }
 
  /** 应用均衡器、前级、声道平衡及已有 ReplayGain 标签，缺失标签时保持单位增益。 */

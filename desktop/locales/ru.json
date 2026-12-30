@@ -1,6 +1,12 @@
 {
   "name": "Русский",
   "messages": {
+    "Audio system": "Аудиосистема",
+    "ASIO driver": "Драйвер ASIO",
+    "Choose driver later": "Выбрать драйвер позже",
+    "Choose an ASIO driver to play.": "Для воспроизведения выберите драйвер ASIO.",
+    "Output unavailable or busy.": "Аудиовыход занят или недоступен.",
+    "Center": "Центр",
     "Download folder": "Папка загрузок",
     "Choose folder…": "Выбрать папку…",
     "Changing the folder only affects new downloads.": "В выбранную папку будут сохраняться только новые загрузки.",

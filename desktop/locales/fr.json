@@ -1,6 +1,12 @@
 {
   "name": "Français",
   "messages": {
+    "Audio system": "Système audio",
+    "ASIO driver": "Pilote ASIO",
+    "Choose driver later": "Choisir le pilote plus tard",
+    "Choose an ASIO driver to play.": "Choisissez un pilote ASIO pour la lecture.",
+    "Output unavailable or busy.": "Sortie indisponible ou occupée.",
+    "Center": "Centre",
     "Download folder": "Dossier de téléchargement",
     "Choose folder…": "Choisir un dossier…",
     "Changing the folder only affects new downloads.": "Le changement de dossier concerne uniquement les nouveaux téléchargements.",

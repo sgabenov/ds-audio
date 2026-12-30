@@ -1,0 +1,79 @@
+import {equalizerBands, eqFrequencies, eqPresets} from "./audio-effects";
+import {outputControls} from "./audio-output";
+import {t} from "./i18n";
+import "./audio-settings.css";
+
+type Settings=Record<string,string>;
+export function soundPanel(settings:Settings,platform:string,icon:(name:string)=>string){
+ const bands=equalizerBands(settings);
+ const toggle=(key:string,label:string,on=true)=>`<label class="check"><input type="checkbox" name="${key}" ${(settings[key]??String(on))==="true"?"checked":""}>${t(label)}</label>`;
+ const select=(key:string,label:string,options:string[][])=>`<label>${t(label)}<select name="${key}">${options.map(([id,text])=>`<option value="${id}" ${id===settings[key]?"selected":""}>${text}</option>`).join("")}</select></label>`;
+ const speed=[.5,.75,1,1.25,1.5,1.75,2];
+ return `<header class="sound-heading"><h2>${t("Audio settings")}</h2>
+  <button type="button" class="icon-button" data-action="finish-audio-settings" aria-label="${t("Close")}">${icon("x")}</button></header>
+  <div class="sound-content">
+   ${outputControls(platform,true)}
+   <form id="audio-settings">
+    <div class="sound-title"><h3>${t("Equalizer")}</h3>
+     ${select("equalizer","Preset",[...Object.keys(eqPresets),"Custom"].map(k=>[k,t(k)]))}</div>
+    <div class="equalizer-bands">
+     <div class="db-scale"><span>dB</span><div><span>+12</span><span>+6</span><span>0</span><span>−6</span><span>−12</span></div><span>Hz</span></div>
+     <div class="sound-bands">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke"/></svg>
+      ${eqFrequencies.map((hz,i)=>`<label class="eq-band"><span aria-hidden="true"></span>
+       <input name="band${i}" type="range" min="-12" max="12" step="1" value="${bands[i]}" aria-label="${hz} Hz"><span>${hz>=1000?hz/1000+"k":hz}</span></label>`).join("")}
+     </div>
+    </div>
+    <div class="sound-levels">
+     <label>${t("Preamp")}<input name="preamp" type="range" min="-12" max="12" step="1" value="${Number(settings.preamp)||0}"><output></output></label>
+     <label>${t("Balance")}<input name="balance" type="range" min="-1" max="1" step=".05" value="${Number(settings.balance)||0}"><output></output></label>
+    </div>
+    <div class="sound-title"><h3>${t("Playback")}</h3>${toggle("visualizer","Audio visualizer",false)}</div>
+    <div class="sound-options">
+     <div>${select("replayGain","ReplayGain",[["off",t("Off")],["track",t("Track gain")],["album",t("Album gain")]])}
+      ${toggle("preventClipping","Prevent clipping")}</div>
+     <div>${select("playbackSpeed","Playback speed",speed.map(n=>[String(n),n+"×"]))}
+      ${toggle("preservePitch","Preserve pitch")}</div>
+    </div>
+    <p class="audio-note muted" hidden>${t("ReplayGain uses existing tags; tracks without tags keep their original level.")}</p>
+   </form>
+  </div>
+  <footer class="sound-footer"><button class="button" type="button" data-action="reset-audio">${t("Reset audio")}</button>
+   <button class="button primary" type="button" data-action="finish-audio-settings">${t("Close")}</button></footer>`;
+}
+
+export function bindSoundPanel(settings:Settings,update:()=>void,save:()=>void){
+ const form=document.querySelector<HTMLFormElement>("#audio-settings")!;
+ const field=(key:string)=>form.elements.namedItem(key) as HTMLInputElement;
+ const inputs=Array.from(form.querySelectorAll<HTMLInputElement>(".eq-band input"));
+ field("playbackSpeed").value=settings.playbackSpeed||"1";
+ function paint(){
+  const points=inputs.map(input=>50-Number(input.value)*50/12);
+  let path="M0 "+points[0]+" H5";
+  for(let i=1;i<points.length;i++)path+=` C${10*i} ${points[i-1]} ${10*i} ${points[i]} ${10*i+5} ${points[i]}`;
+  form.querySelector("path")!.setAttribute("d",path+" H100");
+  for(const input of [...inputs,field("preamp"),field("balance")]){
+   const v=Number(input.value),db=(v>0?"+":"")+v;
+   const text=input.name==="balance"?(v===0?t("Center"):(v<0?"L ":"R ")+Math.round(Math.abs(v)*100)+"%"):db+" dB";
+   input.style.setProperty("--level",50+50*v/Number(input.max)+"%");
+   input.setAttribute("aria-valuetext",text);
+   if(inputs.includes(input))input.previousElementSibling!.textContent=db;
+   else input.nextElementSibling!.textContent=text;
+  }
+  form.querySelector<HTMLElement>(".audio-note")!.hidden=field("replayGain").value==="off";
+ }
+ paint();
+ form.oninput=event=>{
+  const target=event.target as HTMLInputElement;
+  if(target.name.startsWith("band"))field("equalizer").value="Custom";
+  if(target.name==="equalizer"){
+   const preset=equalizerBands({...settings,equalizer:target.value});
+   inputs.forEach((input,i)=>input.value=String(preset[i]));
+  }
+  for(const key of ["equalizer","preamp","balance","replayGain","playbackSpeed"])settings[key]=field(key).value;
+  for(const key of ["preservePitch","preventClipping","visualizer"])settings[key]=String(field(key).checked);
+  settings.equalizerBands=JSON.stringify(inputs.map(input=>Number(input.value)));
+  paint();update();
+ };
+ form.onchange=save;
+}

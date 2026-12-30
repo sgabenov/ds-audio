@@ -59,7 +59,8 @@ import type {FolderEntry} from "./mygo";
 import {ratings,bindRatingFilter,bindFlyouts} from "./music-actions";
 import {bindAccountMenu,dismissAccountMenu,musicServices} from "./account-menu";
 import {playerIcon,trackControlIcon} from "./station-icons";
-import { AudioEffects, equalizerBands, eqFrequencies } from "./audio-effects";
+import { AudioEffects } from "./audio-effects";
+import {soundPanel,bindSoundPanel} from "./audio-settings";
 import { smartSongs, possibleDuplicates, mostPlayed } from "./collection";
 import { defaultShortcuts, reservedShortcut, searchKey, settingsKey, shortcutChord, shortcutLabel, shortcuts } from "./shortcuts";
 import { artistAlbums,bindDiscography,onlineArtist,releaseFallback,resetDiscography } from "./discography";
@@ -155,7 +156,11 @@ function trackDuration(){
 function castVolume(){if(cast.device)cast.volume(audio.muted?0:audio.volume);}
 const sleepTimer=playbackTimer(demo,()=>{pausePlayback();savePlayback();},toast);
 const effects = new AudioEffects();
-const output=audioOutput([audio,otherAudio],()=>effects.outputContext,toast);
+const output=audioOutput([audio,otherAudio],effects,()=>platform,demo,()=>{
+ if(cast.device)return;
+ if(!audio.paused||loadingTrack)pausePlayback();
+ if(!document.querySelector(".modal-backdrop")&&!miniMode)audioSettings();
+},toast);
 let miniLocation:{top:number;left:number;nav:number}|undefined;
 let miniQueueReady:ResizeObserver|undefined;
 let miniMode=false,miniQueue=false,miniPinned=true,stationMiniPinned=false,abStart:number|null=null,abEnd:number|null=null;
@@ -2683,6 +2688,7 @@ async function play(index: number, position=0,transfer=false): Promise<void> {
  }
  audio.src=stream;audio.volume=Math.min(1,Math.max(0,Number(state.settings.volume??"0.7")||0));
  applyEQ();applyPlaybackSpeed();
+ if(!await output.prepare()||generation!==playGeneration)return;
  await effects.resume();if(generation!==playGeneration)return;
  requestLyrics();await audio.play();if(generation!==playGeneration)return;
  if(Number.isFinite(audio.duration)&&audio.duration>0)song.duration=audio.duration;
@@ -2751,6 +2757,7 @@ async function toggle(): Promise<void> {
  if(cast.device&&cast.src){cast.control("PLAY");return;}
  if(!transport().src||audio.error){await play(current,resumePosition,pausedTransfer===queue[current]);return;}
  const generation=playGeneration;
+ if(!await output.prepare()||generation!==playGeneration)return;
  await effects.resume();
  if(generation!==playGeneration)return;
  try{await audio.play();}
@@ -2966,9 +2973,7 @@ async function processDownloads(): Promise<void> {
 function setupEQ(): void { applyEQ(); }
 /** 将当前音频与预备通道的独立增益应用到音频图。 */
 function applyEQ(): void {
- const previous=effects.outputContext;
  effects.update(state.settings,audio,otherAudio,queue[current],queue[current+1]);
- if(!previous&&effects.outputContext)output.graphStarted();
 }
 /** 同时更新当前和预备音频的速度，默认保持音高。 */
 function applyPlaybackSpeed():void {
@@ -3010,19 +3015,12 @@ function startSpectrum():void {
 }
 /** 集中编辑十段均衡器、ReplayGain、声道平衡、速度和真实频谱。 */
 function audioSettings():void {
- const settings=state.settings,bands=equalizerBands(settings);
- modal(`<h2>${t("Audio settings")}</h2><form id="audio-settings"><label>${t("Equalizer")}<select name="equalizer">${["Flat","Bass","Acoustic","Vocal","Electronic","Custom"].map(name=>`<option value="${name}" ${(settings.equalizer||"Flat")===name?"selected":""}>${t(name)}</option>`).join("")}</select></label><div class="equalizer-bands">${eqFrequencies.map((frequency,index)=>`<label class="eq-band"><span aria-hidden="true">${bands[index]>0?"+":""}${bands[index]}</span><input name="band${index}" type="range" min="-12" max="12" step="1" value="${bands[index]}" aria-label="${frequency} Hz"><span>${frequency>=1000?`${frequency/1000}k`:frequency}</span></label>`).join("")}</div><div class="form-grid"><label>${t("Preamp")}<input name="preamp" type="number" min="-12" max="12" step="1" value="${Number(settings.preamp)||0}"></label><label>ReplayGain<select name="replayGain">${[["off","Off"],["track","Track gain"],["album","Album gain"]].map(([value,label])=>`<option value="${value}" ${(settings.replayGain||"off")===value?"selected":""}>${t(label)}</option>`).join("")}</select></label><label>${t("Balance")}<input name="balance" type="range" min="-1" max="1" step="0.05" value="${Number(settings.balance)||0}"></label><label>${t("Playback speed")}<select name="playbackSpeed">${[.5,.75,1,1.25,1.5,1.75,2].map(value=>`<option value="${value}" ${Number(settings.playbackSpeed||1)===value?"selected":""}>${value}×</option>`).join("")}</select></label></div><label class="checkbox-label"><input name="preservePitch" type="checkbox" ${settings.preservePitch!=="false"?"checked":""}>${t("Preserve pitch")}</label><label class="checkbox-label"><input name="preventClipping" type="checkbox" ${settings.preventClipping!=="false"?"checked":""}>${t("Prevent clipping")}</label><label class="checkbox-label"><input name="visualizer" type="checkbox" ${settings.visualizer==="true"?"checked":""}>${t("Audio visualizer")}</label><p class="muted audio-note">${t("ReplayGain uses existing tags; tracks without tags keep their original level.")}</p><div class="actions"><button class="button primary" type="button" data-action="finish-audio-settings">${t("Close")}</button><button class="button" type="button" data-action="reset-audio">${t("Reset audio")}</button></div></form>`);
- const form=document.querySelector<HTMLFormElement>("#audio-settings")!;
- form.oninput=event=>{
-  const target=event.target as HTMLInputElement|HTMLSelectElement,data=new FormData(form);
-  if(target.name.startsWith("band"))form.querySelector<HTMLSelectElement>('[name="equalizer"]')!.value="Custom";
-  if(target.name==="equalizer"){const preset=equalizerBands({...settings,equalizer:String(data.get("equalizer"))});form.querySelectorAll<HTMLInputElement>('.eq-band input').forEach((input,index)=>input.value=String(preset[index]));}
-  for(const key of ["equalizer","preamp","balance","replayGain","playbackSpeed"])settings[key]=String(new FormData(form).get(key));
-  for(const key of ["preservePitch","preventClipping","visualizer"])settings[key]=String(new FormData(form).has(key));
-  settings.equalizerBands=JSON.stringify([...form.querySelectorAll<HTMLInputElement>('.eq-band input')].map(input=>{input.previousElementSibling!.textContent=`${Number(input.value)>0?"+":""}${input.value}`;return Number(input.value);}));
+ const settings=state.settings;
+ modal(soundPanel(settings,platform,icon));
+ void output.refresh();
+ bindSoundPanel(settings,()=>{
   applyEQ();applyPlaybackSpeed();startSpectrum();void effects.resume().catch(error=>toast(String(error)));
- };
- form.onchange=()=>{syncNowPlaying();if(!demo)void Service.saveSettings(settings).catch(error=>toast(String(error)));};
+ },()=>{syncNowPlaying();if(!demo)void Service.saveSettings(settings).catch(error=>toast(String(error)));});
 }
 /** 自定义窗口内快捷键，拒绝重复键和已有的导航、输入快捷键。 */
 function shortcutsModal():void {
@@ -3990,7 +3988,7 @@ function bind(mode:RenderMode):void {
   if(settingsSection==="library")bindLibrary();
   if(settingsSection==="playback"){
    bindTrackDisplay(app,state.settings,render,()=>{if(!demo)void run(()=>Service.saveSettings(state.settings));});
-   if(!demo)void output.refresh();
+   void output.refresh();
   }
   if(settingsSection==="servers"){
    bindConnectionGroups(app);
@@ -4249,7 +4247,7 @@ async function start(): Promise<void> {
  if(!demo)await refreshPlugins().catch(()=>toast(t("Plugin failed")));
  restoreSkin(state.settings);
  setStationStyles(stationActive());
- observeSystemAppearance(()=>state.settings,startSpectrum);render();attachAudio();try{if(demo){demoState();applySettings();}else{platform=await Service.platform();
+ observeSystemAppearance(()=>state.settings,startSpectrum);render();attachAudio();try{if(demo){demoState();applySettings();}else{platform=await Service.platform();output.restore();
   if(platform==="darwin"){
    document.documentElement.dataset.platform=platform;
    refreshToolbar=nativeStationToolbar(app);

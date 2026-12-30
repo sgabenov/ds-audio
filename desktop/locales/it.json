@@ -1,6 +1,12 @@
 {
   "name": "Italiano",
   "messages": {
+    "Audio system": "Sistema audio",
+    "ASIO driver": "Driver ASIO",
+    "Choose driver later": "Scegli il driver più tardi",
+    "Choose an ASIO driver to play.": "Seleziona un driver ASIO per la riproduzione.",
+    "Output unavailable or busy.": "Uscita non disponibile o occupata.",
+    "Center": "Centro",
     "Download folder": "Cartella dei download",
     "Choose folder…": "Scegli cartella…",
     "Changing the folder only affects new downloads.": "La modifica si applica solo ai nuovi download.",

@@ -1,6 +1,12 @@
 {
   "name": "Deutsch",
   "messages": {
+    "Audio system": "Audiosystem",
+    "ASIO driver": "ASIO-Treiber",
+    "Choose driver later": "Treiber später wählen",
+    "Choose an ASIO driver to play.": "Für die Wiedergabe einen ASIO-Treiber auswählen.",
+    "Output unavailable or busy.": "Ausgang nicht verfügbar oder belegt.",
+    "Center": "Mitte",
     "Download folder": "Download-Ordner",
     "Choose folder…": "Ordner wählen…",
     "Changing the folder only affects new downloads.": "Die Änderung gilt nur für neue Downloads.",

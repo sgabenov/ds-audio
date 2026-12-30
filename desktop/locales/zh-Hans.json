@@ -1,6 +1,12 @@
 {
   "name": "简体中文",
   "messages": {
+    "Audio system": "音频系统",
+    "ASIO driver": "ASIO 驱动程序",
+    "Choose driver later": "稍后选择驱动程序",
+    "Choose an ASIO driver to play.": "请选择 ASIO 驱动程序以播放音频。",
+    "Output unavailable or busy.": "输出设备不可用或正忙。",
+    "Center": "居中",
     "Download folder": "下载文件夹",
     "Choose folder…": "选择文件夹…",
     "Changing the folder only affects new downloads.": "更改文件夹只会影响新下载的文件。",

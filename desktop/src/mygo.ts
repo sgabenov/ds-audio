@@ -4,6 +4,14 @@ import { call, event } from "mygo-runtime";
 
 // ---- Types ----
 
+/** AudioDevice IDs and selections are local to this machine, never synced to a NAS. */
+export interface AudioDevice {
+  system?: boolean;
+  id: string;
+  name: string;
+  channels: number;
+}
+
 export interface AudioPin {
   id?: string;
   type: string;
@@ -358,6 +366,9 @@ export const Service = {
   artistDiscography(name: string, provider: string, id: string): Promise<Discography> {
     return call("Service.ArtistDiscography", name, provider, id);
   },
+  audioDevices(engine: string): Promise<AudioDevice[]> {
+    return call("Service.AudioDevices", engine);
+  },
   beginPowerWarning(action: string): Promise<void> {
     return call("Service.BeginPowerWarning", action);
   },
@@ -403,6 +414,9 @@ export const Service = {
   /** ClearListeningHistory 清理本机最近播放列表，保留评分、次数与原始音频。 */
   clearListeningHistory(): Promise<void> {
     return call("Service.ClearListeningHistory");
+  },
+  closeAudioOutput(token: string): Promise<void> {
+    return call("Service.CloseAudioOutput", token);
   },
   /** CloudSupported 仅在带有 Apple 配置描述文件的 Mac 应用中展示 iCloud 能力。 */
   cloudSupported(): Promise<boolean> {
@@ -530,6 +544,13 @@ export const Service = {
   },
   onlineProgress(): Promise<OnlineReview> {
     return call("Service.OnlineProgress");
+  },
+  /**
+   * OpenAudioOutput replaces the previous route. The web player stays disconnected
+   * from its default destination even if opening the requested endpoint fails.
+   */
+  openAudioOutput(token: string, engine: string, id: string, pair: number, rate: number): Promise<number> {
+    return call("Service.OpenAudioOutput", token, engine, id, pair, rate);
   },
   openDownloadFolder(): Promise<void> {
     return call("Service.OpenDownloadFolder");
@@ -823,6 +844,13 @@ export const Service = {
   /** UpdateNowPlaying 同步系统媒体控制中心和媒体键状态。 */
   updateNowPlaying(song: Song, playing: boolean, position: number, rate: number): Promise<void> {
     return call("Service.UpdateNowPlaying", song, playing, position, rate);
+  },
+  /**
+   * Interleaved stereo Float32, little-endian on every supported desktop target.
+   * A stale block from a closed session must never reach a newly selected device.
+   */
+  writeAudioOutput(token: string, data: string): Promise<void> {
+    return call("Service.WriteAudioOutput", token, data);
   },
 } as const;
 

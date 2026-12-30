@@ -1,6 +1,12 @@
 {
   "name": "Português (Brasil)",
   "messages": {
+    "Audio system": "Sistema de áudio",
+    "ASIO driver": "Driver ASIO",
+    "Choose driver later": "Escolher driver depois",
+    "Choose an ASIO driver to play.": "Escolha um driver ASIO para reproduzir.",
+    "Output unavailable or busy.": "Saída indisponível ou ocupada.",
+    "Center": "Centro",
     "Download folder": "Pasta de downloads",
     "Choose folder…": "Escolher pasta…",
     "Changing the folder only affects new downloads.": "A alteração da pasta afeta apenas novos downloads.",

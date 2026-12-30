@@ -56,6 +56,12 @@ func loadNativeBridge() error {
 			return update(window, state, callback) != 0
 		}
 	}
+	if _, err := purego.Dlsym(handle, "ds_output_devices"); err == nil {
+		purego.RegisterLibFunc(&macAudio.devices, handle, "ds_output_devices")
+		purego.RegisterLibFunc(&macAudio.open, handle, "ds_output_open")
+		purego.RegisterLibFunc(&macAudio.write, handle, "ds_output_write")
+		purego.RegisterLibFunc(&macAudio.close, handle, "ds_output_close")
+	}
 	purego.RegisterLibFunc(&nativeRestoreFiles, handle, "dsaudio_restore_files")
 	purego.RegisterLibFunc(&nativeSupportDirectory, handle, "dsaudio_support_directory")
 	purego.RegisterLibFunc(&nativeRememberFiles, handle, "dsaudio_remember_files")

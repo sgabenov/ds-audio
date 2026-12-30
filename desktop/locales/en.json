@@ -1,6 +1,12 @@
 {
   "name": "English",
   "messages": {
+    "Audio system": "Audio system",
+    "ASIO driver": "ASIO driver",
+    "Choose driver later": "Choose driver later",
+    "Choose an ASIO driver to play.": "Choose an ASIO driver to play.",
+    "Output unavailable or busy.": "Output unavailable or busy.",
+    "Center": "Center",
     "Download folder": "Download folder",
     "Choose folder…": "Choose folder…",
     "Changing the folder only affects new downloads.": "Changing the folder only affects new downloads.",

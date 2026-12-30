@@ -1,6 +1,12 @@
 {
   "name": "한국어",
   "messages": {
+    "Audio system": "오디오 시스템",
+    "ASIO driver": "ASIO 드라이버",
+    "Choose driver later": "나중에 드라이버 선택",
+    "Choose an ASIO driver to play.": "재생하려면 ASIO 드라이버를 선택하세요.",
+    "Output unavailable or busy.": "출력을 사용할 수 없거나 사용 중입니다.",
+    "Center": "중앙",
     "Download folder": "다운로드 폴더",
     "Choose folder…": "폴더 선택…",
     "Changing the folder only affects new downloads.": "변경한 폴더는 새 다운로드에만 적용됩니다.",

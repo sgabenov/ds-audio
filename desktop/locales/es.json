@@ -1,6 +1,12 @@
 {
   "name": "Español",
   "messages": {
+    "Audio system": "Sistema de audio",
+    "ASIO driver": "Controlador ASIO",
+    "Choose driver later": "Elegir controlador más tarde",
+    "Choose an ASIO driver to play.": "Elige un controlador ASIO para reproducir.",
+    "Output unavailable or busy.": "Salida no disponible u ocupada.",
+    "Center": "Centro",
     "Download folder": "Carpeta de descargas",
     "Choose folder…": "Elegir carpeta…",
     "Changing the folder only affects new downloads.": "El cambio de carpeta solo afecta a las descargas nuevas.",
