@@ -1,5 +1,6 @@
 import {nav,stationTitles} from "./station-navigation";
 import {bindHomeEditor,rememberHome} from "./home-editor";
+import type {EditorHost} from "./home-studio";
 import {bindHomeGrids} from "./home-fit";
 import {itemCount,readHome,writeHome,registerModules} from "./home-layout";
 import {bindHomeMenu,bindInterface,selectHomeTab} from "./interface-preferences";
@@ -1881,6 +1882,8 @@ function favoriteAlbumIDs():Set<string>{
 // A background response must not destroy an open editor or the current drag target.
 // If a UI action rebuilds the board first it already includes the new data.
 function refreshHomeContent(id:string){
+ const preview=app.querySelector(`.hs-preview [data-home-id="${id}"]`)?.closest(".hs-preview");
+ preview?.dispatchEvent(new Event("home-content"));
  const board=app.querySelector<HTMLElement>(".library-home");
  if(!board?.querySelector(`[data-home-id="${id}"]`)||stationQueue())return;
  function refresh(){
@@ -3739,6 +3742,14 @@ function saveInterface(){
  if(!demo)interfaceSave=interfaceSave.then(()=>run(()=>Service.saveSettings(state.settings)));
 }
 
+function homeEditorHost():EditorHost{
+ return {icon,modal,close:closeModal,icons:mountNewIcons,
+  preview:(root,b)=>{
+   root.innerHTML=stationView(stationContext()).homePreview(b);
+   bindGenreArt(root);bindCovers(root);
+  }};
+}
+
 function bindStationControls(mode:RenderMode){
  bindAdvancedSearch(mode==="rules");
  const list=app.querySelector<HTMLElement>(".queue-list");
@@ -3763,11 +3774,7 @@ function bindStationControls(mode:RenderMode){
   renderView("search",true);
  };
  bindHomeMenu(app,state.settings,refreshHome);
- bindHomeEditor(app,state.settings,refreshHome,{icon,modal,close:closeModal,icons:mountNewIcons,
-  preview:(root,b)=>{
-   root.innerHTML=stationView(stationContext()).homePreview(b);
-   bindGenreArt(root);bindCovers(root);
-  }});
+ bindHomeEditor(app,state.settings,refreshHome,homeEditorHost());
  bindRatingFilter(app,()=>{clearSelection();render();contentScroller()?.scrollTo(0,0);});
  document.querySelectorAll<HTMLButtonElement>("button[data-layout]").forEach(button=>button.onclick=()=>void run(async()=>{
   const draft=app.querySelector<HTMLInputElement>(".catalog-search input")?.value;
@@ -3944,7 +3951,7 @@ function bind(mode:RenderMode):void {
    bindSkinPicker(app,key=>void run(()=>select(key)));
    bindSkinImport(app,pluginHost(),select);
   }
-  if(settingsSection==="interface")bindInterface(app,state.settings,saveInterface);
+  if(settingsSection==="interface")bindInterface(app,state.settings,saveInterface,homeEditorHost());
   if(settingsSection==="library")bindLibrary();
   if(settingsSection==="playback"){
    bindTrackDisplay(app,state.settings,render,()=>{if(!demo)void run(()=>Service.saveSettings(state.settings));});

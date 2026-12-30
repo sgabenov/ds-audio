@@ -1,13 +1,13 @@
 import "./interface-preferences.css";
 import {t} from "./i18n";
-import {modules,moduleEnabled,setModuleEnabled,homeVisible,readHome,setHomeVisible,available,moduleLabel} from "./home-layout";
+import {modules,moduleEnabled,setModuleEnabled,homeVisible,readHome,writeHome,setHomeVisible,available,moduleLabel} from "./home-layout";
 import {homeCommands,rememberHome} from "./home-editor";
+import {openStudio,type EditorHost} from "./home-studio";
 import type {State} from "./mygo";
 import {itemIcon,sidebarGroups,visibilityKey,type InterfaceGroup} from "./station-navigation";
 
 type Area="sidebar"|"home";
-type Tab=Area|"modules";
-let tab:Tab="sidebar";
+let tab:Area="sidebar";
 export function selectHomeTab(){tab="home";}
 
 function visibilityField(settings:State["settings"],area:Area,id:string){
@@ -61,83 +61,76 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
   const items=catalog.filter(item=>!!item.query===custom);
   const title=custom?"Custom modules":"Built-in modules";
   return `<section class="module-list">
-   <div class="interface-heading"><span>${t(title)}</span>
-    ${custom?`<button class="button" data-preference="Open modules folder" data-action="home-modules">${icon("folder-open")}${t("Open modules folder")}</button>
-    <button class="button" data-action="refresh-home-modules" title="${t("Refresh")}" aria-label="${t("Refresh")}">${icon("refresh-cw")}</button>`:""}
+   <div class="module-columns interface-heading">
+    <strong>${t(title)}</strong>
+    <span>${t("Enabled")}</span>
+    <label class="module-visible">${t("Show on Home")}
+     ${items.length>1?`<input type="checkbox" data-all-home aria-label="${t("Show all")} · ${t(title)}">`:""}
+    </label>
    </div>
-   ${items.map(item=>`<label class="online-toggle" data-preference="${h(item.label)}" data-module-id="${item.id}">
-    ${itemIcon(item,icon)}<span>${moduleLabel(item.id)}</span>${custom?`<small>${item.id}.json</small>`:""}
-    <input type="checkbox" role="switch" aria-label="${moduleLabel(item.id)}" data-module="${item.id}" ${moduleEnabled(state.settings,item.id)?"checked":""}>
-   </label>`).join("")||`<p class="setting-note">${t("No custom modules found")}</p>`}
+   ${items.map(item=>{
+    const label=moduleLabel(item.id);
+    const name=t("Module settings")+" · "+label;
+    return `<div class="module-columns module-row" data-preference="${h(item.label)}" data-module-id="${item.id}">
+     <label class="module-name" for="enable-${item.id}">${itemIcon(item,icon)}<span>${label}${custom?`<small>${item.id}.json</small>`:""}</span></label>
+     <label class="online-toggle"><input type="checkbox" role="switch" id="enable-${item.id}" aria-label="${t("Enabled")} · ${label}" data-module="${item.id}" ${moduleEnabled(state.settings,item.id)?"checked":""}></label>
+     <label class="module-visible"><input type="checkbox" data-show-home aria-label="${t("Show on Home")} · ${label}"></label>
+     <button class="home-settings" data-edit-module aria-label="${name}" title="${name}">${icon("ellipsis")}</button>
+    </div>`;
+   }).join("")||`<p class="setting-note">${t("No custom modules found")}</p>`}
   </section>`;
  }
- function group({label,items}:InterfaceGroup,area:Area){
+ function group({label,items}:InterfaceGroup){
   return `<section class="interface-group">
    <label class="interface-heading" data-preference="${label}"><span>${t(label)}</span><input type="checkbox" data-group></label>
-   ${items.map(item=>`<label data-preference="${h(item.label)}" ${area==="home"?`data-module-id="${item.id}" ${moduleEnabled(state.settings,item.id)?"":"hidden"}`:""}>${itemIcon(item,icon)}<span>${area==="home"?moduleLabel(item.id):h(item.text??t(item.label))}</span>
-     ${visibilityField(state.settings,area,item.id)}</label>`).join("")}
+   ${items.map(item=>`<label data-preference="${h(item.label)}">${itemIcon(item,icon)}<span>${h(item.text??t(item.label))}</span>
+     ${visibilityField(state.settings,"sidebar",item.id)}</label>`).join("")}
   </section>`;
  }
- const column=(indices:number[])=>`<div>${indices.map(index=>group(groups[index],"sidebar")).join("")}</div>`;
+ const column=(indices:number[])=>`<div>${indices.map(index=>group(groups[index])).join("")}</div>`;
  return `<div id="interface-preferences">
   <div class="interface-tools">
    <div role="group" aria-label="${t("Interface")}">
     <button data-tab="sidebar" data-preference="Sidebar" aria-pressed="${tab==="sidebar"}">${t("Sidebar")}</button>
     <button data-tab="home" data-preference="Home" aria-pressed="${tab==="home"}">${t("Home")}</button>
-    <button data-tab="modules" data-preference="Modules" aria-pressed="${tab==="modules"}">${t("Modules")}</button>
    </div>
-   <button class="button" data-action="preview-home">${icon("eye")}${t("Home preview")}</button>
+   <div class="interface-actions">
+    <button class="button" data-action="preview-home">${icon("eye")}${t("Home preview")}</button>
+    <button class="button" data-edit-layout ${tab==="home"?"":"hidden"}>${icon("layout-grid")}${t("Edit layout")}</button>
+   </div>
   </div>
   <div data-panel="sidebar" ${tab==="sidebar"?"":"hidden"}>${column([0,1,3])}${column([2,4,5])}</div>
-  <div data-panel="home" ${tab==="home"?"":"hidden"}>${group({label:"Home sections",items:catalog},"home")}
-   <p class="setting-note" data-no-modules hidden>${t("Enable modules in the Modules tab.")}</p>
-  </div>
-  <div data-panel="modules" ${tab==="modules"?"":"hidden"}>
-   <p class="setting-note">${t("Enable modules here, then choose which ones to display on the Home tab.")}</p>
+  <div data-panel="home" ${tab==="home"?"":"hidden"}>
    ${moduleList(false)}${moduleList(true)}
+   <div class="interface-actions">
+    <button class="button" data-preference="Open modules folder" data-action="home-modules">${icon("folder-open")}${t("Open modules folder")}</button>
+    <button class="button" data-action="refresh-home-modules">${icon("refresh-cw")}${t("Refresh")}</button>
+   </div>
   </div>
  </div>`;
 }
 
-export function bindInterface(app:HTMLElement,settings:State["settings"],save:()=>void){
+export function bindInterface(app:HTMLElement,settings:State["settings"],save:()=>void,host:EditorHost){
  const root=app.querySelector<HTMLElement>("#interface-preferences")!;
  const tabs=root.querySelectorAll<HTMLButtonElement>("[data-tab]");
+ const edit=root.querySelector<HTMLButtonElement>("[data-edit-layout]")!;
  for(const button of tabs)button.onclick=()=>{
-  tab=button.dataset.tab as Tab;
+  tab=button.dataset.tab as Area;
   tabs.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
   root.querySelectorAll<HTMLElement>("[data-panel]").forEach(panel=>panel.hidden=panel.dataset.panel!==tab);
+  edit.hidden=tab!=="home";
  };
  for(const group of root.querySelectorAll<HTMLElement>(".interface-group")){
   const master=group.querySelector<HTMLInputElement>("[data-group]")!;
-  const home=!!group.closest('[data-panel="home"]');
   const fields=Array.from(group.querySelectorAll<HTMLInputElement>("[data-visibility]"));
   function sync(){
-   if(home){
-    for(const field of fields){
-     const label=field.closest("label")!,id=label.dataset.moduleId!;
-     label.hidden=field.disabled=!moduleEnabled(settings,id);
-     field.checked=homeVisible(settings,id);
-    }
-   }
-   const active=fields.filter(field=>!field.disabled);
-   const count=active.filter(field=>field.checked).length;
-   master.disabled=!active.length;
-   if(home)root.querySelector<HTMLElement>("[data-no-modules]")!.hidden=!!active.length;
-   master.checked=!!active.length&&count===active.length;
-   master.indeterminate=count>0&&count<active.length;
+   const count=fields.filter(field=>field.checked).length;
+   master.checked=count===fields.length;
+   master.indeterminate=count>0&&count<fields.length;
   }
   sync();
-  if(home)for(const toggle of root.querySelectorAll<HTMLInputElement>("[data-module]")){
-   toggle.onchange=()=>{
-    setModuleEnabled(settings,toggle.dataset.module!,toggle.checked);
-    sync();
-    save();
-   };
-  }
   group.onchange=event=>{
-   if(home)rememberHome(settings);
    for(const field of fields){
-    if(field.disabled)continue;
     if(event.target===master)field.checked=master.checked;
     updateVisibility(settings,field);
    }
@@ -145,4 +138,57 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
    save();
   };
  }
+
+ const rows=Array.from(root.querySelectorAll<HTMLElement>("[data-module-id]"),row=>({
+  group:row.closest(".module-list")!.querySelector<HTMLInputElement>("[data-all-home]"),
+  id:row.dataset.moduleId!,
+  toggle:row.querySelector<HTMLInputElement>("[data-module]")!,
+  show:row.querySelector<HTMLInputElement>("[data-show-home]")!,
+  edit:row.querySelector<HTMLButtonElement>("[data-edit-module]")!
+ }));
+ const masters=root.querySelectorAll<HTMLInputElement>("[data-all-home]");
+ function syncHome(){
+  for(const {id,toggle,show} of rows){
+   toggle.checked=moduleEnabled(settings,id);
+   show.disabled=!toggle.checked;
+   show.checked=homeVisible(settings,id);
+  }
+  for(const master of masters){
+   const active=rows.filter(row=>row.group===master&&row.toggle.checked);
+   const count=active.filter(row=>row.show.checked).length;
+   master.disabled=!active.length;
+   master.checked=!!count&&count===active.length;
+   master.indeterminate=count>0&&count<active.length;
+  }
+ }
+ function studio(id=""){
+  openStudio(readHome(settings),id?"module":"edit",host,layout=>{
+   rememberHome(settings);
+   writeHome(settings,layout);
+   syncHome();
+   save();
+  },id);
+ }
+ edit.onclick=()=>studio();
+ for(const master of masters)master.onchange=()=>{
+  rememberHome(settings);
+  for(const row of rows)if(row.group===master&&row.toggle.checked)setHomeVisible(settings,row.id,master.checked);
+  syncHome();
+  save();
+ };
+ for(const row of rows){
+  row.toggle.onchange=()=>{
+   setModuleEnabled(settings,row.id,row.toggle.checked);
+   syncHome();
+   save();
+  };
+  row.show.onchange=()=>{
+   rememberHome(settings);
+   setHomeVisible(settings,row.id,row.show.checked);
+   syncHome();
+   save();
+  };
+  row.edit.onclick=()=>studio(row.id);
+ }
+ syncHome();
 }

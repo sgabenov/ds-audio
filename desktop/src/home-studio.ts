@@ -43,13 +43,17 @@ function sketch(b:Block){
  </span>`;
 }
 
-// Both entry points edit the same isolated draft. Only Save publishes it to Home.
+// All entry points edit an isolated draft. Only Save publishes it to Home.
 export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layout:Layout)=>void,id=""){
  const {icon}=host;
  const initial=JSON.stringify(layout);
  let selected="0-0",detail=mode==="module",armed="";
  const past:string[]=[],future:string[]=[];
- const active=()=>cell(selected)!;
+ // A hidden module has no grid coordinates. Preview it without claiming a slot.
+ const placed=id?layout.rows.flat().find(c=>c.id===id):undefined;
+ const previous=id&&!placed?layout.rows.flat().find(c=>c.previous===id&&fits(id,c.width)):undefined;
+ const detached:Cell|undefined=id&&!placed?{id,width:previous?.width??modules[id].width}:undefined;
+ const active=()=>detached??cell(selected)!;
  const cell=(key:string)=>{
   const [r,c]=key.split("-").map(Number);
   return layout.rows[r]?.[c];
@@ -59,7 +63,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   const i=layout.rows.findIndex(row=>row.includes(target));
   if(i>=0)selected=i+"-"+layout.rows[i].indexOf(target);
  }
- if(id)find(layout.rows.flat().find(c=>c.id===id));
+ find(placed);
  if(mode==="reset")layout=readHome({},layout.disabled);
  if(mode==="add"){
   const empty=layout.rows.flat().find(c=>!c.id);
@@ -111,13 +115,13 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   return `<div class="hs-info">
    <strong>${symbol(c.id)}${name(c.id)}</strong>
    <small>${t("Width")} · ${minWidth(c.id)}–${maxWidth(c.id)} / 12${b?" · "+t("Rows")+" "+(maxRows(b)>1?"1–":"")+maxRows(b):""}</small>
-   ${step("Width",c.width+" / 12","less","more",!neighbor(row,j,-1)&&!canSplit(c),!neighbor(row,j,1)&&!absorb(row,c))}
+   ${detached?"":step("Width",c.width+" / 12","less","more",!neighbor(row,j,-1)&&!canSplit(c),!neighbor(row,j,1)&&!absorb(row,c))}
    ${b?step("Content rows",String(rowCount(b)),"fewer","extra",rowCount(b)<=1,rowCount(b)>=maxRows(b)):""}
    <div class="hs-config">
     ${b?detail?controls(b):`<div class="hs-mode">${t("View")}<b>${t(b.view)}</b></div>${button("edit","Module settings","sliders-horizontal")}`:
      button("split","Split cell","columns-2",!canSplit(c))+available(layout).map(id=>`<button class="hs-insert" data-op="choose" data-key="${id}" ${fits(id,c.width)?"":"disabled"}>${icon("plus")}${name(id)}</button>`).join("")}
    </div>
-   <button class="hs-bin" data-op="remove" ${canRemove(row,j)?"":"disabled"}>${icon("trash-2")}${t(b?"Hide block":"Remove")}</button>
+   ${detached?"":`<button class="hs-bin" data-op="remove" ${canRemove(row,j)?"":"disabled"}>${icon("trash-2")}${t(b?"Hide block":"Remove")}</button>`}
   </div>`;
  }
  function draw(focus="",reveal=false){
@@ -129,13 +133,13 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   const side=switching?0:root.querySelector(".hs-info")?.scrollTop||0;
   const shelf=root.querySelector(".hs-pool")?.scrollTop||0;
   root.innerHTML=`<div class="hs-head">
-   ${detail?tool("back","arrow-left",t("Back")):icon("layout-dashboard")}<h2 id="modal-heading">${detail?t("Module settings")+" · "+name(c.id):t("Edit layout")}</h2>
+   ${detached?symbol(id):detail?tool("back","arrow-left",t("Back")):icon("layout-dashboard")}<h2 id="modal-heading">${detail?t("Module settings")+" · "+name(c.id):t("Edit layout")}</h2>
    ${tool("undo","undo-2",t("Undo"),!past.length)}${tool("redo","redo-2",t("Redo"),!future.length)}${tool("cancel","x",t("Close"))}
   </div>
   <div class="hs-body"><div class="hs-left">
    <div class="hs-bar"><strong>${t(detail?"Home preview":"Home grid")}</strong>
     <small>${detail?percent(c.width):t("Rows")+" "+layout.rows.length+" · "+t("Columns")+" 12"}</small>
-    ${detail?button("back","Edit layout","layout-grid"):button("add","Add row","plus")}</div>
+    ${detached?"":detail?button("back","Edit layout","layout-grid"):button("add","Add row","plus")}</div>
    <div class="hs-scroll">${detail?'<div class="hs-preview" inert></div>':grid()}</div>
    ${detail?"":pool()}
   </div>${inspector()}</div>
@@ -144,13 +148,18 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   const preview=root.querySelector<HTMLElement>(".hs-preview");
   if(preview){
    const board=document.querySelector(".workspace .library-home");
-   const dashboard=board?.clientWidth||900;
+   const dashboard=board?.clientWidth||(document.querySelector(".workspace .content")?.clientWidth||948)-48;
    const width=dashboard<=740?dashboard:(dashboard+36)*c.width/12-36;
    preview.style.width=width+"px";
    preview.style.zoom=String(Math.min(1,(preview.parentElement!.clientWidth-30)/width));
-   host.preview(preview,b);
-   preview.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
-   fitPreview(preview);
+   // A background playlist or Recently Added request may finish after the dialog opens.
+   const renderPreview=()=>{
+    host.preview(preview,b);
+    preview.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+    fitPreview(preview);
+   };
+   renderPreview();
+   preview.addEventListener("home-content",()=>{renderPreview();host.icons(preview);});
   }
   host.icons(root);
   root.querySelector(".hs-scroll")!.scrollTop=top;

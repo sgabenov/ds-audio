@@ -22,6 +22,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
   for(const item of template.content.querySelectorAll<HTMLElement>("[data-preference]")){
    const label=item.dataset.preference!;
    const aliases=[label];
+   if(section==="interface"&&label==="Home")aliases.push("Modules",t("Modules"),t("Home sections"),t("Show on Home"),t("Edit layout"));
    if(label==="Track display")aliases.push(...["Year","Artist","Album","Track title","Icon","Preset","Mini player","Queue"].flatMap(key=>[key,t(key)]));
    if(label==="Audio settings"){
     aliases.push(t("Customize audio"));
@@ -44,8 +45,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
    if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
    const area=section==="interface"&&item.closest<HTMLElement>("[data-panel]")?.dataset.panel;
    if(area){
-    if(item.hidden)continue;
-    const caption=area==="home"?"Home":area==="modules"?"Modules":"Sidebar";
+    const caption=area==="home"?"Home":"Sidebar";
     const id=item.dataset.moduleId;
     const target=id?`[data-module-id="${id}"]`:`[data-preference="${CSS.escape(label)}"]`;
     add(t(caption)+" · "+(id?.startsWith("custom.")?label:t(label)),`[data-panel="${area}"] ${target}`,[...aliases,caption,id||""]);
@@ -129,7 +129,6 @@ export function bindPreferencesSearch(app:HTMLElement,page:(id:SettingsSection)=
   active=e.key==="ArrowDown"?active+1:active<0?rows.length-1:active-1;
   if(active>=rows.length||active<0)input.focus();else rows[active].focus();
  }
- app.querySelector("[data-panel=modules]")?.addEventListener("change",()=>{index=undefined;});
  input.oninput=filter;input.onkeydown=keys;list.onkeydown=keys;
  if(input.value)filter();
 }
