@@ -3445,6 +3445,11 @@ async function action(name:string):Promise<void>{
   else {view="local";await loadSource("local");}
   return;
  }
+ if(name==="refresh-home-modules"){
+  if(!demo)registerModules(await Service.homeModules());
+  render();
+  return;
+ }
  if(name==="home-modules"){if(demo)toast(t("Available in the desktop app"));else await Service.openHomeModulesFolder();return;}
  if(name==="export"){if(!demo)await Service.exportProfiles();return;}if(name==="import-profiles"){if(!demo){await Service.importProfiles();await refreshState();}render();return;}
  if(name==="airplay"){const player=audio as HTMLAudioElement&{webkitShowPlaybackTargetPicker?:()=>void};if(player.webkitShowPlaybackTargetPicker)player.webkitShowPlaybackTargetPicker();return;}

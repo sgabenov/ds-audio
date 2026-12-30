@@ -1,6 +1,12 @@
 {
   "name": "Русский",
   "messages": {
+    "Modules": "Модули",
+    "Built-in modules": "Встроенные модули",
+    "Custom modules": "Пользовательские модули",
+    "No custom modules found": "Пользовательские модули не найдены",
+    "Enable modules in the Modules tab.": "Включите модули на вкладке «Модули».",
+    "Enable modules here, then choose which ones to display on the Home tab.": "Включите нужные модули, затем на вкладке «Главная» выберите, какие из них показывать.",
     "Module settings": "Настройки модуля",
     "Available modules": "Доступные модули",
     "All modules in use": "Все модули используются",

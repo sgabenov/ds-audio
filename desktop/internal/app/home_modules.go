@@ -5,7 +5,7 @@ import (
 	"github.com/sgabenov/ds-audio/desktop/internal/homemodules"
 )
 
-func (s *Service) HomeModules() []homemodules.HomeModule { return s.homeModules }
+func (s *Service) HomeModules() []homemodules.HomeModule { return homemodules.Load(s.dir) }
 
 func (s *Service) OpenHomeModulesFolder() error {
 	if err := homemodules.Prepare(s.dir); err != nil {

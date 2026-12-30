@@ -16,3 +16,15 @@
 @container (max-width:490px) {
  #interface-preferences [data-panel=sidebar]:not([hidden]) { grid-template-columns:1fr; gap:14px; }
 }
+.interface-group label[hidden] { display:none; }
+#interface-preferences .setting-note { margin:0 4px 12px; font-size:12px; }
+#interface-preferences [data-no-modules] { margin-top:12px; }
+.module-list + .module-list { margin-top:16px; }
+.module-list .interface-heading { display:flex; align-items:center; gap:6px; padding:0 4px 6px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.module-list .interface-heading span { flex:1; color:var(--muted); font-size:10.5px; font-weight:650; text-transform:uppercase; letter-spacing:.08em; }
+.module-list .online-toggle { display:flex; min-height:35px; padding:4px 6px 4px 4px; gap:9px; border-bottom:1px solid var(--line); font-size:13px; cursor:pointer; }
+.module-list .online-toggle:hover { background:var(--sidebar); }
+.module-list .online-toggle svg { color:var(--muted); width:15px; height:15px; flex:none; }
+.module-list .online-toggle span { flex:1; overflow-wrap:anywhere; }
+.module-list .online-toggle small { color:var(--muted); max-width:45%; overflow-wrap:anywhere; }
+.module-list .online-toggle input { flex:none; cursor:pointer; }

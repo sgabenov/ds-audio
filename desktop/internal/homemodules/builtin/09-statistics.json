@@ -4,9 +4,9 @@
   "label": "Listening stats",
   "glyph": "chart-no-axes-combined",
   "enabled": true,
-  "optional": true,
+  "optional": false,
   "minWidth": 3,
-  "width": 4,
+  "width": 12,
   "maxWidth": 12,
   "maxRows": 1,
   "views": [

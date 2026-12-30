@@ -1,6 +1,12 @@
 {
   "name": "日本語",
   "messages": {
+    "Modules": "モジュール",
+    "Built-in modules": "内蔵モジュール",
+    "Custom modules": "カスタムモジュール",
+    "No custom modules found": "カスタムモジュールが見つかりません",
+    "Enable modules in the Modules tab.": "「モジュール」タブでモジュールを有効にしてください。",
+    "Enable modules here, then choose which ones to display on the Home tab.": "ここでモジュールを有効にし、「Home」タブで表示するものを選択します。",
     "Module settings": "モジュール設定",
     "Available modules": "利用可能なモジュール",
     "All modules in use": "すべてのモジュールを使用中",

@@ -1,6 +1,12 @@
 {
   "name": "Português (Brasil)",
   "messages": {
+    "Modules": "Módulos",
+    "Built-in modules": "Módulos integrados",
+    "Custom modules": "Módulos personalizados",
+    "No custom modules found": "Nenhum módulo personalizado encontrado",
+    "Enable modules in the Modules tab.": "Ative os módulos na aba Módulos.",
+    "Enable modules here, then choose which ones to display on the Home tab.": "Ative os módulos aqui e escolha quais exibir na aba Início.",
     "Module settings": "Configurações do módulo",
     "Available modules": "Módulos disponíveis",
     "All modules in use": "Todos os módulos em uso",

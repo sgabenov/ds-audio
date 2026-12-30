@@ -60,7 +60,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   if(i>=0)selected=i+"-"+layout.rows[i].indexOf(target);
  }
  if(id)find(layout.rows.flat().find(c=>c.id===id));
- if(mode==="reset")layout=readHome({});
+ if(mode==="reset")layout=readHome({},layout.disabled);
  if(mode==="add"){
   const empty=layout.rows.flat().find(c=>!c.id);
   if(empty)find(empty);
@@ -237,8 +237,8 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
     break;
    }
    case "reset":
-    if(detail)layout.blocks[c.id]=readHome({}).blocks[c.id];
-    else{layout=readHome({});selected="0-0";}
+    if(detail)layout.blocks[c.id]=readHome({},layout.disabled).blocks[c.id];
+    else{layout=readHome({},layout.disabled);selected="0-0";}
     break;
    case "remove":remove(selected);break;
    case "delete":

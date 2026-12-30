@@ -4,9 +4,11 @@ import {bindHomeDrag} from "./home-drag";
 import {openStudio,type EditorHost} from "./home-studio";
 
 type Settings=Record<string,string>;
-const undo:Layout[]=[];
+// Keep layout history independent of changes to the installed module catalog.
+const undo:Settings[]=[];
+const homeKeys=(settings:Settings)=>Object.keys(settings).filter(key=>key.startsWith("station.home.")||key==="layout.library");
 export function rememberHome(settings:Settings){
- undo.push(readHome(settings));
+ undo.push(Object.fromEntries(homeKeys(settings).map(key=>[key,settings[key]])));
  if(undo.length>20)undo.shift();
 }
 export function homeCommands(){
@@ -37,12 +39,16 @@ export function bindHomeEditor(app:HTMLElement,settings:Settings,refresh:()=>voi
  for(const btn of menu.querySelectorAll<HTMLButtonElement>("[data-home-command]")){
   const mode=btn.dataset.homeCommand!;
   if(mode==="add")btn.disabled=!available(layout).length;
-  if(mode==="reset")btn.disabled=JSON.stringify(layout)===JSON.stringify(readHome({}));
+  if(mode==="reset")btn.disabled=JSON.stringify(layout)===JSON.stringify(readHome({},layout.disabled));
   btn.onclick=()=>{
    menu.removeAttribute("open");
    if(mode==="undo"){
     const previous=undo.pop();
-    if(previous){writeHome(settings,previous);refresh();}
+    if(previous){
+     for(const key of homeKeys(settings))delete settings[key];
+     Object.assign(settings,previous);
+     refresh();
+    }
    }else openStudio(readHome(settings),mode,host,save);
   };
  }

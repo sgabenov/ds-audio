@@ -1,34 +1,48 @@
 import {t} from "./i18n";
-import {visibilityKey,type InterfaceGroup} from "./station-navigation";
+import {visibilityKey} from "./station-navigation";
 import type {HomeModule} from "./mygo";
 
 type Settings=Record<string,string>;
 export const sizes=["Small","Standard","Large"];
 export const limits=[0,1,2,3,4,5,6,8,10,12,16,24,48];
-export const homeSections:InterfaceGroup={label:"Home sections",items:[]};
 export const modules:Record<string,HomeModule>=Object.create(null);
 export type Block={id:string;view:string;size:string;compact:boolean;detail:boolean;limit:number;tableRows:number;rows:number;hidden:string[]};
 export type Cell={id:string;width:number;previous?:string};
-export type Layout={blocks:Record<string,Block>;rows:Cell[][]};
+export type Layout={blocks:Record<string,Block>;rows:Cell[][];disabled:string[]};
 const layoutKey="station.home.layout";
 
 // The web demo uses the same bundled manifests, without access to the user's folder.
 const bundled=Object.entries(import.meta.glob<HomeModule>("../internal/homemodules/builtin/*.json",{eager:true,import:"default"}))
  .sort(([a],[b])=>a.localeCompare(b)).map(([,m])=>m);
 export function registerModules(list:HomeModule[]){
- homeSections.items=list.filter(m=>m.enabled);
  for(const key of Object.keys(modules))delete modules[key];
- for(const m of list)if(m.enabled)modules[m.id]=m;
+ for(const m of list)modules[m.id]=m;
 }
-registerModules(bundled);
+const examples=Object.values(import.meta.glob<HomeModule>("../internal/homemodules/example/*.json",{eager:true,import:"default"}));
+registerModules([...bundled,...examples.map(m=>({...m,optional:true}))]);
+
+// Activation is a profile preference. The manifest supplies the initial value only.
+export function moduleEnabled(settings:Settings,id:string){
+ const value=settings["station.module."+id];
+ return value===undefined?modules[id]?.enabled===true:value==="true";
+}
+export function setModuleEnabled(settings:Settings,id:string,enabled:boolean){
+ settings["station.module."+id]=String(enabled);
+}
 export function moduleLabel(id:string){
  const def=modules[id];
  return def.query?def.label.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"):t(def.label);
 }
 
 export function homeVisible(settings:Settings,id:string){
+ return moduleEnabled(settings,id)&&onHome(settings,id);
+}
+function onHome(settings:Settings,id:string){
  const value=settings[visibilityKey("home",id)];
- return value===undefined?!modules[id].optional:value!=="false";
+ if(value!==undefined)return value!=="false";
+ // Older layouts only recorded a flag for statistics when it was explicitly shown.
+ if(id==="statistics"&&settings[layoutKey])return false;
+ return !modules[id].optional;
 }
 export function minWidth(id:string){return modules[id]?.minWidth??3;}
 export function maxWidth(id:string){return modules[id]?.maxWidth??12;}
@@ -48,7 +62,7 @@ export function itemCount(b:Block){
 }
 export function available(layout:Layout){
  const used=new Set(layout.rows.flat().map(c=>c.id));
- return Object.keys(layout.blocks).filter(id=>!used.has(id));
+ return Object.keys(layout.blocks).filter(id=>!used.has(id)&&!layout.disabled.includes(id));
 }
 export function hide(cell:Cell){
  if(cell.id)cell.previous=cell.id;
@@ -68,7 +82,7 @@ export function addModule(layout:Layout,id:string){
  return cell;
 }
 export function setHomeVisible(settings:Settings,id:string,visible:boolean){
- if(visible===homeVisible(settings,id))return;
+ if(!moduleEnabled(settings,id)||visible===onHome(settings,id))return;
  const layout=readHome(settings);
  const cell=layout.rows.flat().find(c=>c.id===id);
  if(visible)addModule(layout,id);
@@ -85,7 +99,7 @@ function legacyRows(entries:(Partial<Block>&{width?:number})[],settings:Settings
   else if(remaining)rows.at(-1)!.at(-1)!.width+=remaining;
  }
  for(const {id,width} of entries){
-  if(!id||!homeVisible(settings,id))continue;
+  if(!id||!onHome(settings,id))continue;
   const w=width&&[2,3,4,6].includes(width)?width*2:modules[id].width;
   if(remaining<w){finish();rows.push([]);remaining=12;}
   rows.at(-1)!.push({id,width:w});
@@ -94,13 +108,13 @@ function legacyRows(entries:(Partial<Block>&{width?:number})[],settings:Settings
  finish();
  return rows;
 }
-export function readHome(settings:Settings):Layout{
+export function readHome(settings:Settings,disabled=Object.keys(modules).filter(id=>!moduleEnabled(settings,id))):Layout{
  let data;
  try{data=JSON.parse(settings[layoutKey]||"null");}catch{ /* Defaults below. */ }
  const legacy=Array.isArray(data)?data:[];
  const blocks:Record<string,Block>=Object.create(null);
  const entries:{id:string;width?:number}[]=[];
- for(const entry of [...legacy,...homeSections.items.map(({id})=>({id}))]){
+ for(const entry of [...legacy,...Object.keys(modules).map(id=>({id}))]){
   const id=entry?.id;
   if(typeof id!=="string"||!modules[id]||blocks[id])continue;
   const def=modules[id];
@@ -123,7 +137,7 @@ export function readHome(settings:Settings):Layout{
   if(!Array.isArray(row)||!row.length||row.length>4||!row.every(c=>fits("",c?.width))||
     row.reduce((sum,c)=>sum+c.width,0)!==12)continue;
   rows.push(row.map(({id,width,previous}:Cell)=>{
-   if(typeof id==="string"&&blocks[id]&&!seen.has(id)&&fits(id,width)&&homeVisible(settings,id)){
+   if(typeof id==="string"&&blocks[id]&&!seen.has(id)&&fits(id,width)&&!disabled.includes(id)&&onHome(settings,id)){
     seen.add(id);
     return {id,width};
    }
@@ -131,8 +145,8 @@ export function readHome(settings:Settings):Layout{
    return {id:"",width,...(typeof last==="string"&&blocks[last]?{previous:last}:{})};
   }));
  }
- const layout={blocks,rows};
- for(const id of available(layout))if(homeVisible(settings,id))addModule(layout,id);
+ const layout={blocks,rows,disabled};
+ for(const id of available(layout))if(onHome(settings,id))addModule(layout,id);
  if(!rows.length)rows.push([{id:"",width:12}]);
  return layout;
 }
@@ -140,11 +154,11 @@ export function readHome(settings:Settings):Layout{
 export function writeHome(settings:Settings,layout:Layout){
  const visible=new Set(layout.rows.flat().map(c=>c.id));
  for(const id of Object.keys(layout.blocks)){
-  const key=visibilityKey("home",id);
-  if(visible.has(id)===!modules[id].optional)delete settings[key];
-  else settings[key]=String(visible.has(id));
+  // Keep the Home visibility choice even if its slot is reused while disabled.
+  const shown=layout.disabled.includes(id)?onHome(settings,id):visible.has(id);
+  settings[visibilityKey("home",id)]=String(shown);
  }
- settings[layoutKey]=JSON.stringify({version:2,...layout});
+ settings[layoutKey]=JSON.stringify({version:2,blocks:layout.blocks,rows:layout.rows});
  settings["layout.library"]=["Table","List"].includes(layout.blocks.albums.view)?"list":"artwork";
 }
 

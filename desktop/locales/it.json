@@ -1,6 +1,12 @@
 {
   "name": "Italiano",
   "messages": {
+    "Modules": "Moduli",
+    "Built-in modules": "Moduli integrati",
+    "Custom modules": "Moduli personalizzati",
+    "No custom modules found": "Nessun modulo personalizzato trovato",
+    "Enable modules in the Modules tab.": "Attiva i moduli nella scheda Moduli.",
+    "Enable modules here, then choose which ones to display on the Home tab.": "Attiva qui i moduli, poi scegli quali mostrare nella scheda Home.",
     "Module settings": "Impostazioni modulo",
     "Available modules": "Moduli disponibili",
     "All modules in use": "Tutti i moduli in uso",

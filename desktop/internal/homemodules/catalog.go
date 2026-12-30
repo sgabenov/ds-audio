@@ -104,7 +104,7 @@ func Prepare(dir string) error {
 	return err
 }
 
-func readCustom(root *os.Root, entry fs.DirEntry) (HomeModule, bool) {
+func readCustom(root fs.FS, entry fs.DirEntry) (HomeModule, bool) {
 	var m HomeModule
 	if !entry.Type().IsRegular() || !strings.HasSuffix(entry.Name(), ".json") {
 		return m, false
@@ -124,7 +124,7 @@ func readCustom(root *os.Root, entry fs.DirEntry) (HomeModule, bool) {
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
-	if dec.Decode(&m) != nil || dec.Decode(new(any)) != io.EOF || !m.Enabled || !m.validCustom(entry.Name()) {
+	if dec.Decode(&m) != nil || dec.Decode(new(any)) != io.EOF || !m.validCustom(entry.Name()) {
 		return m, false
 	}
 	m.Optional = true
@@ -140,19 +140,25 @@ func Load(dir string) []HomeModule {
 		if err := json.Unmarshal(data, &m); err != nil {
 			panic(err)
 		}
-		if m.Enabled {
-			out = append(out, m)
-		}
+		out = append(out, m)
 	}
+	// Before the folder is first opened, show the same disabled example that
+	// Prepare installs, without writing anything to the profile at startup.
+	var source fs.FS
 	root, err := os.OpenRoot(Folder(dir))
-	if err != nil {
+	switch {
+	case os.IsNotExist(err):
+		source, _ = fs.Sub(files, "example")
+	case err != nil:
 		return out
+	default:
+		defer root.Close()
+		source = root.FS()
 	}
-	defer root.Close()
-	custom, _ := fs.ReadDir(root.FS(), ".")
+	custom, _ := fs.ReadDir(source, ".")
 	count := 0
 	for _, entry := range custom {
-		if m, ok := readCustom(root, entry); ok {
+		if m, ok := readCustom(source, entry); ok {
 			out = append(out, m)
 			count++
 			if count == 32 {

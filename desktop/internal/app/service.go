@@ -17,7 +17,6 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/zalando/go-keyring"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/homemodules"
 	"github.com/sgabenov/ds-audio/desktop/internal/library"
 	"github.com/sgabenov/ds-audio/desktop/internal/playback"
 	"github.com/sgabenov/ds-audio/desktop/internal/plugins"
@@ -43,7 +42,6 @@ type Service struct {
 	mu            sync.Mutex
 	downloadMu    sync.Mutex
 	plugins       *plugins.Store
-	homeModules   []homemodules.HomeModule
 	loginLocks    sync.Map // per-profile login serialization for parallel artwork and stream requests
 	pendingOTP    map[string]bool
 	state         State
@@ -84,7 +82,6 @@ func openProfile(dir string) (*Service, error) {
 	s.loadMusicFolders()
 	s.catalog = metadata.New(dir, s.store.DB())
 	s.plugins = plugins.New(dir)
-	s.homeModules = homemodules.Load(dir)
 	for _, song := range append(append([]Song{}, s.state.Imports...), append(append([]Song{}, s.state.Cached...), s.state.History...)...) {
 		s.songs[song.ID] = song
 	}

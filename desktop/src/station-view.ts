@@ -9,7 +9,7 @@ import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {includesSource} from "./library-sources";
 import {tableLink} from "./table-link";
 import {homeContent} from "./home-content";
-import {readHome,type Block} from "./home-layout";
+import {homeVisible,readHome,type Block} from "./home-layout";
 import {broadcastRadio} from "./station-icons";
 import {isRadioView,radioContent,stationRowMenu} from "./radio";
 import type { Song, Playlist, RemotePlaylist } from "./mygo";
@@ -606,7 +606,7 @@ export function stationView(context:StationContext) {
  }
 
  function layoutPicker() {
-  if(!layoutKey())return "";
+  if(!layoutKey()||(libraryDashboard()&&!homeVisible(state.settings,"albums")))return "";
   return `<div class="layout-picker">${["List","Artwork"].map((label,i)=>`<button data-layout="${label.toLowerCase()}" aria-pressed="${artworkMode()===Boolean(i)}" title="${h(t(label))}" aria-label="${h(t(label))}">${panelIcon(i?"grid-2x2":"list")}</button>`).join("")}</div>`;
  }
 

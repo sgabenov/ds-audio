@@ -4,16 +4,21 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
 func TestCustomModule(t *testing.T) {
 	dir := t.TempDir()
+	before := Load(dir)
 	if err := Prepare(dir); err != nil {
 		t.Fatal(err)
 	}
 	bundled := Load(dir)
-	if len(bundled) != 9 || bundled[0].ID != "playing" {
+	if !reflect.DeepEqual(before, bundled) {
+		t.Fatal("opening the folder must not change the catalog")
+	}
+	if len(bundled) != 10 || bundled[0].ID != "playing" || bundled[9].Enabled || bundled[9].ID != "custom.replays" {
 		t.Fatal("example must start disabled")
 	}
 	file := filepath.Join(Folder(dir), "custom.replays.json")
@@ -36,12 +41,12 @@ func TestCustomModule(t *testing.T) {
 			t.Fatal(err)
 		}
 		all := Load(dir)
-		if (len(all) == len(bundled)+1) != tc.valid {
+		if (len(all) == len(bundled)) != tc.valid {
 			t.Fatalf("unexpected registration for %q", tc.to)
 		}
 		if tc.valid {
-			m := all[len(bundled)]
-			if !m.Optional || m.Query == nil || m.ID != "custom.replays" {
+			m := all[len(all)-1]
+			if !m.Enabled || !m.Optional || m.Query == nil || m.ID != "custom.replays" {
 				t.Fatal("unexpected module")
 			}
 		}

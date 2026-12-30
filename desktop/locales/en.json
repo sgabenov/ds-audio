@@ -1,6 +1,12 @@
 {
   "name": "English",
   "messages": {
+    "Modules": "Modules",
+    "Built-in modules": "Built-in modules",
+    "Custom modules": "Custom modules",
+    "No custom modules found": "No custom modules found",
+    "Enable modules in the Modules tab.": "Enable modules in the Modules tab.",
+    "Enable modules here, then choose which ones to display on the Home tab.": "Enable modules here, then choose which ones to display on the Home tab.",
     "Module settings": "Module settings",
     "Available modules": "Available modules",
     "All modules in use": "All modules in use",
