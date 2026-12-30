@@ -1095,8 +1095,9 @@ export function stationView(context:StationContext) {
    const tools=libraryDashboard()&&!inQueue?`<div class="music-actions">
     ${context.previewHome?`<button class="button" data-action="back" aria-label="${h(t("Back to Interface"))}">
      ${icon("chevron-left")}<span>${t("Back to Interface")}</span>
-    </button>`:homeMenu(state.settings)}
-    ${musicActionMenu(options)}</div>`:musicActions(options);
+    </button>`:""}
+    ${musicActionMenu(options)}
+    ${context.previewHome?"":homeMenu(state.settings)}</div>`:musicActions(options);
    const anchor=app.querySelector(".toolbar .catalog-search")||app.querySelector(".toolbar .breadcrumbs")!;
    anchor.insertAdjacentHTML("afterend",tools);
    if(playlistIndex)app.querySelector(".content > .page-heading")?.remove();
