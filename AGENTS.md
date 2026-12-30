@@ -20,7 +20,16 @@ DS Audio is a cross-platform desktop client that connects directly to Synology A
 - Edit service types and methods in Go. Run `npm --prefix desktop run generate` to refresh `desktop/src/mygo.ts` and review the generated diff.
 - Follow the existing localization helpers for UI strings. Check the default Audio Station skin and any affected optional skins when editing shared components.
 - Use demo data for screenshots. Never include user libraries, server addresses, session data, signing keys or credentials in fixtures or logs.
+
+## Landing page refreshes
+
 - For every landing page refresh, capture the current default interface with a separate demo library of popular albums by real artists. Use matching covers and track names in all screenshots and examples. Stage playlists, queues, listening history and statistics independently of any personal account. Check every image for private details before publishing.
+- Keep the existing English design. Describe features in general terms. Artist names, album names and song titles belong inside screenshots only. Keep headings, copy, links, alt text and accessible labels independent of the demo library.
+- Capture the current light Audio Station interface at 1360 × 860 CSS pixels with a 2× device scale. Save original lossless 2720 × 1720 PNG screenshots in `site/assets/`. Do not upscale or recompress JPEGs. Keep the fullscreen title bar with the DS Audio icon and name at the left edge, without window buttons or their reserved space. Review text and artwork at full size.
+- Keep the gallery order Home, All Music, Albums, Artists, Playlists, Queue. Select Albums (`library.png`) on first load, showing two full rows of five covers. Match the initial image, full-size link, alt text and pressed button.
+- For `home.png`, place Continue listening and Favorite stations side by side (4 + 8 columns). Follow with a single row of Recently played, then Recommended Genre with stock artwork, then Albums. Match this four-row layout in `layout.png`. Use a separate Home arrangement for `pins.png`.
+- Under Connect to your NAS, preserve the carousel order and subjects. Show Make Home yours (`layout.png`), Cast from your desktop (`playing.png`), Pick up where you left off (`queue.png`), then Start with your favorites (`pins.png`). Keep two cards visible on desktop and one at 720px or below. Check both arrows, keyboard, touch scrolling, position indicators, reduced motion and full-size links.
+- Preview desktop and mobile widths. Keep all screenshots at the same aspect ratio and check for clipped captions, stale references and private data. Update the gallery script cache key when changing its behavior or image paths.
 
 ## Verify and ship
 
