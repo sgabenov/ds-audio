@@ -8,7 +8,8 @@ import {searchPanel} from "./advanced-search";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {includesSource} from "./library-sources";
 import {tableLink} from "./table-link";
-import {homePins} from "./station-pins";
+import {homeContent} from "./home-content";
+import {readHome} from "./home-layout";
 import {broadcastRadio} from "./station-icons";
 import {isRadioView,radioContent,stationRowMenu} from "./radio";
 import type { Song, Playlist, RemotePlaylist } from "./mygo";
@@ -17,7 +18,7 @@ import { listeningSummary, listeningArtist, lastPlayCell, playMeter } from "./li
 import { smartSongs } from "./collection";
 import appIcon from "./icon.svg";
 import {continuous} from "./continuous";
-import {defaultGenres,familyRoute,genrePath,type GenreRoute} from "./genres";
+import {familyRoute,genrePath,type GenreRoute} from "./genres";
 import {fields,trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,radioColumns,shoutColumns,type Field} from "./columns";
 import {catalog,type Entry} from "./catalog";
 import {isFolder,trail,folderView,type Child} from "./folders";
@@ -294,29 +295,12 @@ export function stationView(context:StationContext) {
  }
 
  function libraryHome(albums: Song[]): string {
-  const recent=state.history.filter(song=>includesSource(song.profileID,source));
+  const blocks=readHome(state.settings);
   const song=featuredSong();
-  const isCurrent=queue[current]?.id===song.id,playing=isCurrent&&!audio.paused;
-  const {first,second}=linkedLines(song,"session");
-  const history=recent.filter(item=>item.id!==song.id).slice(0,8);
-  const suggestions=!history.length;
-  const tracks=suggestions?albums.slice(0,9).filter(item=>albumID(item)!==albumID(song)).slice(0,8):history;
-  const target=suggestions?"songs":"history";
-  const show=(id:string)=>state.settings[visibilityKey("home",id)]!=="false";
-  const feature=show("playing")?`<div class="session-feature"><button class="session-art" data-listen="${h(song.id)}" aria-label="${h(t(playing?"Pause":"Play")+" · "+song.title)}"><img src="${h(cover(song))}" data-cover="${h(song.album)}" alt="${h(song.album||song.title)}"><span>${icon(playing?"pause":"play")}</span></button><div class="session-copy"><p class="session-caption">${isCurrent?t(playing?"Now playing":"Continue listening"):t(recent.length?"Continue listening":"From your library")}</p><h2 class="track-line">${first.html}</h2>
-  <div class="session-meta track-line">${second.html}</div>
-  <div class="session-bottom"><button class="button session-play" data-listen="${h(song.id)}">${icon(playing?"pause":"play")}${t(playing?"Pause":"Play")}</button><span class="session-format">${song.codec?`<span>${h(song.codec.toUpperCase())}</span>`:""}<span>${duration(song.duration)}</span></span></div></div></div>`:"";
-  const recentList=show("recent")&&tracks.length?`<div class="session-history"><div class="session-history-heading"><h3>${t(suggestions?"More to explore":"Recently played")}</h3><button data-view="${target}">${t("See all")}${icon("chevron-right")}</button></div>${tracks.map(item=>`<button class="session-track" data-listen="${h(item.id)}"><span class="session-track-art"><img src="${h(cover(item))}" data-cover="${h(item.album)}" alt="">${icon("play")}</span>${compactMetadata(item,state.settings,h,icon)}<time>${duration(item.duration)}</time></button>`).join("")}</div>`:"";
-  const overview=feature||recentList?`<div class="library-overview">
-   <section class="library-session" aria-label="${h(t("Continue listening"))}">${feature}${recentList}</section></div>`:"";
-  const pinsSection=show("pins")?homePins(context,albums):"";
-  const genresSection=show("genres")?recommendedGenres():"";
-  if(show("albums"))collectionOrder=albums.map(albumID);
-  const albumsSection=show("albums")?`<div class="section-title"><h2>${t("Albums")}</h2><button data-view="albums">${t("See all")}${icon("chevron-right")}</button></div>${artworkMode()?`<div class="album-grid">${albums.slice(0,12).map(albumCard).join("")}</div>`:albumList(albums,0,12)}`:"";
-  const favorites=show("favorites")?favoriteSongs().slice(0,5):[];
-  const favoritesSection=favorites.length?`<div class="section-title favorites-heading"><h2>${t("Favorites")}</h2><button data-view="favorites">${t("See all")}${icon("chevron-right")}</button></div>${songTable(orderSongs(favorites))}`:"";
-  const sections=overview+pinsSection+genresSection+albumsSection+favoritesSection;
-  return `<div class="library-home">${sections||compactEmpty("layout-panel-left","No visible sections","Choose sections in Interface settings.")}</div>`;
+  if(blocks.some(b=>b.id==="albums"&&b.visible))collectionOrder=albums.map(albumID);
+  return homeContent(context,blocks,albums,song,{
+   albumCard,albumTable:n=>albumList(albums,0,n),songTable,lines:linkedLines(song,"session")
+  });
  }
 
  function coverPlay(label:string,active:boolean,action=""){
@@ -763,15 +747,6 @@ export function stationView(context:StationContext) {
      </button>`;
    }).join("");
   }).join("");
- }
-
- function recommendedGenres(){
-  const names=serverGenres??defaultGenres;
-  if(!names.length)return "";
-  return `<div class="section-title"><h2>${t("Recommended Genre")}</h2><button data-view="genres">${t("See all")}${icon("chevron-right")}</button></div>
-  <div class="genre-rail"><div class="station-genres">${names.map(name=>`<button data-view="family:${h(encodeURIComponent(name))}" title="${h(name)}">
-    <span data-genre-cover="${h(name)}"></span>
-    <strong>${h(name)}</strong></button>`).join("")}</div></div>`;
  }
 
  function genreContent(route?:GenreRoute){

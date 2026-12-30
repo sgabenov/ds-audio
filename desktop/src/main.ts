@@ -1,4 +1,6 @@
 import {nav,stationTitles} from "./station-navigation";
+import {bindHomeEditor,rememberHome} from "./home-editor";
+import {itemCount,readHome,writeHome} from "./home-layout";
 import {bindHomeMenu,bindInterface,selectHomeTab} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
 import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
@@ -84,6 +86,7 @@ function rebuildLibrary(){
  songs=librarySongs(serverSongs,state.imports,source,stationActive());
 }
 function setServerSongs(list:Song[],fresh=false){
+ homeRecent=undefined;
  serverSongs=source==="local"?[]:list;
  registerSongs(serverSongs,fresh);
  rebuildLibrary();
@@ -184,6 +187,7 @@ async function refreshPlaylists(force=false){
   playlistLoadedAt=0;
  }
  if(view==="playlists"||globalSearch())refreshLibraryView();
+ else refreshHomeContent("playlists");
  const count=state.playlists.length+visibleServerPlaylists().length;
  app.querySelectorAll<HTMLElement>("[data-playlist-count]").forEach(node=>{
   node.hidden=!count;
@@ -1103,6 +1107,16 @@ function bindStationTrackMenus(root:ParentNode=document):void {
    popup.style.maxHeight=`${Math.max(100,container.height-16)}px`;
    const height=popup.offsetHeight,width=popup.offsetWidth;
    const gap=menu.classList.contains("column-menu")?0:6;
+   if(menu.classList.contains("home-settings")){
+    // Leave the ellipsis clickable even when the panel won't fit above or below it.
+    const below=anchor.bottom+4+height<=container.bottom-5;
+    const above=anchor.top-4-height>=container.top+5;
+    const side=anchor.right+5+width<=container.right?anchor.right+5:anchor.left-width-5;
+    const left=below||above?anchor.left-10:side;
+    popup.style.left=Math.max(container.left+5,Math.min(left,container.right-width-5))+"px";
+    popup.style.top=Math.max(container.top+5,Math.min(!below&&above?anchor.top-4-height:anchor.bottom+4,container.bottom-height-5))+"px";
+    return;
+   }
    const tile=menu.closest(".artwork-tile");
    if(tile){
     const art=tile.getBoundingClientRect();
@@ -1263,7 +1277,7 @@ function pins(){
 function savePins(entries:StationPin[]){
  if(!demo)localStorage.setItem("dsaudio.pins."+source,JSON.stringify(entries));
  pinCache.set(source,entries);
- render();
+ if(libraryDashboard())refreshHomeContent("pins");else render();
 }
 function allShownSelected(){return selected.size>=shownSongs.length&&shownSongs.every(song=>selected.has(song.id));}
 function chosenFolders(){return directory.children.filter(child=>selectedFolders.has(child.id));}
@@ -1595,7 +1609,7 @@ function bindStationRows(root:ParentNode){
     void run(()=>playList(list,false,list.findIndex(song=>song.id===id)));
     return;
    }
-   const list=libraryDashboard()?orderSongs(favoriteSongs().slice(0,5)):shownSongs;
+   const list=libraryDashboard()?orderSongs(favoriteSongs().slice(0,itemCount(readHome(state.settings).find(b=>b.id==="favorites")!))):shownSongs;
    const from=e.shiftKey&&rangeStart?list.findIndex(song=>song.id===rangeStart):-1;
    const to=from>=0?list.findIndex(song=>song.id===id):-1;
    if(!toggle){selected.clear();selectedFolders.clear();}
@@ -1863,8 +1877,46 @@ function favoriteAlbumIDs():Set<string>{
  return new Set();
 }
 
+// A background response must not destroy an open editor or the current drag target.
+// If a UI action rebuilds the board first it already includes the new data.
+function refreshHomeContent(id:string){
+ const board=app.querySelector<HTMLElement>(".library-home");
+ if(!board?.querySelector(`[data-home-id="${id}"]`)||stationQueue())return;
+ function refresh(){
+  if(!board?.isConnected)return;
+  const menu=app.querySelector(".customize-home[open],.library-home details[open]");
+  if(menu)menu.addEventListener("toggle",refresh,{once:true});
+  else if(board.querySelector(".home-dragging"))window.setTimeout(refresh,150);
+  else refreshLibraryView();
+ }
+ refresh();
+}
+
+// Use the same source order as Recently Added. Fetch only when its Home block is enabled.
+let homeRecent:{source:string;library:Song[];items:Song[];message:string}|undefined;
+function homeAdded(){
+ const items=recentTracks([],state.imports);
+ const empty="No recent additions with a known date.";
+ const provider=state.profiles.find(p=>p.id===source)?.providerType;
+ if(source==="local"||provider==="smb"||provider==="webDAV")return {items,message:empty};
+ if(offlineMode())return {items,message:"Server unavailable"};
+ if(!homeRecent||homeRecent.source!==source||homeRecent.library!==serverSongs){
+  const request=homeRecent={source,library:serverSongs,items:[] as Song[],message:"Fetching your music…"};
+  const load=demo?Promise.resolve([...serverSongs].reverse()):Service.recentSongs(source);
+  void load.then(result=>{
+   if(homeRecent!==request||serverSongs!==request.library||source!==request.source)return;
+   request.items=result;
+   request.message=empty;
+   registerSongs(result);
+  },()=>{request.message="Server unavailable";}).then(()=>{
+   if(request===homeRecent)refreshHomeContent("added");
+  });
+ }
+ return {items:items.concat(homeRecent.items),message:homeRecent.message};
+}
+
 function stationContext(){
- return {...viewContext(), advanced, libraryPreference, resultGroup, listeningGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
+ return {...viewContext(), get homeAdded(){return homeAdded();}, advanced, libraryPreference, resultGroup, listeningGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
   get previewColumns(){return Math.max(1,Math.floor(((app.querySelector(".content")?.clientWidth||innerWidth-240)-16)/184));},
   serverSongs, sourceName, needsServer, allShownSelected, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
@@ -2336,7 +2388,8 @@ async function loadStationGenres(profile:string,generation:number){
   const route=familyRoute(view);
   if(route&&!route.exact)await loadFamily(profile,route.name,generation);
   if(!active())return;
-  if((route&&!route.exact&&familyRoute(view)?.name===route.name)||libraryDashboard())render();
+  if(route&&!route.exact&&familyRoute(view)?.name===route.name)render();
+  else if(libraryDashboard())refreshHomeContent("genres");
   const remaining=[...names];
   async function worker(){
    while(active()&&remaining.length){
@@ -2377,7 +2430,8 @@ async function listenToSong(id: string): Promise<void> {
  const index=queue.findIndex(song=>song.id===id);
  if(index===current&&index>=0){await toggle();return;}
  if(index>=0){await play(index);return;}
- const list=shownSongs.some(song=>song.id===id)?shownSongs:state.history.filter(song=>song.id===id);
+ const list=shownSongs.some(song=>song.id===id)?shownSongs:
+  homeRecent?.source===source&&homeRecent.items.some(song=>song.id===id)?homeRecent.items:state.history.filter(song=>song.id===id);
  const position=list.findIndex(song=>song.id===id);
  if(position>=0)await playList(list,false,position);
 }
@@ -3696,14 +3750,24 @@ function bindStationControls(mode:RenderMode){
  });
  bindPlaylistTargets(app);
  bindCollectionSelection();
- bindHomeMenu(app,state.settings,()=>{
+ const refreshHome=()=>{
   saveInterface();
   clearSelection();
   renderView("search",true);
- });
+ };
+ bindHomeMenu(app,state.settings,refreshHome);
+ bindHomeEditor(app,state.settings,refreshHome,{icon,modal,close:closeModal,icons:mountNewIcons});
  bindRatingFilter(app,()=>{clearSelection();render();contentScroller()?.scrollTo(0,0);});
  document.querySelectorAll<HTMLButtonElement>("button[data-layout]").forEach(button=>button.onclick=()=>void run(async()=>{
   const draft=app.querySelector<HTMLInputElement>(".catalog-search input")?.value;
+  if(libraryDashboard()){
+   const blocks=readHome(state.settings);
+   const album=blocks.find(b=>b.id==="albums")!;
+   rememberHome(state.settings);
+   album.view=button.dataset.layout==="list"?"Table":"Artwork";
+   writeHome(state.settings,blocks);
+   return refreshHome();
+  }
   state.settings["layout."+layoutKey()]=button.dataset.layout!;
   render();
   const field=app.querySelector<HTMLInputElement>(".catalog-search input");

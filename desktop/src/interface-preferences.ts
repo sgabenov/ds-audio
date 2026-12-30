@@ -1,5 +1,7 @@
 import "./interface-preferences.css";
 import {t} from "./i18n";
+import {homeVisible,readHome,setHomeVisible} from "./home-layout";
+import {homeCommands,rememberHome} from "./home-editor";
 import type {State} from "./mygo";
 import {homeSections,itemIcon,sidebarGroups,visibilityKey,type InterfaceGroup} from "./station-navigation";
 
@@ -9,11 +11,13 @@ export function selectHomeTab(){tab="home";}
 
 function visibilityField(settings:State["settings"],area:Area,id:string){
  const key=visibilityKey(area,id);
- return `<input type="checkbox" data-visibility="${key}" ${settings[key]==="false"?"":"checked"}>`;
+ const checked=area==="home"?homeVisible(settings,id):settings[key]!=="false";
+ return `<input type="checkbox" data-visibility="${key}" ${checked?"checked":""}>`;
 }
 
 function updateVisibility(settings:State["settings"],field:HTMLInputElement){
  const key=field.dataset.visibility!;
+ if(key.startsWith("station.home."))return setHomeVisible(settings,key.slice("station.home.".length),field.checked);
  if(field.checked)delete settings[key];
  else settings[key]="false";
 }
@@ -22,7 +26,8 @@ export function homeMenu(settings:State["settings"]){
  return `<details class="track-menu customize-home">
   <summary>${t("Customize Home")}</summary>
   <div role="group" aria-label="${t("Home sections")}">
-   ${homeSections.items.map(item=>`<label>${visibilityField(settings,"home",item.id)}${t(item.label)}</label>`).join("")}
+   ${homeCommands()}
+   ${readHome(settings).map(({id})=>`<label>${visibilityField(settings,"home",id)}${t(homeSections.items.find(i=>i.id===id)!.label)}</label>`).join("")}
    <hr><button data-action="home-settings">${t("Interface")}…</button>
   </div>
  </details>`;
@@ -34,6 +39,7 @@ export function bindHomeMenu(app:HTMLElement,settings:State["settings"],refresh:
  menu.onchange=event=>{
   const field=event.target;
   if(!(field instanceof HTMLInputElement))return;
+  rememberHome(settings);
   updateVisibility(settings,field);
   // The toolbar is rebuilt with the results. Keep the menu open for multiple changes.
   const position=menu.querySelector("div")!.style.cssText;
@@ -86,6 +92,7 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
   }
   sync();
   group.onchange=event=>{
+   if(fields[0]?.dataset.visibility?.startsWith("station.home."))rememberHome(settings);
    for(const field of fields){
     if(event.target===master)field.checked=master.checked;
     updateVisibility(settings,field);

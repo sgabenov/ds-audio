@@ -33,9 +33,9 @@ function card(pin:StationPin,song:Song|undefined,ctx:StationContext,picker=false
  </button>`;
 }
 
-export function homePins(ctx:StationContext,albums:Song[]){
+export function homePins(ctx:StationContext,albums:Song[],limit:number){
  const {pins,icon,h,songs,state}=ctx;
- const entries=pins();
+ const entries=pins().slice(0,limit);
  const byID=new Map<string,Song>();
  if(entries.length){
   const ids=new Set(entries.map(p=>p.songID).filter(Boolean));
@@ -49,11 +49,7 @@ export function homePins(ctx:StationContext,albums:Song[]){
   return `<div class="pin-item">${card(playlist?{...pin,name:playlist.name}:pin,song,ctx)}
    <button class="pin-remove" data-unpin="${i}" title="${unpin}" aria-label="${unpin}">${icon("x")}</button></div>`;
  }).join("");
- return `<section class="station-pins" aria-labelledby="pins-title">
-  <div class="section-title"><h2 id="pins-title">${t("My Pins")}</h2>
-   <button data-action="add-pin">${icon("plus")}${t("Add pin")}</button></div>
-  ${cards?`<div class="pin-rail">${cards}</div>`:""}
- </section>`;
+ return cards?`<div class="pin-rail">${cards}</div>`:"";
 }
 
 export function pinPicker(ctx:StationContext,modal:(html:string)=>void,add:(pin:StationPin)=>void,bindCovers:(root:ParentNode)=>void){
