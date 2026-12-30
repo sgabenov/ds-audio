@@ -167,8 +167,13 @@ export function audioOutput(elements:HTMLAudioElement[],effects:AudioEffects,pla
    system.disabled=!!pending;
    system.hidden=systems().length===1;
    system.onchange=()=>void route(defaults(system.value));
-   panel.querySelector("label.output-name")!.textContent=asio?t("ASIO driver"):t("Output device");
-   const defaultName=t("System default")+(systemName?" · "+systemName:"");
+   const detail=panel.querySelector<HTMLElement>(".output-detail");
+   panel.querySelector("label.output-name")!.textContent=asio?t("ASIO driver"):detail?t("Audio output"):t("Output device");
+   if(detail){
+    const deviceName=!id&&!asio?systemName:"";
+    detail.textContent=[deviceName,system.hidden?engines[engine]:""].filter(Boolean).join(" · ");
+   }
+   const defaultName=t("System default")+(!detail&&systemName?" · "+systemName:"");
    dev.replaceChildren(new Option(asio?t("Choose driver later"):defaultName,""));
    for(const d of list)dev.add(new Option(d.name,d.id));
    if(id&&!found)dev.add(new Option(current(),id));
@@ -214,16 +219,17 @@ export function audioOutput(elements:HTMLAudioElement[],effects:AudioEffects,pla
  return {refresh,prepare,current,restore};
 }
 
-export function outputControls(platform:string,dialog:boolean){
- const id=dialog?"sound-output":"audio-output";
+export function outputControls(platform:string,dialogIcon?:string){
+ const id=dialogIcon?"sound-output":"audio-output";
  return `<div data-audio-route class="sound-route" data-preference="Output device">
   <div class="sound-devices">
+   ${dialogIcon?`<span class="sound-speaker">${dialogIcon}</span>`:""}
    <div><label class="output-name" for="${id}">${t("Output device")}</label>
-    <select class="output-device" id="${id}" disabled><option>${t("System default")}</option></select></div>
+    <select class="output-device" id="${id}" disabled><option>${t("System default")}</option></select>
+    ${dialogIcon?'<span class="output-detail"></span>':""}</div>
    <label hidden>${t("Channels")}<select class="output-pair"></select></label>
    <select aria-label="${t("Audio system")}" class="output-engine" hidden></select>
-   ${platform==="darwin"&&dialog?'<span class="sound-engine-name">Core Audio</span>':""}
-   ${platform==="darwin"&&!dialog?`<button class="button" id="system-sound" data-action="system-sound" hidden>${t("Sound settings")}</button>`:""}
+   ${platform==="darwin"&&!dialogIcon?`<button class="button" id="system-sound" data-action="system-sound" hidden>${t("Sound settings")}</button>`:""}
   </div>
   <div class="output-status" role="status" hidden><span></span><button type="button" class="button output-retry">${t("Retry")}</button>
   <button type="button" class="button output-default">${t("System default")}</button></div>

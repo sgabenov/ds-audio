@@ -1,22 +1,24 @@
-/* Use the Home header, section rules and compact toolbar controls. */
+/* Keep the same toolbar, type scale and separators as Home. */
 .modal:has(#audio-settings) {
- width:min(668px,100%);padding:0;max-height:calc(100dvh - 64px);
+ width:min(620px,100%);padding:0;max-height:calc(100dvh - 64px);
  color:var(--text);font-size:13px;overflow:auto;
 }
-.sound-heading,.sound-title,.sound-footer,.sound-devices,.output-status {
+.sound-heading,.sound-title,.sound-devices,.output-status,.sound-options {
  display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
-.sound-heading,.sound-footer {
- position:sticky;z-index:2;background:var(--surface);padding:0 20px;
+.sound-heading {
+ position:sticky;top:0;z-index:2;background:var(--surface);padding:6px 9px 6px 18px;
+ min-height:45px;border-bottom:1px solid var(--line);gap:9px;
 }
-.sound-heading {top:0;height:46px;border-bottom:1px solid var(--line)}
-.sound-heading h2 {margin:0;font-size:16px;font-weight:620;letter-spacing:-.3px;color:var(--accent)}
-.sound-heading .icon-button {color:var(--muted);width:28px;height:28px}
+.modal .sound-heading h2,.sound-title h3 {margin:0;font-size:16px;line-height:21px;font-weight:600;letter-spacing:-.35px}
+.modal .sound-heading h2 {color:var(--accent);margin-right:auto}
+.modal .sound-heading .button:not(.primary) {min-height:28px;padding:4px 11px;white-space:normal}
+.sound-heading .icon-button {order:1;color:var(--muted);width:28px;height:28px;flex:none}
 .sound-heading .icon-button:hover {color:var(--accent);background:var(--soft)}
 .sound-heading .icon-button svg {width:17px;height:17px}
-.sound-footer {bottom:0;min-height:53px;border-top:1px solid var(--line)}
-.sound-footer .primary {min-width:84px}
-.sound-content {padding:0 20px}
+.sound-content {padding:0 18px;container-type:inline-size}
+
+/* The device picker is also used in Playback preferences. */
 .sound-route {border-bottom:1px solid var(--line);padding:15px 0}
 .sound-devices {flex-wrap:wrap}
 .sound-devices>div,.sound-devices>label,.modal .sound-devices>label {
@@ -34,42 +36,78 @@
 .sound-route .output-status {justify-content:flex-start;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px;gap:6px}
 .output-status span {margin-right:auto}
 #app .sound-route .button {min-height:26px;padding:4px 9px}
-.modal #audio-settings {gap:0}
-.sound-title {margin:14px 0 12px}
-.sound-title h3 {margin:0;font-size:16px;font-weight:600;letter-spacing:-.35px}
-#audio-settings label {display:flex;flex-direction:row;font:inherit;color:inherit;gap:9px;align-items:center}
-#audio-settings .sound-title label {font-size:12px;color:var(--muted)}
-#audio-settings .sound-title select {width:150px}
-.equalizer-bands {--track:color-mix(in srgb,var(--muted) 23%,var(--surface));--height:clamp(100px,16dvh,148px);
- display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
-.sound-bands {display:grid;position:relative;grid-template-columns:repeat(10,minmax(0,1fr));isolation:isolate}
-.sound-bands:before,.sound-bands svg {position:absolute;inset:28px 0;width:100%;height:calc(100% - 56px);pointer-events:none;z-index:-1}
-.sound-bands:before {
- content:"";background:linear-gradient(var(--track),var(--track)) center/100% 1px no-repeat,
- repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 25%);border-bottom:1px solid var(--line);opacity:.6;
+.sound-content .sound-route {padding:12px 0}
+.sound-speaker {
+ display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:4px;
+ background:var(--station-control);color:var(--muted);
 }
-.sound-bands svg {overflow:visible;fill:none;stroke:var(--accent);stroke-width:1.4;opacity:.76}
-#audio-settings .eq-band,.db-scale {display:grid;grid-template-rows:16px var(--height) 16px;gap:6px;justify-items:center;align-items:center}
-.db-scale {color:var(--muted);font-size:11px;justify-items:end}
+.sound-speaker svg {width:26px;height:26px;stroke-width:1.6}
+.sound-content .sound-devices>div {flex-direction:column;align-items:flex-start;gap:0;flex-basis:185px}
+.sound-content .sound-devices .output-name,.output-detail {font-size:12px;line-height:16px;color:var(--accent)}
+.output-detail {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.sound-content .sound-devices>label {font-size:12px;color:var(--muted)}
+.sound-content .sound-devices select,.sound-content #audio-settings select {
+ appearance:none;font-size:12px;font-weight:500;cursor:pointer;padding:0 25px 0 10px;text-overflow:ellipsis;
+ background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 13px center/4px 4px no-repeat,
+ linear-gradient(135deg,var(--muted) 50%,transparent 50%) right 9px center/4px 4px no-repeat,var(--station-control);
+}
+.sound-content select.output-engine {order:0}
+.sound-content select.output-device {
+ flex:none;width:auto;field-sizing:content;max-width:100%;height:23px;padding-left:0;background-color:transparent;
+ font-size:16px;font-weight:600;letter-spacing:-.35px;
+}
+.sound-content select.output-device:disabled {opacity:1;cursor:default;background:none}
+.sound-content select:enabled:hover {color:var(--accent)}
+.modal #audio-settings {gap:0;--track:color-mix(in srgb,var(--muted) 23%,var(--surface))}
+.sound-mix {display:grid;grid-template-columns:minmax(0,358px) minmax(185px,1fr);gap:18px;padding:14px 0}
+.sound-title {margin-bottom:10px}
+#audio-settings label {display:flex;flex-direction:row;font:inherit;color:inherit;gap:9px;align-items:center}
+#audio-settings .sound-title select {width:auto;min-width:118px;max-width:60%}
+.equalizer-bands {
+ --height:clamp(100px,17dvh,120px);display:grid;grid-template-columns:23px minmax(0,1fr);
+ gap:6px;font-size:11px;font-variant-numeric:tabular-nums;
+}
+.sound-bands {display:grid;position:relative;grid-template-columns:repeat(10,minmax(0,1fr));isolation:isolate}
+.sound-bands:before,.sound-bands svg {position:absolute;inset:25px 0;width:100%;height:calc(100% - 50px);pointer-events:none;z-index:-1}
+.sound-bands:before {content:"";background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.sound-bands svg {overflow:visible;fill:none;stroke:var(--accent);stroke-width:1.3;opacity:.74}
+#audio-settings .eq-band,.db-scale {display:grid;grid-template-rows:15px var(--height) 15px;gap:4px;justify-items:center;align-items:center}
+.db-scale {color:var(--muted);justify-items:end}
 .db-scale div {display:flex;flex-direction:column;justify-content:space-between;line-height:12px;text-align:right;height:100%}
-#audio-settings .eq-band span:first-child {color:var(--accent);font-weight:500}
+#audio-settings .eq-band span:first-child {color:var(--muted);font-weight:500}
+#audio-settings .eq-band span.adjusted {color:var(--accent)}
 #audio-settings input[type=range] {
- --direction:to right;appearance:none;min-width:0;width:100%;height:22px;margin:0;padding:0;
+ --direction:to right;appearance:none;min-width:0;width:100%;height:21px;margin:0;padding:0;
  border:0;box-shadow:none;cursor:pointer;
- background:linear-gradient(var(--direction),var(--track) 0 min(50%,var(--level)),var(--accent) min(50%,var(--level)) max(50%,var(--level)),var(--track) max(50%,var(--level)) 100%) center/100% 3px no-repeat;
+ background:linear-gradient(var(--direction),var(--track) 0 min(50%,var(--level)),var(--accent) min(50%,var(--level)) max(50%,var(--level)),var(--track) max(50%,var(--level)) 100%) center/calc(100% - 12px) 3px no-repeat;
 }
 #audio-settings .eq-band input[type=range] {--direction:to top;writing-mode:vertical-lr;direction:rtl;height:100%;background-size:3px calc(100% - 12px)}
+#audio-settings input[type=range]:focus-visible {outline-offset:-1px}
 #audio-settings input[type=range]::-webkit-slider-thumb {appearance:none;background:var(--surface);border:2px solid var(--accent);width:12px;height:12px;border-radius:50%}
 #audio-settings input[type=range]:is(:hover,:active)::-webkit-slider-thumb {background:var(--accent)}
-.sound-levels,.sound-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.sound-levels {--track:var(--line);margin-top:15px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.sound-levels label+label,.sound-options>div+div {padding-left:16px;border-left:1px solid var(--line)}
-.sound-levels output {font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;text-align:right;min-width:48px;color:var(--muted)}
-.sound-options {margin-bottom:15px}
-.sound-options select {flex:1}
-#audio-settings .sound-options label:first-child {justify-content:space-between;white-space:nowrap}
-#audio-settings .check {gap:7px;color:var(--text);font-size:12px}
-#audio-settings .sound-options .check {margin-top:12px}
-#audio-settings input[type=checkbox] {width:14px;height:14px;padding:0;margin:0;accent-color:var(--accent)}
+.sound-levels {
+ display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+ border-left:1px solid var(--line);padding-left:18px;
+}
+#audio-settings .sound-levels label:first-child {justify-content:space-between}
+#audio-settings .sound-levels select {width:95px}
+#audio-settings .sound-level {display:grid;grid-template-columns:1fr auto;gap:2px}
+.sound-level input {grid-column:1/-1;grid-row:2}
+.sound-level output {grid-column:2;grid-row:1;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px;color:var(--muted)}
+.sound-options {flex-wrap:wrap;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+#audio-settings .sound-options label:first-child {font-size:12px;gap:7px}
+#audio-settings .sound-options select {width:72px;flex:none}
+#audio-settings .check {gap:7px;font-size:12px}
+#audio-settings input[type=checkbox] {width:14px;height:14px;flex:none;padding:0;margin:0;accent-color:var(--accent)}
 #audio-settings .audio-note {font-size:12px;margin:0 0 14px}
-.sound-engine-name {color:var(--muted);font-size:12px;white-space:nowrap}
+@container (max-width:515px) {
+ .sound-mix {grid-template-columns:minmax(0,1fr);gap:14px}
+ .sound-equalizer {width:min(100%,358px);margin:auto}
+ .sound-levels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 0 0;border-left:none;border-top:1px solid var(--line)}
+ .sound-levels label:first-child {grid-row:2}
+}
+@container (max-width:390px) {
+ .sound-levels {grid-template-columns:1fr}
+ .sound-levels label:first-child {grid-row:auto}
+ .sound-speaker {display:none}
+}
