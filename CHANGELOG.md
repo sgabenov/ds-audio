@@ -2,11 +2,7 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
-## Unreleased
-
-### Desktop design inventory
-
-- Documented the [current Audio Station interface](design-system/README.md) with side-by-side examples of navigation, typography and dialog controls. The desktop UI is unchanged. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+## 0.3.6
 
 ### Find and follow podcasts
 
@@ -19,16 +15,25 @@
 
 | Before | After |
 | --- | --- |
-| ![Previous subscriptions](docs/screenshots/unreleased/podcast-subscriptions-before.png) | ![My podcasts with subscription controls](docs/screenshots/unreleased/podcast-subscriptions.png) |
-| ![Previous empty Podcasts view](docs/screenshots/unreleased/podcasts-before.png) [Explore before summaries](docs/screenshots/unreleased/podcast-explore-before.png) | ![Explore with short descriptions](docs/screenshots/unreleased/podcasts.png) |
-| ![Search by title and author](docs/screenshots/unreleased/podcast-results-before.png) | ![Search results with descriptions](docs/screenshots/unreleased/podcast-results.png) |
-| ![Previous episode list](docs/screenshots/unreleased/podcast-episodes-before.png) [Episode list before the overview](docs/screenshots/unreleased/podcast-overview-before.png) | ![Show overview and liked episode](docs/screenshots/unreleased/podcast-episodes.png) |
-| ![Episodes without a continuation](docs/screenshots/unreleased/podcast-episodes.png) | ![Load more episodes from the archive](docs/screenshots/unreleased/podcast-archive.png) |
-| ![Previous podcast favorites](docs/screenshots/unreleased/favorites-podcasts-before.png) | ![Followed shows and liked episodes](docs/screenshots/unreleased/favorites-podcasts.png) |
+| ![Previous subscriptions](docs/screenshots/0.3.6/podcast-subscriptions-before.png) | ![My podcasts with subscription controls](docs/screenshots/0.3.6/podcast-subscriptions.png) |
+| ![Previous empty Podcasts view](docs/screenshots/0.3.6/podcasts-before.png) [Explore before summaries](docs/screenshots/0.3.6/podcast-explore-before.png) | ![Explore with short descriptions](docs/screenshots/0.3.6/podcasts.png) |
+| ![Search by title and author](docs/screenshots/0.3.6/podcast-results-before.png) | ![Search results with descriptions](docs/screenshots/0.3.6/podcast-results.png) |
+| ![Previous episode list](docs/screenshots/0.3.6/podcast-episodes-before.png) [Episode list before the overview](docs/screenshots/0.3.6/podcast-overview-before.png) | ![Show overview and liked episode](docs/screenshots/0.3.6/podcast-episodes.png) |
+| ![Episodes without a continuation](docs/screenshots/0.3.6/podcast-episodes.png) | ![Load more episodes from the archive](docs/screenshots/0.3.6/podcast-archive.png) |
+| ![Previous podcast favorites](docs/screenshots/0.3.6/favorites-podcasts-before.png) | ![Followed shows and liked episodes](docs/screenshots/0.3.6/favorites-podcasts.png) |
 
 | Category chart | Description preview | Add via RSS |
 | --- | --- | --- |
-| ![Chart with large covers and summaries](docs/screenshots/unreleased/podcast-chart.png) | ![Podcast information opened from a tile](docs/screenshots/unreleased/podcast-description.png) | ![RSS feed preview form](docs/screenshots/unreleased/podcast-rss.png) |
+| ![Chart with large covers and summaries](docs/screenshots/0.3.6/podcast-chart.png) | ![Podcast information opened from a tile](docs/screenshots/0.3.6/podcast-description.png) | ![RSS feed preview form](docs/screenshots/0.3.6/podcast-rss.png) |
+
+### Subsection buttons
+
+- Favorites and Podcasts use the same compact buttons as Settings → Interface. On narrow screens, buttons wrap with their icons and counts so the selected section stays visible. The source menu and Add via RSS remain separate. [#70](https://github.com/sgabenov/ds-audio/issues/70)
+
+| Before | After |
+| --- | --- |
+| ![Underlined Favorites tabs](docs/screenshots/0.3.6/favorites-tabs-before.png) | ![Compact Favorites buttons](docs/screenshots/0.3.6/favorites-tabs-after.png) |
+| ![Underlined Podcasts tabs](docs/screenshots/0.3.6/podcasts-tabs-before.png) | ![Compact Podcasts buttons](docs/screenshots/0.3.6/podcasts-tabs-after.png) |
 
 ### Playlist controls
 
@@ -36,8 +41,12 @@
 
 | Before | After |
 | --- | --- |
-| ![Playlist controls against the top and left edges](docs/screenshots/unreleased/playlist-spacing-before.png) | ![Even spacing around playlist controls](docs/screenshots/unreleased/playlist-spacing-after.png) |
-| ![Empty playlist](docs/screenshots/unreleased/playlist-empty-before.png) | ![Return to Playlists from the empty view](docs/screenshots/unreleased/playlist-empty-after.png) |
+| ![Playlist controls against the top and left edges](docs/screenshots/0.3.6/playlist-spacing-before.png) | ![Even spacing around playlist controls](docs/screenshots/0.3.6/playlist-spacing-after.png) |
+| ![Empty playlist](docs/screenshots/0.3.6/playlist-empty-before.png) | ![Return to Playlists from the empty view](docs/screenshots/0.3.6/playlist-empty-after.png) |
+
+### Desktop design inventory
+
+- Documented the [current Audio Station interface](https://github.com/sgabenov/ds-audio/tree/0.3.6/design-system) with side-by-side examples of navigation, typography and dialog controls. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 ## 0.3.5
 

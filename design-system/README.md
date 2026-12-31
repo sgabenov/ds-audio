@@ -1,6 +1,6 @@
 # DS Audio design system · Current desktop UI
 
-This inventory describes the Audio Station skin at local revision `a4432a6`. It records what users see today, including differences between screens. No replacement typeface, title color or navigation pattern has been approved.
+This inventory describes the Audio Station skin in 0.3.6. It records what users see today, including differences between screens. No replacement typeface, title color or navigation pattern has been approved.
 
 - [Foundations](foundations.md) maps colors, typography, spacing, icon sources and motion to the code that supplies them.
 - [Components and screen patterns](components.md) covers controls, lists, menus, dialogs, empty states, Home and playback.
@@ -9,7 +9,7 @@ This inventory describes the Audio Station skin at local revision `a4432a6`. It 
 
 ## Same role, different appearance
 
-These are pairs of **current** controls. Neither side is a proposed redesign. Dimensions are in CSS pixels.
+These are pairs of **current** controls. The historical subsection example is marked separately. Dimensions are in CSS pixels.
 
 ### Page titles
 
@@ -36,11 +36,13 @@ Both identify the current page. The different selection treatment comes from `na
 
 | Screen | Current control | Button |
 | --- | --- | --- |
-| Podcasts | <img src="references/podcasts.png" width="195" alt="Explore selected with an underline next to My podcasts"> | 43 px, Verdana 13/500 |
+| Podcasts | <img src="references/podcasts.png" width="190" alt="Explore selected next to My podcasts"> | 25 px, system 12/650 selected |
 | Settings → Interface | <img src="references/interface.png" width="182" alt="Sidebar selected on a raised segment next to Home"> | 25 px, system 12/650 selected |
 | Stations | <img src="references/stations.png" width="464" alt="Radio Browser and three other station sources in a segmented strip"> | 25 px, system 12/650 selected |
 
-All three use `.section-tabs`. The default group wraps and highlights a raised segment. Podcasts and Favorites inherit `.favorites-bar .section-tabs`, which scrolls horizontally and underlines the selected item. The blue List/Artwork selector in All Music changes presentation within a section. It has a different job.
+All three use `.section-tabs`. The group wraps and highlights a raised segment. [Favorites](../docs/screenshots/0.3.6/favorites-tabs-after.png) also keeps each icon, title and count on one button. The blue List/Artwork selector in All Music changes presentation within a section.
+
+**Earlier appearance.** Before 0.3.6, [Podcasts](../docs/screenshots/0.3.6/podcasts-tabs-before.png) and [Favorites](../docs/screenshots/0.3.6/favorites-tabs-before.png) used underlined 43 px buttons and horizontal scrolling.
 
 ### Dialog actions
 

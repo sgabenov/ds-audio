@@ -9,19 +9,19 @@ This catalog describes the default desktop skin. Links to release images show th
 | Role | Where it appears | How it works today |
 | --- | --- | --- |
 | Destination | Library and Settings sidebars | `.nav-item` marks the current page with `aria-current`. The Library can display counts. [Navigation](../desktop/src/station-navigation.ts) supplies the groups and icons. |
-| Peer view | Interface, Stations, Podcasts, Favorites | `.section-tabs` uses buttons with `aria-pressed`. The parent container determines whether a raised segment or an underline identifies the selection. |
+| Peer view | Interface, Stations, Podcasts, Favorites | `.section-tabs` uses buttons with `aria-pressed`. The active button has a raised surface. Buttons wrap as units when space runs out. |
 | Presentation | All Music and other list/artwork screens | `.layout-picker` places two icon buttons together. The active button is blue with a white icon. Changing the view keeps the same collection. |
 | Filter | Favorites → Tracks | All sources opens a menu. Radio stations have their own destination within Favorites, separate from the track queue. See [Favorites](../docs/screenshots/0.3.4/favorites.png). |
 | Command | Library toolbar | `.music-actions` groups primary playback, secondary actions and menus. [music-actions.ts](../desktop/src/music-actions.ts) varies the commands by view and selection. Random100 has Regenerate instead of the usual Shuffle and rating filter. |
 | Context menu | Track actions and playlist overflow | `.track-menu` uses a summary and popup. Ordinary menu items have 28 px rows, 12 px side insets and a 9 px icon gap. [playlistMenu](../desktop/src/playlist-index.ts) offers Play, Open and Edit for local playlists. |
 
-The [Playlists toolbar](../docs/screenshots/0.3.5/lists.png) shows Play, Create and Edit. Availability depends on selection. The [playlist detail view](../docs/screenshots/unreleased/playlist-empty-after.png) has its own return and management actions. Selecting a rating applies it directly, including to a multi-track selection. Removal can require a separate confirmation.
+The [Playlists toolbar](../docs/screenshots/0.3.5/lists.png) shows Play, Create and Edit. Availability depends on selection. The [playlist detail view](../docs/screenshots/0.3.6/playlist-empty-after.png) has its own return and management actions. Selecting a rating applies it directly, including to a multi-track selection. Removal can require a separate confirmation.
 
 ## Lists, artwork and empty states
 
 - **All Music.** The table header and normal rows measured 29 px. `.track-list` uses Verdana for headers and values. Hover, selection and current playback are separate states. [columns.ts](../desktop/src/columns.ts) supplies column controls. [station.css](../desktop/src/station.css) controls density and state styling.
 - **Albums and playlists.** Artwork cards group a cover, title and secondary information. The surrounding view affects typography. A playlist title measured Verdana 13/400 while Home album titles used the system face at 13/600. See [album artwork](../docs/screenshots/0.3.4/albums.png) and [playlist cards](../docs/screenshots/0.3.5/cards.png).
-- **Podcasts.** The [list](../docs/screenshots/unreleased/podcast-results.png) shows a 94 px cover in the regular layout, a title, metadata, a short description and a subscription control. Tiles expose details on demand through the [information popup](../docs/screenshots/unreleased/podcast-description.png). The list already shows the summary. See [podcasts.css](../desktop/src/podcasts.css) and [podcast-descriptions.ts](../desktop/src/podcast-descriptions.ts).
+- **Podcasts.** The [list](../docs/screenshots/0.3.6/podcast-results.png) shows a 94 px cover in the regular layout, a title, metadata, a short description and a subscription control. Tiles expose details on demand through the [information popup](../docs/screenshots/0.3.6/podcast-description.png). The list already shows the summary. See [podcasts.css](../desktop/src/podcasts.css) and [podcast-descriptions.ts](../desktop/src/podcast-descriptions.ts).
 - **Empty collection.** `.library-empty` centers a 44 px illustration, heading, explanation and optional actions. Its default spacing is 8 px. [Empty Playlists](../docs/screenshots/0.3.5/empty.png) provides a creation path. Search with no matches has different copy. [station-view.ts](../desktop/src/station-view.ts) also contains `.empty-state` branches. The two containers have separate CSS.
 
 ## Dialogs and feedback

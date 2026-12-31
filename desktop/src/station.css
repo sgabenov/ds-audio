@@ -1557,22 +1557,15 @@ div.catalog-open { cursor:default; }
 [data-skin=station] .content:has(> .favorites-bar) { padding-top:0; }
 [data-skin=station] .content > .favorites-bar:first-child {
  display:flex; align-items:center; justify-content:space-between; gap:8px;
- margin:0; min-height:43px; padding:0 var(--station-toolbar-inset); border-bottom:1px solid var(--station-border);
+ margin:0; flex:none; padding:6px var(--station-toolbar-inset); border-bottom:1px solid var(--station-border);
 }
 [data-skin=station] .content:not(.table-page) > .favorites-bar:first-child {
  margin-inline:calc(-1 * var(--station-content-inset));
 }
-[data-skin=station] .favorites-bar .section-tabs {
- padding:0; gap:clamp(10px,1.6vw,22px); background:transparent; flex-wrap:nowrap; min-width:0; overflow-x:auto; scrollbar-width:thin;
-}
+/* Share the Interface switch. Keep an icon, label and count together when the group wraps. */
+[data-skin=station] .favorites-bar .section-tabs { min-width:0; }
 [data-skin=station] .favorites-bar .section-tabs button {
- display:flex; align-items:center; justify-content:center; white-space:nowrap;
- gap:7px; height:43px; flex:none; padding:0 2px; border-radius:0;
- background:transparent; font:var(--station-font); font-weight:500; color:var(--muted);
-}
-[data-skin=station] .favorites-bar .section-tabs button:hover { color:var(--accent); }
-[data-skin=station] .favorites-bar .section-tabs button[aria-pressed=true] {
- color:var(--accent); box-shadow:inset 0 -2px var(--accent);
+ display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
 }
 [data-skin=station] .content > .favorites-bar + .album-grid,
 [data-skin=station] .favorites-bar + .favorite-shows .podcast-grid {margin-top:16px}
