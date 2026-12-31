@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -134,5 +135,25 @@ func TestMergePodcastHearts(t *testing.T) {
 	restarted := testProfile(t, dir)
 	if len(restarted.state.Podcasts) != 1 || restarted.state.Settings["station.favoritePodcasts"] != "" {
 		t.Fatal("removed subscription was restored")
+	}
+}
+
+func TestPodcastContinuation(t *testing.T) {
+	for _, tc := range []struct{ feed, rel, href, want string }{
+		{"https://example.org/show/rss", "next", "?page=2", "https://example.org/show/rss?page=2"},
+		{"https://example.org/show/rss", "prev-archive", "/older", "https://example.org/older"},
+		{"https://example.org/show/rss", "next", "//other.org/rss", ""},
+		{"https://example.org/show/rss", "next", "#top", ""},
+		{"https://example.org/show/rss", "self", "/other", ""},
+		{"https://feeds.feedburner.com/Radio-t", "self", "", "https://radio-t.com/podcast-archives.rss"},
+		{"https://radio-t.com/podcast.rss", "self", "", "https://radio-t.com/podcast-archives.rss"},
+		{"https://radio-t.com/podcast-archives.rss", "self", "", ""},
+	} {
+		base, _ := url.Parse(tc.feed)
+		xml := fmt.Sprintf(`<rss xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Test</title><atom:link rel="%s" href="%s"/><item><enclosure url="/episode.mp3"/></item></channel></rss>`, tc.rel, tc.href)
+		page, err := parsePodcast(Podcast{FeedURL: tc.feed}, base, strings.NewReader(xml))
+		if err != nil || page.Next != tc.want {
+			t.Errorf("%s %s: next %q, want %q, err %v", tc.feed, tc.href, page.Next, tc.want, err)
+		}
 	}
 }

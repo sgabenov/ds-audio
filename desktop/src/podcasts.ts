@@ -43,8 +43,18 @@ function podcastFilters(c:ViewContext){
 }
 
 export function podcastDescription(c:ViewContext,show:Podcast){
- if(c.view!=="podcasts"||c.podcastBrowser.mode==="mine")return "";
  return `<span class="podcast-description">${c.h(show.description||"")}</span>`;
+}
+
+export function podcastInfo(c:ViewContext,show:Podcast){
+ const label=c.h(t("Description")+" · "+show.title);
+ return `<button type="button" class="icon-button podcast-info" aria-label="${label}" aria-haspopup="dialog" aria-expanded="false" ${show.description?"":"disabled"}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M11 6.5h2v2h-2zm0 4h2v7h-2z"/></svg></button>`;
+}
+
+export function podcastMetadata(show:Podcast){
+ const category=show.category||"";
+ return [show.author,Object.values(categories).includes(category)?t(category):category,podcastLanguage(show.language||"")].filter(Boolean).join(" · ");
 }
 
 export function podcastDirectory(c:ViewContext,renderShows:(items:Podcast[])=>string){
@@ -89,8 +99,7 @@ function podcastLanguage(tag:string){
 export function podcastHeading(c:ViewContext,heart=""){
  const {activePodcast:show,h,icon}=c;
  if(!show)return "";
- const category=show.category||"";
- const metadata=[show.author,Object.values(categories).includes(category)?t(category):category,podcastLanguage(show.language||"")].filter(Boolean).join(" · ");
+ const metadata=podcastMetadata(show);
  const close=h(t("Back to podcasts"));
  return `<section class="podcast-heading">
   ${show.artworkURL?`<img src="${h(show.artworkURL)}" alt="" data-cover="${h(show.title)}">`:stationGlyph("podcast")}

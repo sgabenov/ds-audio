@@ -1,3 +1,4 @@
+import {PodcastPages} from "./podcast-pages";
 import {bindPodcastDescriptions} from "./podcast-descriptions";
 import {bindPodcastHeading,sameShow, podcastMarket, type PodcastDirectory} from "./podcasts";
 import {playlistEditor,playlistFields,bindPlaylistFields} from "./playlist-editor";
@@ -57,7 +58,7 @@ import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./
 import type {RadioCategory,RadioFeed} from "./mygo";
 import {listeningArtist,type ListeningGroup} from "./listening-view";
 import {trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,episodeColumns,favoriteEpisodeColumns,radioColumns,favoriteRadioColumns,shoutColumns} from "./columns";
-import {bindCatalog,resetPodcastSort} from "./catalog";
+import {bindCatalog} from "./catalog";
 import defaultAlbum from "./audio_default_music_album.png";
 import {type Child,isFolder,folderLocation,sourceRoots,stationFolderView,trail,folderView,folderTracks,containingFolder,localDirectory,remoteDirectory} from "./folders";
 import type {FolderEntry} from "./mygo";
@@ -123,7 +124,7 @@ let listeningGroup:ListeningGroup="tracks";
 let advanced=newSearch();
 let searchScope: keyof typeof searchFields = "library";
 type LocationState={
- podcast?:Podcast; directory?:PodcastDirectory;
+ podcast?:Podcast; directory?:PodcastDirectory; pages?:PodcastPages;
  listeningGroup?:ListeningGroup;advanced?:SmartPlaylist;resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
  label?:string;queueTop?:number;queueOverlay?:boolean;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;folderSelection?:string[];left?:number};
 export type QueueOrigin=Pick<LocationState,"view"|"radio"|"feed"|"sort"|"ratings"|"advanced"> & {
@@ -181,6 +182,7 @@ let listenedSeconds=0,lastListenPosition=0,playCountRecorded=false,spectrumFrame
 let podcastBrowser:PodcastDirectory={mode:"explore",keyword:"",country:"",category:""};
 let lastChart:{key:string;expires:number;items:Podcast[]}|undefined;
 let activePodcast:Podcast|undefined;
+let podcastPages:PodcastPages|undefined;
 let serverPlaylists: RemotePlaylist[] = [], serverPlaylistSongs: Song[] = [];
 let playlistStatus:"ready"|"loading"|"failed"="ready";
 let playlistRequest=0,playlistLoadedAt=0;
@@ -789,6 +791,7 @@ function orderSongs(list: Song[],key=state.settings[libraryPreference("librarySo
 function podcastLocation(){
  return {
   podcast:view.startsWith("podcast:")?activePodcast:undefined,
+  pages:view.startsWith("podcast:")?podcastPages:undefined,
   directory:view==="podcasts"?podcastBrowser:undefined
  };
 }
@@ -834,7 +837,7 @@ async function stationHistory(back:boolean){
  }
 }
 
-async function navigate(destination: string, history=true, query?:RadioQuery, feed="", origin?:QueueOrigin, restore?:Pick<LocationState,"podcast"|"directory">): Promise<void> {
+async function navigate(destination: string, history=true, query?:RadioQuery, feed="", origin?:QueueOrigin, restore?:Pick<LocationState,"podcast"|"directory"|"pages">): Promise<void> {
  if(destination!==view)resetDiscography();
  if(destination==="library")refreshPins();
  if(destination==="radio"&&(!query||!radioProfile()))destination="user-radio";
@@ -946,14 +949,18 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
   }
   if(destination.startsWith("podcast:")){
    const show=restore?.podcast??findPodcast(destination.slice(8));
-   activePodcast=show;episodeSongs=[];
+   activePodcast=show;episodeSongs=[];podcastPages=restore?.pages;
    if(!show)throw new Error("Podcast not found");
-   busy=true;render();
-   const result=demo?{show,episodes:songs.slice(0,8)}:await Service.podcastEpisodes(show);
-   if(generation===navigationGeneration){
-    activePodcast=result.show;
-    episodeSongs=result.episodes;
-    registerSongs(episodeSongs);
+   if(podcastPages)episodeSongs=podcastPages.episodes;
+   else{
+    busy=true;render();
+    const result=demo?{show,episodes:songs.slice(0,8)}:await Service.podcastEpisodes(show);
+    if(generation===navigationGeneration){
+     activePodcast=result.show;
+     podcastPages=new PodcastPages(result);
+     episodeSongs=podcastPages.episodes;
+     registerSongs(episodeSongs);
+    }
    }
   }
  }catch(e){if(generation===navigationGeneration){
@@ -4521,7 +4528,6 @@ function renderPodcastResults(){
 async function loadPodcastDirectory(next:PodcastDirectory,generation:number,force=false){
  podcastBrowser=next;
  if(next.mode==="mine"||(next.mode==="rss"&&!next.keyword)||next.items)return;
- resetPodcastSort();
  const {keyword,category}=next;
  const country=next.country||podcastMarket();
  const key=country+":"+category;
@@ -4555,10 +4561,47 @@ async function openDirectory(query:PodcastDirectory,force=false){
  }
 }
 
+function bindPodcastMore(){
+ const pages=podcastPages,show=activePodcast;
+ const table=app.querySelector<HTMLElement>(".podcast-episodes + .song-table");
+ if(!table||!pages?.more||!show)return;
+ const footer=document.createElement("div");
+ footer.className="podcast-more";
+ const button=document.createElement("button");
+ button.className="button";
+ button.disabled=pages.loading;
+ button.textContent=t(pages.loading?"Loading…":pages.error?"Retry":"Load more");
+ if(pages.error){
+  const message=document.createElement("span");
+  message.setAttribute("role","alert");
+  message.textContent=pages.error;
+  footer.append(message);
+ }
+ footer.append(button);
+ (table.querySelector(".table-scroll")||table).append(footer);
+ button.onclick=async()=>{
+  if(pages.loading)return;
+  button.disabled=true;
+  button.textContent=t("Loading…");
+  const start=pages.episodes.length;
+  try{
+   await pages.load(show,feed=>Service.podcastEpisodes(feed));
+   registerSongs(pages.episodes.slice(start));
+  }catch(e){pages.error=errorText(e)}
+  if(pages!==podcastPages||!view.startsWith("podcast:"))return;
+  episodeSongs=pages.episodes;
+  const top=contentScroll();
+  render();
+  restoreScroll(top);
+ };
+}
+
 function bindOnlineSearch(){
+ bindPodcastMore();
  bindPodcastHeading(app);
- bindPodcastDescriptions(app,view==="podcasts"?podcastBrowser.items:undefined,
-  !demo&&podcastBrowser.mode==="explore"?Service.podcastDescription:undefined);
+ const shows=view==="favorites:podcasts"||view==="podcasts"&&podcastBrowser.mode==="mine"?state.podcasts:
+  view==="podcasts"?podcastBrowser.items:undefined;
+ bindPodcastDescriptions(app,shows,!demo?Service.podcastDescription:undefined);
  const picker=app.querySelector<HTMLSelectElement>("#radio-feed");
  if(picker)picker.onchange=()=>{
   const server=picker.value==="server";
@@ -4621,8 +4664,8 @@ function bindOnlineSearch(){
   const buttons=[...controls].filter(b=>(b.dataset.subscribe??b.dataset.likePodcast)===id);
   buttons.forEach(b=>b.disabled=true);
   try{
-   const {id,title,author,feedURL,artworkURL}=show;
-   const subscription={id,title,author,feedURL,artworkURL};
+   const {id,title,author,feedURL,artworkURL,category,language,description}=show;
+   const subscription={id,title,author,feedURL,artworkURL,category,language,description};
    if(!demo)await Service.subscribe(subscription,enabled);
    state.podcasts=state.podcasts.filter(p=>!sameShow(p,show));
    if(enabled)state.podcasts.push(subscription);

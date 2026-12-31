@@ -1,7 +1,8 @@
 import type {Podcast} from "./mygo";
+import {podcastMetadata} from "./podcasts";
 import {t} from "./i18n";
 
-// Keep requests shared across layout switches. Only visible search results
+// Keep requests shared across layout switches. Only visible shows
 // missing a directory summary need to contact the publisher.
 const pending=new Map<string,Promise<string>>();
 let dispose:(()=>void)|undefined;
@@ -16,78 +17,74 @@ export function bindPodcastDescriptions(root:HTMLElement,items:Podcast[]|undefin
  const {signal}=events;
  const preview=document.createElement("aside");
  preview.className="podcast-preview";
- preview.setAttribute("role","tooltip");
- let active:HTMLElement|undefined;
- let timer:number|undefined;
- function close(){
-  clearTimeout(timer);
+ preview.setAttribute("role","dialog");
+ preview.setAttribute("aria-labelledby","podcast-info-title");
+ preview.id="podcast-info";
+ let active:HTMLButtonElement|undefined;
+ function close(restore=false){
+  if(!active)return;
+  active.setAttribute("aria-expanded","false");
+  active.removeAttribute("aria-controls");
+  if(restore)active.focus({preventScroll:true});
   active=undefined;
   preview.remove();
  }
- function open(field:HTMLElement,show:Podcast){
+ function toggle(button:HTMLButtonElement,show:Podcast){
+  const same=active===button;
   close();
-  if(!show.description||!field.isConnected)return;
-  active=field;
-  const title=document.createElement("strong");
+  if(same||!show.description)return;
+  active=button;
+  button.setAttribute("aria-expanded","true");
+  button.setAttribute("aria-controls",preview.id);
+  const head=document.createElement("div");
+  const cover=button.closest(".podcast-card")?.querySelector("img");
+  if(cover)head.append(cover.cloneNode());
+  const byline=document.createElement("div"),title=document.createElement("strong");
+  title.id="podcast-info-title";
   title.textContent=show.title;
-  preview.replaceChildren(title,show.description);
+  byline.append(title,podcastMetadata(show));
+  const dismiss=document.createElement("button");
+  dismiss.className="icon-button";
+  dismiss.setAttribute("aria-label",t("Close"));
+  dismiss.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8"/></svg>';
+  dismiss.onclick=()=>close(true);
+  head.append(byline,dismiss);
+  const description=document.createElement("p");
+  description.textContent=show.description;
+  description.tabIndex=0;
+  preview.replaceChildren(head,description);
   document.body.append(preview);
-  preview.scrollTop=0;
-  const rect=field.getBoundingClientRect(),gap=6;
-  const width=preview.offsetWidth,height=preview.offsetHeight;
-  // Keep the active cover and its controls clear, even in the last column.
-  const card=field.closest(".podcast-card")?.getBoundingClientRect();
-  const content=field.closest(".content")!.getBoundingClientRect();
-  let left=rect.left,top=rect.bottom+gap;
-  if(card&&(card.right+gap+width<=innerWidth-12||card.left>=width+gap+12)){
-   left=card.right+gap+width<=innerWidth-12?card.right+gap:card.left-width-gap;
-   top=rect.bottom-height;
-  }else if(card||top+height>content.bottom){
-   top=rect.top-gap-height;
-  }
-  preview.style.left=Math.max(12,Math.min(left,innerWidth-width-12))+"px";
-  preview.style.top=Math.max(12,Math.min(top,content.bottom-height-6))+"px";
+  const rect=button.getBoundingClientRect(),gap=10;
+  const content=button.closest(".content")!.getBoundingClientRect();
+  const above=rect.top-content.top>content.bottom-rect.bottom;
+  const space=above?rect.top-content.top:content.bottom-rect.bottom;
+  const center=rect.left+rect.width/2;
+  const left=Math.max(content.left+10,Math.min(center-48,content.right-preview.offsetWidth-10));
+  preview.style.maxWidth=Math.max(180,content.width-20)+"px";
+  preview.classList.toggle("above",above);
+  preview.style.maxHeight=Math.max(100,space-gap-6)+"px";
+  preview.style.setProperty("--pointer",center-left-7+"px");
+  preview.style.left=left+"px";
+  preview.style.top=(above?rect.top-preview.offsetHeight-gap:rect.bottom+gap)+"px";
+  dismiss.focus({preventScroll:true});
  }
- function leave(){
-  clearTimeout(timer);
-  timer=window.setTimeout(close,160);
- }
- preview.onmouseenter=()=>clearTimeout(timer);
- preview.onmouseleave=leave;
  document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"&&active){close();e.preventDefault();e.stopPropagation()}
+  if(e.key==="Escape"&&active){close(true);e.preventDefault();e.stopPropagation()}
  },{capture:true,signal});
- root.addEventListener("scroll",close,{capture:true,signal});
- window.addEventListener("resize",close,{signal});
+ const outside=(e:Event)=>{
+  if(active&&!active.contains(e.target as Node)&&!preview.contains(e.target as Node))close();
+ };
+ document.addEventListener("pointerdown",outside,{capture:true,signal});
+ document.addEventListener("focusin",outside,{signal});
+ root.addEventListener("scroll",()=>close(),{capture:true,signal});
+ window.addEventListener("resize",()=>close(),{signal});
 
  function display(field:HTMLElement,show:Podcast){
-  const row=field.closest<HTMLElement>(".podcast-card,.catalog-open")!;
-  field.textContent=show.description||(field.classList.contains("catalog-cell")?"—":"");
-  if(!show.description)return;
-  field.tabIndex=0;
-  row.removeAttribute("title");
-  row.querySelectorAll("h3[title],.catalog-cell[title]").forEach(el=>el.removeAttribute("title"));
-  field.onfocus=()=>requestAnimationFrame(()=>{
-   // Tabbing to an offscreen row scrolls the list before the next frame.
-   if(!signal.aborted&&field===document.activeElement)open(field,show);
-  });
-  field.onblur=close;
-  field.onkeydown=e=>{
-   if(e.key==="Enter"||e.key===" "){
-    e.preventDefault();e.stopPropagation();open(field,show);
-   }else if(active===field&&["ArrowUp","ArrowDown","PageUp","PageDown"].includes(e.key)){
-    e.preventDefault();e.stopPropagation();
-    preview.scrollTop+=(e.key.endsWith("Down")?1:-1)*(e.key.startsWith("Page")?preview.clientHeight:32);
-   }
-  };
-  // A cover or row offers the same preview as its clipped text.
-  const enter=()=>{
-   clearTimeout(timer);
-   timer=window.setTimeout(()=>open(field,show),400);
-  };
-  row.onmouseenter=enter;
-  row.onmouseleave=leave;
-  if(row.matches(":hover"))enter();
+  field.textContent=show.description||"";
+  const info=field.closest(".podcast-card")?.querySelector<HTMLButtonElement>(".podcast-info");
+  if(!info)return;
+  info.disabled=!show.description;
+  info.onclick=()=>toggle(info,show);
  }
  function pump(){
   if(signal.aborted||!load)return;
@@ -124,8 +121,8 @@ export function bindPodcastDescriptions(root:HTMLElement,items:Podcast[]|undefin
  // Requests started in a previous view can occupy all three slots.
  for(const task of pending.values())task.then(pump);
  root.querySelectorAll<HTMLElement>(".podcast-description").forEach(field=>{
-  const row=field.closest<HTMLElement>(".podcast-card,.catalog-open")!;
-  const id=row.dataset.podcast??row.querySelector<HTMLElement>("[data-podcast]")?.dataset.podcast;
+  const row=field.closest<HTMLElement>(".podcast-card,.podcast-row")!;
+  const id=row.querySelector<HTMLElement>("[data-podcast]")?.dataset.podcast;
   const show=id&&shows.get(id);
   if(!show)return;
   if(!load||show.description!==undefined){display(field,show);return}

@@ -9,12 +9,13 @@ import (
 )
 
 type directoryShow struct {
-	ID      int64    `json:"collectionId"`
-	Title   string   `json:"collectionName"`
-	Author  string   `json:"artistName"`
-	Feed    string   `json:"feedUrl"`
-	Artwork string   `json:"artworkUrl600"`
-	Genres  []string `json:"genreIds"`
+	ID       int64    `json:"collectionId"`
+	Title    string   `json:"collectionName"`
+	Author   string   `json:"artistName"`
+	Feed     string   `json:"feedUrl"`
+	Artwork  string   `json:"artworkUrl600"`
+	Category string   `json:"primaryGenreName"`
+	Genres   []string `json:"genreIds"`
 }
 
 // SearchPodcasts returns chart order for an empty query and relevance order for text.
@@ -22,11 +23,11 @@ func (s *Service) SearchPodcasts(keyword, country, category string) ([]Podcast, 
 	keyword = strings.TrimSpace(keyword)
 	// A pasted feed URL may contain a token. Never send it to the directory.
 	if strings.Contains(keyword, "://") {
-		show, _, err := readPodcast(Podcast{FeedURL: keyword})
+		page, err := readPodcast(Podcast{FeedURL: keyword})
 		if err != nil {
 			return nil, err
 		}
-		return []Podcast{show}, nil
+		return []Podcast{page.Show}, nil
 	}
 	country = strings.ToUpper(country)
 	if country == "" {
@@ -124,7 +125,7 @@ func directoryResults(results []directoryShow, chart []string, category string) 
 		if !validPodcastURL(r.Artwork) {
 			r.Artwork = ""
 		}
-		byID[id] = Podcast{ID: id, Title: r.Title, Author: r.Author, FeedURL: r.Feed, ArtworkURL: r.Artwork}
+		byID[id] = Podcast{ID: id, Title: r.Title, Author: r.Author, Category: r.Category, FeedURL: r.Feed, ArtworkURL: r.Artwork}
 	}
 	shows := []Podcast{}
 	seen := make(map[string]bool)

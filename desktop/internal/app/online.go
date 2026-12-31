@@ -20,20 +20,21 @@ func publicJSON(address string, target any) error {
 type PodcastPage struct {
 	Show     Podcast `json:"show"`
 	Episodes []Song  `json:"episodes"`
+	Next     string  `json:"next,omitempty"`
 }
 
 // PodcastEpisodes uses the same RSS response for the overview and episode list.
 func (s *Service) PodcastEpisodes(show Podcast) (PodcastPage, error) {
-	show, songs, err := readPodcast(show)
+	page, err := readPodcast(show)
 	if err != nil {
 		return PodcastPage{}, err
 	}
 	s.mu.Lock()
-	for _, song := range songs {
+	for _, song := range page.Episodes {
 		s.songs[song.ID] = song
 	}
 	s.mu.Unlock()
-	return PodcastPage{Show: show, Episodes: songs}, nil
+	return page, nil
 }
 
 // Subscribe 保存或移除播客订阅。

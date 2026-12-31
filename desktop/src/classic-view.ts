@@ -1,4 +1,4 @@
-import {podcastDescription,podcastDirectory,podcastHeading,subscriptionButton} from "./podcasts";
+import {podcastDescription,podcastDirectory,podcastHeading,podcastInfo,subscriptionButton} from "./podcasts";
 import {compactMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {tableLink} from "./table-link";
@@ -85,7 +85,7 @@ export function classicView(context:ViewContext) {
  }
 
  function podcastShows(items:typeof state.podcasts){
-  return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card"><img src="${h(p.artworkURL||artwork(p.title))}" data-cover="${h(p.title)}" alt=""><h3>${p.rank?p.rank+". ":""}${h(p.title)}</h3><p>${h(p.author)}</p>${podcastDescription(context,p)}<div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}</div></article>`).join("")}</div>`;
+  return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card"><img src="${h(p.artworkURL||artwork(p.title))}" data-cover="${h(p.title)}" alt=""><h3>${p.rank?p.rank+". ":""}${h(p.title)}</h3><p>${h(p.author)}</p>${podcastDescription(context,p)}<div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}${podcastInfo(context,p)}</div></article>`).join("")}</div>`;
  }
 
  function content(): string {

@@ -177,6 +177,7 @@ export interface Podcast {
 export interface PodcastPage {
   show: Podcast;
   episodes: Song[];
+  next?: string;
 }
 
 /** Profile 与手机端导入导出的服务器配置保持相同字段。 */

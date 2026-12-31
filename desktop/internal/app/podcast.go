@@ -22,9 +22,9 @@ func validPodcastURL(address string) bool {
 
 // Directory results and pasted RSS links use the same feed reader. Previewing
 // a feed does not subscribe to it or register any tracks for playback.
-func readPodcast(show Podcast) (Podcast, []Song, error) {
+func readPodcast(show Podcast) (PodcastPage, error) {
 	if !validPodcastURL(show.FeedURL) {
-		return show, nil, errors.New("Enter an HTTP or HTTPS RSS feed URL.")
+		return PodcastPage{}, errors.New("Enter an HTTP or HTTPS RSS feed URL.")
 	}
 	client := http.Client{Timeout: 25 * time.Second, CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 || !validPodcastURL(req.URL.String()) {
@@ -34,18 +34,22 @@ func readPodcast(show Podcast) (Podcast, []Song, error) {
 	}}
 	resp, err := client.Get(show.FeedURL)
 	if err != nil {
-		return show, nil, errors.New("Could not load this podcast. Check the feed URL and your connection.")
+		return PodcastPage{}, errors.New("Could not load this podcast. Check the feed URL and your connection.")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return show, nil, errors.New("Could not load this podcast. Check the feed URL and your connection.")
+		return PodcastPage{}, errors.New("Could not load this podcast. Check the feed URL and your connection.")
 	}
 	return parsePodcast(show, resp.Request.URL, io.LimitReader(resp.Body, 24<<20))
 }
 
-func parsePodcast(show Podcast, base *url.URL, body io.Reader) (Podcast, []Song, error) {
+func parsePodcast(show Podcast, base *url.URL, body io.Reader) (PodcastPage, error) {
 	var feed struct {
 		Channel struct {
+			Links []struct {
+				Rel  string `xml:"rel,attr"`
+				Href string `xml:"href,attr"`
+			} `xml:"link"`
 			Language   string `xml:"language"`
 			Categories []struct {
 				Text string `xml:"text,attr"`
@@ -72,7 +76,7 @@ func parsePodcast(show Podcast, base *url.URL, body io.Reader) (Podcast, []Song,
 		} `xml:"channel"`
 	}
 	if err := xml.NewDecoder(body).Decode(&feed); err != nil || strings.TrimSpace(feed.Channel.Title) == "" && show.Title == "" {
-		return show, nil, errors.New("This is not a podcast RSS feed.")
+		return PodcastPage{}, errors.New("This is not a podcast RSS feed.")
 	}
 	resolve := func(raw string) string {
 		raw = strings.TrimSpace(raw)
@@ -153,9 +157,31 @@ func parsePodcast(show Podcast, base *url.URL, body io.Reader) (Podcast, []Song,
 		}
 	}
 	if len(songs) == 0 {
-		return show, nil, errors.New("No audio episodes in this feed.")
+		return PodcastPage{}, errors.New("No audio episodes in this feed.")
 	}
-	return show, songs, nil
+	page := PodcastPage{Show: show, Episodes: songs}
+	// Follow an explicit continuation in the same feed, never a guessed page number.
+	for _, link := range ch.Links {
+		if link.Rel != "next" && link.Rel != "prev-archive" {
+			continue
+		}
+		next, err := base.Parse(strings.TrimSpace(link.Href))
+		if err != nil || next.User != nil || next.Scheme != base.Scheme || !strings.EqualFold(next.Host, base.Host) {
+			continue
+		}
+		next.Fragment = ""
+		if next.String() != base.String() {
+			page.Next = next.String()
+			break
+		}
+	}
+	// Radio-T publishes its complete history separately (https://radio-t.com/feeds/).
+	// The Apple directory uses FeedBurner for the same 20-item feed.
+	if page.Next == "" && (base.Host == "radio-t.com" && base.Path == "/podcast.rss" ||
+		base.Host == "feeds.feedburner.com" && base.Path == "/Radio-t") {
+		page.Next = "https://radio-t.com/podcast-archives.rss"
+	}
+	return page, nil
 }
 
 func podcastDuration(value string) float64 {

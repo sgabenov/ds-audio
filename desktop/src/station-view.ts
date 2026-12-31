@@ -1,4 +1,4 @@
-import {sameShow,podcastDescription,podcastDirectory,podcastHeading,subscriptionButton} from "./podcasts";
+import {sameShow,podcastDescription,podcastDirectory,podcastHeading,podcastInfo,podcastMetadata} from "./podcasts";
 import {homeMenu} from "./interface-preferences";
 import {itemIcon,sidebarGroups,visibilityKey} from "./station-navigation";
 import {visualizationControls} from "./now-playing-visuals";
@@ -266,20 +266,20 @@ export function stationView(context:StationContext) {
   const heart=(show:typeof items[number])=>collectionHeart("podcast",show.id,favoriteShows.some(p=>sameShow(p,show)));
   const artwork=(show:typeof items[number])=>show.artworkURL?
    `<img src="${h(show.artworkURL)}" loading="lazy" data-cover="${h(show.title)}" alt="">`:stationGlyph("podcast");
-  if(items.length&&!artworkMode()){
-   return catalog(view==="podcasts"&&context.podcastBrowser.mode!=="mine"?"podcastSearch":"podcasts",items.map(p=>({
-    label:p.title,action:`data-podcast="${h(p.id)}"`,
-    image:artwork(p),
-    values:{name:p.rank?p.rank+". "+p.title:p.title,author:p.author,description:p.description},
-    trailing:`<div class="podcast-actions">${heart(p)}${subscriptionButton(context,p)}</div>`
-   })),h);
-  }
-  return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card">
-   ${heart(p)}
-   <button class="podcast-art" data-podcast="${h(p.id)}" aria-label="${h(p.title)}">${artwork(p)}</button>
-   <h3 title="${h(p.title)}">${p.rank?`<span class="podcast-rank">${p.rank}.</span> `:""}${h(p.title)}</h3><p>${h(p.author)}</p>${podcastDescription(context,p)}
-   <div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}</div>
-  </article>`).join("")}</div>`;
+  const grid=artworkMode();
+  return `<div class="${grid?"podcast-grid":"podcast-list"}">${items.map(p=>{
+   const label=h(p.title),open=`data-podcast="${h(p.id)}"`;
+   const rank=p.rank?`<span class="podcast-rank">${p.rank}.</span> `:"";
+   return `<article class="${grid?"podcast-card":"podcast-row"}">
+    <button class="podcast-art" ${open} aria-label="${label}">${artwork(p)}</button>
+    <div class="podcast-byline">
+     <button class="podcast-name" ${open}>${rank}${label}</button>
+     <p>${h(podcastMetadata(p))}</p>
+    </div>
+    ${podcastDescription(context,p)}
+    <div class="podcast-actions">${grid?podcastInfo(context,p):""}${heart(p)}</div>
+   </article>`;
+  }).join("")}</div>`;
  }
 
  function favoritesPage(){
