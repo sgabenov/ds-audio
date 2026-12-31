@@ -21,7 +21,7 @@ type Sizing = [number,number];
 // Each kind of list owns its preferences. Repeated sections can share a layout.
 export function columnSet<K extends string>(kind:string,labels:Record<K,string>,initial:K[],sizes:Record<K,Sizing>) {
  const queue=kind==="queue";
- const songList=kind==="track"||kind==="episodes"||queue;
+ const songList=kind==="track"||kind==="episodes"||kind==="favorite-episodes"||queue;
  const keys=Object.keys(labels) as K[];
  const previousKey=`dsaudio.${kind}Columns.v1`;
  const storageKey=kind==="track"?"dsaudio.trackColumns.v2":previousKey;
@@ -267,6 +267,11 @@ export const statsColumns=columnSet("statistics",
 export const episodeColumns=columnSet("episodes",
  {title:"Title",publishedAt:"Date",duration:"Duration"},
  ["title","publishedAt","duration"],{title:[180,3],publishedAt:[130,0],duration:[96,0]});
+
+export const favoriteEpisodeColumns=columnSet<"title"|"album"|"artist"|"publishedAt"|"duration">("favorite-episodes",
+ {title:"Title",album:"Podcast",artist:"Author",publishedAt:"Date",duration:"Duration"},
+ ["title","album","publishedAt","duration"],
+ {title:[180,3],album:[140,2],artist:[120,1],publishedAt:[130,0],duration:[96,0]});
 
 export const radioColumns=columnSet("radio",
  {title:"Station",artist:"Country / Info",genre:"Tags",codec:"Format"},

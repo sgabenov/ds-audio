@@ -28,7 +28,8 @@ const tables={
  playlists:list("playlists",["name","type","tracks","duration"],["artists","albums"]),
  queues:list("queues",["name","tracks","duration","date"]),
  mixes:list("mixes",["name","description"]),
- podcasts:list("podcasts",["name","author"])
+ podcasts:list("podcasts",["name","author"]),
+ podcastSearch:list("podcastSearch",["name","author","description"])
 };
 type Kind=keyof typeof tables;
 export type Entry={
@@ -36,7 +37,7 @@ export type Entry={
  values:Partial<Record<Key,string|number>>;
 };
 const sorting:Partial<Record<Kind,{key:Key;descending:boolean}>>={};
-export function resetPodcastSort(){delete sorting.podcasts}
+export function resetPodcastSort(){delete sorting.podcastSearch}
 const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
 function format(key:Key,value:string|number|undefined){
  if(value==null||value==="")return "—";
@@ -67,6 +68,7 @@ export function catalog(kind:Kind,rows:Entry[],escape:(v:unknown)=>string,start=
  const primary:Key=kind==="albums"?"album":kind==="artists"?"artist":kind==="composers"?"composer":kind.startsWith("genre")?"title":"name";
  const cell=(row:Entry,k:Key)=>{
   const text=row.first&&row.values[k]==null?"":escape(format(k,row.values[k]));
+  if(kind==="podcastSearch"&&k==="description")return `<span class="catalog-cell podcast-description" title="">${text}</span>`;
   let action="";
   if(k===primary&&kind!=="queues")action="data-open-collection";
   else if(k==="artist"&&row.values.artist)action=`data-view="artist:${text}"`;
@@ -81,7 +83,7 @@ export function catalog(kind:Kind,rows:Entry[],escape:(v:unknown)=>string,start=
      ${visible.map(k=>cell(row,k)).join("")}
     </${tag}>${row.trailing||""}
    </div>`;
- const body=kind==="queues"||kind==="podcasts"?items.map(rowHTML).join(""):continuous(items,rowHTML);
+ const body=kind==="queues"||kind==="podcasts"||kind==="podcastSearch"?items.map(rowHTML).join(""):continuous(items,rowHTML);
  return `<div class="track-list catalog-list" data-columns="${kind}" data-column-scope="${scope}" style="--columns:${table.grid(scope)}">
   ${table.header(sort?.key||"",!!sort?.descending,scope)}
   ${body}

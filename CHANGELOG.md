@@ -8,18 +8,21 @@
 
 - **Explore** opens with the Apple Podcasts top 50 for the selected country and category. Shows without a public RSS feed are skipped, keeping the original chart positions. [#62](https://github.com/sgabenov/ds-audio/issues/62)
 - Search by show or author within a category, or choose **Add via RSS** to preview a feed directly. The initial country follows the interface language.
-- **My podcasts** lists subscriptions separately from Favorites. Listen before subscribing or use the centered heart on a cover to save a favorite.
-- Browse episodes in feed order or sort by title, publication date or duration. Back restores the previous tab, filters and results.
+- Read short descriptions on covers or in the **Description** column. Hover or focus to read more. For search results without a summary, DS Audio requests descriptions from the publishers’ public RSS feeds as the shows come into view.
+- Open a show to see its cover, author, category, language and expandable description above **Episodes**. Browse in feed order or sort by title, publication date or duration. Back restores the previous tab, filters and results.
+- Use the heart or **Subscribe** to follow a show. **My podcasts** and **Favorites → Podcasts** share one list, combining previous favorites and subscriptions. Liked episodes appear separately and stay available after unsubscribing. [#60](https://github.com/sgabenov/ds-audio/issues/60)
 
 | Before | After |
 | --- | --- |
-| ![Previous empty Podcasts view](docs/screenshots/unreleased/podcasts-before.png) | ![Explore with chart positions and filters](docs/screenshots/unreleased/podcasts.png) |
 | ![Previous subscriptions](docs/screenshots/unreleased/podcast-subscriptions-before.png) | ![My podcasts with subscription controls](docs/screenshots/unreleased/podcast-subscriptions.png) |
-| ![Previous episode list](docs/screenshots/unreleased/podcast-episodes-before.png) | ![Episodes with dates and subscription controls](docs/screenshots/unreleased/podcast-episodes.png) |
+| ![Previous empty Podcasts view](docs/screenshots/unreleased/podcasts-before.png) [Explore before summaries](docs/screenshots/unreleased/podcast-explore-before.png) | ![Explore with short descriptions](docs/screenshots/unreleased/podcasts.png) |
+| ![Search by title and author](docs/screenshots/unreleased/podcast-results-before.png) | ![Search results with descriptions](docs/screenshots/unreleased/podcast-results.png) |
+| ![Previous episode list](docs/screenshots/unreleased/podcast-episodes-before.png) [Episode list before the overview](docs/screenshots/unreleased/podcast-overview-before.png) | ![Show overview and liked episode](docs/screenshots/unreleased/podcast-episodes.png) |
+| ![Previous podcast favorites](docs/screenshots/unreleased/favorites-podcasts-before.png) | ![Followed shows and liked episodes](docs/screenshots/unreleased/favorites-podcasts.png) |
 
-| Category chart | Filtered search | Add via RSS |
+| Category chart | Description preview | Add via RSS |
 | --- | --- | --- |
-| ![Chart in list view](docs/screenshots/unreleased/podcast-chart.png) | ![Podcast search results](docs/screenshots/unreleased/podcast-results.png) | ![RSS feed preview form](docs/screenshots/unreleased/podcast-rss.png) |
+| ![Chart in list view](docs/screenshots/unreleased/podcast-chart.png) | ![Full description on hover](docs/screenshots/unreleased/podcast-description.png) | ![RSS feed preview form](docs/screenshots/unreleased/podcast-rss.png) |
 
 ### Playlist controls
 

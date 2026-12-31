@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -19,8 +20,8 @@ func TestPodcastRSSSubscription(t *testing.T) {
 			return
 		}
 		fmt.Fprint(w, `<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
-  <title>Sound &amp; Light</title><itunes:author>Studio</itunes:author>
-  <itunes:image href="/art.jpg"/><item><title>Episode</title><pubDate>Sat, 01 Jan 2022 00:00:00 GMT</pubDate><itunes:duration>1:03:15</itunes:duration>
+  <title>Sound &amp; Light</title><description><![CDATA[<p>Science &amp; art</p>]]></description><itunes:author>Studio</itunes:author>
+  <language>en-us</language><itunes:category text="Science"/><itunes:image href="/art.jpg"/><item><title>Episode</title><pubDate>Sat, 01 Jan 2022 00:00:00 GMT</pubDate><itunes:duration>1:03:15</itunes:duration>
   <enclosure type="image/png" url="/thumb.png"/><enclosure type="audio/mpeg" url="/episode.mp3"/></item>
   <item><enclosure url="file:///invalid"/></item></channel></rss>`)
 	}))
@@ -35,12 +36,19 @@ func TestPodcastRSSSubscription(t *testing.T) {
 		t.Fatalf("RSS preview: %v %v", shows, err)
 	}
 	show := shows[0]
-	if show.Title != "Sound & Light" || show.Author != "Studio" || show.ArtworkURL != server.URL+"/art.jpg" || len(s.state.Podcasts) != 0 {
+	if show.Description != "Science & art" || show.Title != "Sound & Light" || show.Author != "Studio" || show.ArtworkURL != server.URL+"/art.jpg" || len(s.state.Podcasts) != 0 {
 		t.Fatal(show)
 	}
-	episodes, err := s.PodcastEpisodes(show)
-	if err != nil || len(episodes) != 1 || episodes[0].Path != server.URL+"/episode.mp3" || episodes[0].Duration != 3795 || episodes[0].PublishedAt != 1640995200000 || episodes[0].ProfileID != "podcast" {
+	page, err := s.PodcastEpisodes(Podcast{ID: show.ID, FeedURL: show.FeedURL})
+	if err != nil || page.Show.Description != "Science & art" || page.Show.Category != "Science" || page.Show.Language != "en-us" {
+		t.Fatalf("podcast details: %+v %v", page.Show, err)
+	}
+	episodes := page.Episodes
+	if len(episodes) != 1 || episodes[0].Path != server.URL+"/episode.mp3" || episodes[0].Duration != 3795 || episodes[0].PublishedAt != 1640995200000 || episodes[0].ProfileID != "podcast" {
 		t.Fatalf("episodes: %v %v", episodes, err)
+	}
+	if _, err := s.ToggleFavorite(episodes[0].ID); err != nil {
+		t.Fatal(err)
 	}
 	recorder := httptest.NewRecorder()
 	s.serveMedia(recorder, httptest.NewRequest("GET", "/stream/"+episodes[0].ID, nil))
@@ -63,6 +71,9 @@ func TestPodcastRSSSubscription(t *testing.T) {
 	if err = reopened.Subscribe(show, false); err != nil || len(reopened.state.Podcasts) != 0 {
 		t.Fatal("failed to unsubscribe", err)
 	}
+	if len(reopened.state.Favorites) != 1 || reopened.songs[episodes[0].ID].Path != episodes[0].Path {
+		t.Fatal("episode favorite lost after restart or unsubscribe")
+	}
 }
 
 func TestPodcastDirectoryOrder(t *testing.T) {
@@ -79,5 +90,49 @@ func TestPodcastDirectoryOrder(t *testing.T) {
 	search := directoryResults(results, nil, "1533")
 	if len(search) != 1 || search[0].ID != "3" || search[0].Rank != 0 {
 		t.Fatalf("search: %+v", search)
+	}
+}
+
+func TestPodcastDescription(t *testing.T) {
+	header := `<rss><channel><image><description>Artwork</description></image>`
+	if got := channelDescription(strings.NewReader(header + `<description><![CDATA[<p>One &amp; two.</p><script>ignore()</script>Three<br/>four.]]></description><item>`)); got != "One & two. Three four." {
+		t.Fatal(got)
+	}
+	if got := channelDescription(strings.NewReader(header + `<item><description>Episode</description></item></channel></rss>`)); got != "" {
+		t.Fatal(got)
+	}
+	for _, addr := range []string{"127.0.0.1:443", "[::1]:80", "192.168.1.2:443", "169.254.1.1:80"} {
+		if checkDescriptionAddress("tcp", addr, nil) == nil {
+			t.Error(addr)
+		}
+	}
+}
+
+func TestMergePodcastHearts(t *testing.T) {
+	dir := t.TempDir()
+	s, err := openProfile(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.state.Podcasts = []Podcast{{ID: "rss", Title: "First", FeedURL: "https://example.org/1"}}
+	s.state.Settings["station.favoritePodcasts"] = `[{"id":"123","feedURL":"https://example.org/1"},{"id":"456","title":"Second","feedURL":"https://example.org/2"}]`
+	if err := s.saveLocked(); err != nil {
+		t.Fatal(err)
+	}
+	s.closeStore()
+	migrated, err := openProfile(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(migrated.state.Podcasts) != 2 || migrated.state.Podcasts[0].ID != "rss" {
+		t.Fatal(migrated.state.Podcasts)
+	}
+	if err := migrated.Subscribe(migrated.state.Podcasts[1], false); err != nil {
+		t.Fatal(err)
+	}
+	migrated.closeStore()
+	restarted := testProfile(t, dir)
+	if len(restarted.state.Podcasts) != 1 || restarted.state.Settings["station.favoritePodcasts"] != "" {
+		t.Fatal("removed subscription was restored")
 	}
 }

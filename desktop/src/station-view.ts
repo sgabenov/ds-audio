@@ -1,4 +1,4 @@
-import {podcastDirectory,podcastHeading,subscriptionButton} from "./podcasts";
+import {sameShow,podcastDescription,podcastDirectory,podcastHeading,subscriptionButton} from "./podcasts";
 import {homeMenu} from "./interface-preferences";
 import {itemIcon,sidebarGroups,visibilityKey} from "./station-navigation";
 import {visualizationControls} from "./now-playing-visuals";
@@ -21,7 +21,7 @@ import { smartSongs } from "./collection";
 import appIcon from "./icon.svg";
 import {continuous} from "./continuous";
 import {familyRoute,genrePath,type GenreRoute} from "./genres";
-import {fields,trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,episodeColumns,radioColumns,favoriteRadioColumns,shoutColumns,type Field} from "./columns";
+import {fields,trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,episodeColumns,favoriteEpisodeColumns,radioColumns,favoriteRadioColumns,shoutColumns,type Field} from "./columns";
 import {catalog,type Entry} from "./catalog";
 import {isFolder,trail,folderView,type Child} from "./folders";
 import genreIcon from "./icon_genre_24.png";
@@ -62,14 +62,14 @@ export function stationView(context:StationContext) {
  let collectionOrder:string[]=[];
  const favoriteAlbums=context.favoriteAlbums;
  const favoriteArtists=context.favoriteArtistNames();
- const favoriteShows=context.favoritePodcasts();
+ const favoriteShows=state.podcasts;
  const favoritePlaylists=context.favoritePlaylistKeys();
  const isSavedPlaylist=(route:string)=>favoritePlaylists.has(context.playlistFavoriteKey(route));
  const playlistCount=favoritePlaylists.size?
   state.playlists.filter(p=>isSavedPlaylist("playlist:"+p.id)).length+serverPlaylists.filter(p=>isSavedPlaylist("server-playlist:"+p.id)).length:0;
  const isFavorites=view==="favorites"||view.startsWith("favorites:");
  function collectionHeart(kind:"album"|"artist"|"podcast"|"playlist",id:string,liked:boolean){
-  const label=h(t(liked?"Remove from favorites":"Add to favorites"));
+  const label=h(t(kind==="podcast"?(liked?"Unsubscribe":"Subscribe"):(liked?"Remove from favorites":"Add to favorites")));
   return `<button type="button" class="icon-button collection-heart" data-like-${kind}="${h(id)}" aria-pressed="${liked}" aria-label="${label}" title="${label}">${icon("heart")}</button>`;
  }
 
@@ -263,21 +263,21 @@ export function stationView(context:StationContext) {
  }
 
  function podcastShows(items:typeof state.podcasts){
-  const heart=(id:string)=>collectionHeart("podcast",id,favoriteShows.some(p=>p.id===id));
+  const heart=(show:typeof items[number])=>collectionHeart("podcast",show.id,favoriteShows.some(p=>sameShow(p,show)));
   const artwork=(show:typeof items[number])=>show.artworkURL?
    `<img src="${h(show.artworkURL)}" loading="lazy" data-cover="${h(show.title)}" alt="">`:stationGlyph("podcast");
   if(items.length&&!artworkMode()){
-   return catalog("podcasts",items.map(p=>({
+   return catalog(view==="podcasts"&&context.podcastBrowser.mode!=="mine"?"podcastSearch":"podcasts",items.map(p=>({
     label:p.title,action:`data-podcast="${h(p.id)}"`,
     image:artwork(p),
-    values:{name:p.rank?p.rank+". "+p.title:p.title,author:p.author},
-    trailing:`<div class="podcast-actions">${heart(p.id)}${subscriptionButton(context,p)}</div>`
+    values:{name:p.rank?p.rank+". "+p.title:p.title,author:p.author,description:p.description},
+    trailing:`<div class="podcast-actions">${heart(p)}${subscriptionButton(context,p)}</div>`
    })),h);
   }
   return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card">
-   ${heart(p.id)}
+   ${heart(p)}
    <button class="podcast-art" data-podcast="${h(p.id)}" aria-label="${h(p.title)}">${artwork(p)}</button>
-   <h3 title="${h(p.title)}">${p.rank?`<span class="podcast-rank">${p.rank}.</span> `:""}${h(p.title)}</h3><p>${h(p.author)}</p>
+   <h3 title="${h(p.title)}">${p.rank?`<span class="podcast-rank">${p.rank}.</span> `:""}${h(p.title)}</h3><p>${h(p.author)}</p>${podcastDescription(context,p)}
    <div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}</div>
   </article>`).join("")}</div>`;
  }
@@ -313,9 +313,12 @@ export function stationView(context:StationContext) {
   }
   if(view==="favorites:podcasts"){
    const saved=favoriteShows.filter(p=>!search||matches(p.title)||matches(p.author));
-   if(saved.length){
-    const section=shownSongs.length?`<div class="section-title"><h2>${t("Episodes")} <small>${shownSongs.length}</small></h2></div>${songTable(shownSongs)}`:"";
-    return bar+`<div class="favorite-shows">${podcastShows(saved)}${section}</div>`;
+   if(saved.length||shownSongs.length){
+    const group=(title:string,count:number,body:string)=>count?`<section><div class="section-title"><h2>${t(title)} <small>${count}</small></h2></div>${body}</section>`:"";
+    return bar+`<div class="favorite-shows">
+     ${group("My podcasts",saved.length,saved.length?podcastShows(saved):"")}
+     ${group("Episodes",shownSongs.length,shownSongs.length?songTable(shownSongs):"")}
+    </div>`;
    }
   }
   if(!shownSongs.length){
@@ -338,7 +341,8 @@ export function stationView(context:StationContext) {
   if(view==="settings"&&!search)return settings();
   if(view==="podcasts"&&!globalSearch())return podcastDirectory(context,podcastShows);
   if(view.startsWith("podcast:")&&!globalSearch()){
-   const heading=podcastHeading(context,context.activePodcast?collectionHeart("podcast",context.activePodcast.id,favoriteShows.some(p=>p.id===context.activePodcast?.id)):"");
+   const show=context.activePodcast;
+   const heading=podcastHeading(context,show?collectionHeart("podcast",show.id,favoriteShows.some(p=>sameShow(p,show))):"");
    if(busy)return heading+`<p class="muted" role="status">${t("Loading…")}</p>`;
    if(error)return heading+`<div class="library-empty"><p role="alert">${h(error)}</p><button class="button" data-action="refresh">${t("Retry")}</button></div>`;
    return heading+songTable(shownSongs);
@@ -488,7 +492,7 @@ export function stationView(context:StationContext) {
    <img class="now-cover" src="${h(cover(song))}" data-cover="${h(song.album)}" alt="" draggable="false">${icon("heart")}
   </button>`;
   const compact=mode==="compact";
-  const classes=compact?`icon-button ${song.profileID==="radio"?"station-heart":""} ${active?"hearted":""}`:"";
+  const classes=compact?`icon-button ${["radio","podcast"].includes(song.profileID)?"station-heart":""} ${active?"hearted":""}`:"";
   return `<button type="button" class="${classes}" data-favorite="${h(song.id)}" aria-pressed="${active}" aria-label="${label}">${icon("heart")}${compact?"":label}</button>`;
  }
 
@@ -499,8 +503,9 @@ export function stationView(context:StationContext) {
   const shout=radio&&view==="radio";
   const statistics=view==="statistics"&&!globalSearch();
   const episodes=view.startsWith("podcast:")&&!globalSearch();
-  const published=episodes?new Intl.DateTimeFormat(getLanguage(),{dateStyle:"medium"}):null;
-  const columns=episodes?episodeColumns:statistics?statsColumns:shout?shoutColumns:radio&&view==="favorites:radio"?favoriteRadioColumns:radio?radioColumns:trackColumns;
+  const episodeHearts=episodes||view==="favorites:podcasts"&&!globalSearch();
+  const published=episodeHearts?new Intl.DateTimeFormat(getLanguage(),{dateStyle:"medium"}):null;
+  const columns=episodes?episodeColumns:episodeHearts?favoriteEpisodeColumns:statistics?statsColumns:shout?shoutColumns:radio&&view==="favorites:radio"?favoriteRadioColumns:radio?radioColumns:trackColumns;
   const peak=statistics?list.reduce((max,s)=>Math.max(max,state.stats[s.id].playCount),1):1;
   const date=statistics?lastPlayCell():null;
   const scope=layoutKey()||view.split(":")[0];
@@ -529,7 +534,7 @@ export function stationView(context:StationContext) {
     <div role="row" aria-selected="${selected.has(song.id)}" class="song-row ${tiles?"artwork-tile":""} ${context.needsServer(song)?"needs-server":""} ${context.isCurrentTrack(song)?"playing":""}" data-song-id="${h(song.id)}" ${editable?'data-reorderable="true"':""}>${trackControls(song,index,tiles,flags)}${visible.map(k=>cell(song,k)).join("")}
     <div class="song-actions">
     ${editable?`<button class="icon-button reorder-handle" data-reorder aria-label="${h(t("Reorder"))}">${icon("grip-vertical")}</button>`:""}
-    ${tiles||radio?favoriteButton(song,"compact"):""}
+    ${tiles||radio||episodeHearts?favoriteButton(song,"compact"):""}
     <details class="track-menu"><summary aria-label="${h(t("More actions"))}">${icon("ellipsis")}</summary><div>
     ${tiles||radio?"":favoriteButton(song,"menu")}
     ${view==="favorites:radio"&&!globalSearch()?"":`<button data-queue="${h(song.id)}">${icon("list-start")}${t("Play next")}</button>
@@ -934,6 +939,7 @@ export function stationView(context:StationContext) {
 
  function heading(){
   if(globalSearch())return h(t("Search results"));
+  if(view.startsWith("podcast:"))return h(t("Podcasts"));
   if(view.startsWith("playlist:")||view.startsWith("server-playlist:"))return h(title())+playlistHeart(view);
   if(view.startsWith("artist:")&&view.slice(7))return h(title())+collectionHeart("artist",view.slice(7),favoriteArtists.has(view.slice(7)));
   if(!family)return h(title());

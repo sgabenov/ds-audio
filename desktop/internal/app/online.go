@@ -17,18 +17,23 @@ func publicJSON(address string, target any) error {
 	return metadata.FetchJSON(address, target, 20*time.Second)
 }
 
-// PodcastEpisodes 解析公开 RSS 音频附件，不抓取节目授权范围以外的内容。
-func (s *Service) PodcastEpisodes(show Podcast) ([]Song, error) {
-	_, songs, err := readPodcast(show)
+type PodcastPage struct {
+	Show     Podcast `json:"show"`
+	Episodes []Song  `json:"episodes"`
+}
+
+// PodcastEpisodes uses the same RSS response for the overview and episode list.
+func (s *Service) PodcastEpisodes(show Podcast) (PodcastPage, error) {
+	show, songs, err := readPodcast(show)
 	if err != nil {
-		return nil, err
+		return PodcastPage{}, err
 	}
 	s.mu.Lock()
 	for _, song := range songs {
 		s.songs[song.ID] = song
 	}
 	s.mu.Unlock()
-	return songs, nil
+	return PodcastPage{Show: show, Episodes: songs}, nil
 }
 
 // Subscribe 保存或移除播客订阅。
@@ -44,8 +49,13 @@ func (s *Service) Subscribe(show Podcast, enabled bool) error {
 	if enabled {
 		result = append(result, show)
 	}
+	previous := s.state.Podcasts
 	s.state.Podcasts = result
-	return s.saveLocked()
+	if err := s.saveLocked(); err != nil {
+		s.state.Podcasts = previous
+		return err
+	}
+	return nil
 }
 
 // OpenLink 仅允许打开公开网页和音乐搜索地址。

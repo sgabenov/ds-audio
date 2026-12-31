@@ -119,12 +119,15 @@ type SmartPlaylist struct {
 
 // Podcast 保存公开 RSS 节目的订阅信息。
 type Podcast struct {
-	Rank       int    `json:"rank,omitempty"` // Directory chart position, never persisted.
-	ID         string `json:"id"`
-	Title      string `json:"title"`
-	Author     string `json:"author"`
-	FeedURL    string `json:"feedURL"`
-	ArtworkURL string `json:"artworkURL"`
+	Language    string `json:"language,omitempty"`
+	Category    string `json:"category,omitempty"`
+	Description string `json:"description,omitempty"`
+	Rank        int    `json:"rank,omitempty"` // Directory chart position, never persisted.
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Author      string `json:"author"`
+	FeedURL     string `json:"feedURL"`
+	ArtworkURL  string `json:"artworkURL"`
 }
 
 type RadioFeed struct {

@@ -162,6 +162,9 @@ export interface PluginPackage {
 
 /** Podcast 保存公开 RSS 节目的订阅信息。 */
 export interface Podcast {
+  language?: string;
+  category?: string;
+  description?: string;
   /** Directory chart position, never persisted. */
   rank?: number;
   id: string;
@@ -169,6 +172,11 @@ export interface Podcast {
   author: string;
   feedURL: string;
   artworkURL: string;
+}
+
+export interface PodcastPage {
+  show: Podcast;
+  episodes: Song[];
 }
 
 /** Profile 与手机端导入导出的服务器配置保持相同字段。 */
@@ -590,8 +598,12 @@ export const Service = {
   pluginsDisabled(): Promise<boolean> {
     return call("Service.PluginsDisabled");
   },
-  /** PodcastEpisodes 解析公开 RSS 音频附件，不抓取节目授权范围以外的内容。 */
-  podcastEpisodes(show: Podcast): Promise<Song[]> {
+  /** PodcastDescription reads just the channel header for a visible search result. */
+  podcastDescription(address: string): Promise<string> {
+    return call("Service.PodcastDescription", address);
+  },
+  /** PodcastEpisodes uses the same RSS response for the overview and episode list. */
+  podcastEpisodes(show: Podcast): Promise<PodcastPage> {
     return call("Service.PodcastEpisodes", show);
   },
   radioMetadata(address: string): Promise<Record<string, string>> {

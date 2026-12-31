@@ -1,4 +1,4 @@
-import {podcastDirectory,podcastHeading,subscriptionButton} from "./podcasts";
+import {podcastDescription,podcastDirectory,podcastHeading,subscriptionButton} from "./podcasts";
 import {compactMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {tableLink} from "./table-link";
@@ -85,7 +85,7 @@ export function classicView(context:ViewContext) {
  }
 
  function podcastShows(items:typeof state.podcasts){
-  return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card"><img src="${h(p.artworkURL||artwork(p.title))}" data-cover="${h(p.title)}" alt=""><h3>${p.rank?p.rank+". ":""}${h(p.title)}</h3><p>${h(p.author)}</p><div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}</div></article>`).join("")}</div>`;
+  return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card"><img src="${h(p.artworkURL||artwork(p.title))}" data-cover="${h(p.title)}" alt=""><h3>${p.rank?p.rank+". ":""}${h(p.title)}</h3><p>${h(p.author)}</p>${podcastDescription(context,p)}<div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}</div></article>`).join("")}</div>`;
  }
 
  function content(): string {
@@ -96,7 +96,7 @@ export function classicView(context:ViewContext) {
    const heading=podcastHeading(context);
    if(busy)return heading+`<p class="muted" role="status">${t("Loading…")}</p>`;
    if(error)return heading+`<div class="library-empty"><p role="alert">${h(error)}</p><button class="button" data-action="refresh">${t("Retry")}</button></div>`;
-   return `<div class="page-heading"><h1>${h(title())}</h1></div>`+heading+songTable(shownSongs);
+   return heading+songTable(shownSongs);
   }
   if(busy)return `<div class="page-heading"><p class="eyebrow">DS / AUDIO</p><h1>${h(title())}</h1></div><div class="loading-grid" role="status" aria-label="${h(t("Fetching your music…"))}">${Array(8).fill('<div class="skeleton"></div>').join("")}</div>`;
   if(error)return `<div class="empty-state">${icon("wifi-off")}<h2>${t("Unable to load music")}</h2><p>${h(error)}</p><button class="button primary" data-action="refresh">${t("Retry")}</button></div>`;

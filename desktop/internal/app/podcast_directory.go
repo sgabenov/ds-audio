@@ -36,13 +36,14 @@ func (s *Service) SearchPodcasts(keyword, country, category string) ([]Podcast, 
 		return nil, errors.New("invalid podcast filters")
 	}
 	var chart []string
+	var summaries map[string]string
 	var address string
 	if keyword == "" {
-		ids, err := podcastChart(country, category)
+		ids, descriptions, err := podcastChart(country, category)
 		if err != nil {
 			return nil, err
 		}
-		chart = ids
+		chart, summaries = ids, descriptions
 		// The chart lacks RSS addresses. Resolve all shows in one lookup.
 		address = "https://itunes.apple.com/lookup?country=" + country + "&id=" + strings.Join(ids, ",")
 	} else {
@@ -62,10 +63,13 @@ func (s *Service) SearchPodcasts(keyword, country, category string) ([]Podcast, 
 	if keyword == "" && len(shows) == 0 {
 		return nil, errors.New("no playable podcasts in chart")
 	}
+	for i := range shows {
+		shows[i].Description = summaries[shows[i].ID]
+	}
 	return shows, nil
 }
 
-func podcastChart(country, category string) ([]string, error) {
+func podcastChart(country, category string) ([]string, map[string]string, error) {
 	address := "https://itunes.apple.com/" + strings.ToLower(country) + "/rss/toppodcasts/limit=50/"
 	if category != "" {
 		address += "genre=" + category + "/"
@@ -73,6 +77,9 @@ func podcastChart(country, category string) ([]string, error) {
 	var chart struct {
 		Feed struct {
 			Entry []struct {
+				Summary struct {
+					Label string `json:"label"`
+				} `json:"summary"`
 				ID struct {
 					Attributes struct {
 						ID string `json:"im:id"`
@@ -82,19 +89,21 @@ func podcastChart(country, category string) ([]string, error) {
 		} `json:"feed"`
 	}
 	if err := publicJSON(address+"json", &chart); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var ids []string
+	descriptions := make(map[string]string)
 	for _, entry := range chart.Feed.Entry {
 		id := entry.ID.Attributes.ID
 		if n, err := strconv.ParseUint(id, 10, 64); err == nil && n > 0 {
 			ids = append(ids, id)
+			descriptions[id] = podcastText(entry.Summary.Label)
 		}
 	}
 	if len(ids) == 0 {
-		return nil, errors.New("empty podcast chart")
+		return nil, nil, errors.New("empty podcast chart")
 	}
-	return ids, nil
+	return ids, descriptions, nil
 }
 
 func directoryResults(results []directoryShow, chart []string, category string) []Podcast {

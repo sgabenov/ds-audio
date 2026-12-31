@@ -46,10 +46,17 @@ func readPodcast(show Podcast) (Podcast, []Song, error) {
 func parsePodcast(show Podcast, base *url.URL, body io.Reader) (Podcast, []Song, error) {
 	var feed struct {
 		Channel struct {
-			Title  string `xml:"title"`
-			Author string `xml:"author"`
-			Editor string `xml:"managingEditor"`
-			Images []struct {
+			Language   string `xml:"language"`
+			Categories []struct {
+				Text string `xml:"text,attr"`
+				Name string `xml:",chardata"`
+			} `xml:"category"`
+			Description string `xml:"description"`
+			Summary     string `xml:"summary"`
+			Title       string `xml:"title"`
+			Author      string `xml:"author"`
+			Editor      string `xml:"managingEditor"`
+			Images      []struct {
 				Href string `xml:"href,attr"`
 				URL  string `xml:"url"`
 			} `xml:"image"`
@@ -79,6 +86,22 @@ func parsePodcast(show Podcast, base *url.URL, body io.Reader) (Podcast, []Song,
 		return u.String()
 	}
 	ch := feed.Channel
+	show.Language = strings.TrimSpace(ch.Language)
+	for _, category := range ch.Categories {
+		show.Category = strings.TrimSpace(category.Text)
+		if show.Category == "" {
+			show.Category = strings.TrimSpace(category.Name)
+		}
+		if show.Category != "" {
+			break
+		}
+	}
+	for _, raw := range []string{ch.Description, ch.Summary} {
+		if text := podcastText(raw); text != "" {
+			show.Description = text
+			break
+		}
+	}
 	if show.ID == "" {
 		show.ID = library.FileID("rss", show.FeedURL)
 	}

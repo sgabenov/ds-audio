@@ -81,6 +81,10 @@ func openProfile(dir string) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := s.migratePodcastFavorites(); err != nil {
+		s.closeStore()
+		return nil, err
+	}
 	s.loadMusicFolders()
 	s.loadDownloadConfig()
 	s.catalog = metadata.New(dir, s.store.DB())
@@ -89,7 +93,7 @@ func openProfile(dir string) (*Service, error) {
 		s.songs[song.ID] = song
 	}
 	for _, song := range append(append([]Song{}, s.state.FavoriteSongs...), s.state.RadioStations...) {
-		if song.ProfileID == "radio" {
+		if song.ProfileID == "radio" || song.ProfileID == "podcast" {
 			s.songs[song.ID] = song
 		}
 	}

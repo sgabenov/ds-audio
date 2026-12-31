@@ -1,4 +1,5 @@
-import {sameShow, podcastMarket, type PodcastDirectory} from "./podcasts";
+import {bindPodcastDescriptions} from "./podcast-descriptions";
+import {bindPodcastHeading,sameShow, podcastMarket, type PodcastDirectory} from "./podcasts";
 import {playlistEditor,playlistFields,bindPlaylistFields} from "./playlist-editor";
 import {confirmChange, dialogHeading, dialogFooter, submitFooter} from "./dialogs";
 import {nav,stationTitles} from "./station-navigation";
@@ -55,7 +56,7 @@ import {setStationStyles} from "./station-styles";
 import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
 import {listeningArtist,type ListeningGroup} from "./listening-view";
-import {trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,episodeColumns,radioColumns,favoriteRadioColumns,shoutColumns} from "./columns";
+import {trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,episodeColumns,favoriteEpisodeColumns,radioColumns,favoriteRadioColumns,shoutColumns} from "./columns";
 import {bindCatalog,resetPodcastSort} from "./catalog";
 import defaultAlbum from "./audio_default_music_album.png";
 import {type Child,isFolder,folderLocation,sourceRoots,stationFolderView,trail,folderView,folderTracks,containingFolder,localDirectory,remoteDirectory} from "./folders";
@@ -754,7 +755,7 @@ function collectionDuration(list: Song[]): string { const minutes=Math.round(lis
 /** 按用户选择稳定排序；专辑默认按碟号与音轨播放。 */
 const customSort={key:"default",descending:false};
 function customTrackOrder(){
- return !globalSearch()&&(isFolder(view)||view.startsWith("podcast:")||view==="favorites:radio"||view.startsWith("mix:")||view.startsWith("playlist:")&&!!state.playlists.find(p=>p.id===view.slice(9))?.smart);
+ return !globalSearch()&&(isFolder(view)||view.startsWith("podcast:")||view==="favorites:radio"||view==="favorites:podcasts"||view.startsWith("mix:")||view.startsWith("playlist:")&&!!state.playlists.find(p=>p.id===view.slice(9))?.smart);
 }
 function albumTracks(list:Song[]){
  return [...list].sort((a,b)=>(a.discNumber||0)-(b.discNumber||0)||(a.trackNumber||0)-(b.trackNumber||0));
@@ -948,8 +949,12 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
    activePodcast=show;episodeSongs=[];
    if(!show)throw new Error("Podcast not found");
    busy=true;render();
-   const result=demo?songs.slice(0,8):await Service.podcastEpisodes(show);
-   if(generation===navigationGeneration){episodeSongs=result;registerSongs(result);}
+   const result=demo?{show,episodes:songs.slice(0,8)}:await Service.podcastEpisodes(show);
+   if(generation===navigationGeneration){
+    activePodcast=result.show;
+    episodeSongs=result.episodes;
+    registerSongs(episodeSongs);
+   }
   }
  }catch(e){if(generation===navigationGeneration){
    radioMore=false;error=errorText(e);
@@ -2120,17 +2125,9 @@ function favoriteArtistGroups(list:Song[]){
  }
  return groups;
 }
-function favoritePodcasts(){
- return savedFavorites("station.favoritePodcasts").filter((item):item is Podcast=>{
-  const show=item as Podcast;
-  return !!show&&typeof show.id==="string"&&typeof show.title==="string"&&typeof show.feedURL==="string";
- });
-}
 function findPodcast(id:string|undefined){
- const show=[...(podcastBrowser.items||[]),...state.podcasts,...favoritePodcasts(),activePodcast].find(show=>show?.id===id);
- if(!show)return;
- const {rank,...podcast}=show;
- return podcast;
+ if(view.startsWith("podcast:")&&activePodcast?.id===id)return activePodcast;
+ return podcastBrowser.items?.find(show=>show.id===id)??state.podcasts.find(show=>show.id===id);
 }
 async function saveFavorites(key:string,items:unknown[]){
  const value=JSON.stringify(items);
@@ -2186,7 +2183,7 @@ function homeAdded(){
 }
 
 function stationContext(){
- return {...viewContext(), favoriteSources, favoriteSource, favoritePlaylistKeys, playlistFavoriteKey, favoriteArtistNames, favoriteArtistGroups, favoritePodcasts, get homeAdded(){return homeAdded();}, advanced, libraryPreference, resultGroup, listeningGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
+ return {...viewContext(), favoriteSources, favoriteSource, favoritePlaylistKeys, playlistFavoriteKey, favoriteArtistNames, favoriteArtistGroups, get homeAdded(){return homeAdded();}, advanced, libraryPreference, resultGroup, listeningGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
   get previewColumns(){return Math.max(1,Math.floor(((app.querySelector(".content")?.clientWidth||innerWidth-240)-16)/184));},
   serverSongs, sourceName, needsServer, allShownSelected, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
@@ -4031,15 +4028,6 @@ function bindRowControls(root:ParentNode){
  root.querySelectorAll<HTMLElement>("[data-like-artist]").forEach(node=>node.onclick=()=>void run(()=>toggleCollectionFavorite("Artists",node.dataset.likeArtist!)));
  root.querySelectorAll<HTMLElement>("[data-like-playlist]").forEach(node=>node.onclick=()=>void run(()=>toggleCollectionFavorite("Playlists",node.dataset.likePlaylist!)));
  root.querySelectorAll<HTMLElement>("[data-like-album]").forEach(node=>node.onclick=()=>void run(()=>toggleCollectionFavorite("Albums",node.dataset.likeAlbum!)));
- root.querySelectorAll<HTMLElement>("[data-like-podcast]").forEach(node=>node.onclick=()=>void run(async()=>{
-  const show=findPodcast(node.dataset.likePodcast);
-  if(!show)return;
-  // Keep the feed available even if the listener later unsubscribes.
-  const liked=favoritePodcasts();
-  const others=liked.filter(p=>p.id!==show.id);
-  if(others.length===liked.length)others.unshift(show);
-  await saveFavorites("station.favoritePodcasts",others);
- }));
  root.querySelectorAll<HTMLElement>("[data-favorite]").forEach(node=>node.onclick=()=>void run(()=>toggleFavorite(node.dataset.favorite!)));
  root.querySelectorAll<HTMLInputElement>("[data-select]").forEach(node=>node.onchange=()=>{
   const id=node.dataset.select!;
@@ -4273,7 +4261,7 @@ function bindStationControls(mode:RenderMode){
   if(!demo)await Service.saveSettings(state.settings);
  }));
  bindCatalog(render,()=>restoreScroll(0));
- for(const columns of [episodeColumns,radioColumns,favoriteRadioColumns,shoutColumns])columns.bind(render,key=>{
+ for(const columns of [episodeColumns,favoriteEpisodeColumns,radioColumns,favoriteRadioColumns,shoutColumns])columns.bind(render,key=>{
   const same=customSort.key===key;
   customSort.key=same&&customSort.descending?"default":key;
   customSort.descending=same&&!customSort.descending;
@@ -4544,7 +4532,7 @@ async function loadPodcastDirectory(next:PodcastDirectory,generation:number,forc
   const results=cached??(demo?[]:await Service.searchPodcasts(keyword,country,category));
   if(generation!==navigationGeneration)return;
   if(!keyword&&!cached&&results.length)lastChart={key,items:results,expires:Date.now()+15*60*1000};
-  const saved=[...state.podcasts,...favoritePodcasts()];
+  const saved=state.podcasts;
   const items=results.map(show=>{
    const previous=saved.find(item=>sameShow(item,show));
    return previous?{...show,id:previous.id}:show;
@@ -4568,6 +4556,9 @@ async function openDirectory(query:PodcastDirectory,force=false){
 }
 
 function bindOnlineSearch(){
+ bindPodcastHeading(app);
+ bindPodcastDescriptions(app,view==="podcasts"?podcastBrowser.items:undefined,
+  !demo&&podcastBrowser.mode==="explore"?Service.podcastDescription:undefined);
  const picker=app.querySelector<HTMLSelectElement>("#radio-feed");
  if(picker)picker.onchange=()=>{
   const server=picker.value==="server";
@@ -4621,16 +4612,22 @@ function bindOnlineSearch(){
   const show=findPodcast(node.dataset.podcast);
   if(show)void run(()=>navigate("podcast:"+show.id));
  });
- app.querySelectorAll<HTMLButtonElement>("[data-subscribe]").forEach(node=>node.onclick=()=>void run(async()=>{
-  const show=findPodcast(node.dataset.subscribe);if(!show)return;
+ const controls=app.querySelectorAll<HTMLButtonElement>("[data-subscribe],[data-like-podcast]");
+ controls.forEach(node=>node.onclick=()=>void run(async()=>{
+  const id=node.dataset.subscribe??node.dataset.likePodcast;
+  const show=findPodcast(id);
+  if(!show||node.disabled)return;
   const enabled=!state.podcasts.some(p=>sameShow(p,show));
-  node.disabled=true;
+  const buttons=[...controls].filter(b=>(b.dataset.subscribe??b.dataset.likePodcast)===id);
+  buttons.forEach(b=>b.disabled=true);
   try{
-   if(!demo)await Service.subscribe(show,enabled);
+   const {id,title,author,feedURL,artworkURL}=show;
+   const subscription={id,title,author,feedURL,artworkURL};
+   if(!demo)await Service.subscribe(subscription,enabled);
    state.podcasts=state.podcasts.filter(p=>!sameShow(p,show));
-   if(enabled)state.podcasts.push(show);
+   if(enabled)state.podcasts.push(subscription);
    render();toast(t(enabled?"Subscribed":"Unsubscribed"));
-  }finally{node.disabled=false;}
+  }finally{buttons.forEach(b=>b.disabled=false)}
  }));
 }
 

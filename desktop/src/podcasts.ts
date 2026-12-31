@@ -42,6 +42,11 @@ function podcastFilters(c:ViewContext){
   <select name="country" aria-label="${c.h(t("Country"))}">${options([...markets],id=>regions.of(id)||id,country||podcastMarket())}</select>`;
 }
 
+export function podcastDescription(c:ViewContext,show:Podcast){
+ if(c.view!=="podcasts"||c.podcastBrowser.mode==="mine")return "";
+ return `<span class="podcast-description">${c.h(show.description||"")}</span>`;
+}
+
 export function podcastDirectory(c:ViewContext,renderShows:(items:Podcast[])=>string){
  const {state,busy,podcastBrowser:q,h,icon}=c;
  const mine=q.mode==="mine",rss=q.mode==="rss";
@@ -74,13 +79,49 @@ export function podcastDirectory(c:ViewContext,renderShows:(items:Podcast[])=>st
  </section>${feedback?`<div class="podcast-status">${feedback}</div>`:renderShows(items)}`;
 }
 
+function podcastLanguage(tag:string){
+ if(!tag)return "";
+ try{
+  return new Intl.DisplayNames(getLanguage(),{type:"language"}).of(tag.replaceAll("_","-"))||tag;
+ }catch{return tag}
+}
+
 export function podcastHeading(c:ViewContext,heart=""){
  const {activePodcast:show,h,icon}=c;
  if(!show)return "";
- return `<div class="podcast-heading">
+ const category=show.category||"";
+ const metadata=[show.author,Object.values(categories).includes(category)?t(category):category,podcastLanguage(show.language||"")].filter(Boolean).join(" · ");
+ const close=h(t("Back to podcasts"));
+ return `<section class="podcast-heading">
   ${show.artworkURL?`<img src="${h(show.artworkURL)}" alt="" data-cover="${h(show.title)}">`:stationGlyph("podcast")}
-  <div><strong>${t("Episodes")}${c.busy||c.error?"":` · ${c.episodeSongs.length}`}</strong><span>${h(show.author||show.title)}</span></div>
-  ${heart}${subscriptionButton(c,show)}
-  <button class="icon-button" ${c.backStack.at(-1)?.view==="podcasts"?'data-action="back"':'data-view="podcasts"'} title="${h(t("Back to podcasts"))}" aria-label="${h(t("Back to podcasts"))}">${icon("x")}</button>
- </div>`;
+  <div class="podcast-about">
+   <div class="podcast-title">
+    <h2 title="${h(show.title)}">${h(show.title)}</h2>
+    ${heart}${subscriptionButton(c,show)}
+    <button class="icon-button" ${c.backStack.at(-1)?.view==="podcasts"?'data-action="back"':'data-view="podcasts"'} title="${close}" aria-label="${close}">${icon("x")}</button>
+   </div>
+   ${metadata?`<p class="podcast-meta" title="${h(metadata)}">${h(metadata)}</p>`:""}
+   ${show.description?`<p id="podcast-summary">${h(show.description)}</p>
+    <button class="podcast-expand" aria-controls="podcast-summary" aria-expanded="false" hidden>${t("Show more")}</button>`:""}
+  </div>
+ </section>
+ <div class="podcast-episodes"><h2>${t("Episodes")}</h2>${c.busy||c.error?"":`<span>${c.episodeSongs.length}</span>`}</div>`;
+}
+
+let summaryObserver:ResizeObserver|undefined;
+export function bindPodcastHeading(root:HTMLElement){
+ summaryObserver?.disconnect();
+ const text=root.querySelector<HTMLElement>("#podcast-summary");
+ const button=root.querySelector<HTMLButtonElement>(".podcast-expand");
+ if(!text||!button)return;
+ summaryObserver=new ResizeObserver(()=>{
+  button.hidden=!text.classList.contains("expanded")&&text.scrollHeight<=text.clientHeight+1;
+ });
+ summaryObserver.observe(text);
+ button.onclick=()=>{
+  const open=text.classList.toggle("expanded");
+  button.setAttribute("aria-expanded",String(open));
+  button.textContent=t(open?"Show less":"Show more");
+  if(!open)text.scrollTop=0;
+ };
 }
