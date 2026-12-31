@@ -26,10 +26,13 @@ In the Audio Station skin, put the selection count immediately after the page ti
 <img src="references/selection-local.png" width="1040" alt="Local Music with 3 selected next to the title and three checked rows">
 
 - Count the selected rows or tiles across the whole list, including rows outside the viewport. Three albums containing 18 tracks show **3 selected**. In a folder, count each selected folder and each selected file once. The current playback item alone contributes nothing.
+- Playback has priority over the check in both layouts. A selected current track keeps the level meter during playback and the speaker icon while paused. Keep its selection tint or outline and include it in the count. When playback moves on, restore the check if the previous item remains selected.
 - In lists, keep the row tint and center the 17 px Station check in the playback cell. Hovering that cell or focusing its button with the keyboard reveals the playback control. Loading takes priority. Keep row height and column widths fixed.
 - In artwork view, show the same check on a 22 px surface at the lower left of the artwork. Leave the play button and favorite control accessible.
 - Put **Select All** and **Clear Selection** first in the [Action menu](references/local-action.png). Disable unavailable commands. Keep the selection count in the title bar only. Cmd+A or Ctrl+A selects the current list. Esc dismisses an open menu first, then clears the selection.
 - Preserve selection when switching layouts. The single selection in the playlist index and playing queue has no group counter.
+
+<img src="references/selection-current.png" width="1040" alt="Two selected tracks, with a speaker on the paused track and a check on the other">
 
 <img src="references/selection-albums.png" width="1040" alt="Three selected albums with the playback marker on a different album">
 

@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- In the Audio Station skin, multi-select lists and artwork grids now show the number of selected items beside the page title. Selected rows show a check in the playback column. Hover over the check to reveal the playback button. Clearing the selection hides the counter and divider. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- In the Audio Station skin, multi-select lists and artwork grids now show the number of selected items beside the page title. Selected rows show a check in the playback column. The current track keeps its playing or paused indicator in both list and artwork views. Hover over the check to reveal the playback button. Clearing the selection hides the counter and divider. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - **Select All** and **Clear Selection** are available in **Action**. In Local Music, the row below the title keeps Import on the left and Sort by on the right. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |
@@ -14,6 +14,8 @@
 | ![Selected covers before](design-system/skins/station/references/selection-grid-before.png) | ![Checked covers and selection count](design-system/skins/station/references/selection-grid.png) |
 | ![Album rows before](design-system/skins/station/references/selection-albums-before.png) | ![Album count and checks](design-system/skins/station/references/selection-albums.png) |
 | ![Folder rows before](design-system/skins/station/references/selection-folders-before.png) | ![Folder count and checks](design-system/skins/station/references/selection-folders.png) |
+| ![Current track before](design-system/skins/station/references/selection-current-before.png) | ![Playback indicator on a selected track](design-system/skins/station/references/selection-current.png) |
+| ![Current cover before](design-system/skins/station/references/selection-current-grid-before.png) | ![Playback indicator on a selected cover](design-system/skins/station/references/selection-current-grid.png) |
 
 ## 0.3.8
 

@@ -917,8 +917,9 @@
 .station-control-slot > * { grid-area:1/1; }
 .selection-mark { display:none; pointer-events:none; color:var(--accent); }
 .selection-mark svg { width:17px; height:17px; }
-.song-row:is([aria-selected=true],:has(> .catalog-open[aria-selected=true])) > .station-control-slot:not(.loading,:hover,:has(:focus-visible)) > .selection-mark { display:grid; }
-#app .song-row:is([aria-selected=true],:has(> .catalog-open[aria-selected=true])) > .station-control-slot:not(.loading,:hover,:has(:focus-visible)) > :is(.station-status,.station-track-play) { opacity:0; }
+/* A current row keeps its meter or paused speaker. Only its playback cell swaps to a button. */
+.song-row:not(.playing):is([aria-selected=true],:has(> .catalog-open[aria-selected=true])) > .station-control-slot:not(.loading,:hover,:has(:focus-visible)) > .selection-mark { display:grid; }
+#app .song-row:is([aria-selected=true],:has(> .catalog-open[aria-selected=true])) > .station-control-slot:not(.loading,:hover,:has(:focus-visible)) > .station-track-play { opacity:0; }
 :is(.station-control-slot,.queue-cover) > .station-track-play {
   transition:none;
   display:grid;
@@ -945,7 +946,8 @@
 }
 @keyframes track-loading { to { stroke-dashoffset:-100; } }
 .song-row:hover .station-control-slot button,.station-control-slot button:focus-visible { opacity:1; }
-.song-row:hover .station-control-slot .station-status,
+.song-row:hover:not([aria-selected=true],:has(> .catalog-open[aria-selected=true])) .station-control-slot .station-status,
+.station-control-slot:hover .station-status,
 .station-control-slot:has(:focus-visible) .station-status { visibility:hidden; }
 @media (hover:none) {
   .song-row:not(.playing) .station-control-slot button { opacity:1; }
@@ -1073,8 +1075,8 @@
 /* The overlay is a sibling of the selection button. Its box follows only
    the square artwork, even when the caption wraps onto several lines. */
 .artwork-tile,.folder-row[data-folder-id] { position:relative; min-width:0; }
-.artwork-tile[aria-selected=true] > .tile-overlay > .selection-mark,
-.album-card[aria-pressed=true] + .tile-overlay > .selection-mark,
+.artwork-tile:not(.playing)[aria-selected=true] > .tile-overlay > .selection-mark,
+.artwork-tile:not(.playing) > .album-card[aria-pressed=true] + .tile-overlay > .selection-mark,
 .album-select:checked + .selection-mark,
 .folder-row[aria-selected=true] > .selection-mark {
   position:absolute; bottom:9px; left:9px; display:grid; place-items:center;
