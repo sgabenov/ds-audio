@@ -12,7 +12,7 @@ This catalog describes the default desktop skin. Links to release images show th
 | Peer view | Interface, Stations, Podcasts, Favorites | `.section-tabs` uses buttons with `aria-pressed`. The active button has a raised surface. Buttons wrap as units when space runs out. |
 | Presentation | All Music and other list/artwork screens | `.layout-picker` places two icon buttons together. The active button is blue with a white icon. Changing the view keeps the same collection. |
 | Filter | Favorites → Tracks | All sources opens a menu. Radio stations have their own destination within Favorites, separate from the track queue. See [Favorites](../../../docs/screenshots/0.3.4/favorites.png). |
-| Command | Library toolbar | `.music-actions` groups primary playback, secondary actions and menus. [music-actions.ts](../../../desktop/src/music-actions.ts) varies the commands by view and selection. Random100 has Regenerate instead of the usual Shuffle and rating filter. |
+| Command | Library toolbar | `.music-actions` groups primary playback, secondary actions and menus. [music-actions.ts](../../../desktop/src/music-actions.ts) varies the commands by view and selection. Random 100 has Regenerate instead of the usual Shuffle and rating filter. |
 | Context menu | Track actions and playlist overflow | `.track-menu` uses a summary and popup. Ordinary menu items have 28 px rows, 12 px side insets and a 9 px icon gap. [playlistMenu](../../../desktop/src/playlist-index.ts) offers Play, Open and Edit for local playlists. |
 
 The [Playlists toolbar](../../../docs/screenshots/0.3.5/lists.png) shows Play, Create and Edit. Availability depends on selection. The [playlist detail view](../../../docs/screenshots/0.3.6/playlist-empty-after.png) has its own return and management actions. Selecting a rating applies it directly, including to a multi-track selection. Removal can require a separate confirmation.
@@ -22,6 +22,23 @@ The [Playlists toolbar](../../../docs/screenshots/0.3.5/lists.png) shows Play, C
 Place selection commands at the start of the row. Align the end of the sort group with the last cover. The muted 12 px Sort by label precedes two adjoining 28 px controls with a 1 px gap and rounded outside corners. Keep the native field selector for keyboard navigation. The 34 px direction button uses a centered 19 px custom SVG from [station-icons.ts](../../../desktop/src/station-icons.ts). The arrow and bar lengths indicate order. Reversing order keeps both controls in place. Tables retain their sortable column headers.
 
 <img src="references/sort-descending.png" width="992" alt="Descending order by artist with the direction button on the right">
+
+## Field focus
+
+Draw a continuous 2 px ring in the active scheme’s `--accent` directly inside the field perimeter. Match the field’s corner radius. Keep the text, icon, padding and dimensions in place. Avoid a visible gap or a second outline.
+
+In a split control, highlight only the focused part. Keep the divider clear and the adjoining corners square. Use `:focus` for fields and `:focus-visible` for keyboard focus on the adjacent button. The [Sort by and Advanced Search rules](../../../desktop/src/skins/station/station.css) use the following declarations to override the shared outline offset.
+
+```css
+outline: 2px solid var(--accent);
+outline-offset: -2px;
+```
+
+| Field focused | Direction button focused |
+| --- | --- |
+| <img src="references/sort-focus.png" width="229" alt="Artist field with the ring on its inside edge"> | <img src="references/sort-direction-focus.png" width="229" alt="Direction button with the ring confined to the right segment"> |
+
+Check with Tab and Shift+Tab in light and dark modes. The ring must remain fully visible beside a neighbor or a scroll boundary. Hover must preserve the keyboard focus indicator.
 
 ## Lists, artwork and empty states
 

@@ -23,6 +23,7 @@ See the [current desktop design inventory](../design-system/skins/station/README
 - Use 28 px rows, 12 px horizontal padding and a 9 px icon gap for ordinary menu commands. Keep menus inside the viewport. Give multi-line device descriptions room to wrap.
 - Use `.section-tabs` with buttons and `aria-pressed` for equivalent navigation. The selected segment has a raised surface and accent text. Use 25 px buttons, 3 px group padding and a 2 px gap. Keep unrelated actions outside the group. Preserve the existing View and playback controls.
 - Align [artwork sorting](../design-system/skins/station/components.md#sorting-in-artwork-view) to the right edge of the cover grid. Keep the field and direction controls together.
+- For fields and split controls, follow the [Audio Station focus examples](../design-system/skins/station/components.md#field-focus). Keep the 2 px accent ring flush inside the focused segment with a −2 px outline offset.
 
 ## Icon decisions
 

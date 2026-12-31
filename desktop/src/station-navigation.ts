@@ -17,7 +17,7 @@ export function itemIcon(item:InterfaceItem,icon:(name:string)=>string){
 export function sidebarGroups(state:State,source:string):InterfaceGroup[]{
  const profile=state.profiles.find(p=>p.id===source);
  const extras:Record<string,string[]>={
-  "playing-queue":["Playing Queue","playing-queue"],"mix:random":["Random100","shuffle"],
+  "playing-queue":["Playing Queue","playing-queue"],"mix:random":["Random 100","shuffle"],
   "mix:added":["Recently Added","added"],shared:["Shared songs","shared"],server:["Server","server"]
  };
  function group(label:string,ids:string[]){

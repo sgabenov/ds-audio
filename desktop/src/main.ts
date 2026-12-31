@@ -693,7 +693,7 @@ function title(): string {
  if(view==="server")return sourceName(source);
  if(view==="shared")return t("Shared songs");
  if(stationTitles[view])return t(stationTitles[view],t(nav.find(item=>item[0]===view)?.[1]||stationTitles[view]));
- if(view.startsWith("composer:"))return view.slice(9)||t("Unknown composer"); if(view==="mix:random")return t("Random100");if(view.startsWith("mix:"))return t(builtInMixes.find(mix=>mix[0]===view.slice(4))?.[1]||"Smart mixes");if(view.startsWith("server-playlist:"))return serverPlaylistName(serverPlaylists.find(p=>p.id===view.slice(16))?.name||t("Server playlists"));if(view.startsWith("genre:"))return view.slice(6);if(view.startsWith("folder:"))return t("Folders"); if(view.startsWith("podcast:"))return findPodcast(view.slice(8))?.title||t("Podcasts");if(view.startsWith("album:track:"))return queueAlbumTrack(view)?.album||t("Albums");if(view.startsWith("album:")){try{return JSON.parse(view.slice(6))[0];}catch{return view.slice(6);}}if(view.startsWith("artist:"))return view.slice(7);if(view.startsWith("playlist:"))return state.playlists.find(p=>p.id===view.slice(9))?.name||t("Playlists");return t(nav.find(n=>n[0]===view)?.[1]||"Settings"); }
+ if(view.startsWith("composer:"))return view.slice(9)||t("Unknown composer"); if(view==="mix:random")return t("Random 100");if(view.startsWith("mix:"))return t(builtInMixes.find(mix=>mix[0]===view.slice(4))?.[1]||"Smart mixes");if(view.startsWith("server-playlist:"))return serverPlaylistName(serverPlaylists.find(p=>p.id===view.slice(16))?.name||t("Server playlists"));if(view.startsWith("genre:"))return view.slice(6);if(view.startsWith("folder:"))return t("Folders"); if(view.startsWith("podcast:"))return findPodcast(view.slice(8))?.title||t("Podcasts");if(view.startsWith("album:track:"))return queueAlbumTrack(view)?.album||t("Albums");if(view.startsWith("album:")){try{return JSON.parse(view.slice(6))[0];}catch{return view.slice(6);}}if(view.startsWith("artist:"))return view.slice(7);if(view.startsWith("playlist:"))return state.playlists.find(p=>p.id===view.slice(9))?.name||t("Playlists");return t(nav.find(n=>n[0]===view)?.[1]||"Settings"); }
 /** 生成可聚焦的工具按钮，暂不可用的操作保留一致布局并禁止触发。 */
 function tool(action: string,name: string,label: string,active=false,disabled=false): string { return `<button class="icon-button${active?" active":""}" data-action="${action}" title="${h(t(label))}" aria-label="${h(t(label))}" ${["shuffle","repeat","lyrics","queue","pin-mini","follow-lyrics","now-playing"].includes(action)?`aria-pressed="${active}"`:""} ${disabled?"disabled":""}>${icon(name)}</button>`; }
 
@@ -1956,7 +1956,7 @@ async function goToMusic(song:Song,kind:string){
 // Older saved queues and history snapshots only have a localized title.
 function previousOrigin(song:Song):QueueOrigin|undefined{
  const profile=song.profileID==="local"?source:song.profileID;
- if(queueTitle==="Random100"||queueTitle===t("Random100"))
+ if(queueTitle==="Random100"||queueTitle===t("Random 100"))
   return {source:profile,view:"mix:random"};
  if(queueTitle===t("Favorites")&&song.profileID==="podcast")return {source,view:"favorites:podcasts"};
  if(queueTitle===t("Favorites")&&song.profileID==="radio")return {source,view:"favorites:radio"};

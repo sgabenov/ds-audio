@@ -55,7 +55,7 @@ Home combines compact labels, section titles and larger item names in the same g
 | Main player | 74 high including the 4 px seek strip |
 | Corners | Station starts at 4. Shared skin rules scale secondary buttons to 2.8 and dialogs to 4.8. Play All measured 5. |
 
-The sidebar grid transition lasts 180 ms when motion is allowed. The player, lyrics and radio meter have separate reduced-motion rules in [player.css](../../../desktop/src/player.css), [lyrics.css](../../../desktop/src/lyrics.css) and [home-radio.css](../../../desktop/src/home-radio.css). The shared focus-visible outline is 2 px in the accent color with a 3 px offset. Individual controls have additional state rules.
+The sidebar grid transition lasts 180 ms when motion is allowed. The player, lyrics and radio meter have separate reduced-motion rules in [player.css](../../../desktop/src/player.css), [lyrics.css](../../../desktop/src/lyrics.css) and [home-radio.css](../../../desktop/src/home-radio.css). The shared keyboard focus style in [skins.css](../../../desktop/src/skins.css) leaves a 3 px gap around standalone actions. Fields and adjoining controls follow the [field focus rule](components.md#field-focus) instead.
 
 ## Icon families
 
