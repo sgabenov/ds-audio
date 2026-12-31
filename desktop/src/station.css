@@ -739,7 +739,7 @@
 [data-skin=station] .track-list .song-row[data-song-id] :is(.song-info,.album-text,.track-value) { padding-inline:8px; }
 [data-skin=station] .track-list .song-row.playing .song-info strong { color:var(--station-ink); }
 [data-skin=station] .track-list .album-text { cursor:default; text-decoration:none; }
-.track-list:is([data-columns=track],[data-columns^=statistics]) { --song-actions-width:32px; }
+.track-list:is([data-columns=track],[data-columns=episodes],[data-columns^=statistics]) { --song-actions-width:32px; }
 .track-list[data-columns=track].editable-playlist { --song-actions-width:66px; }
 .station-stars { display:flex; min-width:136px; padding:0 8px; align-items:center; }
 .station-stars button { display:grid; place-items:center; flex:0 0 24px; height:24px; padding:0; cursor:pointer; }
@@ -879,7 +879,7 @@
 #app.station-queue .queue-row:is(:hover,:focus-within) .queue-actions { opacity:1; }
 /* Selecting a track only changes the background, including during range selection. */
 [data-skin=station] .song-row[data-song-id] { user-select:none; -webkit-user-select:none; }
-[data-skin=station] .track-list:is([data-columns=track],[data-columns^=statistics],[data-columns=radio]) .song-row:not(.table-header) { height:29px; }
+[data-skin=station] .track-list:is([data-columns=track],[data-columns=episodes],[data-columns^=statistics],[data-columns=radio]) .song-row:not(.table-header) { height:29px; }
 /* Keep folder tiles and list controls fixed while pressed. */
 [data-skin=station] button[data-folder-id]:active,
 [data-skin=station] :is(.track-list .song-row, .queue-row) button:active:not(:disabled) { transform:none; }

@@ -21,7 +21,7 @@ type Sizing = [number,number];
 // Each kind of list owns its preferences. Repeated sections can share a layout.
 export function columnSet<K extends string>(kind:string,labels:Record<K,string>,initial:K[],sizes:Record<K,Sizing>) {
  const queue=kind==="queue";
- const songList=kind==="track"||queue;
+ const songList=kind==="track"||kind==="episodes"||queue;
  const keys=Object.keys(labels) as K[];
  const previousKey=`dsaudio.${kind}Columns.v1`;
  const storageKey=kind==="track"?"dsaudio.trackColumns.v2":previousKey;
@@ -68,7 +68,7 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    const min=songList&&key==="rating"?sizes[key][0]:30;
    return Math.max(min,Math.min(1600,Math.round(width)));
  }
- const trackList=queue||kind.startsWith("statistics")||["track","radio","favorite-radio","shoutcast"].includes(kind);
+ const trackList=songList||kind.startsWith("statistics")||["radio","favorite-radio","shoutcast"].includes(kind);
  function leading(scope:string):Leading{
    if(!scope)return {playback:false,index:false};
    // Previously all track lists shared the All Music switches.
@@ -263,6 +263,10 @@ export const statsColumns=columnSet("statistics",
  {playCount:"Play count",title:"Title",artist:"Artist",album:"Album",lastPlayed:"Last play"},
  ["playCount","title","artist","album","lastPlayed"],
  {...statSizes,title:sizing.title,artist:sizing.artist,album:sizing.album});
+
+export const episodeColumns=columnSet("episodes",
+ {title:"Title",publishedAt:"Date",duration:"Duration"},
+ ["title","publishedAt","duration"],{title:[180,3],publishedAt:[130,0],duration:[96,0]});
 
 export const radioColumns=columnSet("radio",
  {title:"Station",artist:"Country / Info",genre:"Tags",codec:"Format"},

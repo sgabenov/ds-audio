@@ -4,6 +4,24 @@
 
 ## Unreleased
 
+### Find and follow podcasts
+
+- Search Apple Podcasts on the Podcasts page or choose **Add via RSS** to preview a feed directly. The directory uses the interface language to select a storefront. [#62](https://github.com/sgabenov/ds-audio/issues/62)
+- Open a show to listen before subscribing. **My podcasts** keeps subscriptions separate from Favorites. Adding the same feed through both paths avoids duplicate subscriptions.
+- Browse episodes in feed order or sort by title, publication date or duration. Back returns to the search results.
+
+| Before | After |
+| --- | --- |
+| ![Previous empty Podcasts view](docs/screenshots/unreleased/podcasts-before.png) | ![First-use search and RSS controls](docs/screenshots/unreleased/podcasts.png) |
+| ![Previous subscriptions](docs/screenshots/unreleased/podcast-subscriptions-before.png) | ![My podcasts with search and subscription controls](docs/screenshots/unreleased/podcast-subscriptions.png) |
+| ![Previous episode list](docs/screenshots/unreleased/podcast-episodes-before.png) | ![Episodes with dates and subscription controls](docs/screenshots/unreleased/podcast-episodes.png) |
+
+| Directory search | Add via RSS |
+| --- | --- |
+| ![Podcast search results](docs/screenshots/unreleased/podcast-results.png) | ![RSS feed preview form](docs/screenshots/unreleased/podcast-rss.png) |
+
+### Playlist controls
+
 - Playlist controls now have matching 9 px insets and gaps. Use the close button on the right to return to Playlists without changing the queue. For empty playlists, the button appears in the header. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 
 | Before | After |

@@ -302,6 +302,7 @@ export interface Song {
   albumGain?: number;
   trackPeak?: number;
   albumPeak?: number;
+  publishedAt?: number;
   addedAt?: number;
 }
 

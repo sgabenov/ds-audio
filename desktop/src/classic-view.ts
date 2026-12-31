@@ -1,3 +1,4 @@
+import {podcastDirectory,podcastHeading,subscriptionButton} from "./podcasts";
 import {compactMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
 import {tableLink} from "./table-link";
@@ -16,8 +17,8 @@ const nav = [["library","Library","library"],["favorites","Favorites","heart"],[
 export function classicView(context:ViewContext) {
  const {songs, view, cachedSongs, radioSongs, episodeSongs, favoriteSongs, state, source, albumID,
   serverPlaylistSongs, builtInMixSongs, search, searchScope, builtInMixes, serverPlaylistName,
-  serverPlaylists, shows, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums, onlineKeyword,
-  busy, error, onlineError, cover, queue, current, audio, duration, collectionShortcuts,
+  serverPlaylists, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums,
+  busy, error, cover, queue, current, audio, duration, collectionShortcuts,
   activeDownload, downloadJobs, queueOpen, lyricsOpen, tool, lyricsPanel, collectionDuration,
   settings, settingsNav, platform, miniPinned, backStack, forwardStack, player, collectionHeader, favoritesContent,
   page, pageSize, queuePage}=context;
@@ -46,7 +47,7 @@ export function classicView(context:ViewContext) {
 
  function folder(song: Song): string { const path=song.path||"";return /[\\/]/.test(path)?path.replace(/\\/g,"/").split("/").slice(0,-1).join("/")||song.album:song.album; }
 
- function title(): string { if(isRadioView(view))return t("Stations"); if(view.startsWith("mix:"))return t(builtInMixes.find(mix=>mix[0]===view.slice(4))?.[1]||"Smart mixes");if(view.startsWith("server-playlist:"))return serverPlaylistName(serverPlaylists.find(p=>p.id===view.slice(16))?.name||t("Server playlists"));if(view.startsWith("genre:"))return view.slice(6);if(view.startsWith("folder:"))return view.slice(7); if(view.startsWith("podcast:"))return [...(shows||[]),...state.podcasts].find(p=>p.id===view.slice(8))?.title||t("Podcasts");if(view.startsWith("album:")){try{return JSON.parse(view.slice(6))[0];}catch{return view.slice(6);}}if(view.startsWith("artist:"))return view.slice(7);if(view.startsWith("playlist:"))return state.playlists.find(p=>p.id===view.slice(9))?.name||t("Playlists");return t(nav.find(n=>n[0]===view)?.[1]||"Settings"); }
+ function title(): string { if(isRadioView(view))return t("Stations"); if(view.startsWith("mix:"))return t(builtInMixes.find(mix=>mix[0]===view.slice(4))?.[1]||"Smart mixes");if(view.startsWith("server-playlist:"))return serverPlaylistName(serverPlaylists.find(p=>p.id===view.slice(16))?.name||t("Server playlists"));if(view.startsWith("genre:"))return view.slice(6);if(view.startsWith("folder:"))return view.slice(7); if(view.startsWith("podcast:"))return context.activePodcast?.title||t("Podcasts");if(view.startsWith("album:")){try{return JSON.parse(view.slice(6))[0];}catch{return view.slice(6);}}if(view.startsWith("artist:"))return view.slice(7);if(view.startsWith("playlist:"))return state.playlists.find(p=>p.id===view.slice(9))?.name||t("Playlists");return t(nav.find(n=>n[0]===view)?.[1]||"Settings"); }
 
  function orderSongs(list: Song[]): Song[] {
   const key=state.settings.librarySort||"default";
@@ -83,17 +84,20 @@ export function classicView(context:ViewContext) {
   return `<div class="search-results-header"><p class="eyebrow">${t("Entire library")}</p><h1>${t("Search results")} · ${h(search)}</h1><p class="muted">${countLabel(shownSongs.length,"Tracks")}</p></div>${artists.length?`<div class="search-matches">${artists.map(name=>`<button class="button" data-view="artist:${h(name)}">${icon("mic")}${h(name)}</button>`).join("")}</div>`:""}${albums.length?`<div class="album-grid">${albums.map(albumCard).join("")}</div>`:""}${playlists}${shownSongs.length?`${libraryControls()}${songTable(shownSongs)}`:playlists?"":`<p class="muted">${t("Try another search or connect another music source.")}</p>`}`;
  }
 
- function onlineContent(): string {
-  const items=shows??state.podcasts;
-  const heading=`<div class="page-heading"><p class="eyebrow">${t("ON DEMAND")}</p><h1>${t("Podcasts")}</h1></div><form id="online-search" class="online-search"><input name="keyword" value="${h(onlineKeyword)}" aria-label="${h(t("Search podcasts"))}" placeholder="${h(t("Search podcasts"))}" required><button class="button primary" type="submit" ${busy?"disabled":""} aria-label="${h(t("Search"))}">${icon(busy?"loader-circle":"search")}</button></form>`;
-  if(busy)return heading+`<p class="muted" role="status">${t("Fetching your music…")}</p>`;
-  if(error||onlineError)return heading+`<p class="form-error" role="alert">${h(error||onlineError)}</p><button class="button" data-action="refresh">${t("Refresh")}</button>`;
-  return heading+(items.length?`<div class="podcast-grid">${items.map(p=>`<article class="podcast-card"><img src="${h(p.artworkURL||artwork(p.title))}" data-cover="${h(p.title)}" alt=""><h3>${h(p.title)}</h3><p>${h(p.author)}</p><div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button><button class="button subtle" data-subscribe="${h(p.id)}">${t(state.podcasts.some(item=>item.id===p.id)?"Subscribed":"Subscribe")}</button></div></article>`).join("")}</div>`:`<p class="muted">${t(shows===null?"Search for a podcast to get started.":"No results")}</p>`);
+ function podcastShows(items:typeof state.podcasts){
+  return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card"><img src="${h(p.artworkURL||artwork(p.title))}" data-cover="${h(p.title)}" alt=""><h3>${h(p.title)}</h3><p>${h(p.author)}</p><div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}</div></article>`).join("")}</div>`;
  }
 
  function content(): string {
   if(isRadioView(view)&&!search)return radioContent(context,songTable);
   if(view==="settings"&&!search)return settings();
+  if(view==="podcasts"&&!(search&&searchScope==="library"))return `<div class="page-heading"><h1>${t("Podcasts")}</h1></div>`+podcastDirectory(context,podcastShows);
+  if(view.startsWith("podcast:")&&!(search&&searchScope==="library")){
+   const heading=podcastHeading(context);
+   if(busy)return heading+`<p class="muted" role="status">${t("Loading…")}</p>`;
+   if(error)return heading+`<div class="library-empty"><p role="alert">${h(error)}</p><button class="button" data-action="refresh">${t("Retry")}</button></div>`;
+   return `<div class="page-heading"><h1>${h(title())}</h1></div>`+heading+songTable(shownSongs);
+  }
   if(busy)return `<div class="page-heading"><p class="eyebrow">DS / AUDIO</p><h1>${h(title())}</h1></div><div class="loading-grid" role="status" aria-label="${h(t("Fetching your music…"))}">${Array(8).fill('<div class="skeleton"></div>').join("")}</div>`;
   if(error)return `<div class="empty-state">${icon("wifi-off")}<h2>${t("Unable to load music")}</h2><p>${h(error)}</p><button class="button primary" data-action="refresh">${t("Retry")}</button></div>`;
   if(search&&searchScope==="library")return searchResults();
@@ -102,7 +106,7 @@ export function classicView(context:ViewContext) {
   if(view==="favorites")return favoritesContent(libraryControls,songTable);
   if(view==="statistics")return statisticsContent();
   if(view==="duplicates")return `<div class="page-heading"><h1>${t("Possible duplicates")}</h1><p>${t("Matches use title, artist and similar duration. Original files are preserved.")}</p></div>${shownSongs.length?`${libraryControls()}${songTable(shownSongs)}`:`<p class="muted">${t("No duplicate candidates")}</p>`}`;
-  if(view==="podcasts")return onlineContent();
+
 
 
   if(view==="folders"||view==="genres"){const isFolder=view==="folders";const values=[...new Set(shownSongs.map(song=>isFolder?folder(song):song.genre).filter(Boolean))].sort();return `<div class="page-heading"><h1>${h(title())}</h1></div><div class="album-grid">${values.length?"":compactEmpty(isFolder?"folder":"tags","No matching tracks",search?"Try another search or connect another music source.":isFolder?"Folder information is unavailable for this music source.":"No genre tags found in this collection.")}${values.map(value=>`<button class="album-card" data-view="${isFolder?"folder":"genre"}:${h(value)}"><div class="playlist-art">${icon(isFolder?"folder":"tag")}</div><h3>${h(value)}</h3></button>`).join("")}</div>`;}

@@ -1,13 +1,9 @@
 package app
 
 import (
-	"encoding/xml"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -24,6 +20,18 @@ func publicJSON(address string, target any) error {
 
 // SearchPodcasts 通过 Apple Podcasts 公共接口搜索节目。
 func (s *Service) SearchPodcasts(keyword string, country string) ([]Podcast, error) {
+	keyword = strings.TrimSpace(keyword)
+	if keyword == "" {
+		return []Podcast{}, nil
+	}
+	// Never send a pasted feed URL (which may include a token) to the directory.
+	if strings.Contains(keyword, "://") {
+		show, _, err := readPodcast(Podcast{FeedURL: keyword})
+		if err != nil {
+			return nil, err
+		}
+		return []Podcast{show}, nil
+	}
 	if country == "" {
 		country = "US"
 	}
@@ -41,8 +49,13 @@ func (s *Service) SearchPodcasts(keyword string, country string) ([]Podcast, err
 		return nil, err
 	}
 	shows := []Podcast{}
+	seen := make(map[string]bool)
 	for _, r := range result.Results {
-		if r.Feed != "" {
+		if r.ID > 0 && r.Title != "" && validPodcastURL(r.Feed) && !seen[r.Feed] {
+			seen[r.Feed] = true
+			if !validPodcastURL(r.Artwork) {
+				r.Artwork = ""
+			}
 			shows = append(shows, Podcast{ID: fmt.Sprint(r.ID), Title: r.Title, Author: r.Author, FeedURL: r.Feed, ArtworkURL: r.Artwork})
 		}
 	}
@@ -51,49 +64,9 @@ func (s *Service) SearchPodcasts(keyword string, country string) ([]Podcast, err
 
 // PodcastEpisodes 解析公开 RSS 音频附件，不抓取节目授权范围以外的内容。
 func (s *Service) PodcastEpisodes(show Podcast) ([]Song, error) {
-	u, err := url.Parse(show.FeedURL)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
-		return nil, errors.New("invalid podcast feed")
-	}
-	client := &http.Client{Timeout: 25 * time.Second}
-	resp, err := client.Get(u.String())
+	_, songs, err := readPodcast(show)
 	if err != nil {
-		return nil, errors.New("podcast feed unavailable")
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("podcast HTTP %d", resp.StatusCode)
-	}
-	var feed struct {
-		Channel struct {
-			Items []struct {
-				Title     string `xml:"title"`
-				GUID      string `xml:"guid"`
-				Duration  string `xml:"duration"`
-				Enclosure struct {
-					URL string `xml:"url,attr"`
-				} `xml:"enclosure"`
-			} `xml:"item"`
-		} `xml:"channel"`
-	}
-	if err = xml.NewDecoder(io.LimitReader(resp.Body, 24<<20)).Decode(&feed); err != nil {
 		return nil, err
-	}
-	songs := []Song{}
-	for _, item := range feed.Channel.Items {
-		if item.Enclosure.URL == "" {
-			continue
-		}
-		audioURL, err := url.Parse(item.Enclosure.URL)
-		if err != nil || (audioURL.Scheme != "https" && audioURL.Scheme != "http") {
-			continue
-		}
-		duration := 0.0
-		for _, component := range strings.Split(strings.TrimSpace(item.Duration), ":") {
-			seconds, _ := strconv.ParseFloat(component, 64)
-			duration = duration*60 + seconds
-		}
-		songs = append(songs, Song{ID: library.FileID("podcast", audioURL.String()), ProfileID: "podcast", Title: item.Title, Artist: show.Author, Album: show.Title, Path: audioURL.String(), Artwork: show.ArtworkURL, Duration: duration})
 	}
 	s.mu.Lock()
 	for _, song := range songs {
@@ -109,7 +82,7 @@ func (s *Service) Subscribe(show Podcast, enabled bool) error {
 	defer s.mu.Unlock()
 	result := []Podcast{}
 	for _, p := range s.state.Podcasts {
-		if p.ID != show.ID {
+		if p.ID != show.ID && p.FeedURL != show.FeedURL {
 			result = append(result, p)
 		}
 	}

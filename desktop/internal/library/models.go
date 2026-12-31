@@ -45,6 +45,7 @@ type Song struct {
 	AlbumGain     *float64 `json:"albumGain,omitempty"`
 	TrackPeak     float64  `json:"trackPeak,omitempty"`
 	AlbumPeak     float64  `json:"albumPeak,omitempty"`
+	PublishedAt   int64    `json:"publishedAt,omitempty"`
 	AddedAt       int64    `json:"addedAt,omitempty"`
 }
 

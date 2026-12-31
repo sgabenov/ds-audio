@@ -1,3 +1,4 @@
+import {podcastDirectory,podcastHeading,subscriptionButton} from "./podcasts";
 import {homeMenu} from "./interface-preferences";
 import {itemIcon,sidebarGroups,visibilityKey} from "./station-navigation";
 import {visualizationControls} from "./now-playing-visuals";
@@ -20,7 +21,7 @@ import { smartSongs } from "./collection";
 import appIcon from "./icon.svg";
 import {continuous} from "./continuous";
 import {familyRoute,genrePath,type GenreRoute} from "./genres";
-import {fields,trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,radioColumns,favoriteRadioColumns,shoutColumns,type Field} from "./columns";
+import {fields,trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,episodeColumns,radioColumns,favoriteRadioColumns,shoutColumns,type Field} from "./columns";
 import {catalog,type Entry} from "./catalog";
 import {isFolder,trail,folderView,type Child} from "./folders";
 import genreIcon from "./icon_genre_24.png";
@@ -48,8 +49,8 @@ export function queuePositionLabel(current:number,total:number):string {
 export function stationView(context:StationContext) {
  const {songs, serverSongs, sourceName, view, cachedSongs, favoriteSongs, state, source, albumID,
   search, searchScope, builtInMixes, serverPlaylistName,
-  serverPlaylists, shows, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums, onlineKeyword,
-  busy, error, onlineError, cover, queue, current, audio, duration,
+  serverPlaylists, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums, onlineKeyword,
+  busy, error, cover, queue, current, audio, duration,
   activeDownload, downloadJobs, queueOpen, lyricsOpen, tool, lyricsPanel, collectionDuration,
   settings, settingsNav, miniPinned, backStack, forwardStack, collectionHeader,
   customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
@@ -261,23 +262,24 @@ export function stationView(context:StationContext) {
   return `<div class="result-sections">${shownSongs.length?stationControls():""}${categorySections}${albumSection}${playlists}${tracks}</div>`;
  }
 
- function onlineContent(): string {
-  const items=shows??state.podcasts;
-  if(busy)return `<p class="muted" role="status">${t("Fetching your music…")}</p>`;
-  if(error||onlineError)return `<p class="form-error" role="alert">${h(error||onlineError)}</p><button class="button" data-action="refresh">${t("Refresh")}</button>`;
-  return podcastShows(items);
- }
  function podcastShows(items:typeof state.podcasts){
   const heart=(id:string)=>collectionHeart("podcast",id,favoriteShows.some(p=>p.id===id));
+  const artwork=(show:typeof items[number])=>show.artworkURL?
+   `<img src="${h(show.artworkURL)}" loading="lazy" data-cover="${h(show.title)}" alt="">`:stationGlyph("podcast");
   if(items.length&&!artworkMode()){
    return catalog("podcasts",items.map(p=>({
     label:p.title,action:`data-podcast="${h(p.id)}"`,
-    image:`<img src="${h(p.artworkURL||defaultAlbum)}" data-cover="${h(p.title)}" alt="">`,
+    image:artwork(p),
     values:{name:p.title,author:p.author},
-    trailing:`<div class="podcast-actions">${heart(p.id)}<button class="button subtle" data-subscribe="${h(p.id)}">${t(state.podcasts.some(item=>item.id===p.id)?"Subscribed":"Subscribe")}</button></div>`
+    trailing:`<div class="podcast-actions">${heart(p.id)}${subscriptionButton(context,p)}</div>`
    })),h);
   }
-  return (items.length?`<div class="podcast-grid">${items.map(p=>`<article class="podcast-card">${heart(p.id)}<img src="${h(p.artworkURL||defaultAlbum)}" data-cover="${h(p.title)}" alt=""><h3>${h(p.title)}</h3><p>${h(p.author)}</p><div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button><button class="button subtle" data-subscribe="${h(p.id)}">${t(state.podcasts.some(item=>item.id===p.id)?"Subscribed":"Subscribe")}</button></div></article>`).join("")}</div>`:`<p class="muted">${t(shows===null?"Search for a podcast to get started.":"No results")}</p>`);
+  return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card">
+   ${heart(p.id)}
+   <button class="podcast-art" data-podcast="${h(p.id)}" aria-label="${h(p.title)}">${artwork(p)}</button>
+   <h3 title="${h(p.title)}">${h(p.title)}</h3><p>${h(p.author)}</p>
+   <div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}</div>
+  </article>`).join("")}</div>`;
  }
 
  function favoritesPage(){
@@ -334,6 +336,13 @@ export function stationView(context:StationContext) {
   if(view==="playing-queue"&&!globalSearch())return "";
   if(isRadioView(view)&&!search)return radioContent(context,songTable,{artwork:artworkMode()});
   if(view==="settings"&&!search)return settings();
+  if(view==="podcasts"&&!globalSearch())return podcastDirectory(context,podcastShows);
+  if(view.startsWith("podcast:")&&!globalSearch()){
+   const heading=podcastHeading(context,context.activePodcast?collectionHeart("podcast",context.activePodcast.id,favoriteShows.some(p=>p.id===context.activePodcast?.id)):"");
+   if(busy)return heading+`<p class="muted" role="status">${t("Loading…")}</p>`;
+   if(error)return heading+`<div class="library-empty"><p role="alert">${h(error)}</p><button class="button" data-action="refresh">${t("Retry")}</button></div>`;
+   return heading+songTable(shownSongs);
+  }
   if(busy)return `<div class="page-heading"><p class="eyebrow">DS / AUDIO</p><h1>${h(title())}</h1></div><div class="loading-grid" role="status" aria-label="${h(t("Fetching your music…"))}">${Array(8).fill('<div class="skeleton"></div>').join("")}</div>`;
   if(error)return `<div class="empty-state">${icon("wifi-off")}<h2>${t("Unable to load music")}</h2><p>${h(error)}</p><button class="button primary" data-action="refresh">${t("Retry")}</button></div>`;
   if(!globalSearch()&&isFavorites)return favoritesPage();
@@ -355,9 +364,6 @@ export function stationView(context:StationContext) {
    return shownSongs.length?`<div class="section-tools"><span>${t(description)}</span></div>${libraryControls()}${songTable(shownSongs)}`:
     emptyPanel("copy","No duplicate candidates",description);
   }
-  if(view==="podcasts")return onlineContent();
-
-
 
   if(view==="composers"){
    const groups=[...groupSongs(shownSongs,collectionKeys.composers)].sort(([a],[b])=>collator.compare(a,b));
@@ -492,13 +498,16 @@ export function stationView(context:StationContext) {
   const radio=!globalSearch()&&(isRadioView(view)||view==="favorites:radio");
   const shout=radio&&view==="radio";
   const statistics=view==="statistics"&&!globalSearch();
-  const columns=statistics?statsColumns:shout?shoutColumns:radio&&view==="favorites:radio"?favoriteRadioColumns:radio?radioColumns:trackColumns;
+  const episodes=view.startsWith("podcast:")&&!globalSearch();
+  const published=episodes?new Intl.DateTimeFormat(getLanguage(),{dateStyle:"medium"}):null;
+  const columns=episodes?episodeColumns:statistics?statsColumns:shout?shoutColumns:radio&&view==="favorites:radio"?favoriteRadioColumns:radio?radioColumns:trackColumns;
   const peak=statistics?list.reduce((max,s)=>Math.max(max,state.stats[s.id].playCount),1):1;
   const date=statistics?lastPlayCell():null;
   const scope=layoutKey()||view.split(":")[0];
   const flags=columns.leading(scope);
   const visible=tiles?["title" as const]:columns.columns();
   const cell=(song:Song,key:typeof visible[number])=>{
+   if(key==="publishedAt")return `<span class="track-value">${song.publishedAt?published!.format(song.publishedAt):"—"}</span>`;
    if(key==="playCount")return playMeter(state.stats[song.id].playCount,peak);
    if(key==="lastPlayed")return date!(state.stats[song.id].lastPlayed);
    return trackCell(song,key,tiles);
@@ -693,7 +702,7 @@ export function stationView(context:StationContext) {
    const q=context.radioQuery;
    const browser=radioView&&q.source==="browser",shout=radioView&&q.source==="SHOUTcast";
    const label=h(t(podcastView?"Search podcasts":shout?"Search on SHOUTcast":"Search Stations"));
-   const value=podcastView?(podcastsPage?onlineKeyword:""):browser?(q.draft||q.filters)?.name:q.keyword;
+   const value=podcastView?(podcastsPage&&!context.podcastRSS?onlineKeyword:""):browser?(q.draft||q.filters)?.name:q.keyword;
    // Radio Browser combines the sidebar query with its directory filters in a single form.
    const owner=browser?'form="directory-search"':"";
    const field=`<button type="submit" ${owner} aria-label="${label}">${icon("search")}</button>
@@ -959,6 +968,7 @@ export function stationView(context:StationContext) {
    const title=h(filename||song.title);
    const image=`<img loading="lazy" src="${h(cover(song))}" data-cover="${h(song.album)}" alt="">`;
    if(tiles)return `<button class="song-info" data-track-tile title="${title}">${image}<span><strong>${context.isCurrentTrack(song)?playingMeter:""}${title}</strong><small>${h(song.artist)}</small></span></button>`;
+   if(view.startsWith("podcast:")&&!globalSearch())return `<button class="song-info" data-play="${h(song.id)}" title="${title}"><strong>${title}</strong></button>`;
    if(!music)return `<button class="song-info" data-play="${h(song.id)}" title="${title}">${image}<span><strong>${title}</strong><small>${h(song.artist)}</small></span></button>`;
    return `<div class="song-info" title="${title}">${image}<strong>${tableLink(title,`data-go-song="${h(song.id)}"`)}</strong></div>`;
   }
@@ -1144,7 +1154,7 @@ export function stationView(context:StationContext) {
   return {random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
     currentStation:queue[current]?.profileID==="radio"&&(inQueue||view==="favorites:radio"||!isFavorites&&view!=="mix:favorites")?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
-    radio:!inQueue&&(radioView||view==="favorites:radio"&&!globalSearch())?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
+    radio:!inQueue&&(radioView||view==="favorites:radio"&&!globalSearch())?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,episodes:!inQueue&&podcastView&&!podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
     rating:songRating,escape:h,collection:!inQueue&&collection,queueIndex,queuePage:inQueue&&!queueOpen,canUndoQueue:context.canUndoQueue,queueSize:inQueue?queue.length:0};
  }
  // Keep the live search field in place, including when it lives in the collapsed toolbar.

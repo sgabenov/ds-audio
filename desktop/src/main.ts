@@ -1,3 +1,4 @@
+import {sameShow} from "./podcasts";
 import {playlistEditor,playlistFields,bindPlaylistFields} from "./playlist-editor";
 import {confirmChange, dialogHeading, dialogFooter, submitFooter} from "./dialogs";
 import {nav,stationTitles} from "./station-navigation";
@@ -54,7 +55,7 @@ import {setStationStyles} from "./station-styles";
 import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
 import {listeningArtist,type ListeningGroup} from "./listening-view";
-import {trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,radioColumns,favoriteRadioColumns,shoutColumns} from "./columns";
+import {trackColumns,queueColumns,statsColumns,artistStatsColumns,albumStatsColumns,episodeColumns,radioColumns,favoriteRadioColumns,shoutColumns} from "./columns";
 import {bindCatalog} from "./catalog";
 import defaultAlbum from "./audio_default_music_album.png";
 import {type Child,isFolder,folderLocation,sourceRoots,stationFolderView,trail,folderView,folderTracks,containingFolder,localDirectory,remoteDirectory} from "./folders";
@@ -120,7 +121,9 @@ let resultGroup="";
 let listeningGroup:ListeningGroup="tracks";
 let advanced=newSearch();
 let searchScope: keyof typeof searchFields = "library";
-type LocationState={listeningGroup?:ListeningGroup;advanced?:SmartPlaylist;resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
+type LocationState={
+ podcast?:Podcast; directory?:{shows:Podcast[]|null;keyword:string;rss:boolean};
+ listeningGroup?:ListeningGroup;advanced?:SmartPlaylist;resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
  label?:string;queueTop?:number;queueOverlay?:boolean;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;folderSelection?:string[];left?:number};
 export type QueueOrigin=Pick<LocationState,"view"|"radio"|"feed"|"sort"|"ratings"|"advanced"> & {
  source:string; search?:string; scope?:LocationState["scope"];
@@ -175,6 +178,8 @@ let miniQueueReady:ResizeObserver|undefined;
 let miniMode=false,miniQueue=false,miniPinned=true,stationMiniPinned=false,abStart:number|null=null,abEnd:number|null=null;
 let listenedSeconds=0,lastListenPosition=0,playCountRecorded=false,spectrumFrame=0;
 let shows: Podcast[] | null = null;
+let activePodcast:Podcast|undefined;
+let podcastRSS=false;
 let serverPlaylists: RemotePlaylist[] = [], serverPlaylistSongs: Song[] = [];
 let playlistStatus:"ready"|"loading"|"failed"="ready";
 let playlistRequest=0,playlistLoadedAt=0;
@@ -685,7 +690,7 @@ function title(): string {
  if(view==="server")return sourceName(source);
  if(view==="shared")return t("Shared songs");
  if(stationTitles[view])return t(stationTitles[view],t(nav.find(item=>item[0]===view)?.[1]||stationTitles[view]));
- if(view.startsWith("composer:"))return view.slice(9)||t("Unknown composer"); if(view==="mix:random")return t("Random100");if(view.startsWith("mix:"))return t(builtInMixes.find(mix=>mix[0]===view.slice(4))?.[1]||"Smart mixes");if(view.startsWith("server-playlist:"))return serverPlaylistName(serverPlaylists.find(p=>p.id===view.slice(16))?.name||t("Server playlists"));if(view.startsWith("genre:"))return view.slice(6);if(view.startsWith("folder:"))return t("Folders"); if(view.startsWith("podcast:"))return [...(shows||[]),...state.podcasts].find(p=>p.id===view.slice(8))?.title||t("Podcasts");if(view.startsWith("album:track:"))return queueAlbumTrack(view)?.album||t("Albums");if(view.startsWith("album:")){try{return JSON.parse(view.slice(6))[0];}catch{return view.slice(6);}}if(view.startsWith("artist:"))return view.slice(7);if(view.startsWith("playlist:"))return state.playlists.find(p=>p.id===view.slice(9))?.name||t("Playlists");return t(nav.find(n=>n[0]===view)?.[1]||"Settings"); }
+ if(view.startsWith("composer:"))return view.slice(9)||t("Unknown composer"); if(view==="mix:random")return t("Random100");if(view.startsWith("mix:"))return t(builtInMixes.find(mix=>mix[0]===view.slice(4))?.[1]||"Smart mixes");if(view.startsWith("server-playlist:"))return serverPlaylistName(serverPlaylists.find(p=>p.id===view.slice(16))?.name||t("Server playlists"));if(view.startsWith("genre:"))return view.slice(6);if(view.startsWith("folder:"))return t("Folders"); if(view.startsWith("podcast:"))return findPodcast(view.slice(8))?.title||t("Podcasts");if(view.startsWith("album:track:"))return queueAlbumTrack(view)?.album||t("Albums");if(view.startsWith("album:")){try{return JSON.parse(view.slice(6))[0];}catch{return view.slice(6);}}if(view.startsWith("artist:"))return view.slice(7);if(view.startsWith("playlist:"))return state.playlists.find(p=>p.id===view.slice(9))?.name||t("Playlists");return t(nav.find(n=>n[0]===view)?.[1]||"Settings"); }
 /** 生成可聚焦的工具按钮，暂不可用的操作保留一致布局并禁止触发。 */
 function tool(action: string,name: string,label: string,active=false,disabled=false): string { return `<button class="icon-button${active?" active":""}" data-action="${action}" title="${h(t(label))}" aria-label="${h(t(label))}" ${["shuffle","repeat","lyrics","queue","pin-mini","follow-lyrics","now-playing"].includes(action)?`aria-pressed="${active}"`:""} ${disabled?"disabled":""}>${icon(name)}</button>`; }
 
@@ -749,7 +754,7 @@ function collectionDuration(list: Song[]): string { const minutes=Math.round(lis
 /** 按用户选择稳定排序；专辑默认按碟号与音轨播放。 */
 const customSort={key:"default",descending:false};
 function customTrackOrder(){
- return !globalSearch()&&(isFolder(view)||view==="favorites:radio"||view.startsWith("mix:")||view.startsWith("playlist:")&&!!state.playlists.find(p=>p.id===view.slice(9))?.smart);
+ return !globalSearch()&&(isFolder(view)||view.startsWith("podcast:")||view==="favorites:radio"||view.startsWith("mix:")||view.startsWith("playlist:")&&!!state.playlists.find(p=>p.id===view.slice(9))?.smart);
 }
 function albumTracks(list:Song[]){
  return [...list].sort((a,b)=>(a.discNumber||0)-(b.discNumber||0)||(a.trackNumber||0)-(b.trackNumber||0));
@@ -772,6 +777,7 @@ function orderSongs(list: Song[],key=state.settings[libraryPreference("librarySo
   if(key==="title"&&isFolder(view)&&!globalSearch())return direction*collator.compare(directory.names.get(a.id)||a.title,directory.names.get(b.id)||b.title);
   if(key==="trackNumber")return direction*((a.discNumber||0)-(b.discNumber||0)||a.trackNumber-b.trackNumber);
   if(view==="radio"&&key==="artist"&&!globalSearch())return direction*collator.compare(a.codec||a.artist,b.codec||b.artist);
+  if(key==="publishedAt")return direction*((a.publishedAt||0)-(b.publishedAt||0));
   if(key==="profileID")return direction*collator.compare(sourceName(a.profileID),sourceName(b.profileID));
   if(key==="rating"||key==="playCount"||key==="lastPlayed")return direction*((state.stats[a.id]?.[key]||0)-(state.stats[b.id]?.[key]||0));
   const x=a[key as keyof Song],y=b[key as keyof Song];
@@ -782,6 +788,8 @@ function orderSongs(list: Song[],key=state.settings[libraryPreference("librarySo
 function stationLocation():LocationState {
  const inQueue=stationQueue();
  return {view,radio:radioQuery,feed:radioFeed,search,scope:searchScope,resultGroup,listeningGroup,
+  podcast:view.startsWith("podcast:")?activePodcast:undefined,
+  directory:view==="podcasts"?{shows,keyword:onlineKeyword,rss:podcastRSS}:undefined,
   advanced:view==="advanced"?structuredClone(advanced):undefined,
   label:globalSearch()?t("Search results"):title(),
   scroll:inQueue?underQueueScroll:contentScroll(),left:inQueue?underQueueLeft:tableScroll()?.scrollLeft,
@@ -794,10 +802,13 @@ async function stationHistory(back:boolean){
  const target=from.pop();
  if(!target)return;
  (back?forwardStack:backStack).push(stationLocation());
- await navigate(target.view,false,target.radio,target.feed);
+ await navigate(target.view,false,target.radio,target.feed,undefined,target.podcast);
  if(view!==target.view)return;
  search=target.search;searchScope=target.scope;resultGroup=target.resultGroup||"";
  if(target.listeningGroup)listeningGroup=target.listeningGroup;
+ if(target.directory){
+  shows=target.directory.shows;onlineKeyword=target.directory.keyword;podcastRSS=target.directory.rss;
+ }
  if(target.advanced)advanced=target.advanced;
  if(target.sort)Object.assign(customSort,target.sort);
  for(const rating of target.ratings||[])ratings.add(rating);
@@ -819,7 +830,7 @@ async function stationHistory(back:boolean){
  }
 }
 
-async function navigate(destination: string, history=true, query?:RadioQuery, feed="", origin?:QueueOrigin): Promise<void> {
+async function navigate(destination: string, history=true, query?:RadioQuery, feed="", origin?:QueueOrigin, podcast?:Podcast): Promise<void> {
  if(destination!==view)resetDiscography();
  if(destination==="library")refreshPins();
  if(destination==="radio"&&(!query||!radioProfile()))destination="user-radio";
@@ -926,7 +937,15 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
     offset=result.next;
    }while(radioMore);
   }
-  if(destination==="podcasts")shows=null;
+  if(destination==="podcasts"){shows=null;podcastRSS=false;}
+  if(destination.startsWith("podcast:")){
+   const show=podcast??findPodcast(destination.slice(8));
+   activePodcast=show;episodeSongs=[];
+   if(!show)throw new Error("Podcast not found");
+   busy=true;render();
+   const result=demo?songs.slice(0,8):await Service.podcastEpisodes(show);
+   if(generation===navigationGeneration){episodeSongs=result;registerSongs(result);}
+  }
  }catch(e){if(generation===navigationGeneration){
    radioMore=false;error=errorText(e);
    if(isRadioView(destination)&&radioQuery.source!=="browser")requiresDSMCode(profile,e);
@@ -2055,7 +2074,7 @@ function queueItem(song:Song,index:number,content=""){
 function viewContext() {
  return {radioQuery,radioProfile:radioProfile(),radioCategories,radioMore,radioFeed,radioList,updatingFeed,songs, view, cachedSongs, radioSongs, episodeSongs, favoriteSongs, favoriteTracks, stationActive, state, source, albumID,
   serverPlaylistSongs, builtInMixSongs, search, searchScope, builtInMixes, serverPlaylistName,
-  serverPlaylists:visibleServerPlaylists(), playlistStatus, shows, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums, onlineKeyword,
+  serverPlaylists:visibleServerPlaylists(), playlistStatus, shows, activePodcast, podcastRSS, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums, onlineKeyword,
   busy, error, onlineError, cover, artistImage, queue, queueItem, playbackControl, current, duration, collectionShortcuts,
   audio:cast.device?{paused:cast.paused,currentTime:cast.currentTime,duration:cast.duration,src:cast.src,volume:audio.volume,muted:audio.muted}:audio,
   localAudio:audio,castName:cast.device?.name,
@@ -2102,7 +2121,7 @@ function favoritePodcasts(){
  });
 }
 function findPodcast(id:string|undefined){
- return [...(shows||[]),...state.podcasts,...favoritePodcasts()].find(show=>show.id===id);
+ return [...(shows||[]),...state.podcasts,...favoritePodcasts(),activePodcast].find(show=>show?.id===id);
 }
 async function saveFavorites(key:string,items:unknown[]){
  const value=JSON.stringify(items);
@@ -2381,6 +2400,7 @@ function refreshLibraryView(){
  if(view==="settings"&&app.querySelector(".settings-body")){
   if(focus?.matches("input,textarea,select")||!["library","servers"].includes(settingsSection))return;
  }
+ if(focus?.closest("#podcast-directory,#online-search"))return;
  if(focus?.id==="search")renderView("search",true);
  else if(focus?.closest("#advanced-search"))renderView("rules",true);
  else render();
@@ -3493,7 +3513,7 @@ async function action(name:string):Promise<void>{
   if(miniMode)await action("mini-player");
   if(queueOpen||nowPlaying)await action("close-panel");
   closeTrackMenus();
-  const field=app.querySelector<HTMLInputElement>(".catalog-search input, #search");
+  const field=app.querySelector<HTMLInputElement>("#podcast-directory input")??app.querySelector<HTMLInputElement>(".catalog-search input, #search");
   field?.focus();field?.select();
   return;
  }
@@ -3610,8 +3630,15 @@ async function action(name:string):Promise<void>{
   await Service.removeRadioFeed(feed.id);
   state.radioFeeds=state.radioFeeds?.filter(f=>f.id!==feed.id);return navigate("user-radio",false,{source:"local"});
  }
+ if(name==="refresh"&&view.startsWith("podcast:"))return navigate(view,false);
+ if(name==="refresh"&&view==="podcasts"&&onlineKeyword)return searchPodcasts(onlineKeyword,podcastRSS);
  if(stationActive()){
-  if(name==="search-podcasts")return action("focus-search");
+  if(name==="search-podcasts"){
+   closeTrackMenus();
+   if(podcastRSS)await navigate("podcasts",false);
+   app.querySelector<HTMLInputElement>("#podcast-directory input")?.focus();
+   return;
+  }
   if(name==="favorite-station"||name==="favorite-playing"){
    const song=name==="favorite-playing"?queue[current]:actionTracks()[0];
    if(song?.profileID==="radio")await toggleFavorite(song.id);
@@ -4237,7 +4264,7 @@ function bindStationControls(mode:RenderMode){
   if(!demo)await Service.saveSettings(state.settings);
  }));
  bindCatalog(render,()=>restoreScroll(0));
- for(const columns of [radioColumns,favoriteRadioColumns,shoutColumns])columns.bind(render,key=>{
+ for(const columns of [episodeColumns,radioColumns,favoriteRadioColumns,shoutColumns])columns.bind(render,key=>{
   const same=customSort.key===key;
   customSort.key=same&&customSort.descending?"default":key;
   customSort.descending=same&&!customSort.descending;
@@ -4482,6 +4509,30 @@ function bind(mode:RenderMode):void {
  }));
 }
 
+async function searchPodcasts(keyword:string,rss:boolean){
+ if(!keyword)return;
+ if(view!=="podcasts")await navigate("podcasts");
+ podcastRSS=rss||keyword.includes("://");
+ onlineKeyword=keyword;onlineError="";error="";
+ const generation=++navigationGeneration;
+ busy=true;render();
+ try{
+  if(podcastRSS&&!/^https?:\/\//i.test(keyword))throw new Error("Enter an HTTP or HTTPS RSS feed URL.");
+  const country=new Intl.Locale(getLanguage()).maximize().region||"US";
+  const results=demo?[]:await Service.searchPodcasts(keyword,country);
+  if(generation!==navigationGeneration)return;
+  const saved=[...state.podcasts,...favoritePodcasts()];
+  shows=results.map(show=>{
+   const previous=saved.find(item=>sameShow(item,show));
+   return previous?{...show,id:previous.id}:show;
+  });
+ }catch(e){
+  if(generation===navigationGeneration)onlineError=podcastRSS?errorText(e):t("Podcast search is unavailable. Try again or add an RSS feed.");
+ }finally{
+  if(generation===navigationGeneration){busy=false;render();}
+ }
+}
+
 function bindOnlineSearch(){
  const picker=app.querySelector<HTMLSelectElement>("#radio-feed");
  if(picker)picker.onchange=()=>{
@@ -4505,34 +4556,40 @@ function bindOnlineSearch(){
   e.preventDefault();const keyword=String(new FormData(radioSearch).get("keyword")||"").trim();
   void navigate(view,true,{source:radioQuery.source,keyword},radioFeed);
  };
- const online=document.querySelector<HTMLFormElement>("#online-search");
- if(online)online.oninput=e=>{
-  if(view==="podcasts"&&!(e.target as HTMLInputElement).value&&onlineKeyword)void navigate("podcasts",false);
- };
- if(online)online.onsubmit=async e=>{
-  e.preventDefault();
-  const keyword=String(new FormData(online).get("keyword")||"").trim();
-  if(!keyword)return;
-  if(view.startsWith("podcast:"))await navigate("podcasts");
-  onlineKeyword=keyword;
-  const generation=++navigationGeneration;busy=true;error="";onlineError="";render();
-  try{
-   const result=demo?[]:await Service.searchPodcasts(keyword,getLanguage().startsWith("zh")?"CN":"US");
-   if(generation===navigationGeneration)shows=result;
-  }catch(error){if(generation===navigationGeneration)onlineError=errorText(error);}
-  finally{if(generation===navigationGeneration){busy=false;render();}}
- };
-
- document.querySelectorAll<HTMLElement>("[data-podcast]").forEach(node=>node.onclick=e=>{
-  if(!openCatalogTarget(node,e))return;
-  const show=findPodcast(node.dataset.podcast);if(!show)return;const generation=++navigationGeneration;busy=true;error="";render();
-  void(async()=>{try{const result=demo?songs:await Service.podcastEpisodes(show);if(generation!==navigationGeneration)return;page=0;episodeSongs=result;registerSongs(result);backStack.push({view,radio:radioQuery,feed:radioFeed,search,scope:searchScope,scroll:contentScroll()});view="podcast:"+show.id;search="";}catch(error){if(generation===navigationGeneration){
-   if(view==="favorites:podcasts")toast(errorText(error));
-   else onlineError=errorText(error);
-  }}finally{if(generation===navigationGeneration){busy=false;render();}}})();
+ app.querySelectorAll<HTMLFormElement>("#online-search,#podcast-directory").forEach(form=>{
+  const input=form.querySelector<HTMLInputElement>("input")!;
+  const directory=form.id==="podcast-directory";
+  form.oninput=()=>{
+   if(!input.value&&view==="podcasts"&&onlineKeyword&&!podcastRSS){
+    void navigate("podcasts",false).then(()=>app.querySelector<HTMLInputElement>("#"+form.id+" input")?.focus());
+   }
+  };
+  form.onsubmit=e=>{
+   e.preventDefault();
+   void run(()=>searchPodcasts(input.value.trim(),directory&&podcastRSS));
+  };
  });
-
- document.querySelectorAll<HTMLElement>("[data-subscribe]").forEach(node=>node.onclick=()=>void run(async()=>{const show=findPodcast(node.dataset.subscribe);if(!show)return;const enabled=!state.podcasts.some(p=>p.id===show.id);if(!demo)await Service.subscribe(show,enabled);state.podcasts=state.podcasts.filter(p=>p.id!==show.id);if(enabled)state.podcasts.push(show);render();}));
+ app.querySelectorAll<HTMLElement>("[data-podcast-mode]").forEach(node=>node.onclick=()=>{
+  ++navigationGeneration;busy=false;onlineError="";onlineKeyword="";shows=null;
+  podcastRSS=node.dataset.podcastMode==="rss";
+  render();app.querySelector<HTMLInputElement>("#podcast-directory input")?.focus();
+ });
+ app.querySelectorAll<HTMLElement>("[data-podcast]").forEach(node=>node.onclick=e=>{
+  if(!openCatalogTarget(node,e))return;
+  const show=findPodcast(node.dataset.podcast);
+  if(show)void run(()=>navigate("podcast:"+show.id));
+ });
+ app.querySelectorAll<HTMLButtonElement>("[data-subscribe]").forEach(node=>node.onclick=()=>void run(async()=>{
+  const show=findPodcast(node.dataset.subscribe);if(!show)return;
+  const enabled=!state.podcasts.some(p=>sameShow(p,show));
+  node.disabled=true;
+  try{
+   if(!demo)await Service.subscribe(show,enabled);
+   state.podcasts=state.podcasts.filter(p=>!sameShow(p,show));
+   if(enabled)state.podcasts.push(show);
+   render();toast(t(enabled?"Subscribed":"Unsubscribed"));
+  }finally{node.disabled=false;}
+ }));
 }
 
 /** 用户选曲或暂停时取消旧过渡，避免旧动画覆盖新播放请求。 */
