@@ -803,12 +803,13 @@
 #app.station-queue .queue-info:hover svg { color:inherit; }
 #app.station-queue .queue-album:hover { color:var(--accent); text-decoration:underline; }
 #app.station-queue .queue-summary p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#app .toolbar .station-close {
+#app .page-heading .station-close { margin-inline-start:auto; }
+#app :is(.toolbar,.page-heading) .station-close {
  order:3;display:grid;place-items:center;flex:none;width:30px;height:28px;padding:0;
  color:var(--muted);background:transparent;box-shadow:none;border:0;border-radius:4px;--app-region:no-drag;
 }
-#app .toolbar .station-close:is(:hover,:focus-visible) { color:var(--accent);background:var(--soft); }
-#app .toolbar .station-close svg { width:19px;height:19px; }
+#app :is(.toolbar,.page-heading) .station-close:is(:hover,:focus-visible) { color:var(--accent);background:var(--soft); }
+#app :is(.toolbar,.page-heading) .station-close svg { width:19px;height:19px; }
 #app.station-queue .queue-head {min-width:0}
 #app.station-queue .queue-summary {gap:12px;font-size:12px;line-height:20px}
 .queue-remaining {white-space:nowrap;font-variant-numeric:tabular-nums}

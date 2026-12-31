@@ -1207,6 +1207,12 @@ export function stationView(context:StationContext) {
    app.querySelectorAll('.content :is([data-action="play-all"],[data-action="shuffle-all"],[data-action="add-selected"],[data-action="queue-selected"],[data-action="download-selected"])').forEach(button=>button.remove());
    app.querySelectorAll(".content .actions:empty").forEach(group=>group.remove());
   }
+  if(!inQueue&&!globalSearch()&&(view.startsWith("playlist:")||view.startsWith("server-playlist:"))){
+   const label=h(t("Back to playlists"));
+   const controls=app.querySelector(".content > .page-heading > .actions")??app.querySelector(".toolbar")!;
+   controls.insertAdjacentHTML("beforeend",
+    `<button class="station-close" data-view="playlists" title="${label}" aria-label="${label}">${icon("x")}</button>`);
+  }
   if(queueOpen||(!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length)){
    const parent=backStack.at(-1);
    const back=inQueue?(globalSearch()?t("Search results"):title()):parent?.label;

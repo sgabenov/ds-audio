@@ -20,6 +20,7 @@
 .layout-picker button:focus-visible { outline-offset:-3px; }
 
 [data-skin=station] .content > .page-heading:has(.actions) { margin:0 0 10px; }
+[data-skin=station] .content.table-page > .page-heading:has(.station-close) { margin:9px; }
 [data-skin=station] .content > .page-heading .actions { margin:0; }
 [data-skin=station] .page-heading:has(>h1 small) > :is(.eyebrow,h1) { display:none; }
 [data-skin=station] .page-heading:has(>h1 small):not(:has(.actions,.favorites-controls)) { margin:0; }

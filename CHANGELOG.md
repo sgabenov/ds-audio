@@ -2,6 +2,15 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## Unreleased
+
+- Playlist controls now have matching 9 px insets and gaps. Use the close button on the right to return to Playlists without changing the queue. For empty playlists, the button appears in the header. [#56](https://github.com/sgabenov/ds-audio/issues/56)
+
+| Before | After |
+| --- | --- |
+| ![Playlist controls against the top and left edges](docs/screenshots/unreleased/playlist-spacing-before.png) | ![Even spacing around playlist controls](docs/screenshots/unreleased/playlist-spacing-after.png) |
+| ![Empty playlist](docs/screenshots/unreleased/playlist-empty-before.png) | ![Return to Playlists from the empty view](docs/screenshots/unreleased/playlist-empty-after.png) |
+
 ## 0.3.5
 
 ### Creating and editing playlists
