@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Desktop design inventory
+
+- Documented the [current Audio Station interface](design-system/README.md) with side-by-side examples of navigation, typography and dialog controls. The desktop UI is unchanged. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
 ### Find and follow podcasts
 
 - **Explore** opens with the Apple Podcasts top 50 for the selected country and category. Shows without a public RSS feed are skipped, keeping the original chart positions. [#62](https://github.com/sgabenov/ds-audio/issues/62)
