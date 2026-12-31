@@ -583,7 +583,8 @@
   flex:none;
 }
 .music-actions .track-menu summary, [data-skin=station] .toolbar .music-actions > button,
-[data-skin=station] :is(.local-controls,.library-controls) :is(.local-sort,.local-selection) :is(button,select) {
+[data-skin=station] .toolbar .local-selection button,
+[data-skin=station] :is(.local-controls,.library-controls) .local-sort :is(button,select) {
   display:flex;
   align-items:center;
   justify-content:center;
@@ -604,8 +605,9 @@
   background:var(--accent); color:var(--on-accent);
 }
 [data-skin=station] .toolbar .music-actions > button:hover:enabled,
+[data-skin=station] .toolbar .local-selection button:hover:enabled,
 .music-actions .track-menu:is([open],:hover) summary,
-[data-skin=station] :is(.local-controls,.library-controls) :is(.local-sort,.local-selection) :is(button,select):hover {
+[data-skin=station] :is(.local-controls,.library-controls) .local-sort :is(button,select):hover {
   border-color:rgba(124,138,152,.4);
 }
 .music-actions .rating-filter.filtered summary { color:#057feb; background:var(--station-hover); }
@@ -769,10 +771,21 @@
 [data-skin=station] .content > .album-grid .album-card img { border-radius:0; }
 @media(max-width:1100px){
   :root[data-skin=station] { --station-toolbar-inset:10px; }
-  [data-skin=station] .toolbar .music-actions > .button { padding-inline:6px; }
+  [data-skin=station] .toolbar .music-actions .button { padding-inline:6px; }
 }
 @media(max-width:980px){
   .music-actions .button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+/* Keep room for translated selection commands alongside the playback controls. */
+[data-skin=station] .toolbar:has(.local-selection) { container:track-toolbar / inline-size; }
+@container track-toolbar (max-width:1120px) {
+  .local-selection:has(.selection-count:not(:empty)) .button span {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+}
+@container track-toolbar (max-width:895px) {
+  .music-actions .button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  [data-skin=station] .toolbar .music-actions .button { padding-inline:5px; }
 }
 /* Now Playing overlays the library. Playing Queue keeps the sidebar and navigation. */
 #app.station-queue:not(.mini-mode,.queue-page) > .sidebar,
@@ -1237,10 +1250,10 @@ div.catalog-open { cursor:default; }
   margin-inline:calc(var(--station-toolbar-inset) - var(--station-content-inset)); padding-block:10px;
 }
 [data-skin=station] .table-page > .local-controls { margin-inline:var(--station-toolbar-inset); }
-.local-controls .local-import { order:0; margin-right:auto; }
+.local-controls .local-import { order:0; }
 .local-import svg, .local-controls button svg { width:15px; height:15px; }
 .local-selection,.local-sort,.local-sort label { display:flex; align-items:center; }
-.local-selection { gap:6px; }
+.local-selection { gap:6px; white-space:nowrap; }
 .local-sort { margin-inline-start:auto; gap:1px; }
 .local-sort label { gap:9px; color:var(--muted); font-size:12px; }
 .local-sort label span { position:relative; color:var(--station-ink); }
@@ -1254,7 +1267,7 @@ div.catalog-open { cursor:default; }
 }
 [data-skin=station] .local-sort button svg { width:19px; height:19px; }
 .local-selection .selection-count:empty { display:none; }
-[data-skin=station] :is(.local-controls,.library-controls) .local-selection button[hidden] { display:none; }
+[data-skin=station] .toolbar .local-selection button[hidden] { display:none; }
 [data-skin=station] .fixed-table {
   position:relative; display:flex; flex-direction:column; overflow:visible;
   flex:1 1 0; width:100%; min-height:122px; min-width:0; margin-bottom:0;

@@ -41,6 +41,7 @@ const menu:Record<string,string> = {
  star:"M12 1.5 15.2 8l7.3 1-5.3 5.2 1.3 7.3-6.5-3.4-6.5 3.4 1.3-7.3L1.5 9l7.3-1z",
  nextPage:"M8 3l9 9-9 9-1.8-1.8 7.2-7.2-7.2-7.2z",
  plus:"M10.5 3h3v7.5H21v3h-7.5V21h-3v-7.5H3v-3h7.5z",
+ selectAll:"M2 2h5v2H4v3H2zm15 0h5v5h-2V4h-3zM2 17h2v3h3v2H2zm18 0h2v5h-5v-2h3zM5 12l1.6-1.6 3.6 3.6 7.2-7.2L19 8.4l-8.8 8.8z",
  check:"M2 12l2-2 5 5L20 4l2 2L9 19z",
  puzzle:"M3 4h6a3 3 0 0 1 6 0h5v6a3 3 0 0 1 0 6v5h-6a3 3 0 0 0-6 0H3v-6a3 3 0 0 0 0-6z",
  linkOut:"M3 4h8v2H5v13h13v-6h2v8H3zm10-2h9v9h-2V5.5l-9.5 9.4-1.4-1.4L18.6 4H13z",

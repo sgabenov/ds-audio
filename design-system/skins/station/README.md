@@ -15,7 +15,7 @@ The default skin uses neutral headings. The examples below cover the approved he
 
 All Music, Settings and dialogs share the same 16 px semibold title. In light mode the title is anthracite across all three schemes. Dark mode uses the active palette’s light text. Home keeps short module labels at 12 px to preserve the compact rows.
 
-<img src="references/songs.png" width="1040" alt="Anthracite All Music title with the sort field and arrow aligned to the right edge of the artwork">
+<img src="references/songs-toolbar.png" width="1040" alt="Anthracite All Music title with the sort field and arrow aligned to the right edge of the artwork">
 
 <img src="references/settings.png" width="1040" alt="Muted Settings path followed by the Interface title">
 

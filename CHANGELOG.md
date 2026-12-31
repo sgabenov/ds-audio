@@ -2,6 +2,19 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## 0.3.8
+
+### Library toolbar
+
+- **Select All**, the selection count and **Clear Selection** now sit beside **Action** in the top toolbar. Narrow windows use icons with tooltips to keep the controls in view. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- **Local Music** keeps **Import** on the left and **Sort by** on the right in both list and artwork views. The [Audio Station design system](design-system/skins/station/components.md#sorting-in-artwork-view) now shows this layout. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Local Music list before](design-system/skins/station/references/local-list-before.png) | ![Local Music list after](design-system/skins/station/references/local-list-after.png) |
+| ![Local Music artwork before](design-system/skins/station/references/local-grid-before.png) | ![Local Music artwork after](design-system/skins/station/references/local-grid-after.png) |
+| ![All Music artwork before](design-system/skins/station/references/songs.png) | ![All Music artwork after](design-system/skins/station/references/songs-toolbar.png) |
+
 ## 0.3.7
 
 ### Audio Station headings, sorting and Random 100

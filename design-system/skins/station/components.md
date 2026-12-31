@@ -19,7 +19,9 @@ The [Playlists toolbar](../../../docs/screenshots/0.3.5/lists.png) shows Play, C
 
 ## Sorting in artwork view
 
-Place selection commands at the start of the row. Align the end of the sort group with the last cover. The muted 12 px Sort by label precedes two adjoining 28 px controls with a 1 px gap and rounded outside corners. Keep the native field selector for keyboard navigation. The 34 px direction button uses a centered 19 px custom SVG from [station-icons.ts](../../../desktop/src/station-icons.ts). The arrow and bar lengths indicate order. Reversing order keeps both controls in place. Tables retain their sortable column headers.
+Keep Select All, the selection count and Clear selection in the top toolbar beside Action. The second row has two anchors. Import sits at the left edge and Sort by at the right. Leave the center open. Align the end of the sort group with the last cover. The muted 12 px Sort by label precedes two adjoining 28 px controls with a 1 px gap and rounded outside corners. Keep the native field selector for keyboard navigation. The 34 px direction button uses a centered 19 px custom SVG from [station-icons.ts](../../../desktop/src/station-icons.ts). The arrow and bar lengths indicate order. Reversing order keeps both controls in place. Tables retain their sortable column headers.
+
+<img src="references/local-list-after.png" width="1040" alt="Local Music with Select All in the toolbar and Import and Sort by at opposite edges below">
 
 <img src="references/sort-descending.png" width="992" alt="Descending order by artist with the direction button on the right">
 

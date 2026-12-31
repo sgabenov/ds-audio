@@ -113,20 +113,20 @@ export function stationView(context:StationContext) {
  function selectionControls(){
   return `<div class="local-selection">
    <span class="selection-count" aria-live="polite">${selected.size?`${selected.size} ${t("Selected")}`:""}</span>
-   <button data-action="select-all" ${context.allShownSelected()?"hidden":""}>${t("Select all")}</button>
-   <button data-action="clear-selection" ${selected.size?"":"hidden"}>${t("Clear selection")}</button>
+   <button class="button" data-action="select-all" title="${h(t("Select all"))}" ${context.allShownSelected()?"hidden":""}>${stationGlyph("selectAll")}<span>${t("Select all")}</span></button>
+   <button class="button" data-action="clear-selection" title="${h(t("Clear selection"))}" ${selected.size?"":"hidden"}>${stationGlyph("close")}<span>${t("Clear selection")}</span></button>
   </div>`;
  }
 
  function stationControls(leading=""){
-  return `<div class="local-controls">${leading}${selectionControls()}${sortControl()}</div>`;
+  return `<div class="local-controls">${leading}${sortControl()}</div>`;
  }
 
  function libraryControls(): string {
   const smart=customTrackOrder();
   return `<div class="library-controls">
    ${smart?`<span class="smart-badge">${icon("sparkles")}${t("Smart playlist")}</span>`:""}
-   ${selectionControls()}${smart?"":sortControl()}
+   ${smart?"":sortControl()}
   </div>`;
  }
 
@@ -1248,6 +1248,10 @@ export function stationView(context:StationContext) {
   app.querySelectorAll(".library-controls:has(+ .track-list)").forEach(bar=>{
    if(!bar.querySelector(".actions,.smart-badge"))bar.remove();
   });
+  // Only expose selection for views that retained their library controls.
+  if(!inQueue&&shownSongs.length&&app.querySelector(".content :is(.local-controls,.library-controls)")){
+   app.querySelector(".toolbar .music-actions > .action-menu")?.insertAdjacentHTML("beforebegin",selectionControls());
+  }
   // A search that yields just one table uses the same viewport as the library.
   const results=app.querySelector<HTMLElement>(".content > .result-sections");
   if(results?.querySelector(":scope > .track-list:last-child")&&results.querySelectorAll(".section-title").length===1)
