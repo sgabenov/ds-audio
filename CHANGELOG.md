@@ -2,7 +2,9 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
-## Unreleased
+## 0.3.9
+
+### Library selection
 
 - In the Audio Station skin, multi-select lists and artwork grids now show the number of selected items beside the page title. Selected rows show a check in the playback column. The current track keeps its playing or paused indicator in both list and artwork views. Hover over the check to reveal the playback button. Clearing the selection hides the counter and divider. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - **Select All** and **Clear Selection** are available in **Action**. In Local Music, the row below the title keeps Import on the left and Sort by on the right. [#71](https://github.com/sgabenov/ds-audio/issues/71)
