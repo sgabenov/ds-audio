@@ -305,8 +305,8 @@ export function stationView(context:StationContext) {
   if(view==="favorites:playlists"){
    if(!playlistCount){
     if(context.playlistStatus==="loading")return bar+`<p class="muted" role="status">${t("Fetching your music…")}</p>`;
-    if(context.playlistStatus==="failed")return bar+compactEmpty("server","Server unavailable","Try another search or connect another music source.");
-    return bar+compactEmpty("heart","No favorites yet","Browse your own collection");
+    if(context.playlistStatus==="failed")return bar+emptyPanel("server","Server unavailable","Try another search or connect another music source.");
+    return bar+emptyPanel("heart","No favorites yet","Browse your own collection");
    }
    return bar+playlistResults(context,()=>defaultAlbum,artworkMode()?undefined:playlistList,false,isSavedPlaylist);
   }
@@ -322,7 +322,7 @@ export function stationView(context:StationContext) {
   }
   if(!shownSongs.length){
    const filtered=search||ratings.size||view==="favorites"&&filter!=="all";
-   return bar+compactEmpty(radio?"radio":"heart",filtered?"No results":"No favorites yet",
+   return bar+emptyPanel(radio?"radio":"heart",filtered?"No results":"No favorites yet",
     filtered?"":radio?"My favorite radio":"Browse your own collection");
   }
   if(view==="favorites:albums"){
@@ -1146,6 +1146,7 @@ export function stationView(context:StationContext) {
  const podcastView=podcastsPage||(!globalSearch()&&view.startsWith("podcast:"));
  const radioView=!globalSearch()&&isRadioView(view);
  const inQueue=stationQueue();
+ const favoritesPageActive=isFavorites&&!inQueue&&!globalSearch();
  function actionOptions(){
   const {items,nowPlaying,queueIndex}=menuTarget();
   const targets=selectedPins(items);
@@ -1156,7 +1157,7 @@ export function stationView(context:StationContext) {
   const sameStation=(list:Song[])=>inQueue&&list.length>0&&state.profiles.some(p=>p.id===list[0].profileID&&p.providerType==="synologyAudioStation")
    &&list.every(s=>s.profileID===list[0].profileID);
   const stationQueueTarget=sameStation(queue);
-  return {selectionState:context.stationSelectionState(),
+  return {favoriteSection:favoritesPageActive?view:"",playlistSelected:!!context.selectedPlaylist,selectionState:context.stationSelectionState(),
     random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
     currentStation:queue[current]?.profileID==="radio"&&(inQueue||view==="favorites:radio"||!isFavorites&&view!=="mix:favorites")?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
@@ -1209,7 +1210,8 @@ export function stationView(context:StationContext) {
    const category=context.radioQuery.category?.name||context.radioQuery.keyword;
    if(breadcrumbs&&view==="radio"&&category)breadcrumbs.innerHTML=`<strong role="heading" aria-level="1"><button class="shout-root" data-radio-source="SHOUTcast">${h(t("Stations"))}</button><span class="shout-trail">${icon("chevron-right")}${h(category)}</span></strong>`;
   }
-  if(inQueue||radioView||podcastView||(!(view==="favorites:podcasts"&&!globalSearch()&&!shownSongs.length)&&!busy&&!error&&((view==="downloads"||view==="mix:random")&&!globalSearch()||ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
+  app.querySelector(".toolbar")?.classList.toggle("favorites-toolbar",favoritesPageActive);
+  if(favoritesPageActive||inQueue||radioView||podcastView||(!busy&&!error&&((view==="downloads"||view==="mix:random")&&!globalSearch()||ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
    const options=actionOptions();
    if(options.selectionState)app.querySelector(".toolbar .breadcrumbs")?.insertAdjacentHTML("beforeend",
     '<span class="selection-count" role="status" aria-live="polite"></span>');

@@ -15,12 +15,13 @@ function ratingChoices(filter:boolean,score=-1){
  }).join("");
 }
 type Options={
+ favoriteSection?:string;playlistSelected?:boolean;
  selectionState?:{any:boolean;all:boolean};
  random100?:boolean;downloads?:boolean;advanced?:boolean;canUndoQueue?:boolean;queuePage?:boolean;
  nowPlaying:boolean;stationQueueTarget:boolean;stationTarget:boolean;currentStation?:Song; editableStation:boolean; items:Song[]; total:number; playlists:Playlist[]; rating:(id:string)=>number;
  escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean; podcastsPage:boolean;episodes?:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
 };
-export function musicActionMenu({selectionState,downloads,canUndoQueue,nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
+export function musicActionMenu({favoriteSection,playlistSelected,selectionState,downloads,canUndoQueue,nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
  const active=items.length>0, single=items.length===1, queue=queueIndex!==undefined;
  const score=active&&items.every(song=>rating(song.id)===rating(items[0].id))?rating(items[0].id):-1;
  const command=(name:string,label:string,enabled=active)=>
@@ -69,7 +70,9 @@ export function musicActionMenu({selectionState,downloads,canUndoQueue,nowPlayin
  ${save}
  ${editableStation?`<hr>${command("edit-station","Edit")}${command("remove-station","Remove")}`:""}
  ${single&&!nowPlaying&&!editableStation?command("copy-station","Save to user-defined radio"):addStation}`;
- const commands=radio==="favorites:radio"?command("selection-play","Play")+
+ const commands=favoriteSection==="favorites:playlists"?command("playlist-open","Open",playlistSelected)+command("playlist-edit","Edit",playlistSelected):
+  favoriteSection==="favorites:podcasts"&&!total?command("search-podcasts","Search podcasts",true):
+  radio==="favorites:radio"?command("selection-play","Play")+
   (single&&items[0].id!==currentStation?.id?favoriteItem(items[0],false):"")+command("selection-info","Song information",single):
   radio?stationActions+"<hr>"+command("refresh","Refresh",true):
   podcastsPage?`${currentActions?currentActions+"<hr>":""}${command("search-podcasts","Search podcasts",true)}${command("refresh","Refresh",true)}`:
@@ -94,6 +97,12 @@ export function musicActionMenu({selectionState,downloads,canUndoQueue,nowPlayin
 
 export function musicActions(options:Options):string {
  const {random100,total,queueIndex,playlistsPage,folder,radio,collection,escape}=options;
+ if(options.favoriteSection){
+  const playlist=options.favoriteSection==="favorites:playlists";
+  return `<div class="music-actions">
+   <button class="button primary" data-action="${playlist?"playlist-play":"play-all"}" ${total?"":"disabled"}>${playerIcon("play")}<span>${t("Play")}</span></button>
+   ${musicActionMenu(options)}</div>`;
+ }
  const queue=queueIndex!==undefined, folderIndex=folder&&!total&&!ratings.size;
  const canPlay=total||options.hasSubfolders;
  const filterTitle=escape(t("Filter by rating"));

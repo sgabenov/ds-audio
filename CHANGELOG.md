@@ -2,6 +2,19 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## Unreleased
+
+### Favorites
+
+- All six Favorites tabs share the same Play, Action and List/Artwork controls. Switching tabs keeps the current view and the tabs stay in place. The source filter remains on Tracks. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Play starts the selection or the visible music or saved episodes. For playlists, select a playlist first. Radio plays just the selected station or the first station in the list. Empty tabs center the icon and message below the tabs. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Favorites toolbar before](design-system/skins/station/references/favorites-tracks-before.png) | ![Favorites toolbar after](design-system/skins/station/references/favorites-tracks.png) |
+| ![Favorite radio stations before](design-system/skins/station/references/favorites-radio-before.png) | ![Favorite radio stations after](design-system/skins/station/references/favorites-radio.png) |
+| ![Empty favorite albums before](design-system/skins/station/references/favorites-empty-before.png) | ![Empty favorite albums after](design-system/skins/station/references/favorites-empty.png) |
+
 ## 0.3.9
 
 ### Library selection

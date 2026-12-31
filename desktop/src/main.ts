@@ -1364,12 +1364,12 @@ function layoutKey() {
   if(radioQuery.source==="browser"&&!radioQuery.filters)return "radio-tags";
   return "stations";
  }
- if(view==="favorites:albums"||view==="favorites:artists"||view==="favorites:playlists"||view==="favorites:podcasts")return view.slice(10);
+ if(view==="favorites"||view.startsWith("favorites:"))return "favorites";
  if(view.startsWith("podcast:"))return "episodes";
  const family=familyRoute(view);
  if(family)return family.album!==undefined?"album":"genres";
  if(isFolder(view))return "folders";
- if(["albums","artists","composers","playlists","shared","genres","library","favorites","songs","server","local","downloads","history","mixes","podcasts"].includes(view))return view;
+ if(["albums","artists","composers","playlists","shared","genres","library","songs","server","local","downloads","history","mixes","podcasts"].includes(view))return view;
  return /^(artist|composer|album|genre|playlist|server-playlist):/.test(view)?view.split(":")[0]:"";
 }
 function artworkMode(){
@@ -1843,6 +1843,7 @@ function orderedCollection(onlySelected:boolean):Song[]{
  return view==="favorites:artists"?[...new Set(result)]:result;
 }
 function playbackSelection(){
+ if(stationActive()&&!globalSearch()&&selected.size&&(view==="favorites"||view==="favorites:podcasts"))return actionTracks();
  const music=view==="songs"||view==="statistics"||view==="favorites:albums"||view==="favorites:artists"||!!collectionKeys[view]||!!familyRoute(view)||/^(album|artist|composer):/.test(view)||isFolder(view);
  if(stationActive()&&globalSearch()){
   if(selected.size)return actionTracks();
@@ -2245,7 +2246,7 @@ function homeAdded(){
 function stationContext(){
  return {...viewContext(), favoriteSources, favoriteSource, favoritePlaylistKeys, playlistFavoriteKey, favoriteArtistNames, favoriteArtistGroups, get homeAdded(){return homeAdded();}, advanced, libraryPreference, resultGroup, listeningGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
   get previewColumns(){return Math.max(1,Math.floor(((app.querySelector(".content")?.clientWidth||innerWidth-240)-16)/184));},
-  serverSongs, sourceName, needsServer, stationSelectionState, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
+  serverSongs, sourceName, needsServer, selectedPlaylist, stationSelectionState, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
   pins, sourceCounts, previewHome:backStack.at(-1)?.view==="settings"&&settingsSection==="interface", serverGenres, matches, title,
   miniMode, miniQueue, playbackEnd, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, menuTarget,
@@ -3701,7 +3702,7 @@ async function action(name:string):Promise<void>{
  if(stationActive()){
   if(name==="search-podcasts"){
    closeTrackMenus();
-   if(podcastBrowser.mode!=="explore")void openDirectory({...podcastBrowser,mode:"explore",keyword:""});
+   if(view!=="podcasts"||podcastBrowser.mode!=="explore")void openDirectory({...podcastBrowser,mode:"explore",keyword:""});
    app.querySelector<HTMLInputElement>("#podcast-directory input")?.focus();
    return;
   }
@@ -3886,7 +3887,11 @@ async function action(name:string):Promise<void>{
  if(name==="toggle"){await toggle();return;}if(name==="next"){await next();return;}if(name==="previous"){await previousTrack();return;}
  if(name==="shuffle"){shuffle=!shuffle;if(shuffle)queue=randomizedSongs(queue,current+1);savePlayback();render();return;}if(name==="repeat"){repeat=repeat==="off"?"all":repeat==="all"?"one":"off";savePlayback();render();return;}
  if(name==="play-all"||name==="shuffle-all"){
-  if(view==="favorites:radio"&&!globalSearch())return;
+  if(view==="favorites:radio"&&!globalSearch()){
+   const station=shownSongs.find(song=>selected.has(song.id))??shownSongs[0];
+   if(station&&name==="play-all")await playList([station],false);
+   return;
+  }
   const random=name==="shuffle-all";
   const wholeFolder=!selected.size&&!selectedFolders.size&&directory.children.length>0&&!ratings.size;
   if(stationActive()&&!globalSearch()&&isFolder(view)&&(selectedFolders.size||wholeFolder)){
@@ -3916,8 +3921,8 @@ async function action(name:string):Promise<void>{
  if(name==="home-modules"){if(demo)toast(t("Available in the desktop app"));else await Service.openHomeModulesFolder();return;}
  if(name==="export"){if(!demo)await Service.exportProfiles();return;}if(name==="import-profiles"){if(!demo){await Service.importProfiles();await refreshState();}render();return;}
  if(name==="airplay"){const player=audio as HTMLAudioElement&{webkitShowPlaybackTargetPicker?:()=>void};if(player.webkitShowPlaybackTargetPicker)player.webkitShowPlaybackTargetPicker();return;}
- if(name==="playlist-play"||name==="playlist-edit"){
-  if(selectedPlaylist)return playlistCommand(selectedPlaylist,name==="playlist-play"?"play":"edit");
+ if(name==="playlist-play"||name==="playlist-edit"||name==="playlist-open"){
+  if(selectedPlaylist)return playlistCommand(selectedPlaylist,name.slice("playlist-".length));
   return;
  }
  if(name==="edit-playlist")return playlistCommand(view,"edit");
@@ -3972,19 +3977,25 @@ async function albumCommand(id:string,command:string){
 }
 
 function selectPlaylist(route:string){
- if(view!=="playlists"||globalSearch())return;
- selectedPlaylist=route;
+ if((view!=="playlists"&&view!=="favorites:playlists")||globalSearch())return;
  const nodes=app.querySelectorAll<HTMLElement>(".content :is(.playlist-card-wrap,.catalog-row) [data-view]");
+ selectedPlaylist=route;
+ if(view==="favorites:playlists"){
+  if(![...nodes].some(node=>node.dataset.view===route))selectedPlaylist="";
+  syncActionMenu();
+ }
  for(const node of nodes)node.setAttribute(node.matches(".album-card")?"aria-pressed":"aria-selected",String(node.dataset.view===route));
  const edit=app.querySelector<HTMLButtonElement>('[data-action="playlist-edit"]');
  const play=app.querySelector<HTMLButtonElement>('[data-action="playlist-play"]');
- if(!edit||!play)return;
+ if(!play)return;
  const remote=route.startsWith("server-playlist:");
  const local=state.playlists.find(p=>"playlist:"+p.id===route);
  const server=remote&&visibleServerPlaylists().find(p=>"server-playlist:"+p.id===route);
- edit.disabled=!local&&!server;
- edit.title=t(remote?"Edit as local copy":"Edit playlist");
- play.disabled=local?!localPlaylistSongs(local).length:!server||!server.count;
+ if(edit){
+  edit.disabled=!selectedPlaylist||!local&&!server;
+  edit.title=t(remote?"Edit as local copy":"Edit playlist");
+ }
+ play.disabled=!selectedPlaylist||(local?!localPlaylistSongs(local).length:!server||!server.count);
 }
 function bindRowControls(root:ParentNode){
  if(selectedPlaylist&&root.querySelector('[data-action="playlist-edit"]'))selectPlaylist(selectedPlaylist);
@@ -4059,11 +4070,11 @@ function bindRowControls(root:ParentNode){
    if((e.ctrlKey||e.metaKey||e.shiftKey)&&node.closest(".catalog-open[aria-selected]"))return;
    e.stopPropagation();
   }
-  if(view==="playlists"&&!globalSearch()&&stationActive()&&node.matches(".catalog-open,.album-card")&&
+  if((view==="playlists"||view==="favorites:playlists")&&!globalSearch()&&stationActive()&&node.matches(".catalog-open,.album-card")&&
     !((e.target as Element).closest("[data-open-collection]"))){
    const route=node.dataset.view!;
    selectPlaylist(route);
-   if(e.detail===2)void run(()=>playlistCommand(route,"edit"));
+   if(e.detail===2)void run(()=>playlistCommand(route,view==="playlists"?"edit":"open"));
    return;
   }
   if(!openCatalogTarget(node,e))return;
