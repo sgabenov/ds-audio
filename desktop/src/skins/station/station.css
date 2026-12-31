@@ -1253,7 +1253,6 @@ div.catalog-open { cursor:default; }
   width:34px; padding:0; border-radius:0 5px 5px 0;
 }
 [data-skin=station] .local-sort button svg { width:19px; height:19px; }
-.local-sort select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .local-selection .selection-count:empty { display:none; }
 [data-skin=station] :is(.local-controls,.library-controls) .local-selection button[hidden] { display:none; }
 [data-skin=station] .fixed-table {
@@ -1537,7 +1536,8 @@ div.catalog-open { cursor:default; }
 #advanced-search .smart-rule select { background:var(--station-control); border-color:transparent; }
 /* Keep the focus ring on the field edge, including at the scrollport boundaries. */
 #advanced-search :is(select,input):focus,
-#app .search-order select:focus {
+#app .local-sort select:focus,
+#app .local-sort button:focus-visible {
  outline:2px solid var(--accent);
  outline-offset:-2px;
 }
