@@ -6,19 +6,20 @@
 
 ### Find and follow podcasts
 
-- Search Apple Podcasts on the Podcasts page or choose **Add via RSS** to preview a feed directly. The directory uses the interface language to select a storefront. [#62](https://github.com/sgabenov/ds-audio/issues/62)
-- Open a show to listen before subscribing. **My podcasts** keeps subscriptions separate from Favorites. Adding the same feed through both paths avoids duplicate subscriptions.
-- Browse episodes in feed order or sort by title, publication date or duration. Back returns to the search results.
+- **Explore** opens with the Apple Podcasts top 50 for the selected country and category. Shows without a public RSS feed are skipped, keeping the original chart positions. [#62](https://github.com/sgabenov/ds-audio/issues/62)
+- Search by show or author within a category, or choose **Add via RSS** to preview a feed directly. The initial country follows the interface language.
+- **My podcasts** lists subscriptions separately from Favorites. Listen before subscribing or use the centered heart on a cover to save a favorite.
+- Browse episodes in feed order or sort by title, publication date or duration. Back restores the previous tab, filters and results.
 
 | Before | After |
 | --- | --- |
-| ![Previous empty Podcasts view](docs/screenshots/unreleased/podcasts-before.png) | ![First-use search and RSS controls](docs/screenshots/unreleased/podcasts.png) |
-| ![Previous subscriptions](docs/screenshots/unreleased/podcast-subscriptions-before.png) | ![My podcasts with search and subscription controls](docs/screenshots/unreleased/podcast-subscriptions.png) |
+| ![Previous empty Podcasts view](docs/screenshots/unreleased/podcasts-before.png) | ![Explore with chart positions and filters](docs/screenshots/unreleased/podcasts.png) |
+| ![Previous subscriptions](docs/screenshots/unreleased/podcast-subscriptions-before.png) | ![My podcasts with subscription controls](docs/screenshots/unreleased/podcast-subscriptions.png) |
 | ![Previous episode list](docs/screenshots/unreleased/podcast-episodes-before.png) | ![Episodes with dates and subscription controls](docs/screenshots/unreleased/podcast-episodes.png) |
 
-| Directory search | Add via RSS |
-| --- | --- |
-| ![Podcast search results](docs/screenshots/unreleased/podcast-results.png) | ![RSS feed preview form](docs/screenshots/unreleased/podcast-rss.png) |
+| Category chart | Filtered search | Add via RSS |
+| --- | --- | --- |
+| ![Chart in list view](docs/screenshots/unreleased/podcast-chart.png) | ![Podcast search results](docs/screenshots/unreleased/podcast-results.png) | ![RSS feed preview form](docs/screenshots/unreleased/podcast-rss.png) |
 
 ### Playlist controls
 

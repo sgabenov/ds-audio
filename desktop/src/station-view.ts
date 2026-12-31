@@ -49,7 +49,7 @@ export function queuePositionLabel(current:number,total:number):string {
 export function stationView(context:StationContext) {
  const {songs, serverSongs, sourceName, view, cachedSongs, favoriteSongs, state, source, albumID,
   search, searchScope, builtInMixes, serverPlaylistName,
-  serverPlaylists, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums, onlineKeyword,
+  serverPlaylists, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums,
   busy, error, cover, queue, current, audio, duration,
   activeDownload, downloadJobs, queueOpen, lyricsOpen, tool, lyricsPanel, collectionDuration,
   settings, settingsNav, miniPinned, backStack, forwardStack, collectionHeader,
@@ -270,14 +270,14 @@ export function stationView(context:StationContext) {
    return catalog("podcasts",items.map(p=>({
     label:p.title,action:`data-podcast="${h(p.id)}"`,
     image:artwork(p),
-    values:{name:p.title,author:p.author},
+    values:{name:p.rank?p.rank+". "+p.title:p.title,author:p.author},
     trailing:`<div class="podcast-actions">${heart(p.id)}${subscriptionButton(context,p)}</div>`
    })),h);
   }
   return `<div class="podcast-grid">${items.map(p=>`<article class="podcast-card">
    ${heart(p.id)}
    <button class="podcast-art" data-podcast="${h(p.id)}" aria-label="${h(p.title)}">${artwork(p)}</button>
-   <h3 title="${h(p.title)}">${h(p.title)}</h3><p>${h(p.author)}</p>
+   <h3 title="${h(p.title)}">${p.rank?`<span class="podcast-rank">${p.rank}.</span> `:""}${h(p.title)}</h3><p>${h(p.author)}</p>
    <div><button class="button" data-podcast="${h(p.id)}">${t("Episodes")}</button>${subscriptionButton(context,p)}</div>
   </article>`).join("")}</div>`;
  }
@@ -702,7 +702,7 @@ export function stationView(context:StationContext) {
    const q=context.radioQuery;
    const browser=radioView&&q.source==="browser",shout=radioView&&q.source==="SHOUTcast";
    const label=h(t(podcastView?"Search podcasts":shout?"Search on SHOUTcast":"Search Stations"));
-   const value=podcastView?(podcastsPage&&!context.podcastRSS?onlineKeyword:""):browser?(q.draft||q.filters)?.name:q.keyword;
+   const value=podcastView?(podcastsPage&&context.podcastBrowser.mode==="explore"?context.podcastBrowser.keyword:""):browser?(q.draft||q.filters)?.name:q.keyword;
    // Radio Browser combines the sidebar query with its directory filters in a single form.
    const owner=browser?'form="directory-search"':"";
    const field=`<button type="submit" ${owner} aria-label="${label}">${icon("search")}</button>

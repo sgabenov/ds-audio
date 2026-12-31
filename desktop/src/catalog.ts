@@ -36,6 +36,7 @@ export type Entry={
  values:Partial<Record<Key,string|number>>;
 };
 const sorting:Partial<Record<Kind,{key:Key;descending:boolean}>>={};
+export function resetPodcastSort(){delete sorting.podcasts}
 const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
 function format(key:Key,value:string|number|undefined){
  if(value==null||value==="")return "—";

@@ -2,7 +2,6 @@ package app
 
 import (
 	"errors"
-	"fmt"
 	"net/url"
 	"strings"
 	"time"
@@ -16,50 +15,6 @@ import (
 // publicJSON 拉取无凭证的公开 API，使用超时及响应大小限制。
 func publicJSON(address string, target any) error {
 	return metadata.FetchJSON(address, target, 20*time.Second)
-}
-
-// SearchPodcasts 通过 Apple Podcasts 公共接口搜索节目。
-func (s *Service) SearchPodcasts(keyword string, country string) ([]Podcast, error) {
-	keyword = strings.TrimSpace(keyword)
-	if keyword == "" {
-		return []Podcast{}, nil
-	}
-	// Never send a pasted feed URL (which may include a token) to the directory.
-	if strings.Contains(keyword, "://") {
-		show, _, err := readPodcast(Podcast{FeedURL: keyword})
-		if err != nil {
-			return nil, err
-		}
-		return []Podcast{show}, nil
-	}
-	if country == "" {
-		country = "US"
-	}
-	var result struct {
-		Results []struct {
-			ID      int    `json:"collectionId"`
-			Title   string `json:"collectionName"`
-			Author  string `json:"artistName"`
-			Feed    string `json:"feedUrl"`
-			Artwork string `json:"artworkUrl600"`
-		} `json:"results"`
-	}
-	address := "https://itunes.apple.com/search?" + url.Values{"term": {keyword}, "media": {"podcast"}, "entity": {"podcast"}, "country": {country}, "limit": {"40"}}.Encode()
-	if err := publicJSON(address, &result); err != nil {
-		return nil, err
-	}
-	shows := []Podcast{}
-	seen := make(map[string]bool)
-	for _, r := range result.Results {
-		if r.ID > 0 && r.Title != "" && validPodcastURL(r.Feed) && !seen[r.Feed] {
-			seen[r.Feed] = true
-			if !validPodcastURL(r.Artwork) {
-				r.Artwork = ""
-			}
-			shows = append(shows, Podcast{ID: fmt.Sprint(r.ID), Title: r.Title, Author: r.Author, FeedURL: r.Feed, ArtworkURL: r.Artwork})
-		}
-	}
-	return shows, nil
 }
 
 // PodcastEpisodes 解析公开 RSS 音频附件，不抓取节目授权范围以外的内容。

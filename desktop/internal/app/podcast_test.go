@@ -30,7 +30,7 @@ func TestPodcastRSSSubscription(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	shows, err := s.SearchPodcasts(server.URL+"/feed", "US")
+	shows, err := s.SearchPodcasts(server.URL+"/feed", "US", "")
 	if err != nil || len(shows) != 1 {
 		t.Fatalf("RSS preview: %v %v", shows, err)
 	}
@@ -62,5 +62,22 @@ func TestPodcastRSSSubscription(t *testing.T) {
 	}
 	if err = reopened.Subscribe(show, false); err != nil || len(reopened.state.Podcasts) != 0 {
 		t.Fatal("failed to unsubscribe", err)
+	}
+}
+
+func TestPodcastDirectoryOrder(t *testing.T) {
+	results := []directoryShow{
+		{ID: 3, Title: "Third", Feed: "https://example.org/three", Genres: []string{"26", "1533"}},
+		{ID: 1, Title: "First", Feed: "https://example.org/one"},
+		{ID: 2, Title: "Unavailable"},
+		{ID: 4, Title: "Duplicate", Feed: "https://example.org/three"},
+	}
+	chart := directoryResults(results, []string{"1", "2", "3", "4"}, "")
+	if len(chart) != 2 || chart[0].ID != "1" || chart[0].Rank != 1 || chart[1].ID != "3" || chart[1].Rank != 3 {
+		t.Fatalf("chart: %+v", chart)
+	}
+	search := directoryResults(results, nil, "1533")
+	if len(search) != 1 || search[0].ID != "3" || search[0].Rank != 0 {
+		t.Fatalf("search: %+v", search)
 	}
 }

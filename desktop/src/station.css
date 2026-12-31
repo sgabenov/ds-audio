@@ -1587,7 +1587,11 @@ div.catalog-open { cursor:default; }
 .podcast-actions {display:flex;align-items:center;justify-content:end;margin-right:5px}
 [data-skin=station] .podcast-actions .button {font-size:12px;padding:0 6px;height:24px;min-height:0}
 [data-skin=station] .podcast-card {position:relative}
-[data-skin=station] .podcast-card > .collection-heart {position:absolute;right:6px;top:6px;background:var(--surface);border-radius:50%}
+[data-skin=station] .podcast-card > .collection-heart {
+ position:absolute;right:6px;top:6px;z-index:1;width:28px;height:28px;padding:0;
+ display:flex;align-items:center;justify-content:center;background:var(--surface);border-radius:50%;
+}
+[data-skin=station] .podcast-card > .collection-heart svg {width:18px;height:18px;margin:0;flex:none}
 .favorites-bar .section-tabs svg {width:17px; height:17px}
 .favorites-bar small {font-size:11px;font-weight:400;color:inherit}
 .favorite-source summary span,.favorite-source button span {

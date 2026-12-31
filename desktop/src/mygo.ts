@@ -162,6 +162,8 @@ export interface PluginPackage {
 
 /** Podcast 保存公开 RSS 节目的订阅信息。 */
 export interface Podcast {
+  /** Directory chart position, never persisted. */
+  rank?: number;
   id: string;
   title: string;
   author: string;
@@ -730,9 +732,9 @@ export const Service = {
   scanMusicFolders(): Promise<void> {
     return call("Service.ScanMusicFolders");
   },
-  /** SearchPodcasts 通过 Apple Podcasts 公共接口搜索节目。 */
-  searchPodcasts(keyword: string, country: string): Promise<Podcast[]> {
-    return call("Service.SearchPodcasts", keyword, country);
+  /** SearchPodcasts returns chart order for an empty query and relevance order for text. */
+  searchPodcasts(keyword: string, country: string, category: string): Promise<Podcast[]> {
+    return call("Service.SearchPodcasts", keyword, country, category);
   },
   searchRadio(filter: RadioFilter, offset: number): Promise<RadioPage> {
     return call("Service.SearchRadio", filter, offset);
