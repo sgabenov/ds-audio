@@ -15,11 +15,12 @@ function ratingChoices(filter:boolean,score=-1){
  }).join("");
 }
 type Options={
+ localSelection?:number;
  random100?:boolean;downloads?:boolean;advanced?:boolean;canUndoQueue?:boolean;queuePage?:boolean;
  nowPlaying:boolean;stationQueueTarget:boolean;stationTarget:boolean;currentStation?:Song; editableStation:boolean; items:Song[]; total:number; playlists:Playlist[]; rating:(id:string)=>number;
  escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean; podcastsPage:boolean;episodes?:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
 };
-export function musicActionMenu({downloads,canUndoQueue,nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
+export function musicActionMenu({localSelection,downloads,canUndoQueue,nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
  const active=items.length>0, single=items.length===1, queue=queueIndex!==undefined;
  const score=active&&items.every(song=>rating(song.id)===rating(items[0].id))?rating(items[0].id):-1;
  const command=(name:string,label:string,enabled=active)=>
@@ -54,6 +55,10 @@ export function musicActionMenu({downloads,canUndoQueue,nowPlaying,stationQueueT
  const playing=nowPlaying&&!currentStation?
   `<div class="action-current" title="${escape(items[0].title)}">${t("Now playing")} · ${escape(items[0].title)}</div><hr>`:
   currentStation?favoriteItem(currentStation,true)+"<hr>":"";
+ const selection=localSelection===undefined?"":`
+  ${localSelection?`<div class="action-current">${localSelection} ${t("Selected")}</div>`:""}
+  ${command("select-all","Select all",localSelection<total)}
+  ${command("clear-selection","Clear selection",localSelection>0)}<hr>`;
  const playbackActions=`${command("selection-play","Play")}
   ${command("selection-last","Add selections to queue")}
   ${command("selection-next","Add selections next to current")}`;
@@ -84,7 +89,7 @@ export function musicActionMenu({downloads,canUndoQueue,nowPlaying,stationQueueT
   songActions;
  return `<details class="track-menu action-menu">
    <summary aria-haspopup="menu">${t("Action")}</summary>
-   <div role="menu">${playing}${commands}</div>
+   <div role="menu">${selection}${playing}${commands}</div>
   </details>`;
 }
 

@@ -1153,6 +1153,7 @@ export function stationView(context:StationContext) {
  const podcastView=podcastsPage||(!globalSearch()&&view.startsWith("podcast:"));
  const radioView=!globalSearch()&&isRadioView(view);
  const inQueue=stationQueue();
+ const localMusicPage=!inQueue&&!globalSearch()&&view==="local";
  function actionOptions(){
   const {items,nowPlaying,queueIndex}=menuTarget();
   const targets=selectedPins(items);
@@ -1163,7 +1164,8 @@ export function stationView(context:StationContext) {
   const sameStation=(list:Song[])=>inQueue&&list.length>0&&state.profiles.some(p=>p.id===list[0].profileID&&p.providerType==="synologyAudioStation")
    &&list.every(s=>s.profileID===list[0].profileID);
   const stationQueueTarget=sameStation(queue);
-  return {random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
+  return {localSelection:localMusicPage?(nowPlaying?0:items.length):undefined,
+    random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
     currentStation:queue[current]?.profileID==="radio"&&(inQueue||view==="favorites:radio"||!isFavorites&&view!=="mix:favorites")?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
     radio:!inQueue&&(radioView||view==="favorites:radio"&&!globalSearch())?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,episodes:!inQueue&&podcastView&&!podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
@@ -1249,7 +1251,7 @@ export function stationView(context:StationContext) {
    if(!bar.querySelector(".actions,.smart-badge"))bar.remove();
   });
   // Only expose selection for views that retained their library controls.
-  if(!inQueue&&shownSongs.length&&app.querySelector(".content :is(.local-controls,.library-controls)")){
+  if(!inQueue&&!localMusicPage&&shownSongs.length&&app.querySelector(".content :is(.local-controls,.library-controls)")){
    app.querySelector(".toolbar .music-actions > .action-menu")?.insertAdjacentHTML("beforebegin",selectionControls());
   }
   // A search that yields just one table uses the same viewport as the library.

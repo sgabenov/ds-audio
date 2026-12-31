@@ -2,6 +2,15 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## Unreleased
+
+- In **Local Music**, open **Action** to select all tracks, see the selection count or clear the selection. The list and artwork views now share the same uncluttered toolbar. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Local Music toolbar before](design-system/skins/station/references/local-list-after.png) | ![Local Music toolbar after](design-system/skins/station/references/local-music-toolbar.png) |
+| ![Local Music Action menu before](design-system/skins/station/references/local-action-before.png) | ![Selection commands in Action](design-system/skins/station/references/local-action.png) |
+
 ## 0.3.8
 
 ### Library toolbar

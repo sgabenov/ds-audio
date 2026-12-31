@@ -1649,7 +1649,7 @@ function syncStationSelection(){
   app.querySelectorAll<HTMLElement>(".selection-count").forEach(count=>count.textContent=selected.size?`${selected.size} ${t("Selected")}`:"");
   const selectAll=app.querySelector<HTMLButtonElement>('.local-selection [data-action="select-all"]');
   if(selectAll)selectAll.hidden=allShownSelected();
-  app.querySelectorAll<HTMLElement>('[data-action="clear-selection"]').forEach(button=>button.hidden=!selected.size);
+  app.querySelectorAll<HTMLElement>('.local-selection [data-action="clear-selection"]').forEach(button=>button.hidden=!selected.size);
  }
  syncActionMenu();
 }
