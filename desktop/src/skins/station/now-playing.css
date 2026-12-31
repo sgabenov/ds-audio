@@ -6,7 +6,7 @@
 #app.station-queue .queue-art .signal-data {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:inherit}
 .signal-data i {color:var(--muted);font-style:normal}
 #app.station-queue .np-list {padding:0 14px 12px 0;font:var(--station-font);font-variant-numeric:tabular-nums}
-.np-list h3,.np-history summary {display:flex;align-items:center;padding:0 8px;gap:6px;min-height:39px;font-size:14px;font-weight:600;letter-spacing:normal;color:var(--text);margin:0}
+.np-list h3,.np-history summary {display:flex;align-items:center;padding:0 8px;gap:6px;min-height:39px;font-size:14px;font-weight:600;letter-spacing:normal;color:var(--heading-color);margin:0}
 .np-list h3 small,.np-history summary small {font-size:12px;font-weight:400;color:var(--muted);margin-left:auto}
 .np-history summary {cursor:pointer;list-style:none}
 .np-history summary::-webkit-details-marker {display:none}

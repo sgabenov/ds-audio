@@ -102,26 +102,32 @@ export function stationView(context:StationContext) {
   return stationControls(localImport())+songTable(shownSongs);
  }
 
- function stationControls(leading="",filter=""){
+ function sortControl(){
   const descending=state.settings[context.libraryPreference("sortDescending")]==="true";
-  return `<div class="local-controls">
-   ${leading}
-   <div class="local-sort">
-    ${filter}
-    <label>${t("Sort by")}<span>${sortSelect()}</span></label>
-    <button data-action="sort-direction" title="${h(t(descending?"Descending":"Ascending"))}" aria-label="${h(t("Reverse sort"))}" aria-pressed="${descending}">${icon(descending?"arrow-down-wide-narrow":"arrow-up-wide-narrow")}</button>
-   </div>
-   <div class="local-selection">
-    <span class="selection-count" aria-live="polite">${selected.size?`${selected.size} ${t("Selected")}`:""}</span>
-    <button data-action="select-all" ${context.allShownSelected()?"hidden":""}>${t("Select all")}</button>
-    <button data-action="clear-selection" ${selected.size?"":"hidden"}>${t("Clear selection")}</button>
-   </div>
+  return `<div class="local-sort">
+   <label>${t("Sort by")}<span>${sortSelect()}</span></label>
+   <button data-action="sort-direction" title="${h(t(descending?"Descending":"Ascending"))}" aria-label="${h(t("Reverse sort"))}" aria-pressed="${descending}">${stationGlyph(descending?"sortDescending":"sortAscending")}</button>
   </div>`;
+ }
+
+ function selectionControls(){
+  return `<div class="local-selection">
+   <span class="selection-count" aria-live="polite">${selected.size?`${selected.size} ${t("Selected")}`:""}</span>
+   <button data-action="select-all" ${context.allShownSelected()?"hidden":""}>${t("Select all")}</button>
+   <button data-action="clear-selection" ${selected.size?"":"hidden"}>${t("Clear selection")}</button>
+  </div>`;
+ }
+
+ function stationControls(leading=""){
+  return `<div class="local-controls">${leading}${selectionControls()}${sortControl()}</div>`;
  }
 
  function libraryControls(): string {
   const smart=customTrackOrder();
-  return `<div class="library-controls">${smart?`<span class="smart-badge">${icon("sparkles")}${t("Smart playlist")}</span><span class="smart-sort-hidden">`:""}<label>${t("Sort by")}${sortSelect()}</label><button class="icon-button" data-action="sort-direction" title="${h(t(state.settings[context.libraryPreference("sortDescending")]==="true"?"Descending":"Ascending"))}" aria-label="${h(t("Reverse sort"))}">${icon(state.settings[context.libraryPreference("sortDescending")]==="true"?"arrow-down-wide-narrow":"arrow-up-wide-narrow")}</button>${smart?"</span>":""}<span class="selection-count">${selected.size?`${selected.size} ${t("Selected")}`:""}</span><button class="button subtle" data-action="select-all">${t("Select all")}</button><button class="button subtle" data-action="clear-selection" ${selected.size?"":"hidden"}>${t("Clear selection")}</button></div>`;
+  return `<div class="library-controls">
+   ${smart?`<span class="smart-badge">${icon("sparkles")}${t("Smart playlist")}</span>`:""}
+   ${selectionControls()}${smart?"":sortControl()}
+  </div>`;
  }
 
  function statisticsContent():string {
@@ -1207,7 +1213,7 @@ export function stationView(context:StationContext) {
   if(radioView&&!inQueue){
    const breadcrumbs=app.querySelector<HTMLElement>(".toolbar .breadcrumbs");
    const category=context.radioQuery.category?.name||context.radioQuery.keyword;
-   if(breadcrumbs&&view==="radio"&&category)breadcrumbs.innerHTML=`<strong><button class="shout-root" data-radio-source="SHOUTcast">${h(t("Stations"))}</button><span class="shout-trail">${icon("chevron-right")}${h(category)}</span></strong>`;
+   if(breadcrumbs&&view==="radio"&&category)breadcrumbs.innerHTML=`<strong role="heading" aria-level="1"><button class="shout-root" data-radio-source="SHOUTcast">${h(t("Stations"))}</button><span class="shout-trail">${icon("chevron-right")}${h(category)}</span></strong>`;
   }
   if(inQueue||radioView||podcastView||(!(view==="favorites:podcasts"&&!globalSearch()&&!shownSongs.length)&&!busy&&!error&&((view==="downloads"||view==="mix:random")&&!globalSearch()||ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
    const options=actionOptions();

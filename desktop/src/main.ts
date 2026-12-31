@@ -53,7 +53,7 @@ import {bindQueueDrag} from "./queue-drag";
 import {mergedPins,pinRecord,remotePins} from "./station-pin-sync";
 import {type StationPin,albumPin,songPin,pinPicker} from "./station-pins";
 import {stationView,playingMeter,queuePositionLabel} from "./station-view";
-import {setStationStyles} from "./station-styles";
+import {setStationStyles} from "./skins/station/styles";
 import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
 import {listeningArtist,type ListeningGroup} from "./listening-view";
@@ -2490,7 +2490,7 @@ function renderView(mode:RenderMode,preserveScroll=false){
  const preferences=app.querySelector(".settings-body");
  if(preferences&&!stationQueue()){
   const bar=app.querySelector(".workspace .toolbar")!;
-  bar.innerHTML=`<div class="breadcrumbs settings-path"><span>${t("Settings")}</span>${icon("chevron-right")}<strong>${h(preferences.getAttribute("aria-label"))}</strong></div>
+  bar.innerHTML=`<div class="breadcrumbs settings-path"><span>${t("Settings")}</span>${icon("chevron-right")}<strong role="heading" aria-level="1">${h(preferences.getAttribute("aria-label"))}</strong></div>
    <button class="station-close" data-action="leave-settings" aria-label="${t("Close")}" title="${t("Close")} · Esc">${icon("x")}</button>`;
  }
  mountedQueue=stationQueue()&&!miniMode?{items:queue,index:current,upcoming:queueTime(queue,current)}:undefined;

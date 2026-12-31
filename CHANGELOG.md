@@ -2,6 +2,21 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## Unreleased
+
+### Audio Station headings and sorting
+
+- Page and dialog titles now use neutral semibold text. Compact Home headings keep their smaller size. In dark mode headings follow the active text palette. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- In artwork view, **Sort by** sits at the right edge of the grid. The field and direction button share a single control group with new ascending and descending icons. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Organized [design references](design-system/README.md), theme values and layout styles by skin. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![All Music sorting before](design-system/skins/station/references/songs-before.png) | ![All Music sorting after](design-system/skins/station/references/songs.png) |
+| ![Settings title before](design-system/skins/station/references/settings-before.png) | ![Settings title after](design-system/skins/station/references/settings.png) |
+| ![Home headings before](design-system/skins/station/references/home-before.png) | ![Home headings after](design-system/skins/station/references/home.png) |
+| ![Audio settings title before](design-system/skins/station/references/dialog-before.png) | ![Audio settings title after](design-system/skins/station/references/dialog.png) |
+
 ## 0.3.6
 
 ### Find and follow podcasts

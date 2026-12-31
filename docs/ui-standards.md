@@ -2,13 +2,13 @@
 
 Use this guide for screens, prototypes and screenshots. Start in the default Audio Station skin with the Turquoise scheme. Open the closest existing screen at the target window size before drawing anything. Compare the result with that screen at normal scale.
 
-See the [current desktop design inventory](../design-system/README.md) for measured examples and exceptions, including the subsection buttons in Favorites and Podcasts. The [design review](https://github.com/sgabenov/ds-audio/issues/71) tracks unresolved differences.
+See the [current desktop design inventory](../design-system/skins/station/README.md) for measured examples and exceptions, including the subsection buttons in Favorites and Podcasts. The [design review](https://github.com/sgabenov/ds-audio/issues/71) tracks unresolved differences.
 
 ## Source of truth
 
 | Surface | Reference | Reuse |
 | --- | --- | --- |
-| Page, list and menu | Home, All Music and the sidebar | [station-view.ts](../desktop/src/station-view.ts), [station.css](../desktop/src/station.css), [browser.css](../desktop/src/browser.css) |
+| Page, list and menu | Home, All Music and the sidebar | [station-view.ts](../desktop/src/station-view.ts), [station.css](../desktop/src/skins/station/station.css), [browser.css](../desktop/src/skins/station/browser.css) |
 | Form and information dialog | Audio settings, Add pin and Song information | [dialogs.ts](../desktop/src/dialogs.ts), [features.css](../desktop/src/features.css), [dialogs.css](../desktop/src/dialogs.css) |
 | Peer sections | Settings → Interface | [interface-preferences.ts](../desktop/src/interface-preferences.ts), `.section-tabs` in [style.css](../desktop/src/style.css) |
 | Icons | Main menu and playback controls | [station-icons.ts](../desktop/src/station-icons.ts) |
@@ -18,10 +18,11 @@ See the [current desktop design inventory](../design-system/README.md) for measu
 
 - Inherit the system stack from `style.css` (`-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif`). Use `font: var(--station-font)` for the sidebar and action menus (13 px Verdana, Arial, sans-serif). Keep system text in forms and headings. Use monospace for diagnostic data.
 - Show the page title once in the toolbar. Give it heading semantics. Align sections and empty states with the list's 24 px inset. Keep actions beside the relevant heading. Use a thin `--line` divider between sections. Follow the compact Home layout with flat adjoining blocks.
-- Use 16 px, 600 weight and 21 px line height for section and dialog headings. Use 13 px for regular text and fields, 12 px for secondary text. Keep keyboard focus visible. Hover must preserve the dimensions of buttons and artwork.
+- Use `--heading-font` (system semibold, 16 px, 21 px line height), `--heading-tracking` (−0.3 px) and `--heading-color` for page, section and dialog headings. Audio Station uses anthracite `#2d343b` in light mode and the palette text in dark mode. Compact Home labels keep a 12 px size. Use 13 px for regular text and fields, 12 px for secondary text. Keep keyboard focus visible. Hover must preserve the dimensions of buttons and artwork.
 - Use `--surface`, `--text`, `--muted`, `--line`, `--accent` and `--on-accent`. For menus use `--station-ink`, `--station-control`, `--station-border` and `--station-hover`. The standard corner radius is 4 px. Read the active theme variables so alternate schemes and dark mode still work.
 - Use 28 px rows, 12 px horizontal padding and a 9 px icon gap for ordinary menu commands. Keep menus inside the viewport. Give multi-line device descriptions room to wrap.
 - Use `.section-tabs` with buttons and `aria-pressed` for equivalent navigation. The selected segment has a raised surface and accent text. Use 25 px buttons, 3 px group padding and a 2 px gap. Keep unrelated actions outside the group. Preserve the existing View and playback controls.
+- Align [artwork sorting](../design-system/skins/station/components.md#sorting-in-artwork-view) to the right edge of the cover grid. Keep the field and direction controls together.
 
 ## Icon decisions
 
@@ -33,7 +34,7 @@ See the [current desktop design inventory](../design-system/README.md) for measu
 
 ## Dialog template
 
-Use the shared modal host. Small forms are about 402 px wide, ordinary dialogs 440 px and detailed forms up to 550 px. The header is at least 45 px tall with an accent title and a close control. Use 18 px side insets, 12 px between fields and 29 px inputs. Keep the primary action last on the right, Cancel immediately before it and Restore defaults on the left. Give footer buttons at least 84 × 28 px. Scroll long lists within the dialog.
+Use the shared modal host. Small forms are about 402 px wide, ordinary dialogs 440 px and detailed forms up to 550 px. The header is at least 45 px tall with a neutral title and a close control. Use 18 px side insets, 12 px between fields and 29 px inputs. Keep the primary action last on the right, Cancel immediately before it and Restore defaults on the left. Give footer buttons at least 84 × 28 px. Scroll long lists within the dialog.
 
 ```ts
 modal(`${dialogHeading(t("Rename playlist"))}

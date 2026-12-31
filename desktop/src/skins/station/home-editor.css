@@ -21,8 +21,8 @@
  .home-block+.home-block:before {display:none}
 }
 .home-heading {--heading-height:22px;display:flex;align-items:center;min-height:var(--heading-height);gap:4px;margin-bottom:calc(var(--gap)*.6);white-space:nowrap}
-#app .home-heading h2 {flex:0 1 auto;min-width:0;margin:0;font:600 16px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;display:block}
-#app .home-block:is([data-home-id=recent],[data-home-id=playing],[data-home-id=stations]) .home-heading h2 {font:500 12px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--accent);letter-spacing:0}
+#app .home-heading h2 {flex:0 1 auto;min-width:0;margin:0;font:var(--heading-font);color:var(--heading-color);letter-spacing:var(--heading-tracking);overflow:hidden;text-overflow:ellipsis;display:block}
+#app .home-block:is([data-home-id=recent],[data-home-id=playing],[data-home-id=stations]) .home-heading h2 {font-size:12px;line-height:16px;letter-spacing:0}
 .home-block:is([data-home-id=recent],[data-home-id=playing],[data-home-id=stations]) .home-heading {--heading-height:18px;margin-bottom:2px}
 .home-heading>button:not(.home-grip,.home-settings) {display:flex;align-items:center;gap:4px;padding:1px 0 1px 4px;margin-left:auto;color:var(--accent);font-size:12px}
 .home-heading>button:not(.home-grip,.home-settings):hover {text-decoration:underline}
@@ -164,7 +164,7 @@
 #home-editor :where(.hs-icon,.hs-row,.hs-bin,.hs-face,.hs-pool button) {padding:0;color:inherit;border-radius:5px;user-select:none}
 #home-editor :is(.hs-head,.hs-foot,.hs-bar,.hs-info,.hs-band,.hs-pool) svg {height:16px;width:16px;flex:none}
 #home-editor .hs-head {padding:12px 18px;border-bottom:1px solid var(--line)}
-#home-editor .hs-head h2 {margin:0 auto 0 2px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home-editor .hs-head h2 {margin:0 auto 0 2px;font:var(--heading-font);letter-spacing:var(--heading-tracking);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #home-editor .hs-head>svg,#home-editor .hs-info>strong svg {color:var(--accent);height:19px;width:19px}
 #home-editor .hs-icon {height:26px;width:26px;flex:none;justify-content:center;color:var(--muted)}
 #home-editor button[data-op]:disabled {opacity:.35;cursor:default}

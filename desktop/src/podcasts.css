@@ -43,7 +43,7 @@
 .podcast-expand {padding:4px 0 0;font-size:12px;color:var(--accent)}
 .podcast-expand:hover {text-decoration:underline}
 .podcast-episodes {padding-block:12px;color:var(--muted);font-size:13px}
-.podcast-episodes h2,.favorite-shows .section-title h2 {font-size:16px;font-weight:600;color:var(--text);margin:0}
+.podcast-episodes h2,.favorite-shows .section-title h2 {font:var(--heading-font,600 16px/21px system-ui,sans-serif);letter-spacing:var(--heading-tracking,-.3px);color:var(--heading-color);margin:0}
 .favorite-shows .section-title small {font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
 [data-skin=station] .track-list:is([data-columns=episodes],[data-columns=favorite-episodes]) {--song-actions-width:66px}
 [data-skin=station] .track-list .song-actions .station-heart.hearted svg {fill:currentColor;fill-opacity:1}

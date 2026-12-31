@@ -45,7 +45,8 @@
 #app .toolbar .settings-path {gap:7px;align-items:center;font-size:14px;flex:auto}
 #app .toolbar .settings-path>:is(span,svg) {display:block}
 #app .toolbar .settings-path svg {width:15px;height:15px;margin:0}
-#app .toolbar .settings-path strong {font-size:16px;max-width:none;color:var(--accent);font-weight:650}
+#app .toolbar .settings-path strong {max-width:none}
+[data-skin=classic] .toolbar .settings-path strong {font-size:16px;font-weight:600;color:var(--heading-color)}
 .settings-path+.station-close {display:grid;place-items:center;width:30px;height:30px;color:var(--muted);--app-region:no-drag}
 .settings-path+.station-close svg {width:18px;height:18px}
 .settings-path+.station-close:hover {color:var(--accent);background:var(--soft)}

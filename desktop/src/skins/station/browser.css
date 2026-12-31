@@ -127,7 +127,7 @@
  display:flex;align-items:center;gap:12px;margin:0 24px 10px;padding:12px 0;
  border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);
 }
-.section-tools h2,.library-empty h2 {font-size:16px;line-height:21px;font-weight:600;letter-spacing:-.3px;color:var(--text);margin:0}
+.section-tools h2,.library-empty h2 {font:var(--heading-font);letter-spacing:var(--heading-tracking);color:var(--heading-color);margin:0}
 .section-tools span {margin-right:auto}
 .section-tools h2+span {font-size:12px}
 .workspace .content :is(.section-tools,.library-empty) .button {

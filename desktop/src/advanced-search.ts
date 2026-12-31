@@ -1,3 +1,4 @@
+import {stationGlyph} from "./station-icons";
 import {t} from "./i18n";
 import {combinedSource} from "./library-sources";
 import type {PlaylistRule, SmartPlaylist} from "./mygo";
@@ -108,7 +109,7 @@ export function searchPanel(context:StationContext,resultsOnly=false){
   <strong aria-live="polite">${t("Tracks")} <small>${shownSongs.length} · ${collectionDuration(shownSongs)}</small></strong>
   <div class="local-sort">
    <label>${t("Sort by")}<span><select name="search-sort">${sortOptions(sort)}</select></span></label>
-   <button data-action="reverse-search" aria-pressed="${descending}" aria-label="${h(t("Reverse sort"))}" title="${h(t(descending?"Descending":"Ascending"))}">${icon(descending?"arrow-down-wide-narrow":"arrow-up-wide-narrow")}</button>
+   <button data-action="reverse-search" aria-pressed="${descending}" aria-label="${h(t("Reverse sort"))}" title="${h(t(descending?"Descending":"Ascending"))}">${stationGlyph(descending?"sortDescending":"sortAscending")}</button>
   </div>
   <button class="button primary" data-action="save-search" ${shownSongs.length?"":"disabled"}>${icon("list-plus")}${t("Create playlist")}</button>
  </div>`;
