@@ -8,11 +8,16 @@
 
 - All six Favorites tabs share the same Play, Action and List/Artwork controls. Switching tabs keeps the current view and the tabs stay in place. The source filter remains on Tracks. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Favorites opens without a slide or fade. The tab strip stays visible while artwork and empty states load. The comparison below shows the first frame after switching to Artists at 60 Hz. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Artwork grids in Favorites start 16 px below the tabs. Selected covers use an outline and the title count. Check marks stay in lists, where playback indicators take priority. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Outside Favorites, a saved track or album shows a solid white heart on a translucent background over the artwork. In Favorites, use the item menu to remove a favorite or unsubscribe from a show. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Play starts the selection or the visible music or saved episodes. For playlists, select a playlist first. Radio plays just the selected station or the first station in the list. Empty tabs center the icon and message below the tabs. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |
 | --- | --- |
 | ![Artists transition before](design-system/skins/station/references/favorites-transition-before.png) | ![Artists transition after](design-system/skins/station/references/favorites-transition-after.png) |
+| ![Selected tracks in Favorites before](design-system/skins/station/references/favorites-grid-before.png) | ![Selected tracks in Favorites after](design-system/skins/station/references/favorites-grid.png) |
+| ![Album actions in Favorites before](design-system/skins/station/references/favorites-album-actions-before.png) | ![Album actions in Favorites after](design-system/skins/station/references/favorites-album-actions.png) |
+| ![Saved track in All Music before](design-system/skins/station/references/library-cover-heart-before.png) | ![Saved track in All Music after](design-system/skins/station/references/library-cover-heart.png) |
 | ![Favorites toolbar before](design-system/skins/station/references/favorites-tracks-before.png) | ![Favorites toolbar after](design-system/skins/station/references/favorites-tracks.png) |
 | ![Favorite radio stations before](design-system/skins/station/references/favorites-radio-before.png) | ![Favorite radio stations after](design-system/skins/station/references/favorites-radio.png) |
 | ![Empty favorite albums before](design-system/skins/station/references/favorites-empty-before.png) | ![Empty favorite albums after](design-system/skins/station/references/favorites-empty.png) |
