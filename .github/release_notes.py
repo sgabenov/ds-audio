@@ -47,6 +47,12 @@ for tag in sorted(builds, key=version):
         changes.append(sections[tag].replace(
             "](docs/screenshots/",
             f"](https://raw.githubusercontent.com/sgabenov/ds-audio/{current}/docs/screenshots/",
+        ).replace(
+            "](design-system/skins/station/references/",
+            f"](https://raw.githubusercontent.com/sgabenov/ds-audio/{current}/design-system/skins/station/references/",
+        ).replace(
+            "](design-system/",
+            f"](https://github.com/sgabenov/ds-audio/blob/{current}/design-system/",
         ))
     else:
         target = "HEAD" if tag == current else tag

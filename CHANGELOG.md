@@ -2,13 +2,13 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
-## Unreleased
+## 0.3.7
 
-### Audio Station headings and sorting
+### Audio Station headings, sorting and Random 100
 
-- **Random 100** now has a space in the English sidebar and page title. Older queues still open the same mix. The [field focus standard](design-system/skins/station/components.md#field-focus) includes both states of the split sort control. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- **Random 100** now has a space in the English sidebar and page title. Older queues still open the same mix. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Page and dialog titles now use neutral semibold text. Compact Home headings keep their smaller size. In dark mode headings follow the active text palette. [#71](https://github.com/sgabenov/ds-audio/issues/71)
-- In artwork view, **Sort by** sits at the right edge of the grid. The field and direction button share a single control group with new ascending and descending icons. The focus ring follows the edge of each control without a gap. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- In artwork view, **Sort by** sits at the right edge of the grid. The field and direction button share a single control group with new ascending and descending icons. The [focus ring](design-system/skins/station/components.md#field-focus) follows the edge of each control without a gap. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Organized [design references](design-system/README.md), theme values and layout styles by skin. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |
