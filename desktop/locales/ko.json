@@ -720,6 +720,7 @@
     "Select all": "모두 선택",
     "Select at least one type.": "한 가지 이상 선택하세요.",
     "Select tracks": "곡 선택",
+    "{count} selected": "{count}개 선택됨",
     "Selected": "선택됨",
     "Server": "서버",
     "Server address": "서버 주소",

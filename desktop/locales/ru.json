@@ -818,6 +818,7 @@
     "Select at least one type.": "Выберите хотя бы один тип.",
     "Select the heart next to a station to save it here.": "Нажмите на сердечко рядом со станцией, чтобы сохранить её здесь.",
     "Select tracks": "Выбрать треки",
+    "{count} selected": "Выбрано {count}",
     "Selected": "Выбрано",
     "Server": "Сервер",
     "Server address": "Адрес сервера",

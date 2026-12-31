@@ -17,11 +17,27 @@ This catalog describes the default desktop skin. Links to release images show th
 
 The [Playlists toolbar](../../../docs/screenshots/0.3.5/lists.png) shows Play, Create and Edit. Availability depends on selection. The [playlist detail view](../../../docs/screenshots/0.3.6/playlist-empty-after.png) has its own return and management actions. Selecting a rating applies it directly, including to a multi-track selection. Removal can require a separate confirmation.
 
+## Multiple selection
+
+In the Audio Station skin, put the selection count immediately after the page title in the toolbar. Use the system font at 12 px, regular weight, tabular numerals and `--muted`. A 1 × 14 px `--line` divider has 12 px of space on either side. Hide the divider and count together when the selection is empty. Announce changes through the status element. Keep the heading and playback buttons in place.
+
+<img src="references/local-music-toolbar.png" width="1040" alt="Local Music with no selection and no divider">
+
+<img src="references/selection-local.png" width="1040" alt="Local Music with 3 selected next to the title and three checked rows">
+
+- Count the selected rows or tiles across the whole list, including rows outside the viewport. Three albums containing 18 tracks show **3 selected**. In a folder, count each selected folder and each selected file once. The current playback item alone contributes nothing.
+- In lists, keep the row tint and center the 17 px Station check in the playback cell. Hovering that cell or focusing its button with the keyboard reveals the playback control. Loading takes priority. Keep row height and column widths fixed.
+- In artwork view, show the same check on a 22 px surface at the lower left of the artwork. Leave the play button and favorite control accessible.
+- Put **Select All** and **Clear Selection** first in the [Action menu](references/local-action.png). Disable unavailable commands. Keep the selection count in the title bar only. Cmd+A or Ctrl+A selects the current list. Esc dismisses an open menu first, then clears the selection.
+- Preserve selection when switching layouts. The single selection in the playlist index and playing queue has no group counter.
+
+<img src="references/selection-albums.png" width="1040" alt="Three selected albums with the playback marker on a different album">
+
+<img src="references/selection-grid.png" width="1040" alt="Selected covers with lower left check marks">
+
 ## Sorting in artwork view
 
-In Local Music, group Select All and Clear Selection at the top of the [Action menu](references/local-action.png). Show the selection count above them when tracks are selected. All Music keeps its selection controls beside Action. The second row has two anchors. Import sits at the left edge and Sort by at the right. Leave the center open. Align the end of the sort group with the last cover. The muted 12 px Sort by label precedes two adjoining 28 px controls with a 1 px gap and rounded outside corners. Keep the native field selector for keyboard navigation. The 34 px direction button uses a centered 19 px custom SVG from [station-icons.ts](../../../desktop/src/station-icons.ts). The arrow and bar lengths indicate order. Reversing order keeps both controls in place. Tables retain their sortable column headers.
-
-<img src="references/local-music-toolbar.png" width="1040" alt="Local Music with Import on the left and Sort by on the right">
+In Local Music, the second row has two anchors. Import sits at the left edge and Sort by at the right. Leave the center open. Align the end of the sort group with the last cover. The muted 12 px Sort by label precedes two adjoining 28 px controls with a 1 px gap and rounded outside corners. Keep the native field selector for keyboard navigation. The 34 px direction button uses a centered 19 px custom SVG from [station-icons.ts](../../../desktop/src/station-icons.ts). The arrow and bar lengths indicate order. Reversing order keeps both controls in place. Tables retain their sortable column headers.
 
 <img src="references/sort-descending.png" width="992" alt="Descending order by artist with the direction button on the right">
 

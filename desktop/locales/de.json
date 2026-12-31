@@ -720,6 +720,7 @@
     "Select all": "Alles auswählen",
     "Select at least one type.": "Mindestens einen Typ wählen.",
     "Select tracks": "Titel auswählen",
+    "{count} selected": "{count} ausgewählt",
     "Selected": "ausgewählt",
     "Server": "Server",
     "Server address": "Serveradresse",

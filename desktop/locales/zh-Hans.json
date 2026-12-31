@@ -720,6 +720,7 @@
     "Select all": "全选",
     "Select at least one type.": "请至少选择一种类型。",
     "Select tracks": "选择歌曲",
+    "{count} selected": "已选择 {count} 项",
     "Selected": "已选择",
     "Server": "服务器",
     "Server address": "服务器地址",

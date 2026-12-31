@@ -38,6 +38,7 @@ import {musicActions,musicActionMenu} from "./music-actions";
 import {stationGlyph,playerIcon,trackSpeaker,trackControlIcon} from "./station-icons";
 import type { StationContext } from "./main";
 
+export const selectionMark=`<span class="selection-mark" aria-hidden="true">${stationGlyph("check")}</span>`;
 export const playingMeter = `<span class="station-status" aria-hidden="true"><span class="station-meter"><i></i><i></i><i></i><i></i></span>${trackSpeaker}</span>`;
 
 export function queuePositionLabel(current:number,total:number):string {
@@ -107,14 +108,6 @@ export function stationView(context:StationContext) {
   return `<div class="local-sort">
    <label>${t("Sort by")}<span>${sortSelect()}</span></label>
    <button data-action="sort-direction" title="${h(t(descending?"Descending":"Ascending"))}" aria-label="${h(t("Reverse sort"))}" aria-pressed="${descending}">${stationGlyph(descending?"sortDescending":"sortAscending")}</button>
-  </div>`;
- }
-
- function selectionControls(){
-  return `<div class="local-selection">
-   <span class="selection-count" aria-live="polite">${selected.size?`${selected.size} ${t("Selected")}`:""}</span>
-   <button class="button" data-action="select-all" title="${h(t("Select all"))}" ${context.allShownSelected()?"hidden":""}>${stationGlyph("selectAll")}<span>${t("Select all")}</span></button>
-   <button class="button" data-action="clear-selection" title="${h(t("Clear selection"))}" ${selected.size?"":"hidden"}>${stationGlyph("close")}<span>${t("Clear selection")}</span></button>
   </div>`;
  }
 
@@ -471,14 +464,14 @@ export function stationView(context:StationContext) {
   const active=!!id&&context.isCurrentAlbum(id);
   return `<div class="artwork-tile${active?" playing":""}" ${id?`data-cover-album="${h(id)}"`:""}>
    <button class="album-card ${style}" ${action} title="${h(tip)}"><div class="album-cover">${art}</div>${caption}</button>
-   <div class="tile-overlay">${album?albumActions(album):""}${coverPlay(label,active,album?'data-album-command="play"':"")}</div>
+   <div class="tile-overlay">${selectionMark}${album?albumActions(album):""}${coverPlay(label,active,album?'data-album-command="play"':"")}</div>
   </div>`;
  }
 
  function playbackSlot(label:string,action:string,active:boolean){
   const control=context.playbackControl(active);
   return `<div role="gridcell" class="station-control-slot${control.loading?" loading":""}">
-    ${active&&!control.loading?playingMeter:""}
+    ${selectionMark}${active&&!control.loading?playingMeter:""}
     <button class="station-track-play" ${action} aria-label="${h(t(control.label)+" · "+label)}">${trackControlIcon(control)}</button>
    </div>`;
  }
@@ -486,7 +479,7 @@ export function stationView(context:StationContext) {
  function trackControls(song:Song,index:number,tiles:boolean,flags:ReturnType<typeof trackColumns.leading>):string {
   const active=context.isCurrentTrack(song);
   const number=albumPage&&song.trackNumber||index+1;
-  if(tiles)return `<div class="tile-overlay">${coverPlay(song.title,active,`data-play="${h(song.id)}"`)}</div>`;
+  if(tiles)return `<div class="tile-overlay">${selectionMark}${coverPlay(song.title,active,`data-play="${h(song.id)}"`)}</div>`;
   const control=playbackSlot(song.title,`data-play="${h(song.id)}"`,active);
   return (flags.playback?control:"")+(flags.index?`<span role="gridcell" class="station-index">${number}</span>`:"");
  }
@@ -818,7 +811,7 @@ export function stationView(context:StationContext) {
  function folderButton(child:Child,row?:{column:number;index:number;flags:ReturnType<typeof trackColumns.leading>}){
   const attributes=`data-folder-id="${h(child.id)}" aria-selected="${selectedFolders.has(child.id)}" title="${h(child.name)}"`;
   const image=`<img class="folder-image" draggable="false" src="${row?folderIcon:folderArtwork}" alt="">`;
-  if(!row)return `<button class="folder-row" ${attributes}>${image}<strong>${h(child.name)}</strong></button>`;
+  if(!row)return `<button class="folder-row" ${attributes}>${selectionMark}${image}<strong>${h(child.name)}</strong></button>`;
   const {flags,index,column}=row;
   const playing=queue[current];
   const active=!!playing&&!!child.tracks?.some(({song})=>song.id===playing.id);
@@ -1153,7 +1146,6 @@ export function stationView(context:StationContext) {
  const podcastView=podcastsPage||(!globalSearch()&&view.startsWith("podcast:"));
  const radioView=!globalSearch()&&isRadioView(view);
  const inQueue=stationQueue();
- const localMusicPage=!inQueue&&!globalSearch()&&view==="local";
  function actionOptions(){
   const {items,nowPlaying,queueIndex}=menuTarget();
   const targets=selectedPins(items);
@@ -1164,7 +1156,7 @@ export function stationView(context:StationContext) {
   const sameStation=(list:Song[])=>inQueue&&list.length>0&&state.profiles.some(p=>p.id===list[0].profileID&&p.providerType==="synologyAudioStation")
    &&list.every(s=>s.profileID===list[0].profileID);
   const stationQueueTarget=sameStation(queue);
-  return {localSelection:localMusicPage?(nowPlaying?0:items.length):undefined,
+  return {selectionState:context.stationSelectionState(),
     random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
     currentStation:queue[current]?.profileID==="radio"&&(inQueue||view==="favorites:radio"||!isFavorites&&view!=="mix:favorites")?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
@@ -1219,6 +1211,8 @@ export function stationView(context:StationContext) {
   }
   if(inQueue||radioView||podcastView||(!(view==="favorites:podcasts"&&!globalSearch()&&!shownSongs.length)&&!busy&&!error&&((view==="downloads"||view==="mix:random")&&!globalSearch()||ratings.size||libraryDashboard()||family||collection||folders||playlistIndex||app.querySelector(".content .song-table,.content [data-cover-album],.content .result-sections")))){
    const options=actionOptions();
+   if(options.selectionState)app.querySelector(".toolbar .breadcrumbs")?.insertAdjacentHTML("beforeend",
+    '<span class="selection-count" role="status" aria-live="polite"></span>');
    const tools=libraryDashboard()&&!inQueue?`<div class="music-actions">
     ${context.previewHome?`<button class="button" data-action="back" aria-label="${h(t("Back to Interface"))}">
      ${icon("chevron-left")}<span>${t("Back to Interface")}</span>
@@ -1250,10 +1244,6 @@ export function stationView(context:StationContext) {
   app.querySelectorAll(".library-controls:has(+ .track-list)").forEach(bar=>{
    if(!bar.querySelector(".actions,.smart-badge"))bar.remove();
   });
-  // Only expose selection for views that retained their library controls.
-  if(!inQueue&&!localMusicPage&&shownSongs.length&&app.querySelector(".content :is(.local-controls,.library-controls)")){
-   app.querySelector(".toolbar .music-actions > .action-menu")?.insertAdjacentHTML("beforebegin",selectionControls());
-  }
   // A search that yields just one table uses the same viewport as the library.
   const results=app.querySelector<HTMLElement>(".content > .result-sections");
   if(results?.querySelector(":scope > .track-list:last-child")&&results.querySelectorAll(".section-title").length===1)

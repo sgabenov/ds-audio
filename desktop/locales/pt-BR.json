@@ -789,6 +789,7 @@
     "Select at least one type.": "Selecione pelo menos um tipo.",
     "Select the heart next to a station to save it here.": "Selecione o coração ao lado de uma estação para salvá-la aqui.",
     "Select tracks": "Selecionar faixas",
+    "{count} selected": "Seleção: {count}",
     "Selected": "Seleção",
     "Server": "Servidor",
     "Server address": "Endereço do servidor",

@@ -4,12 +4,16 @@
 
 ## Unreleased
 
-- In **Local Music**, open **Action** to select all tracks, see the selection count or clear the selection. The list and artwork views now share the same uncluttered toolbar. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- In the Audio Station skin, multi-select lists and artwork grids now show the number of selected items beside the page title. Selected rows show a check in the playback column. Hover over the check to reveal the playback button. Clearing the selection hides the counter and divider. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- **Select All** and **Clear Selection** are available in **Action**. In Local Music, the row below the title keeps Import on the left and Sort by on the right. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |
 | --- | --- |
-| ![Local Music toolbar before](design-system/skins/station/references/local-list-after.png) | ![Local Music toolbar after](design-system/skins/station/references/local-music-toolbar.png) |
+| ![Local Music toolbar before](design-system/skins/station/references/local-list-after.png) | ![Local Music without a selection](design-system/skins/station/references/local-music-toolbar.png) |
 | ![Local Music Action menu before](design-system/skins/station/references/local-action-before.png) | ![Selection commands in Action](design-system/skins/station/references/local-action.png) |
+| ![Selected covers before](design-system/skins/station/references/selection-grid-before.png) | ![Checked covers and selection count](design-system/skins/station/references/selection-grid.png) |
+| ![Album rows before](design-system/skins/station/references/selection-albums-before.png) | ![Album count and checks](design-system/skins/station/references/selection-albums.png) |
+| ![Folder rows before](design-system/skins/station/references/selection-folders-before.png) | ![Folder count and checks](design-system/skins/station/references/selection-folders.png) |
 
 ## 0.3.8
 

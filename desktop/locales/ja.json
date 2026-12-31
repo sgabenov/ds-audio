@@ -720,6 +720,7 @@
     "Select all": "すべて選択",
     "Select at least one type.": "少なくとも1つ選択してください。",
     "Select tracks": "曲を選択",
+    "{count} selected": "{count} 件選択",
     "Selected": "選択済み",
     "Server": "サーバー",
     "Server address": "サーバーアドレス",

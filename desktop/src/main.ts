@@ -52,7 +52,7 @@ import {bindQueueFind} from "./queue-find";
 import {bindQueueDrag} from "./queue-drag";
 import {mergedPins,pinRecord,remotePins} from "./station-pin-sync";
 import {type StationPin,albumPin,songPin,pinPicker} from "./station-pins";
-import {stationView,playingMeter,queuePositionLabel} from "./station-view";
+import {stationView,playingMeter,selectionMark,queuePositionLabel} from "./station-view";
 import {setStationStyles} from "./skins/station/styles";
 import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
@@ -1422,7 +1422,39 @@ function savePins(entries:StationPin[]){
  pinCache.set(source,entries);
  if(libraryDashboard())refreshHomeContent("pins");else render();
 }
-function allShownSelected(){return selected.size>=shownSongs.length&&shownSongs.every(song=>selected.has(song.id));}
+// Only actual multiselect lists participate. The queue and playlist index have a single cursor.
+function stationSelectionScope(){
+ if(stationQueue())return;
+ const folders=!globalSearch()&&isFolder(view)?directory.children:[];
+ const table=app.querySelector(".content .song-table[aria-multiselectable=true]");
+ const albumSelector='.content :is(.album-card,.catalog-open)[data-view^="album:"]';
+ const groups=!!collectionKeys[collectionKey(familyRoute(view))]&&
+  !!app.querySelector(globalSearch()||libraryDashboard()?albumSelector:".content .catalog-list,.content .album-grid");
+ if(!folders.length&&(!shownSongs.length||!table&&!groups))return;
+ const grouped=groups&&(!table||!!collectionSelection);
+ // Resolve large lists only when checking or applying a selection.
+ function tracks(){
+  if(libraryDashboard()){
+   // Select only the items in the active Home module.
+   if(!grouped)return favoriteTracks().slice(0,itemCount(readHome(state.settings).blocks.favorites));
+   const ids=new Set(Array.from(app.querySelectorAll<HTMLElement>(albumSelector),el=>el.dataset.view!.slice(6)));
+   return shownSongs.filter(song=>ids.has(albumID(song)));
+  }
+  if(grouped&&globalSearch()&&!resultGroup){
+   const ids=new Set(shownSongs.filter(albumMatches).map(albumID));
+   return shownSongs.filter(song=>ids.has(albumID(song)));
+  }
+  return shownSongs;
+ }
+ return {tracks,folders,grouped};
+}
+function stationSelectionState(){
+ const any=!!(selected.size||selectedFolders.size);
+ const scope=stationSelectionScope();
+ if(!scope)return;
+ const {tracks,folders}=scope;
+ return {any,all:any&&tracks().every(song=>selected.has(song.id))&&folders.every(folder=>selectedFolders.has(folder.id))};
+}
 function chosenFolders(){return directory.children.filter(child=>selectedFolders.has(child.id));}
 function selectedPins(tracks:Song[]):StationPin[]{
  const browsing=!globalSearch()&&!stationQueue();
@@ -1607,7 +1639,11 @@ function bindCollectionSelection(root:HTMLElement=app){
    button.replaceWith(tile);
    tile.append(button);
   }
-  button.after(box);
+  const overlay=document.createElement("span");
+  overlay.className="album-selection";
+  overlay.append(box);
+  overlay.insertAdjacentHTML("beforeend",selectionMark);
+  button.after(overlay);
   button.oncontextmenu=e=>{
    e.preventDefault();
    if(!box.checked||collectionSelection!==key){
@@ -1628,6 +1664,26 @@ function bindCollectionSelection(root:HTMLElement=app){
   };
  });
 }
+// Collection actions use track IDs, but the label counts the objects the user selected.
+function syncSelectionCount(){
+ const label=app.querySelector<HTMLElement>(".toolbar .breadcrumbs .selection-count");
+ if(!label)return;
+ let count=selected.size;
+ if(count&&!collectionSelection){
+  // One ID may mark several occurrences of the same track in a playlist.
+  count=0;
+  for(const song of shownSongs)if(selected.has(song.id))count++;
+ }
+ else if(collectionSelection==="genre-all"&&count)count=1;
+ else if(count&&selectionGroups){
+  count=0;
+  for(const tracks of selectionGroups.values()){
+   if(tracks.length&&tracks.every(song=>selected.has(song.id)))count++;
+  }
+ }
+ count+=selectedFolders.size;
+ label.textContent=count?t("{count} selected").replace("{count}",String(count)):"";
+}
 // Keep the virtual list, artwork, focus and both scroll offsets intact.
 // Only the action menu has commands that change with the selection.
 function syncStationSelection(){
@@ -1646,10 +1702,7 @@ function syncStationSelection(){
    const tracks=collectionTracks.get(box);
    if(tracks)syncCollectionBox(box,tracks);
   });
-  app.querySelectorAll<HTMLElement>(".selection-count").forEach(count=>count.textContent=selected.size?`${selected.size} ${t("Selected")}`:"");
-  const selectAll=app.querySelector<HTMLButtonElement>('.local-selection [data-action="select-all"]');
-  if(selectAll)selectAll.hidden=allShownSelected();
-  app.querySelectorAll<HTMLElement>('.local-selection [data-action="clear-selection"]').forEach(button=>button.hidden=!selected.size);
+  syncSelectionCount();
  }
  syncActionMenu();
 }
@@ -2192,7 +2245,7 @@ function homeAdded(){
 function stationContext(){
  return {...viewContext(), favoriteSources, favoriteSource, favoritePlaylistKeys, playlistFavoriteKey, favoriteArtistNames, favoriteArtistGroups, get homeAdded(){return homeAdded();}, advanced, libraryPreference, resultGroup, listeningGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
   get previewColumns(){return Math.max(1,Math.floor(((app.querySelector(".content")?.clientWidth||innerWidth-240)-16)/184));},
-  serverSongs, sourceName, needsServer, allShownSelected, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
+  serverSongs, sourceName, needsServer, stationSelectionState, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
   pins, sourceCounts, previewHome:backStack.at(-1)?.view==="settings"&&settingsSection==="interface", serverGenres, matches, title,
   miniMode, miniQueue, playbackEnd, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, menuTarget,
@@ -3797,12 +3850,12 @@ async function action(name:string):Promise<void>{
  if(name==="queue-selected"){enqueue(shownSongs.filter(song=>selected.has(song.id)));return;}
  if(name==="select-all"||name==="clear-selection"){
   if(name==="select-all"){
-   if(collectionOrder.length&&!stationQueue()){
-    collectionSelection=collectionKey(familyRoute(view));
-    collectionAnchor=undefined;
-   }
-   shownSongs.forEach(song=>selected.add(song.id));
-   if(stationActive()&&!stationQueue()&&isFolder(view)&&!globalSearch())directory.children.forEach(c=>selectedFolders.add(c.id));
+   const scope=stationActive()?stationSelectionScope():{tracks:()=>shownSongs,folders:[],grouped:false};
+   if(!scope)return;
+   clearSelection();
+   if(scope.grouped)collectionSelection=collectionKey(familyRoute(view));
+   scope.tracks().forEach(song=>selected.add(song.id));
+   scope.folders.forEach(folder=>selectedFolders.add(folder.id));
   }else clearSelection();
   if(stationActive()){
    rangeStart="";lastRowClick.key="";
@@ -4229,6 +4282,7 @@ function bindStationControls(mode:RenderMode){
  });
  bindPlaylistTargets(app);
  bindCollectionSelection();
+ syncSelectionCount();
  const refreshHome=()=>{
   saveInterface();
   clearSelection();
@@ -4899,6 +4953,7 @@ async function start(): Promise<void> {
   }
   const target=e.target instanceof HTMLElement?e.target:document.body;
   const editing=target.matches("input,textarea,select")||target.isContentEditable;
+  const selectionKeys=!editing||target.matches(".album-select");
   if(stationQueue()&&!miniMode){
    if(e.key==="Escape"&&app.querySelector(".queue-find:not([hidden])")){
     e.preventDefault();queueFind?.dismiss();return;
@@ -4916,12 +4971,13 @@ async function start(): Promise<void> {
     return;
    }
   }
+  if(e.key==="Escape"&&selectionKeys&&stationActive()&&!stationQueue()&&!nowPlaying&&!miniMode&&!e.defaultPrevented&&
+   (selectedFolders.size||selected.size)&&!app.querySelector("details[open]")){
+   e.preventDefault();if(!e.repeat)void action("clear-selection");return;
+  }
   if(e.key==="Escape"&&stationActive()&&!nowPlaying&&!miniMode&&!e.defaultPrevented&&!app.querySelector("details[open]")&&
    (queueOpen||(!editing&&!queueOpen&&!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length))){
    e.preventDefault();if(!e.repeat)void run(()=>action(stationQueue()?"close-panel":"back"));return;
-  }
-  if(e.key==="Escape"&&!editing&&stationActive()&&!stationQueue()&&!nowPlaying&&(selectedFolders.size||selected.size&&app.querySelector(".song-row[data-song-id]"))){
-   e.preventDefault();void action("clear-selection");return;
   }
   if(stationActive()&&chord==="Primary+KeyB"&&(!editing||target.closest(".catalog-search"))){
    const toggle=app.querySelector<HTMLButtonElement>("#toggle-sidebar");
@@ -4929,7 +4985,7 @@ async function start(): Promise<void> {
   }
   if(!editing&&(chord==="Alt+ArrowLeft"||chord==="Primary+BracketLeft"||chord==="Alt+ArrowRight"||chord==="Primary+BracketRight")){
    e.preventDefault();void run(()=>action(chord.endsWith("Left")?"back":"forward"));
-  }else if(chord==="Primary+KeyA"&&!editing){
+  }else if(chord==="Primary+KeyA"&&selectionKeys&&!nowPlaying&&!miniMode){
    e.preventDefault();void run(()=>action("select-all"));
   }else if(e.key==="Escape"&&nowPlaying){nowPlaying=false;render();}
  });
