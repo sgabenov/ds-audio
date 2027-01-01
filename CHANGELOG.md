@@ -9,6 +9,7 @@
 - All eight Favorites tabs share the same Play, Action and List/Artwork controls. Switching tabs keeps the current view and the tabs stay in place. The source filter remains on Tracks. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Favorites opens without a slide or fade. The tab strip stays visible while artwork and empty states load. The comparison below shows the first frame after switching to Artists at 60 Hz. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Artwork grids in Favorites start 16 px below the tabs. Selected covers use an outline and the title count. Check marks stay in lists, where playback indicators take priority. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- In Preferences → Interface → Behavior, choose whether to show check marks on selected rows and hearts when hovering over list thumbnails and artwork tiles. Both are on by default. The player heart and menu commands remain available. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - In List view, hover over a thumbnail to see the same white heart as in the player. Click to add or remove the album, artist, composer, genre or track shown in that row. The selection and playback stay in place. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Hover over a cover, right-click an item or use Action to save tracks, albums, artists, composers and genres. Selecting several items adds only the missing favorites. If all are already saved, the command removes them. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Favorites now has Composers and Genres tabs. Saving a collection leaves its tracks out of the Favorites smart playlist unless you favorite those tracks individually or as a selection. [#71](https://github.com/sgabenov/ds-audio/issues/71)
@@ -17,6 +18,7 @@
 
 | Before | After |
 | --- | --- |
+| ![Interface preferences before](design-system/skins/station/references/interface-behavior-before.png) | ![Interface preferences after](design-system/skins/station/references/interface-behavior-after.png) |
 | ![By Album list before](design-system/skins/station/references/favorite-list-albums-before.png) | ![By Album list after](design-system/skins/station/references/favorite-list-albums.png) |
 | ![By Artist list before](design-system/skins/station/references/favorite-list-artists-before.png) | ![By Artist list after](design-system/skins/station/references/favorite-list-artists.png) |
 | ![All Music list before](design-system/skins/station/references/favorite-list-songs-before.png) | ![All Music list after](design-system/skins/station/references/favorite-list-songs.png) |

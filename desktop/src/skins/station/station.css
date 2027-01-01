@@ -900,7 +900,7 @@
 .selection-mark svg { width:17px; height:17px; }
 /* A current row keeps its meter or paused speaker. Only its playback cell swaps to a button. */
 .song-row:not(.playing):is([aria-selected=true],:has(> .catalog-open[aria-selected=true])) > .station-control-slot:not(.loading,:hover,:has(:focus-visible)) > .selection-mark { display:grid; }
-#app .song-row:is([aria-selected=true],:has(> .catalog-open[aria-selected=true])) > .station-control-slot:not(.loading,:hover,:has(:focus-visible)) > .station-track-play { opacity:0; }
+#app .song-row:is([aria-selected=true],:has(> .catalog-open[aria-selected=true])) > .station-control-slot:not(.loading,:hover,:has(:focus-visible)) > :is(.selection-mark,.station-status) ~ .station-track-play { opacity:0; }
 :is(.station-control-slot,.queue-cover) > .station-track-play {
   transition:none;
   display:grid;

@@ -74,6 +74,8 @@ export function stationView(context:StationContext) {
   state.playlists.filter(p=>isSavedPlaylist("playlist:"+p.id)).length+serverPlaylists.filter(p=>isSavedPlaylist("server-playlist:"+p.id)).length:0;
  const isFavorites=view==="favorites"||view.startsWith("favorites:");
  const inFavorites=(isFavorites||view==="mix:favorites")&&!globalSearch();
+ const showCoverHearts=!inFavorites&&state.settings["station.coverHearts"]!=="false";
+ const showSelectionMarks=state.settings["station.selectionMarks"]!=="false";
  function favoriteMenu(kind:string,id:string){
   return `<div class="song-actions favorite-actions"><details class="track-menu">
    <summary aria-label="${h(t("More actions"))}">${icon("ellipsis")}</summary>
@@ -87,16 +89,17 @@ export function stationView(context:StationContext) {
   </button>`;
  }
  function groupCover(group:Group,id:string,image:string){
-  if(inFavorites)return image;
+  if(!showCoverHearts)return image;
   return coverFavorite(image,`data-like-${group.slice(0,-1)}="${h(id)}"`,liked[group].has(id));
  }
  function trackCover(song:Song,image:string){
-  if(inFavorites||song.profileID==="radio"||song.profileID==="podcast")return image;
+  if(!showCoverHearts||song.profileID==="radio"||song.profileID==="podcast")return image;
   return coverFavorite(image,`data-favorite="${h(song.id)}"`,state.favorites.includes(song.id));
  }
  function groupActions(group:Group,id:string){
   const kind=group.slice(0,-1);
   if(inFavorites)return favoriteMenu(kind,id);
+  if(!showCoverHearts)return "";
   const active=liked[group].has(id);
   const label=h(t(active?"Remove from favorites":"Add to favorites"));
   return `<div class="song-actions"><button type="button" class="icon-button" data-like-${kind}="${h(id)}"
@@ -473,7 +476,7 @@ export function stationView(context:StationContext) {
   const liked=favoriteAlbums.has(albumID(song)),artist=song.albumArtist||song.artist;
   const label=h(t(liked?"Remove from favorites":"Add to favorites"));
   return `<div class="song-actions">
-   ${inFavorites?"":`<button class="icon-button" data-album-command="favorite" aria-pressed="${liked}" aria-label="${label}" title="${label}">${icon("heart")}</button>`}
+   ${!showCoverHearts?"":`<button class="icon-button" data-album-command="favorite" aria-pressed="${liked}" aria-label="${label}" title="${label}">${icon("heart")}</button>`}
    <details class="track-menu"><summary aria-label="${h(t("More actions"))}">${icon("ellipsis")}</summary><div>
     <button data-album-command="next">${t("Play next")}</button>
     <button data-album-command="last">${t("Add to queue")}</button>
@@ -507,7 +510,7 @@ export function stationView(context:StationContext) {
  function playbackSlot(label:string,action:string,active:boolean){
   const control=context.playbackControl(active);
   return `<div role="gridcell" class="station-control-slot${control.loading?" loading":""}">
-    ${selectionMark}${active&&!control.loading?playingMeter:""}
+    ${showSelectionMarks?selectionMark:""}${active&&!control.loading?playingMeter:""}
     <button class="station-track-play" ${action} aria-label="${h(t(control.label)+" · "+label)}">${trackControlIcon(control)}</button>
    </div>`;
  }
@@ -570,7 +573,7 @@ export function stationView(context:StationContext) {
     <div role="row" aria-selected="${selected.has(song.id)}" class="song-row ${tiles?"artwork-tile":""} ${context.needsServer(song)?"needs-server":""} ${context.isCurrentTrack(song)?"playing":""}" data-song-id="${h(song.id)}" ${editable?'data-reorderable="true"':""}>${trackControls(song,index,tiles,flags)}${visible.map(k=>cell(song,k)).join("")}
     <div class="song-actions">
     ${editable?`<button class="icon-button reorder-handle" data-reorder aria-label="${h(t("Reorder"))}">${icon("grip-vertical")}</button>`:""}
-    ${!inFavorites&&(tiles||radio||episodeHearts)?favoriteButton(song,tiles?"tile":"compact"):""}
+    ${(tiles?showCoverHearts:!inFavorites&&(radio||episodeHearts))?favoriteButton(song,tiles?"tile":"compact"):""}
     <details class="track-menu"><summary aria-label="${h(t("More actions"))}">${icon("ellipsis")}</summary><div>
     ${inFavorites||!tiles&&!radio?favoriteButton(song,"menu"):""}
     ${view==="favorites:radio"&&!globalSearch()?"":`<button data-queue="${h(song.id)}">${icon("list-start")}${t("Play next")}</button>

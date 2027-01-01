@@ -7,7 +7,7 @@ import type {State} from "./mygo";
 import {itemIcon,sidebarGroups,visibilityKey,type InterfaceGroup} from "./station-navigation";
 
 type Area="sidebar"|"home";
-let tab:Area="sidebar";
+let tab:Area|"behavior"="sidebar";
 export function selectHomeTab(){tab="home";}
 
 function visibilityField(settings:State["settings"],area:Area,id:string){
@@ -56,6 +56,10 @@ export function bindHomeMenu(app:HTMLElement,settings:State["settings"],refresh:
 
 export function interfacePreferences(state:State,source:string,icon:(name:string)=>string,h:(s:string)=>string){
  const groups=sidebarGroups(state,source);
+ function behavior(key:string,label:string){
+  return `<label class="setting-row" data-preference="${label}"><span>${t(label)}</span>
+   <input type="checkbox" data-setting="${key}" ${state.settings[key]!=="false"?"checked":""}></label>`;
+ }
  const catalog=Object.values(modules);
  function moduleList(custom:boolean){
   const items=catalog.filter(item=>!!item.query===custom);
@@ -93,13 +97,18 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
    <div class="section-tabs" role="group" aria-label="${t("Interface")}">
     <button data-tab="sidebar" data-preference="Sidebar" aria-pressed="${tab==="sidebar"}">${t("Sidebar")}</button>
     <button data-tab="home" data-preference="Home" aria-pressed="${tab==="home"}">${t("Home")}</button>
+    <button data-tab="behavior" data-preference="Behavior" aria-pressed="${tab==="behavior"}">${t("Behavior")}</button>
    </div>
    <div class="interface-actions">
-    <button class="button" data-action="preview-home">${icon("eye")}${t("Home preview")}</button>
+    <button class="button" data-action="preview-home" ${tab==="behavior"?"hidden":""}>${icon("eye")}${t("Home preview")}</button>
     <button class="button" data-edit-layout ${tab==="home"?"":"hidden"}>${icon("layout-grid")}${t("Edit layout")}</button>
    </div>
   </div>
   <div data-panel="sidebar" ${tab==="sidebar"?"":"hidden"}>${column([0,1,3])}${column([2,4,5])}</div>
+  <div data-panel="behavior" ${tab==="behavior"?"":"hidden"}>
+   ${behavior("station.selectionMarks","Show check marks on selected rows")}
+   ${behavior("station.coverHearts","Show favorite hearts when hovering over covers")}
+  </div>
   <div data-panel="home" ${tab==="home"?"":"hidden"}>
    ${moduleList(false)}${moduleList(true)}
    <div class="interface-actions">
@@ -114,10 +123,12 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
  const root=app.querySelector<HTMLElement>("#interface-preferences")!;
  const tabs=root.querySelectorAll<HTMLButtonElement>("[data-tab]");
  const edit=root.querySelector<HTMLButtonElement>("[data-edit-layout]")!;
+ const preview=root.querySelector<HTMLButtonElement>('[data-action="preview-home"]')!;
  for(const button of tabs)button.onclick=()=>{
-  tab=button.dataset.tab as Area;
+  tab=button.dataset.tab as typeof tab;
   tabs.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
   root.querySelectorAll<HTMLElement>("[data-panel]").forEach(panel=>panel.hidden=panel.dataset.panel!==tab);
+  preview.hidden=tab==="behavior";
   edit.hidden=tab!=="home";
  };
  for(const group of root.querySelectorAll<HTMLElement>(".interface-group")){

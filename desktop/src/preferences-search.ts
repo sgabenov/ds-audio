@@ -46,7 +46,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
    if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
    const area=section==="interface"&&item.closest<HTMLElement>("[data-panel]")?.dataset.panel;
    if(area){
-    const caption=area==="home"?"Home":"Sidebar";
+    const caption=area==="home"?"Home":area==="behavior"?"Behavior":"Sidebar";
     const id=item.dataset.moduleId;
     const target=id?`[data-module-id="${id}"]`:`[data-preference="${CSS.escape(label)}"]`;
     add(t(caption)+" · "+(id?.startsWith("custom.")?label:t(label)),`[data-panel="${area}"] ${target}`,[...aliases,caption,id||""]);
