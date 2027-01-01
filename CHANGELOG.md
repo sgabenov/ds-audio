@@ -16,6 +16,13 @@
 
 ### Library and queue
 
+- Listening stats now uses black labels and values with anthracite bars in light mode. In dark mode, bars match the sidebar icons and values use the main text color. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Listening stats in light mode before](design-system/skins/station/references/listening-light-before.png) | ![Listening stats in light mode after](design-system/skins/station/references/listening-light-after.png) |
+| ![Listening stats in dark mode before](design-system/skins/station/references/listening-dark-before.png) | ![Listening stats in dark mode after](design-system/skins/station/references/listening-dark-after.png) |
+
 - History opens on Recently played. Switch to Queue history to restore or remove a saved queue. Clear history still asks for confirmation and clears both tabs. [#70](https://github.com/sgabenov/ds-audio/issues/70)
 
 | Previous History | Recently played | Queue history |

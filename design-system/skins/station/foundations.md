@@ -22,11 +22,16 @@ The [theme definition](../../../desktop/src/skins/station/theme.ts) supplies the
 | Main text | `--text` | `#384755` | `#edf6f6` |
 | Secondary text | `--muted` | `#63727f` | `#a8bcc2` |
 | Primary action | `--accent` | `#007f77` | `#5ee1ce` |
+| Secondary accent (anthracite) | `--station-secondary` | `#505a64` | `var(--muted)` (`#a8bcc2`) |
+| Sidebar icons | `--station-nav-icon` | `#606a74` | `var(--station-secondary)` |
+| Listening stats labels and values | `--station-stat-text` | `#000000` | `var(--text)` (`#edf6f6`) |
 | Text on primary action | `--on-accent` | `#ffffff` | `#102f2e` |
 | Subtle emphasis | `--soft` | `#e8f8f6` | `#233e41` |
 | Bottom player | `--station-bar` | `#00c8b6` | `#087c78` |
 
 [station.css](../../../desktop/src/skins/station/station.css) adds `--station-ink`, `--station-control`, `--station-border` and `--station-hover` for dense lists and controls. Rows distinguish `--row-hover` from `--row-selection`. The light sidebar measured `#f7f9fb` despite its white base variable. The selected view uses `#057feb` and the seek position uses `#1986ff`. Changing `--accent` alone leaves these colors in place.
+
+Use the secondary accent for neutral indicators such as meter fills and the underline of the active group in Listening stats. It matches the sidebar labels in [light mode](references/listening-light-after.png) and sidebar icons in [dark mode](references/listening-dark-after.png). Keep primary actions on `--accent`.
 
 ## Typography
 

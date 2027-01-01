@@ -291,7 +291,7 @@
 }
 
 [data-skin=station] nav .nav-item { border-radius:4px; font:var(--station-font); transition:none; }
-[data-skin=station][data-tone=light] .nav-item { color:#505a64; }
+[data-skin=station][data-tone=light] .nav-item { color:var(--station-secondary); }
 [data-skin=station] nav .nav-item:hover { background:rgba(0,190,174,.04); }
 [data-skin=station][data-tone=light] .nav-item svg { color: var(--station-nav-icon); }
 [data-skin=station] nav .nav-item[aria-current=page] { background:rgba(0,190,174,.1); box-shadow:none; font-weight:400; }
@@ -543,7 +543,9 @@
 /* Audio Station toolbar, popups and nested check menus. */
 :root[data-skin=station] {
   --station-ink:#414b55;
+  --station-secondary:#505a64;
   --station-nav-icon:#606a74;
+  --station-stat-text:#000;
   --station-control:rgba(198,212,224,.4);
   --station-border:rgba(198,212,224,.7);
   --station-hover:rgba(5,127,235,.10);
@@ -553,7 +555,9 @@
 }
 :root[data-skin=station][data-tone=dark] {
   --station-ink:var(--text);
-  --station-nav-icon:var(--muted);
+  --station-secondary:var(--muted);
+  --station-nav-icon:var(--station-secondary);
+  --station-stat-text:var(--text);
   --station-control:#34444d;
   --station-border:var(--line);
   --station-hover:#234459;
@@ -1561,7 +1565,12 @@ div.catalog-open { cursor:default; }
 [data-skin=station] .table-page > .stats-summary:first-child {margin-top:0}
 [data-skin=station] .stats-summary + .section-title {margin-block:14px 12px}
 [data-skin=station] .stats-summary + .section-title h2 {font-size:14px}
-[data-skin=station] .track-list[data-columns^=statistics] .column:not([aria-sort=none]) button {color:var(--accent)}
+[data-skin=station] .content > .stats-summary :is(strong,span),
+[data-skin=station] .play-meter,
+[data-skin=station] .track-list[data-columns^=statistics] .column:not([aria-sort=none]) button {color:var(--station-stat-text)}
+[data-skin=station] .stats-summary > button[aria-pressed=true]::after,
+[data-skin=station] .play-meter i {background:var(--station-secondary)}
+[data-skin=station] .stats-summary > button[aria-pressed=false]:hover span {text-decoration:underline;text-underline-offset:3px}
 [data-skin=station] .track-list[data-columns^=statistics] .last-played {color:var(--muted)}
 
 /* Keep peer navigation in the same position above fixed tables and icon grids. */
