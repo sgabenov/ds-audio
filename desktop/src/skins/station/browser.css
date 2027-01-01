@@ -133,11 +133,11 @@
 .section-tools h2,.library-empty h2 {font:var(--heading-font);letter-spacing:var(--heading-tracking);color:var(--heading-color);margin:0}
 .section-tools span {margin-right:auto}
 .section-tools h2+span {font-size:12px}
-.workspace .content :is(.section-tools,.library-empty) .button {
+.workspace .content :is(.section-tools,.library-empty,.history-tabs) .button {
  display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--text);min-height:28px;
  padding:4px 13px;font-size:13px;border-radius:4px;background:var(--station-control);font-weight:500;margin:0
 }
-.workspace .content :is(.section-tools,.library-empty) .button:enabled:hover {background:var(--station-hover)}
+.workspace .content :is(.section-tools,.library-empty,.history-tabs) .button:enabled:hover {background:var(--station-hover)}
 .section-tools svg,.library-empty .actions svg {width:18px;height:18px}
 .workspace .content .library-empty :is(.button.primary,.local-import summary) {background:var(--accent);color:var(--on-accent);font-weight:600}
 .workspace .content .library-empty :is(.button.primary,.local-import summary):hover {background:var(--accent);filter:brightness(.92)}
@@ -162,6 +162,4 @@
  .section-tools h2+span {order:1;width:100%}
  .workspace .content .section-tools .button {margin-left:auto}
 }
-.workspace .content .history-title {font-size:16px;line-height:21px;font-weight:600;margin:12px 24px 10px}
 [data-skin=station] :is(.song-actions,.connections) .track-menu > div button svg {width:17px;height:17px;flex-shrink:0}
-.history-hint {font-size:12px;color:var(--muted);margin:0 24px}

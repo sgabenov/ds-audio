@@ -622,7 +622,7 @@ async function loadSource(id: string): Promise<void> {
 }
 /** 按当前入口、专辑、艺人或歌单计算歌曲视图。 */
 function stationSongs(): Song[] {
- if(view==="playing-queue"&&!globalSearch())return [];
+ if((view==="playing-queue"||view==="history:queues")&&!globalSearch())return [];
  if(view==="advanced"&&!globalSearch()){
   if(!includesSource(advanced.sourceID,source))advanced.sourceID=combinedSource;
   const items=smartSongs(songs,activeSearch(advanced),state.stats,state.favorites,new Set(cachedSongs.map(song=>song.id)));
@@ -698,6 +698,7 @@ function title(): string {
  const family=familyRoute(view);
  if(family)return genreTrail(family).slice(1).map(item=>item.label).join(" / ");
  if(view.startsWith("favorites:"))return t("Favorites");
+ if(view==="history:queues")return t("History");
  if(isRadioView(view))return t("Stations");
  if(view==="server")return sourceName(source);
  if(view==="shared")return t("Shared songs");
@@ -1379,6 +1380,7 @@ function layoutKey() {
   return "stations";
  }
  if(view==="favorites"||view.startsWith("favorites:"))return "favorites";
+ if(view==="history:queues")return "history";
  if(view.startsWith("podcast:"))return "episodes";
  const family=familyRoute(view);
  if(family)return family.album!==undefined?"album":"genres";

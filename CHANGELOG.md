@@ -16,6 +16,12 @@
 
 ### Library and queue
 
+- History opens on Recently played. Switch to Queue history to restore or remove a saved queue. Clear history still asks for confirmation and clears both tabs. [#70](https://github.com/sgabenov/ds-audio/issues/70)
+
+| Previous History | Recently played | Queue history |
+| --- | --- | --- |
+| ![Combined history](design-system/skins/station/references/history-before.png) | ![Recent tracks](design-system/skins/station/references/history-after.png) | ![Saved queues](design-system/skins/station/references/history-queues.png) |
+
 - Empty pages now follow Shared songs, with a gray section icon, a dark heading in light mode and a consistent position near the top. Downloads explains how to save tracks for offline playback. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 <details>

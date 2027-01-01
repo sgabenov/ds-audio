@@ -1564,16 +1564,17 @@ div.catalog-open { cursor:default; }
 [data-skin=station] .track-list[data-columns^=statistics] .column:not([aria-sort=none]) button {color:var(--accent)}
 [data-skin=station] .track-list[data-columns^=statistics] .last-played {color:var(--muted)}
 
-/* Favorites shares the library's fixed table and keeps the source menu on Tracks. */
-[data-skin=station] .content:has(> .favorites-bar) { padding-top:0; }
-[data-skin=station] .content > .favorites-bar:first-child {
+/* Keep peer navigation in the same position above fixed tables and icon grids. */
+[data-skin=station] .content:has(> :is(.favorites-bar,.history-tabs)) { padding-top:0; }
+[data-skin=station] .content > :is(.favorites-bar,.history-tabs):first-child {
  /* Reserve the source picker column on every tab so wrapping never changes on selection. */
  display:grid; grid-template-columns:minmax(0,1fr) min(144px,25%); align-items:center; gap:8px;
  margin:0; flex:none; padding:6px var(--station-toolbar-inset); border-bottom:1px solid var(--station-border);
 }
-[data-skin=station] .content:not(.table-page) > .favorites-bar:first-child {
+[data-skin=station] .content:not(.table-page) > :is(.favorites-bar,.history-tabs):first-child {
  margin-inline:calc(-1 * var(--station-content-inset));
 }
+[data-skin=station] .content > .history-tabs:first-child { grid-template-columns:minmax(0,1fr) auto; }
 /* Share the Interface switch. Keep an icon, label and count together when the group wraps. */
 [data-skin=station] .favorites-bar .section-tabs { min-width:0; }
 [data-skin=station] .favorites-bar .section-tabs button[aria-pressed] {
