@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 0.3.10
+
 ### Favorites
 
 - All eight Favorites tabs share the same Play, Action and List/Artwork controls. Switching tabs keeps the current view and the tabs stay in place. The source filter remains on Tracks. [#71](https://github.com/sgabenov/ds-audio/issues/71)
