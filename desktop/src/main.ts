@@ -69,7 +69,7 @@ import {playerIcon,stationGlyph,trackControlIcon} from "./station-icons";
 import { AudioEffects } from "./audio-effects";
 import {soundPanel,bindSoundPanel} from "./audio-settings";
 import { smartSongs, possibleDuplicates, mostPlayed } from "./collection";
-import { defaultShortcuts, reservedShortcut, searchKey, settingsKey, shortcutChord, shortcutLabel, shortcuts } from "./shortcuts";
+import { defaultShortcuts, reservedShortcut, searchKey, selectAllKey, settingsKey, shortcutChord, shortcutLabel, shortcuts, undoKey } from "./shortcuts";
 import { artistAlbums,bindDiscography,onlineArtist,releaseFallback,resetDiscography } from "./discography";
 import "./discography.css";
 import "./dialogs.css";
@@ -5091,7 +5091,7 @@ async function start(): Promise<void> {
    if(e.key==="Escape"&&app.querySelector(".queue-find:not([hidden])")){
     e.preventDefault();queueFind?.dismiss();return;
    }
-   if(!editing&&chord==="Primary+KeyZ"&&lastQueueEdit()){
+   if(!editing&&chord===undoKey&&lastQueueEdit()){
     e.preventDefault();if(!e.repeat)undoQueueEdit();return;
    }
   }
@@ -5118,7 +5118,7 @@ async function start(): Promise<void> {
   }
   if(!editing&&(chord==="Alt+ArrowLeft"||chord==="Primary+BracketLeft"||chord==="Alt+ArrowRight"||chord==="Primary+BracketRight")){
    e.preventDefault();void run(()=>action(chord.endsWith("Left")?"back":"forward"));
-  }else if(chord==="Primary+KeyA"&&!editing&&!nowPlaying&&!miniMode){
+  }else if(chord===selectAllKey&&!editing&&!nowPlaying&&!miniMode){
    e.preventDefault();void run(()=>action("select-all"));
   }else if(e.key==="Escape"&&nowPlaying){nowPlaying=false;render();}
  });

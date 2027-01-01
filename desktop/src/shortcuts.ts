@@ -1,4 +1,6 @@
 export const searchKey="Primary+KeyF";
+export const selectAllKey="Primary+KeyA";
+export const undoKey="Primary+KeyZ";
 export const settingsKey="Primary+Comma";
 
 export function defaultShortcuts(platform:string):Record<string,string>{
@@ -16,8 +18,8 @@ export function defaultShortcuts(platform:string):Record<string,string>{
 
 // Keep editor, navigation and native menu commands out of the playback bindings.
 const reserved=new Set([
- searchKey,settingsKey,"Primary+KeyB","Primary+KeyA","Primary+KeyC","Primary+KeyV","Primary+KeyX",
- "Primary+KeyZ","Primary+Shift+KeyZ","Primary+KeyQ","Primary+Shift+KeyQ","Primary+KeyW",
+ searchKey,settingsKey,"Primary+KeyB",selectAllKey,"Primary+KeyC","Primary+KeyV","Primary+KeyX",
+ undoKey,"Primary+Shift+KeyZ","Primary+KeyQ","Primary+Shift+KeyQ","Primary+KeyW",
  "Primary+KeyO","Primary+Shift+KeyO","Primary+KeyN","Primary+KeyR","Primary+Shift+KeyR",
  "Primary+KeyM","Primary+KeyH","Primary+Alt+KeyH","Primary+Shift+KeyT","Primary+Alt+KeyI",
  "Primary+Digit0","Primary+Equal","Primary+Minus","Alt+ArrowLeft","Alt+ArrowRight",

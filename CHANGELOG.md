@@ -55,7 +55,7 @@
 - Smart mixes uses the same gray icons as the sidebar in both Icons and List views, with neutral tile backgrounds. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Removed the Smart playlist label above Recently Added. The track list now starts directly below the toolbar in Audio Station. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Hovering the playback button fills its entire table cell, covering the current row marker at both corners. [#71](https://github.com/sgabenov/ds-audio/issues/71)
-- Action shows track commands only for selected items across the library, radio and queue. Section commands remain available without a selection. [#56](https://github.com/sgabenov/ds-audio/issues/56)
+- Action keeps the commands for each section visible and dims those that are unavailable. Keyboard shortcuts appear on the right for Select All, Clear Selection, Find in queue and Undo. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Home hides Action when nothing is selected. Choose visible modules in Interface → Home or the layout editor. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Playing Queue keeps the position and total inside the queue, freeing sidebar space for the full title. Select a row for track commands. [#53](https://github.com/sgabenov/ds-audio/issues/53)
 - Action now follows the active section and selection. Playlists, Podcasts and Stations no longer show commands for an unrelated song. [#56](https://github.com/sgabenov/ds-audio/issues/56)

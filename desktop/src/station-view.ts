@@ -1234,24 +1234,28 @@ export function stationView(context:StationContext) {
  const inQueue=stationQueue();
  const favoritesPageActive=isFavorites&&!inQueue&&!globalSearch();
  function actionOptions(){
-  const items=actionTracks();
+  // Folder selections resolve their tracks only for playback and queue commands.
+  const folderSelection=!inQueue&&folders&&selectedFolders.size>0;
+  const items=folderSelection?[]:actionTracks();
   const queueIndex=inQueue?queueSelection:undefined;
   const targets=selectedPins(items);
   const pinned=new Set(pins().map(p=>p.target));
   const pinLabel=targets.length?(targets.every(p=>pinned.has(p.target))?"Unpin":"Pin to My Pins"):"";
-  const editableStation=view==="user-radio"&&context.radioQuery.source==="local"&&["","manual"].includes(context.radioFeed)
-    &&items.length===1&&!!state.radioStations?.some(item=>item.id===items[0].id);
+  const manualStations=view==="user-radio"&&context.radioQuery.source==="local"&&["","manual"].includes(context.radioFeed);
+  const editableStation=manualStations&&items.length===1&&!!state.radioStations?.some(item=>item.id===items[0].id);
   const sameStation=(list:Song[])=>inQueue&&list.length>0&&state.profiles.some(p=>p.id===list[0].profileID&&p.providerType==="synologyAudioStation")
    &&list.every(s=>s.profileID===list[0].profileID);
   const stationQueueTarget=sameStation(queue);
+  const queueHasStation=stationQueueTarget||inQueue&&state.profiles.some(p=>p.providerType==="synologyAudioStation"&&queue.some(song=>song.profileID===p.id));
   const group=context.selectedFavoriteGroup();
   const groupLiked=group&&group.ids.every(id=>liked[group.kind].has(id));
   const trackSelection=view==="songs"&&!inQueue&&!group&&items.length>1;
-  return {home:libraryDashboard()&&!inQueue,queueDownloadable:inQueue&&queue.some(s=>!["radio","local","podcast"].includes(s.profileID)),
+  return {platform:context.platform,manualStations,localOnly:view==="local"&&!globalSearch()&&!inQueue,
+    home:libraryDashboard()&&!inQueue,queueDownloadable:inQueue&&queue.some(s=>!["radio","local","podcast"].includes(s.profileID)),
     groupLiked,trackSelection,favoriteSection:favoritesPageActive?view:"",playlistSelected:!!context.selectedPlaylist,selectionState:context.stationSelectionState(),
-    random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,stationQueueTarget,stationTarget:sameStation(items),total:shownSongs.length,playlists:state.playlists,editableStation,
+    random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,stationQueueTarget,queueHasStation,stationTarget:sameStation(items),total:shownSongs.length,playlists:state.playlists,editableStation,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
-    radio:!inQueue&&(radioView||view==="favorites:radio"&&!globalSearch())?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,episodes:!inQueue&&podcastView&&!podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
+    radio:!inQueue&&(radioView||view==="favorites:radio"&&!globalSearch())?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,episodes:!inQueue&&podcastView&&!podcastsPage,folder:!inQueue&&folders,folderSelection,pinLabel,
     rating:songRating,escape:h,collection:!inQueue&&collection,queueIndex,queuePage:inQueue&&!queueOpen,canUndoQueue:context.canUndoQueue,queueSize:inQueue?queue.length:0};
  }
  // Keep the live search field in place, including when it lives in the collapsed toolbar.

@@ -627,7 +627,8 @@
   text-align:left;
 }
 [data-skin=station] #preferences-menu { min-width:204px; }
-#preferences-menu [data-shortcut-label]::after {
+#preferences-menu [data-shortcut-label]::after,
+.action-menu [data-shortcut-label]::after {
   content:attr(data-shortcut-label); margin-left:auto; color:var(--muted);
 }
 [data-skin=station] .music-actions .action-menu > div { overflow:visible; }
