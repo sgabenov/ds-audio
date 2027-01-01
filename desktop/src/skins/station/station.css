@@ -706,6 +706,7 @@
  font:var(--station-font); line-height:28px; padding:0 8px; cursor:pointer;
  color:color-mix(in srgb,var(--station-ink) 60%,transparent); background:none; transition:none;
 }
+[data-skin=station] .track-list .column button[data-sort=trackNumber] { padding-right:0; }
 [data-skin=station] .track-list .column button:hover { color:#057feb; }
 [data-skin=station] .track-list .column button:active { color:#006dcc; }
 .column:not([aria-sort=none]) button::after,.column button:hover::after {

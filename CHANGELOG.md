@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+### Library and queue
+
+- The track number column now shows “№” and defaults to 44 px, saving 34 px for other fields. The tooltip and screen reader label retain the full name. Custom widths and the separate row index are preserved. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![All Music before](design-system/skins/station/references/number-songs-before.png) | ![All Music after](design-system/skins/station/references/number-songs-after.png) |
+| ![Playing Queue before](design-system/skins/station/references/number-playing-queue-before.png) | ![Playing Queue after](design-system/skins/station/references/number-playing-queue-after.png) |
+
 ## 0.3.10
 
 ### Favorites

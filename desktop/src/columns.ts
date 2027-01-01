@@ -11,7 +11,7 @@ export type Field = TrackField | "codec" | "bitrate";
 const defaults: TrackField[] = ["title","album","artist","duration","year","trackNumber","rating"];
 const sizing: Record<TrackField,[number,number]> = {
   title:[128,3], album:[112,2], artist:[108,2], albumArtist:[112,2], composer:[112,2],
-  genre:[94,1], duration:[84,0], year:[62,0], discNumber:[58,0], trackNumber:[78,0],
+  genre:[94,1], duration:[84,0], year:[62,0], discNumber:[58,0], trackNumber:[44,0],
   profileID:[100,0], rating:[136,0], // Five 24px targets and 8px padding on either side.
 };
 type Leading = {playback:boolean;index:boolean};
@@ -106,9 +106,14 @@ export function columnSet<K extends string>(kind:string,labels:Record<K,string>,
    const switches=scope&&(songList||!trackList)?([["playback","Playback indicator"],["index","Row number"]] as const).map(([key,label])=>
      `<div class="column-option"><label><input type="checkbox" data-leading="${key}" ${flags[key]?"checked":""}>${t(label)}</label></div>`
    ).join("")+"<hr>":"";
-   return `<div class="song-row table-header">${start}${columns().map(k=>
-     `<div class="column" role="columnheader" aria-sort="${sort===k?(descending?"descending":"ascending"):"none"}" data-field="${k}"><button type="button" title="${t(labels[k])}" data-sort="${k}">${t(labels[k])}</button><span class="resize-column" role="separator" aria-orientation="vertical" aria-label="${t(labels[k])}" tabindex="0"></span></div>`
-   ).join("")}<details class="track-menu column-menu"><summary title="${t("Columns")}" aria-label="${t("Columns")}"></summary><div>
+   const headings=columns().map(k=>{
+     const label=t(k==="trackNumber"?"Track number":labels[k]);
+     return `<div class="column" role="columnheader" aria-sort="${sort===k?(descending?"descending":"ascending"):"none"}" data-field="${k}">
+       <button type="button" title="${label}" aria-label="${label}" data-sort="${k}">${k==="trackNumber"?"№":label}</button>
+       <span class="resize-column" role="separator" aria-orientation="vertical" aria-label="${label}" tabindex="0"></span>
+     </div>`;
+   }).join("");
+   return `<div class="song-row table-header">${start}${headings}<details class="track-menu column-menu"><summary title="${t("Columns")}" aria-label="${t("Columns")}"></summary><div>
    ${switches}${layout.order.map(key=>`<div class="column-option"><label><input type="checkbox" data-column="${key}" ${layout.visible.includes(key)?"checked":""} ${layout.visible.length===1&&layout.visible[0]===key?"disabled":""}>${t(labels[key])}</label></div>`).join("")}
    </div></details></div>`;
  }
