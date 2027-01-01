@@ -32,10 +32,10 @@
 .lyrics-track h3,.lyrics-track span {display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .lyrics-track h3 {margin:0;font-weight:650;font-size:17px;line-height:1.3;letter-spacing:-.38px;-webkit-line-clamp:2;text-wrap:balance}
 .lyrics-track span {color:var(--muted);font-size:13px;margin-top:4px;-webkit-line-clamp:1}
-.lyrics-heading .icon-button,.lyrics-info .icon-button {display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:6px;color:var(--muted)}
+.lyrics-heading .icon-button,.lyrics-footer .icon-button {display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:6px;color:var(--muted)}
 .lyrics-heading .icon-button {margin-top:-4px}
 .lyrics-heading .icon-button svg {width:17px;height:17px}
-.lyrics-heading .icon-button:hover,.lyrics-info .icon-button:hover {background:color-mix(in srgb,var(--text) 8%,transparent)}
+.lyrics-heading .icon-button:hover,.lyrics-footer .icon-button:hover {background:color-mix(in srgb,var(--text) 8%,transparent)}
 
 .lyrics-reading {position:relative;flex:1;min-height:0}
 .lyrics-reading .lyrics-content {
@@ -66,9 +66,10 @@
  background:var(--surface);border-radius:20px;font-size:12px;font-weight:550;padding:8px 14px;
 }
 .lyrics-follow svg,.lyrics-footer svg {width:15px;height:15px;flex:none}
-.lyrics-footer:not(:empty) {position:relative;min-height:45px;padding:5px 14px 5px 20px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11.5px}
+.lyrics-footer:not(:empty) {position:relative;min-height:45px;padding:5px 14px 5px 20px;display:flex;align-items:center;justify-content:flex-end;color:var(--muted);font-size:11.5px}
 .lyrics-footer:not(:empty)::before {content:"";position:absolute;inset:0 19px auto;height:1px;background:var(--line)}
-.lyric-status {min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.lyrics-footer .icon-button svg {width:17px;height:17px}
+.lyric-status {margin-right:auto;min-width:0;line-height:1.4;overflow-wrap:anywhere}
 .lyrics-info summary {list-style:none;cursor:pointer}
 .lyrics-info summary::-webkit-details-marker {display:none}
 .lyrics-info>div {position:absolute;bottom:100%;right:13px;z-index:3;padding:13px 15px;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--surface);box-shadow:0 6px 24px #0e202d24;width:min(244px,90%);font-size:12px}

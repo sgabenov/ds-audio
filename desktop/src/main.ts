@@ -64,7 +64,7 @@ import {type Child,isFolder,folderLocation,sourceRoots,stationFolderView,trail,f
 import type {FolderEntry} from "./mygo";
 import {ratings,bindRatingFilter,bindFlyouts} from "./music-actions";
 import {bindAccountMenu,dismissAccountMenu,musicServices} from "./account-menu";
-import {playerIcon,trackControlIcon} from "./station-icons";
+import {playerIcon,stationGlyph,trackControlIcon} from "./station-icons";
 import { AudioEffects } from "./audio-effects";
 import {soundPanel,bindSoundPanel} from "./audio-settings";
 import { smartSongs, possibleDuplicates, mostPlayed } from "./collection";
@@ -374,14 +374,20 @@ function lyricSource():string {
   lrclib:lyricResult.cached?"LRCLIB · "+t("Cached"):t("Online")+" · LRCLIB"};
  return names[lyricResult.source]||"";
 }
+function editableLyricsTrack():Song|undefined {
+ const song=queue[current];
+ return song&&!["radio","podcast"].includes(song.profileID)?song:undefined;
+}
 function lyricFooter():string {
+ const label=h(t("Edit lyrics"));
+ const edit=editableLyricsTrack()?`<button type="button" class="icon-button" data-action="edit-lyrics" title="${label}" aria-label="${label}">${stationGlyph("pencil")}</button>`:"";
  const lines=lyricLines();
- if(!lines.length)return "";
+ if(!lines.length)return edit;
  const source=lyricSource();
  const format=t(lines[0].time>=0?"Synced lyrics":"Plain lyrics");
  const shortSource=lyricResult?.source==="lrclib"?"LRCLIB":source;
  return `<span class="lyric-status" title="${h(source)}">${h(format)}${shortSource?" · "+h(shortSource):""}</span>
-  <details class="lyrics-info">
+  ${edit}<details class="lyrics-info">
    <summary class="icon-button" aria-label="${h(t("Lyrics information"))}" title="${h(t("Lyrics information"))}">${icon("info")}</summary>
    <div><b>${t("Lyrics information")}</b>
     ${source?`<p>${t("Source")}<strong>${h(source)}</strong></p>`:""}
@@ -1896,7 +1902,6 @@ async function selectionAction(name:string,folder?:Child|"all"){
  if(name==="selection-play"||name==="selection-shuffle")return playList(list,name==="selection-shuffle");
  if(name==="selection-next"||name==="selection-last")return enqueue(list,name==="selection-next");
  if(name==="selection-info"&&list.length===1)return trackInfo(list[0]);
- if(name==="selection-edit-lyrics"&&list.length===1)return editLyrics(list[0]);
  if(name==="selection-favorite"){
   const group=selectedFavoriteGroup();
   if(group)return toggleCollectionFavorite(group.kind,group.ids);
@@ -2796,7 +2801,7 @@ function refreshLyrics(): void {
 }
 /** 绑定歌词工具和时间跳转，手动滚动暂缓跟随，随后自动回到当前行。 */
 function bindLyricControls():void {
- document.querySelectorAll<HTMLElement>(".lyrics-content [data-action]").forEach(node=>node.onclick=()=>void run(()=>action(node.dataset.action!)));
+ document.querySelectorAll<HTMLElement>(".lyrics-content [data-action],.lyrics-footer [data-action]").forEach(node=>node.onclick=()=>void run(()=>action(node.dataset.action!)));
  document.querySelectorAll<HTMLElement>(".lyrics-content [data-seek]").forEach(node=>node.onclick=()=>{
   manualLyricTop=undefined;
   seekPosition(Math.max(0,Number(node.dataset.seek)-(Number(state.settings.lyricOffset)||0)));
@@ -3796,6 +3801,11 @@ async function action(name:string):Promise<void>{
   }
   return;
  }
+ if(name==="edit-lyrics"){
+  const song=editableLyricsTrack();
+  if(song)await editLyrics(song);
+  return;
+ }
  if(name==="retry-lyrics"){requestLyrics(true);return;}
  if(name==="follow-lyrics"){manualLyricTop=undefined;updateLyrics();return;}
  if(name==="volume-up"||name==="volume-down"){audio.volume=Math.min(1,Math.max(0,audio.volume+(name==="volume-up"?.05:-.05)));state.settings.volume=String(audio.volume);castVolume();saveVolumeLater();render();return;}
@@ -4062,10 +4072,6 @@ function bindRowControls(root:ParentNode){
   const id=node.dataset.removeLocal!,song=state.imports.find(item=>item.id===id);
   if(!song||!await confirmChange("Remove from library?",t("Remove “{name}” from Local Music. The original audio file will stay on this computer.").replace("{name}",()=>song.title)))return;
   if(!demo)await Service.removeLocalSong(id);state.imports=state.imports.filter(song=>song.id!==id);state.playlists=state.playlists.map(playlist=>({...playlist,songs:playlist.songs.filter(song=>song.id!==id)}));rebuildLibrary();render();}));
- root.querySelectorAll<HTMLElement>("[data-edit-lyrics]").forEach(node=>node.onclick=()=>{
-  const song=shownSongs.find(item=>item.id===node.dataset.editLyrics)??favoriteSongs().find(item=>item.id===node.dataset.editLyrics);
-  if(song)void run(()=>editLyrics(song));
- });
  root.querySelectorAll<HTMLElement>("[data-info]").forEach(node=>node.onclick=()=>{const song=[...shownSongs,...favoriteSongs()].find(item=>item.id===node.dataset.info);if(song)trackInfo(song);});
  root.querySelectorAll<HTMLElement>("[data-queue-edit]").forEach(node=>node.onclick=()=>void run(()=>editQueue(Number(node.dataset.index),node.dataset.queueEdit!)));
  if(!stationQueue())bindReorderRows(root,".queue-row",(from,to)=>editQueue(Number(from.dataset.queueRow),"move",Number(to.dataset.queueRow)));

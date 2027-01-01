@@ -40,7 +40,6 @@ export function musicActionMenu({groupLiked,trackSelection,favoriteSection,playl
   command("selection-go-album","Go to album",!!track.album)+
   command("selection-go-artist","Go to artist",!!(track.artist||track.albumArtist))):"";
  const info=`${links}${command("selection-info","Song information",single)}
-   ${track?command("selection-edit-lyrics","Edit lyrics"):""}
    ${command("selection-search","Search information online",single)}
    ${queue?command("selection-folder","Open containing folder",!!track&&(track.profileID==="local"||!!track.libraryPath)):""}
    ${branch("Rating",ratingChoices(false,score),queue?!!track:active)}`;

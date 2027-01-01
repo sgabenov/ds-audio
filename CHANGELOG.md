@@ -6,6 +6,7 @@
 
 ### Library and queue
 
+- Edit the current track’s lyrics with the pencil beside Info in the Lyrics panel. The pencil is also available when lyrics are missing. Removed Edit Lyrics from Action and track menus. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - The view switcher now calls the grid “Icons” in tooltips and screen reader labels. Saved views stay unchanged. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - The track number column now shows “№” and defaults to 44 px, saving 34 px for other fields. The tooltip and screen reader label retain the full name. Custom widths and the separate row index are preserved. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
@@ -13,6 +14,8 @@
 | --- | --- |
 | ![All Music before](design-system/skins/station/references/number-songs-before.png) | ![All Music after](design-system/skins/station/references/number-songs-after.png) |
 | ![Playing Queue before](design-system/skins/station/references/number-playing-queue-before.png) | ![Playing Queue after](design-system/skins/station/references/number-playing-queue-after.png) |
+| ![Lyrics before](design-system/skins/station/references/lyrics-panel-before.png) | ![Lyrics after](design-system/skins/station/references/lyrics-panel-after.png) |
+| ![Action menu before](design-system/skins/station/references/lyrics-action-before.png) | ![Action menu after](design-system/skins/station/references/lyrics-action-after.png) |
 
 ## 0.3.10
 
