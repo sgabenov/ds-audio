@@ -41,11 +41,6 @@ import type { StationContext } from "./main";
 const selectionMark=`<span class="selection-mark" aria-hidden="true">${stationGlyph("check")}</span>`;
 export const playingMeter = `<span class="station-status" aria-hidden="true"><span class="station-meter"><i></i><i></i><i></i><i></i></span>${trackSpeaker}</span>`;
 
-export function queuePositionLabel(current:number,total:number):string {
- if(!total)return "";
- return `${current>=0&&current<total?current+1:0}/${total}`;
-}
-
 // Render from a snapshot. Window events, audio and native subscriptions belong to the runtime.
 export function stationView(context:StationContext) {
  const {songs, serverSongs, sourceName, view, cachedSongs, favoriteSongs, state, source, albumID,
@@ -926,7 +921,7 @@ export function stationView(context:StationContext) {
   return !globalSearch()&&(section===id||id.endsWith("s")&&section.startsWith(id.slice(0,-1)+":"));
  }
  function sidebarNavigation(): string {
-  const counts:Record<string,number|string>={...libraryCounts(songs),"playing-queue":queuePositionLabel(current,queue.length),server:serverSongs.length,local:state.imports.length};
+  const counts:Record<string,number>={...libraryCounts(songs),server:serverSongs.length,local:state.imports.length};
   return sidebarGroups(state,source).map(({label,items})=>{
    const visible=items.filter(item=>state.settings[visibilityKey("sidebar",item.id)]!=="false");
    if(!visible.length)return "";
@@ -941,7 +936,7 @@ export function stationView(context:StationContext) {
     const {id}=item,active=activeSection(id);
     const count=id==="favorites"?state.favorites.length+favoriteAlbums.size+favoriteArtists.size+liked.composers.size+liked.genres.size+favoriteShows.length+playlistCount||undefined:id==="playlists"?state.playlists.length+serverPlaylists.length:counts[id];
     return `<button class="nav-item ${active?"selected":""}" data-view="${id}" ${active?'aria-current="page"':""}>
-      ${itemIcon(item,icon)}<span>${h(item.text!)}</span>${id==="playlists"?`<small data-playlist-count ${count?"":"hidden"}>${count}</small>`:count!==undefined?`<small ${count===""?"hidden":""}>${count}</small>`:""}
+      ${itemIcon(item,icon)}<span>${h(item.text!)}</span>${id==="playlists"?`<small data-playlist-count ${count?"":"hidden"}>${count}</small>`:count!==undefined?`<small>${count}</small>`:""}
      </button>`;
    }).join("");
   }).join("");
@@ -1232,9 +1227,10 @@ export function stationView(context:StationContext) {
   const group=context.selectedFavoriteGroup();
   const groupLiked=group&&group.ids.every(id=>liked[group.kind].has(id));
   const trackSelection=view==="songs"&&!inQueue&&!group&&items.length>1;
-  return {groupLiked,trackSelection,favoriteSection:favoritesPageActive?view:"",playlistSelected:!!context.selectedPlaylist,selectionState:context.stationSelectionState(),
+  return {home:libraryDashboard()&&!inQueue,queueDownloadable:inQueue&&queue.some(s=>!["radio","local","podcast"].includes(s.profileID)),
+    groupLiked,trackSelection,favoriteSection:favoritesPageActive?view:"",playlistSelected:!!context.selectedPlaylist,selectionState:context.stationSelectionState(),
     random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
-    currentStation:queue[current]?.profileID==="radio"&&(inQueue||view==="favorites:radio"||!isFavorites&&view!=="mix:favorites")?queue[current]:undefined,
+    currentStation:!inQueue&&!globalSearch()&&queue[current]?.profileID==="radio"&&(radioView||view==="favorites:radio"||libraryDashboard()&&nowPlaying)?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,
     radio:!inQueue&&(radioView||view==="favorites:radio"&&!globalSearch())?view:"",favorites:state.favorites,playlistsPage:!inQueue&&playlistIndex,podcastsPage:!inQueue&&podcastsPage,episodes:!inQueue&&podcastView&&!podcastsPage,folder:!inQueue&&folders,folderSelection:!inQueue&&folders&&selectedFolders.size>0,pinLabel,
     rating:songRating,escape:h,collection:!inQueue&&collection,queueIndex,queuePage:inQueue&&!queueOpen,canUndoQueue:context.canUndoQueue,queueSize:inQueue?queue.length:0};
@@ -1295,7 +1291,7 @@ export function stationView(context:StationContext) {
      ${icon("chevron-left")}<span>${t("Back to Interface")}</span>
     </button>`:""}
     ${musicActionMenu(options)}
-    ${context.previewHome?"":homeMenu(state.settings)}</div>`:musicActions(options);
+    ${context.previewHome?"":homeMenu()}</div>`:musicActions(options);
    const anchor=app.querySelector(".toolbar .catalog-search")||app.querySelector(".toolbar .breadcrumbs")!;
    anchor.insertAdjacentHTML("afterend",tools);
    if(playlistIndex)app.querySelector(".content > .page-heading")?.remove();

@@ -9,7 +9,7 @@ import type {EditorHost} from "./home-studio";
 import {bindHomeGrids} from "./home-fit";
 import {bindHomeRadio,lastStation} from "./home-radio";
 import {itemCount,defaultHome,readHome,writeHome,registerModules} from "./home-layout";
-import {bindHomeMenu,bindInterface,selectHomeTab} from "./interface-preferences";
+import {bindInterface,selectHomeTab} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
 import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
 import {CastPlayer,chooseCastDevice} from "./cast";
@@ -52,7 +52,7 @@ import {bindQueueFind} from "./queue-find";
 import {bindQueueDrag} from "./queue-drag";
 import {mergedPins,pinRecord,remotePins} from "./station-pin-sync";
 import {type StationPin,albumPin,songPin,pinPicker} from "./station-pins";
-import {stationView,playingMeter,queuePositionLabel} from "./station-view";
+import {stationView,playingMeter} from "./station-view";
 import {setStationStyles} from "./skins/station/styles";
 import {bindDirectory,feedTitle,isRadioView,radioRoute,type RadioQuery} from "./radio";
 import type {RadioCategory,RadioFeed} from "./mygo";
@@ -1291,8 +1291,7 @@ function bindStationTrackMenus(root:ParentNode=document):void {
  if(content){
   let previous=content.scrollTop;
   content.onscroll=()=>{
-   // Hiding Home sections can shorten the page. The toolbar stays fixed.
-   if(content.scrollTop!==previous&&!app.querySelector(".customize-home[open]"))closeTrackMenus();
+   if(content.scrollTop!==previous)closeTrackMenus();
    previous=content.scrollTop;
   };
  }
@@ -1843,9 +1842,11 @@ function actionTracks():Song[]{
 function menuTarget(){
  const chosen=actionTracks();
  const inQueue=stationQueue();
- const favorites=!inQueue&&!globalSearch()&&(view==="mix:favorites"||view==="favorites"||view.startsWith("favorites:"));
- const nowPlaying=!chosen.length&&(inQueue||!selectedFolders.size)&&!!queue[current]&&
-  (!favorites||shownSongs.some(song=>song.id===queue[current].id));
+ const song=queue[current];
+ const trackList=globalSearch()||!collectionKeys[view]&&!favoriteGroup(view)&&!isRadioView(view)&&!isFolder(view)&&
+  !["playlists","podcasts","favorites:playlists","favorites:radio","favorites:podcasts"].includes(view);
+ const nowPlaying=!chosen.length&&!!song&&(inQueue||!selectedFolders.size&&(
+  libraryDashboard()||trackList&&shownSongs.some(item=>item.id===song.id)));
  return {items:nowPlaying?[queue[current]]:chosen,nowPlaying,
   queueIndex:inQueue?(nowPlaying?current:queueSelection):undefined};
 }
@@ -2353,13 +2354,6 @@ function renderPlayback(){
  if(!song||(!keepView&&!table&&!list&&!covers)||(list&&queueOpen&&(list.index!==current||rendered.song!==song.id))){
   render();
   return;
- }
- // The queue position can change even when consecutive entries share a song ID.
- const queueCount=app.querySelector('#station-sidebar [data-view="playing-queue"] small');
- const position=queuePositionLabel(current,queue.length);
- if(queueCount&&queueCount.textContent!==position){
-  queueCount.toggleAttribute("hidden",!position);
-  queueCount.textContent=position;
  }
  const previousSong=rendered.song;
  const changed=previousSong!==song.id||(!!list&&list.index!==current);
@@ -4318,7 +4312,6 @@ function bindStationControls(mode:RenderMode){
   clearSelection();
   renderView("search",true);
  };
- bindHomeMenu(app,state.settings,refreshHome);
  bindHomeEditor(app,state.settings,refreshHome,homeEditorHost());
  bindHomeRadio(app,stationContext,{
   select:id=>{state.settings[lastStation]=id;saveInterface();},

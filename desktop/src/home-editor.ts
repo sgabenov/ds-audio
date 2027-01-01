@@ -14,7 +14,7 @@ export function rememberHome(settings:Settings){
 export function homeCommands(){
  return `<button data-home-command="edit">${t("Edit layout")}…</button>
   <button data-home-command="add">${t("Add block")}…</button>
-  <button data-home-command="undo" ${undo.length?"":"disabled"}>${t("Undo")}</button>
+  ${undo.length?`<button data-home-command="undo">${t("Undo")}</button>`:""}
   <button data-home-command="reset">${t("Restore defaults")}…</button><hr>`;
 }
 
@@ -38,8 +38,8 @@ export function bindHomeEditor(app:HTMLElement,settings:Settings,refresh:()=>voi
  const layout=readHome(settings);
  for(const btn of menu.querySelectorAll<HTMLButtonElement>("[data-home-command]")){
   const mode=btn.dataset.homeCommand!;
-  if(mode==="add")btn.disabled=!available(layout).length;
-  if(mode==="reset")btn.disabled=JSON.stringify(layout)===JSON.stringify(defaultHome(layout.disabled));
+  if(mode==="add"&&!available(layout).length){btn.remove();continue;}
+  if(mode==="reset"&&JSON.stringify(layout)===JSON.stringify(defaultHome(layout.disabled))){btn.remove();continue;}
   btn.onclick=()=>{
    menu.removeAttribute("open");
    if(mode==="undo"){

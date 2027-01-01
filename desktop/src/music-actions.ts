@@ -17,11 +17,11 @@ function ratingChoices(filter:boolean,score=-1){
 type Options={
  favoriteSection?:string;playlistSelected?:boolean;groupLiked?:boolean;trackSelection?:boolean;
  selectionState?:{any:boolean;all:boolean};
- random100?:boolean;downloads?:boolean;advanced?:boolean;canUndoQueue?:boolean;queuePage?:boolean;
+ home?:boolean;queueDownloadable?:boolean;random100?:boolean;downloads?:boolean;advanced?:boolean;canUndoQueue?:boolean;queuePage?:boolean;
  nowPlaying:boolean;stationQueueTarget:boolean;stationTarget:boolean;currentStation?:Song; editableStation:boolean; items:Song[]; total:number; playlists:Playlist[]; rating:(id:string)=>number;
  escape:(text:string)=>string; collection:boolean; radio:string; favorites:string[]; playlistsPage:boolean; podcastsPage:boolean;episodes?:boolean;folder:boolean;hasSubfolders?:boolean;folderSelection:boolean;pinLabel:string; queueIndex?:number; queueSize?:number;
 };
-export function musicActionMenu({groupLiked,trackSelection,favoriteSection,playlistSelected,selectionState,downloads,canUndoQueue,nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
+export function musicActionMenu({home,queuePage,queueDownloadable,groupLiked,trackSelection,favoriteSection,playlistSelected,selectionState,downloads,canUndoQueue,nowPlaying,stationQueueTarget,stationTarget,currentStation,editableStation,items,total,playlists,rating,escape,collection,radio,favorites,playlistsPage,podcastsPage,folder,folderSelection,pinLabel,queueIndex,queueSize=0}:Options):string {
  const active=items.length>0, single=items.length===1, queue=queueIndex!==undefined;
  const score=active&&items.every(song=>rating(song.id)===rating(items[0].id))?rating(items[0].id):-1;
  const command=(name:string,label:string,enabled=active)=>
@@ -39,14 +39,17 @@ export function musicActionMenu({groupLiked,trackSelection,favoriteSection,playl
   command("selection-go-song",track.album?"Show song in album":"Show song in library")+
   command("selection-go-album","Go to album",!!track.album)+
   command("selection-go-artist","Go to artist",!!(track.artist||track.albumArtist))):"";
- const info=`${links}${command("selection-info","Song information",single)}
-   ${command("selection-search","Search information online",single)}
-   ${queue?command("selection-folder","Open containing folder",!!track&&(track.profileID==="local"||!!track.libraryPath)):""}
-   ${branch("Rating",ratingChoices(false,score),queue?!!track:active)}`;
+ const info=links+
+  (single?command("selection-info","Song information"):"")+
+  (!home&&track?command("selection-search","Search information online"):"")+
+  (queue&&track&&(track.profileID==="local"||track.libraryPath)?command("selection-folder","Open containing folder"):"")+
+  (active&&items.every(s=>s.profileID!=="radio"&&s.profileID!=="podcast")?branch("Rating",ratingChoices(false,score)):"");
  const save=branch("Save to personal playlist",playlists.filter(p=>!p.smart).map(p=>
   `<button role="menuitem" data-playlist-target="${escape(p.id)}" title="${escape(p.name)}">${escape(p.name)}</button>`
  ).join("")+(queue&&stationTarget?command("nas-personal","Audio Station…",true)+"<hr>":"")+command("selection-playlist","New Playlist",active||queueSize>0),active||queueSize>0);
- const download=downloads&&!nowPlaying?command("selection-reveal-download","Show in file manager",single):command("selection-download","Download selected song(s)",items.some(s=>!["radio","local","podcast"].includes(s.profileID)));
+ const downloadable=items.some(s=>!["radio","local","podcast"].includes(s.profileID));
+ const download=downloads?(single?command("selection-reveal-download","Show in file manager"):""):
+  downloadable?command("selection-download","Download selected song(s)"):"";
  const pin=pinLabel?command(pinLabel==="Unpin"?"unpin-selection":"pin-selection",pinLabel,true):"";
  const saveQueue=queue&&stationQueueTarget?branch("Save playing queue",
   command("save-queue","Local",true)+command("nas-queue-personal","Save to personal playlist",true)+command("nas-queue-shared","Save to group playlist",true),true)
@@ -55,45 +58,58 @@ export function musicActionMenu({groupLiked,trackSelection,favoriteSection,playl
  const favoriteItem=(song:Song,playing:boolean)=>
   `<button role="menuitem" class="station-favorite" data-action="${playing?"favorite-playing":"favorite-station"}">
    <span>${favoriteLabel(song)}<small>${t(playing?"Now playing":"Selected")} · ${escape(song.title)}</small></span></button>`;
- const playing=nowPlaying&&!currentStation?
-  `<div class="action-current" title="${escape(items[0].title)}">${t("Now playing")} · ${escape(items[0].title)}</div><hr>`:
-  currentStation?favoriteItem(currentStation,true)+"<hr>":"";
- const selection=selectionState?`
-  ${command("select-all","Select all",!selectionState.all)}
-  ${command("clear-selection","Clear selection",selectionState.any)}<hr>`:"";
- const playbackActions=`${command("selection-play","Play")}
-  ${command("selection-last","Add selections to queue")}
-  ${command("selection-next","Add selections next to current")}`;
- const songActions=`${playbackActions}${favoriteAction}${groupLiked!==undefined||collection&&!nowPlaying?"":`<hr>${info}`}<hr>${save}${download}${pin?"<hr>"+pin:""}`;
- const currentActions=nowPlaying&&!currentStation?songActions:"";
+ const sections=(...groups:string[])=>groups.filter(Boolean).join("<hr>");
+ const playing=queue?"":nowPlaying&&!currentStation?
+  `<div class="action-current" title="${escape(items[0].title)}">${t("Now playing")} · ${escape(items[0].title)}</div>`:
+  currentStation?favoriteItem(currentStation,true):"";
+ const selection=selectionState&&!home?
+  (selectionState.all?"":command("select-all","Select all",true))+
+  (selectionState.any?command("clear-selection","Clear selection",true):""):"";
+ const playbackActions=command("selection-play","Play",true)+
+  command("selection-last","Add selections to queue",true)+
+  command("selection-next","Add selections next to current",true);
  const addStation=radio==="user-radio"?command("add-station","Add station",true):"";
- const stationActions=currentActions?currentActions+(addStation?"<hr>"+addStation:""):`${playbackActions}<hr>
- ${single&&items[0].id!==currentStation?.id?favoriteItem(items[0],false):""}
- ${save}
- ${editableStation?`<hr>${command("edit-station","Edit")}${command("remove-station","Remove")}`:""}
- ${single&&!nowPlaying&&!editableStation?command("copy-station","Save to user-defined radio"):addStation}`;
- const commands=favoriteSection==="favorites:playlists"?command("playlist-open","Open",playlistSelected)+command("playlist-edit","Edit",playlistSelected):
-  favoriteSection==="favorites:podcasts"&&!total?command("search-podcasts","Search podcasts",true):
-  radio==="favorites:radio"?command("selection-play","Play")+
-  (single&&items[0].id!==currentStation?.id?favoriteItem(items[0],false):"")+command("selection-info","Song information",single):
-  radio?stationActions+"<hr>"+command("refresh","Refresh",true):
-  podcastsPage?`${currentActions?currentActions+"<hr>":""}${command("search-podcasts","Search podcasts",true)}${command("refresh","Refresh",true)}`:
-  playlistsPage?`${currentActions?currentActions+"<hr>":""}${command("new-smart-playlist","New smart playlist",true)}<hr>${command("import-playlist","Import playlist",true)}`:
-  folderSelection?`${command("selection-play","Play",true)}${command("selection-last","Add selections to queue",true)}${command("selection-next","Add selections next to current",true)}<hr>
-   ${command("selection-info","Song information",false)}${command("selection-search","Search information online",false)}${command("","Open containing folder",false)}${branch("Rating","",false)}<hr>
-   ${branch("Save to personal playlist","",false)}${branch("Save to group playlist","",false)}${command("selection-download","Download selected song(s)",false)}${command("","Share with the public",false)}${pin?"<hr>"+pin:""}`:
-  folderIndex?`${currentActions?currentActions+"<hr>":pin}${command("refresh","Refresh",true)}`:
-  queue?`${command("selection-play","Play",queueSize>0)}
-  ${command("queue-find","Find in queue",queueSize>0)}${command("queue-undo","Undo",!!canUndoQueue)}<hr>
-  ${saveQueue}${save}
-  ${command("nas-shared","Save to group playlist",stationTarget)}<hr>
-  ${command("selection-remove","Remove")}${command("clear-queue","Remove all",queueSize>0)}<hr>
-  ${command("download-queue","Download playlist",queueSize>0)}${download}<hr>${favoriteAction}${info}${pin}<hr>
-  ${command("selection-up","Up",queueIndex>0)}${command("selection-down","Down",active&&queueIndex<queueSize-1)}`:
-  songActions;
- return `<details class="track-menu action-menu">
+ const refresh=command("refresh","Refresh",true);
+
+ function commands(){
+  if(favoriteSection==="favorites:playlists")return command("playlist-open","Open",playlistSelected)+command("playlist-edit","Edit",playlistSelected);
+  if(favoriteSection==="favorites:podcasts"&&!total)return command("search-podcasts","Search podcasts",true);
+  if(playlistsPage)return command("new-smart-playlist","New smart playlist",true)+command("import-playlist","Import playlist",true);
+  if(podcastsPage)return command("search-podcasts","Search podcasts",true)+refresh;
+  if(radio){
+   const favorite=single&&items[0].id!==currentStation?.id?favoriteItem(items[0],false):"";
+   if(radio==="favorites:radio")return active?command("selection-play","Play")+favorite+(single?command("selection-info","Song information"):""):"";
+   if(!active)return addStation+refresh;
+   const manage=editableStation?command("edit-station","Edit")+command("remove-station","Remove"):
+    single?command("copy-station","Save to user-defined radio"):addStation;
+   return sections(playbackActions,favorite+save,manage,refresh);
+  }
+  if(folderSelection)return sections(playbackActions,pin);
+  if(folderIndex)return sections(pin,refresh);
+  if(queue){
+   const undo=canUndoQueue?command("queue-undo","Undo",true):"";
+   if(!queueSize)return undo;
+   const manage=command("queue-find","Find in queue",true)+undo;
+   const whole=saveQueue+(queueDownloadable?command("download-queue","Download playlist",true):"")+
+    (queuePage?"":command("clear-queue","Remove all",true));
+   if(nowPlaying||!active)return sections(manage,whole);
+   const move=(queueIndex>0?command("selection-up","Up"):"")+
+    (queueIndex<queueSize-1?command("selection-down","Down"):"");
+   return sections(
+    command("selection-play","Play")+move+command("selection-remove","Remove"),
+    (items[0].profileID==="radio"?favoriteItem(items[0],false):favoriteAction)+info+pin,
+    save+(stationTarget?command("nas-shared","Save to group playlist"):"")+download,
+    manage,whole
+   );
+  }
+  if(!active)return pin;
+  if(home&&nowPlaying)return currentStation?"":sections(favoriteAction,links+command("selection-info","Song information"),pin);
+  return sections(playbackActions+favoriteAction,groupLiked!==undefined||collection&&!nowPlaying?"":info,save+download,pin);
+ }
+ const content=sections(selection,playing,commands());
+ return `<details class="track-menu action-menu" ${content?"":favoriteSection?'inert aria-disabled="true"':"hidden"}>
    <summary aria-haspopup="menu">${t("Action")}</summary>
-   <div role="menu">${selection}${playing}${commands}</div>
+   <div role="menu">${content}</div>
   </details>`;
 }
 

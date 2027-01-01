@@ -6,6 +6,9 @@
 
 ### Library and queue
 
+- Home actions focus on the current song or selected item. Choose visible modules in Interface → Home or the layout editor. [#56](https://github.com/sgabenov/ds-audio/issues/56)
+- Playing Queue keeps the position and total inside the queue, freeing sidebar space for the full title. Select a row for track commands. [#53](https://github.com/sgabenov/ds-audio/issues/53)
+- Action now follows the active section and selection. Playlists, Podcasts and Stations no longer show commands for an unrelated song. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Edit the current track’s lyrics with the pencil beside Info in the Lyrics panel. The pencil is also available when lyrics are missing. Removed Edit Lyrics from Action and track menus. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - The view switcher now calls the grid “Icons” in tooltips and screen reader labels. Saved views stay unchanged. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - The track number column now shows “№” and defaults to 44 px, saving 34 px for other fields. The tooltip and screen reader label retain the full name. Custom widths and the separate row index are preserved. [#71](https://github.com/sgabenov/ds-audio/issues/71)
@@ -16,6 +19,14 @@
 | ![Playing Queue before](design-system/skins/station/references/number-playing-queue-before.png) | ![Playing Queue after](design-system/skins/station/references/number-playing-queue-after.png) |
 | ![Lyrics before](design-system/skins/station/references/lyrics-panel-before.png) | ![Lyrics after](design-system/skins/station/references/lyrics-panel-after.png) |
 | ![Action menu before](design-system/skins/station/references/lyrics-action-before.png) | ![Action menu after](design-system/skins/station/references/lyrics-action-after.png) |
+| ![Home actions before](design-system/skins/station/references/home-actions-before.png) | ![Home actions after](design-system/skins/station/references/home-actions-after.png) |
+| ![Customize Home before](design-system/skins/station/references/home-customize-before.png) | ![Customize Home after](design-system/skins/station/references/home-customize-after.png) |
+| ![Queue in the sidebar before](design-system/skins/station/references/sidebar-queue-before.png) | ![Queue in the sidebar after](design-system/skins/station/references/sidebar-queue-after.png) |
+| ![Queue actions before](design-system/skins/station/references/menu-playing-queue-before.png) | ![Queue actions after](design-system/skins/station/references/menu-playing-queue-after.png) |
+| ![Playlists before](design-system/skins/station/references/menu-playlists-before.png) | ![Playlists after](design-system/skins/station/references/menu-playlists-after.png) |
+| ![Podcasts before](design-system/skins/station/references/menu-podcasts-before.png) | ![Podcasts after](design-system/skins/station/references/menu-podcasts-after.png) |
+| ![Stations before](design-system/skins/station/references/menu-radio-before.png) | ![Stations after](design-system/skins/station/references/menu-radio-after.png) |
+| ![Folders before](design-system/skins/station/references/menu-folders-before.png) | ![Folders after](design-system/skins/station/references/menu-folders-after.png) |
 
 ## 0.3.10
 

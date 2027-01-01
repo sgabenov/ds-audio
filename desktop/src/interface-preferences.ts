@@ -1,57 +1,22 @@
 import "./interface-preferences.css";
 import {t} from "./i18n";
-import {modules,moduleEnabled,setModuleEnabled,homeVisible,readHome,writeHome,setHomeVisible,available,moduleLabel} from "./home-layout";
+import {modules,moduleEnabled,setModuleEnabled,homeVisible,readHome,writeHome,setHomeVisible,moduleLabel} from "./home-layout";
 import {homeCommands,rememberHome} from "./home-editor";
 import {openStudio,type EditorHost} from "./home-studio";
 import type {State} from "./mygo";
 import {itemIcon,sidebarGroups,visibilityKey,type InterfaceGroup} from "./station-navigation";
 
-type Area="sidebar"|"home";
-let tab:Area|"behavior"="sidebar";
+let tab:"sidebar"|"home"|"behavior"="sidebar";
 export function selectHomeTab(){tab="home";}
 
-function visibilityField(settings:State["settings"],area:Area,id:string){
- const key=visibilityKey(area,id);
- const checked=area==="home"?homeVisible(settings,id):settings[key]!=="false";
- return `<input type="checkbox" data-visibility="${key}" ${checked?"checked":""}>`;
-}
-
-function updateVisibility(settings:State["settings"],field:HTMLInputElement){
- const key=field.dataset.visibility!;
- if(key.startsWith("station.home."))return setHomeVisible(settings,key.slice("station.home.".length),field.checked);
- if(field.checked)delete settings[key];
- else settings[key]="false";
-}
-
-export function homeMenu(settings:State["settings"]){
- const layout=readHome(settings);
- const order=[...layout.rows.flat().map(c=>c.id).filter(Boolean),...available(layout)];
+export function homeMenu(){
  return `<details class="track-menu customize-home">
   <summary>${t("Customize Home")}</summary>
-  <div role="group" aria-label="${t("Home sections")}">
+  <div role="group" aria-label="${t("Customize Home")}">
    ${homeCommands()}
-   ${order.map(id=>`<label>${visibilityField(settings,"home",id)}${moduleLabel(id)}</label>`).join("")}
-   <hr><button data-action="home-settings">${t("Interface")}…</button>
+   <button data-action="home-settings">${t("Interface")}…</button>
   </div>
  </details>`;
-}
-
-export function bindHomeMenu(app:HTMLElement,settings:State["settings"],refresh:()=>void){
- const menu=app.querySelector<HTMLDetailsElement>(".customize-home");
- if(!menu)return;
- menu.onchange=event=>{
-  const field=event.target;
-  if(!(field instanceof HTMLInputElement))return;
-  rememberHome(settings);
-  updateVisibility(settings,field);
-  // The toolbar is rebuilt with the results. Keep the menu open for multiple changes.
-  const position=menu.querySelector("div")!.style.cssText;
-  refresh();
-  const next=app.querySelector<HTMLDetailsElement>(".customize-home")!;
-  next.querySelector("div")!.style.cssText=position;
-  next.open=true;
-  next.querySelector<HTMLInputElement>(`[data-visibility="${field.dataset.visibility}"]`)?.focus({preventScroll:true});
- };
 }
 
 export function interfacePreferences(state:State,source:string,icon:(name:string)=>string,h:(s:string)=>string){
@@ -87,8 +52,11 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
  function group({label,items}:InterfaceGroup){
   return `<section class="interface-group">
    <label class="interface-heading" data-preference="${label}"><span>${t(label)}</span><input type="checkbox" data-group></label>
-   ${items.map(item=>`<label data-preference="${h(item.label)}">${itemIcon(item,icon)}<span>${h(item.text??t(item.label))}</span>
-     ${visibilityField(state.settings,"sidebar",item.id)}</label>`).join("")}
+   ${items.map(item=>{
+    const key=visibilityKey("sidebar",item.id);
+    return `<label data-preference="${h(item.label)}">${itemIcon(item,icon)}<span>${h(item.text??t(item.label))}</span>
+     <input type="checkbox" data-visibility="${key}" ${state.settings[key]!=="false"?"checked":""}></label>`;
+   }).join("")}
   </section>`;
  }
  const column=(indices:number[])=>`<div>${indices.map(index=>group(groups[index])).join("")}</div>`;
@@ -143,7 +111,9 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
   group.onchange=event=>{
    for(const field of fields){
     if(event.target===master)field.checked=master.checked;
-    updateVisibility(settings,field);
+    const key=field.dataset.visibility!;
+    if(field.checked)delete settings[key];
+    else settings[key]="false";
    }
    sync();
    save();
