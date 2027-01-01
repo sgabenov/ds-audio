@@ -1,7 +1,4 @@
-.content:has(> .podcast-start) {display:flex;flex-direction:column}
-.podcast-start {margin:auto;align-self:center;max-width:510px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px}
-.podcast-start > svg {width:48px;height:48px;color:var(--muted)}
-.podcast-start > p {max-width:410px;font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+.podcast-start > p {max-width:410px}
 .podcast-start .form-error,.podcast-status .form-error {color:var(--danger,#b33b31)}
 .podcast-search,.podcast-bar,.podcast-caption,.podcast-heading,.podcast-switch,.podcast-search label {display:flex;align-items:center;gap:8px}
 .podcast-tabs {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}

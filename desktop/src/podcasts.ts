@@ -78,11 +78,15 @@ export function podcastDirectory(c:ViewContext,renderShows:(items:Podcast[])=>st
   <button class="button primary" type="submit" ${busy&&q.keyword?"disabled":""}>${t(rss?"Preview feed":"Search")}</button>
  </form>`;
  const items=q.items??[];
- const feedback=busy?`<p role="status">${t("Loading…")}</p>`:q.error?
-  `<p class="form-error" role="alert">${h(q.error)}</p><button class="button" data-action="refresh">${t("Retry")}</button>`:
-  !items.length?`<section class="library-empty">${stationGlyph("podcast")}<h2>${t("No results")}</h2><p>${t("Try another name or add an RSS feed.")}</p></section>`:"";
+ let feedback="";
+ if(busy)feedback=`<p role="status">${t("Loading…")}</p>`;
+ else if(q.error){
+  const retry=`<button class="button" data-action="refresh">${t("Retry")}</button>`;
+  feedback=!rss&&c.stationActive()?c.emptyPanel("podcast","Server unavailable",{error:q.error},retry):
+   `<p class="form-error" role="alert">${h(q.error)}</p>${retry}`;
+ }else if(!items.length&&!rss)feedback=c.emptyPanel("podcast","No results","Try another name or add an RSS feed.");
  if(rss&&!items.length)return bar+`<section class="library-empty podcast-start">${stationGlyph("rss")}<h2>${t("Add via RSS")}</h2>
-  <p>${t("Paste the podcast’s RSS feed URL to preview it before subscribing.")}</p>${field}${busy||q.error?feedback:""}</section>`;
+  <p>${t("Paste the podcast’s RSS feed URL to preview it before subscribing.")}</p>${field}${feedback}</section>`;
  const heading=q.keyword?t("Search results"):t("Top podcasts");
  return bar+`<section class="podcast-bar">${field}
   <div class="podcast-caption"><h2>${heading}${q.keyword&&items.length?` <small>${items.length}</small>`:""}</h2>${rss?"":"<span>Apple Podcasts</span>"}</div>

@@ -1201,8 +1201,12 @@ function builtInMixSongs(id:string):Song[] {
 }
 
 /** 将空集合的原因与可采取的下一步显示在当前模块内。 */
-function compactEmpty(name:string,heading:string,description:string):string {
- return `<div class="compact-empty">${icon(name)}<h3>${h(t(heading))}</h3><p>${h(t(description))}</p></div>`;
+function emptyPanel(name:string,heading:string,description:string|{error:string}="",actions=""):string {
+ const message=typeof description==="string"?h(t(description)):h(description.error);
+ if(!stationActive())return `<div class="compact-empty">${icon(name)}<h3>${h(t(heading))}</h3><p>${message}</p></div>`;
+ return `<section class="library-empty">${stationGlyph(name)||icon(name)}<h2>${h(t(heading))}</h2>
+  ${message?`<p${typeof description==="string"?"":' role="alert"'}>${message}</p>`:""}
+  ${actions?`<div class="actions">${actions}</div>`:""}</section>`;
 }
 
 /** 替换或清空队列前存档，保留曲目顺序、当前歌曲和播放位置。 */
@@ -2112,7 +2116,7 @@ function queueItem(song:Song,index:number,content=""){
 function viewContext() {
  return {radioQuery,radioProfile:radioProfile(),radioCategories,radioMore,radioFeed,radioList,updatingFeed,songs, view, cachedSongs, radioSongs, episodeSongs, favoriteSongs, favoriteTracks, stationActive, state, source, albumID,
   serverPlaylistSongs, builtInMixSongs, search, searchScope, builtInMixes, serverPlaylistName,
-  serverPlaylists:visibleServerPlaylists(), playlistStatus, podcastBrowser, activePodcast, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums,
+  serverPlaylists:visibleServerPlaylists(), playlistStatus, podcastBrowser, activePodcast, icon, h, selected, emptyPanel, shownSongs, uniqueAlbums,
   busy, error, cover, artistImage, queue, queueItem, playbackControl, current, duration, collectionShortcuts,
   audio:cast.device?{paused:cast.paused,currentTime:cast.currentTime,duration:cast.duration,src:cast.src,volume:audio.volume,muted:audio.muted}:audio,
   localAudio:audio,castName:cast.device?.name,

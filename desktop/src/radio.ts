@@ -49,7 +49,8 @@ export function radioContent(c:ViewContext,table:(songs:Song[])=>string,station?
  const status=shout?"":browser?browserPanel(c):stationTools(c,favorite,server,count);
  const heading=bar+status;
  if(busy)return heading+`<p class="muted" role="status">${t("Loading…")}</p>`;
- const retry=error?`<p class="form-error" role="alert">${h(error)}</p><button class="button" data-action="refresh">${t("Retry")}</button>`:"";
+ const retryButton=`<button class="button" data-action="refresh">${t("Retry")}</button>`;
+ const retry=error?`<p class="form-error" role="alert">${h(error)}</p>${retryButton}`:"";
  if(radioCategories.length){
   if(shout){
    const header=artwork?"":`<div>${t("Name")}<span>${t("Description")}</span></div>`;
@@ -60,8 +61,12 @@ export function radioContent(c:ViewContext,table:(songs:Song[])=>string,station?
   }
   return heading+'<div id="tag-catalog"></div>';
  }
- const empty=favorite&&!server&&!q.keyword?t("Select the heart next to a station to save it here."):t("No results");
- return heading+(shownSongs.length?table(shownSongs):retry?"":`<p class="muted">${empty}</p>`)+retry;
+ if(shownSongs.length)return heading+table(shownSongs)+retry;
+ if(station&&error)return heading+c.emptyPanel("radio","Server unavailable",{error},retryButton);
+ if(retry)return heading+retry;
+ const saved=favorite&&!server&&!q.keyword;
+ const hint="Select the heart next to a station to save it here.";
+ return heading+(station?c.emptyPanel("radio",saved?"No favorites yet":"No results",saved?hint:""):`<p class="muted">${t(saved?hint:"No results")}</p>`);
 }
 
 // Use ISO 3166-1 codes for saved searches, independent of the display language.
@@ -188,6 +193,10 @@ export function bindDirectory(c:ViewContext,root:HTMLElement,go:(q:RadioQuery)=>
   root.querySelector("#tag-count")!.textContent=rows.length.toLocaleString();
   const index=sorted?`<div class="tag-index">${["",...letters].map(letter=>
    `<button data-letter="${letter}" aria-pressed="${letter===(q.letter||"")}" ${letter&&!available.has(letter)?"disabled":""}>${letter||t("All")}</button>`).join("")}</div>`:"";
+  if(!rows.length){
+   list.innerHTML=index+(c.stationActive()?c.emptyPanel("radio","No results"):`<p class="muted">${t("No results")}</p>`);
+   return;
+  }
   const tiles=list.closest('[data-layout="artwork"]');
   list.innerHTML=index+`<div class="${tiles?"shout-genres shout-grid":"radio-categories"}">${rows.slice(0,limit).map(i=>{
    const name=h(tags[i].name),count=tags[i].count?.toLocaleString();
@@ -195,7 +204,7 @@ export function bindDirectory(c:ViewContext,root:HTMLElement,go:(q:RadioQuery)=>
     `<strong>${name}</strong><span>${count??""}</span>`;
    return `<button data-tag-index="${i}" title="${name}">${label}</button>`;
   }).join("")}</div>`+
-   (rows.length>limit?`<button class="button more-tags">${t("Load more")}</button>`:rows.length?"":`<p class="muted">${t("No results")}</p>`);
+   (rows.length>limit?`<button class="button more-tags">${t("Load more")}</button>`:"");
  }
  list.onclick=e=>{
   const b=(e.target as HTMLElement).closest("button");

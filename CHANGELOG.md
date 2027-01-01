@@ -16,6 +16,28 @@
 
 ### Library and queue
 
+- Empty pages now follow Shared songs, with a gray section icon, a dark heading in light mode and a consistent position near the top. Downloads explains how to save tracks for offline playback. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+<details>
+<summary>Empty pages before and after</summary>
+
+| Before | After |
+| --- | --- |
+| ![Empty Downloads before](design-system/skins/station/references/empty-downloads-before.png) | ![Empty Downloads after](design-system/skins/station/references/empty-downloads-after.png) |
+| ![Empty Favorites before](design-system/skins/station/references/empty-favorites-before.png) | ![Empty Favorites after](design-system/skins/station/references/empty-favorites-after.png) |
+| ![Empty Playlists before](design-system/skins/station/references/empty-playlists-before.png) | ![Empty Playlists after](design-system/skins/station/references/empty-playlists-after.png) |
+| ![Empty Playing Queue before](design-system/skins/station/references/empty-playing-queue-before.png) | ![Empty Playing Queue after](design-system/skins/station/references/empty-playing-queue-after.png) |
+| ![Empty History before](design-system/skins/station/references/empty-history-before.png) | ![Empty History after](design-system/skins/station/references/empty-history-after.png) |
+| ![Empty Listening stats before](design-system/skins/station/references/empty-statistics-before.png) | ![Empty Listening stats after](design-system/skins/station/references/empty-statistics-after.png) |
+| ![Empty Search results before](design-system/skins/station/references/empty-search-before.png) | ![Empty Search results after](design-system/skins/station/references/empty-search-after.png) |
+| ![Empty Folders before](design-system/skins/station/references/empty-folders-before.png) | ![Empty Folders after](design-system/skins/station/references/empty-folders-after.png) |
+| ![Empty Server library before](design-system/skins/station/references/empty-server-before.png) | ![Empty Server library after](design-system/skins/station/references/empty-server-after.png) |
+| ![Empty Favorite stations before](design-system/skins/station/references/empty-favorite-radio-before.png) | ![Empty Favorite stations after](design-system/skins/station/references/empty-favorite-radio-after.png) |
+| ![Empty My podcasts before](design-system/skins/station/references/empty-mine-before.png) | ![Empty My podcasts after](design-system/skins/station/references/empty-mine-after.png) |
+| ![Empty Add via RSS before](design-system/skins/station/references/empty-rss-before.png) | ![Empty Add via RSS after](design-system/skins/station/references/empty-rss-after.png) |
+
+</details>
+
 - Stations and Podcasts keep their tabs in place while results load. Switching sections in Preferences, artist discography and the Home editor keeps button labels at a consistent weight. [#70](https://github.com/sgabenov/ds-audio/issues/70)
 - Smart mixes uses the same gray icons as the sidebar in both Icons and List views, with neutral tile backgrounds. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Removed the Smart playlist label above Recently Added. The track list now starts directly below the toolbar in Audio Station. [#71](https://github.com/sgabenov/ds-audio/issues/71)

@@ -74,7 +74,19 @@ Check with Tab and Shift+Tab in light and dark modes. The ring must remain fully
 - **All Music.** The table header and normal rows measured 29 px. `.track-list` uses Verdana for headers and values. Hover, selection and current playback are separate states. [columns.ts](../../../desktop/src/columns.ts) supplies column controls. [station.css](../../../desktop/src/skins/station/station.css) controls density and state styling.
 - **Albums and playlists.** Artwork cards group a cover, title and secondary information. The surrounding view affects typography. A playlist title measured Verdana 13/400 while Home album titles used the system face at 13/600. See [album artwork](../../../docs/screenshots/0.3.4/albums.png) and [playlist cards](../../../docs/screenshots/0.3.5/cards.png).
 - **Podcasts.** The [list](../../../docs/screenshots/0.3.6/podcast-results.png) shows a 94 px cover in the regular layout, a title, metadata, a short description and a subscription control. Tiles expose details on demand through the [information popup](../../../docs/screenshots/0.3.6/podcast-description.png). The list already shows the summary. See [podcasts.css](../../../desktop/src/podcasts.css) and [podcast-descriptions.ts](../../../desktop/src/podcast-descriptions.ts).
-- **Empty collection.** `.library-empty` centers a 44 px illustration, heading, explanation and optional actions. Its default spacing is 8 px. [Empty Playlists](../../../docs/screenshots/0.3.5/empty.png) provides a creation path. Search with no matches has different copy. [station-view.ts](../../../desktop/src/station-view.ts) also contains `.empty-state` branches. The two containers have separate CSS.
+
+### Empty pages
+
+[Shared songs](references/empty-shared.png) is the reference for an empty page in the Audio Station skin. Use `emptyPanel` from the view context and the [`.library-empty` styles](../../../desktop/src/skins/station/browser.css). Keep tabs, filters, breadcrumbs and forms available above the message. Compact Home widgets and menu suggestions keep their inline hints.
+
+| Element | Standard |
+| --- | --- |
+| Position | Center the stack horizontally in the available content width. Use 44 px top padding, 24 px on the sides and bottom. With the regular 16 px content inset the icon begins 60 px below the toolbar. Keep the top offset fixed when the window grows. |
+| Icon | Reuse the section’s sidebar SVG from `stationGlyph` in a 44 × 44 px box. Use `--muted` (gray) with 5 px bottom margin. Keep the disc for the empty music library. |
+| Heading | Describe what is missing in a short `h2`. Use `--heading-font` (16 px, 600, 21 px line), `--heading-tracking` and `--heading-color` (anthracite #2d343b in light mode). The skin supplies the light heading in dark mode. |
+| Help and actions | Use an 8 px gap. Optional guidance uses `--muted` at 13 px with a 19 px line. Center and wrap any actions below the copy, with 9 px extra top margin. Keep recovery actions such as clearing a filter or retrying a request. |
+
+Compare [Downloads](references/empty-downloads-after.png) and [Playlists](references/empty-playlists-after.png) with Shared songs at the same viewport. Check [Favorites](references/empty-favorites-after.png) with wrapped tabs and [My podcasts](references/empty-mine-after.png) in both themes. The icon stays below the controls, even in a short window. Loading or adding items must replace the message with content.
 
 ## Dialogs and feedback
 

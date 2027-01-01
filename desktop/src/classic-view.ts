@@ -17,7 +17,7 @@ const nav = [["library","Library","library"],["favorites","Favorites","heart"],[
 export function classicView(context:ViewContext) {
  const {songs, view, cachedSongs, radioSongs, episodeSongs, favoriteSongs, state, source, albumID,
   serverPlaylistSongs, builtInMixSongs, search, searchScope, builtInMixes, serverPlaylistName,
-  serverPlaylists, icon, h, selected, compactEmpty, shownSongs, uniqueAlbums,
+  serverPlaylists, icon, h, selected, emptyPanel:compactEmpty, shownSongs, uniqueAlbums,
   busy, error, cover, queue, current, audio, duration, collectionShortcuts,
   activeDownload, downloadJobs, queueOpen, lyricsOpen, tool, lyricsPanel, collectionDuration,
   settings, settingsNav, platform, miniPinned, backStack, forwardStack, player, collectionHeader, favoritesContent,

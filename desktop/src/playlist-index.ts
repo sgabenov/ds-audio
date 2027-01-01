@@ -17,14 +17,14 @@ export function playlistMenu(remote=false,saved=false){
 
 // Keep each source's original ID, even when both playlists have the same title.
 export function playlistIndex(context:ViewContext,cover:(name:string)=>string,table?:PlaylistTable,results=false,saved?:(route:string)=>boolean){
- const {search,state,serverPlaylists,serverPlaylistName,icon,h,compactEmpty,stationActive}=context;
+ const {search,state,serverPlaylists,serverPlaylistName,icon,h,emptyPanel,stationActive}=context;
  const needle=search.trim().toLocaleLowerCase();
  const matches=(name:string)=>name.toLocaleLowerCase().includes(needle);
  const local=state.playlists.filter(p=>(!saved||saved("playlist:"+p.id))&&matches(p.name));
  const remote=serverPlaylists.filter(p=>(!saved||saved("server-playlist:"+p.id))&&matches(serverPlaylistName(p.name)));
  const total=local.length+remote.length;
- if(!total)return results?"":needle?compactEmpty("search-x","No results","Try another search or connect another music source."):
-  compactEmpty("list-music","Playlists","Create playlist");
+ if(!total)return results?"":needle?emptyPanel("search","No results","Try another search or connect another music source."):
+  emptyPanel("list-music","Playlists","Create playlist");
  const heading=results?`<div class="section-title"><h2>${t("Playlists")} <small>${total}</small></h2></div>`:"";
  if(table)return heading+table(local,remote);
  const card=(body:string,remote=false)=>stationActive()?`<div class="playlist-card-wrap">${body}${playlistMenu(remote,!!saved)}</div>`:body;

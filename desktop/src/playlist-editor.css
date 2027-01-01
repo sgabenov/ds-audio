@@ -37,5 +37,3 @@ button.draft-row:enabled:hover,.draft-row button:enabled:hover {background:var(-
 .catalog-row:has(.playlist-actions) > .collection-heart {margin-right:36px}
 .catalog-row:has(.playlist-actions) .catalog-cell:last-child {padding-right:65px}
 .playlist-card-wrap:has([aria-pressed=true]) {background:var(--row-selection);box-shadow:0 0 0 5px var(--row-selection);border-radius:3px}
-[data-skin=station] .content:has(> .playlist-empty) {display:grid;place-items:center}
-[data-skin=station] .playlist-empty {padding:16px 16px 60px}

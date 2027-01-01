@@ -830,7 +830,9 @@
 #app .queue-find button {width:24px;height:24px}
 #app .queue-find button:hover:not(:disabled) {color:var(--accent)}
 #app.station-queue.queue-page .queue-row.past:not(:hover) .queue-track {color:var(--muted);font-weight:400}
-#app.station-queue .queue-list>.muted {padding:18px}
+#app.station-queue .queue-panel:has(> .queue-list > .library-empty) {grid-template-columns:minmax(0,1fr);padding:16px 0 0}
+#app.station-queue .queue-list:has(> .library-empty) {border-top:0;overflow:auto}
+#app.station-queue .queue-summary:has(> p:empty) {padding:0}
 #app.station-queue .queue-summary { display:flex; align-items:center; justify-content:space-between; margin:0 12px 0 0; padding:0 12px 8px; border:0; }
 #app.station-queue .queue-list { overflow:auto; border-top:1px solid var(--line); }
 #app.station-queue .queue-row { display:flex; align-items:center; padding:0 12px; height:46px; box-shadow:none; border-radius:0; }
@@ -1600,11 +1602,6 @@ div.catalog-open { cursor:default; }
 [data-skin=station] .favorites-bar + .favorite-shows .podcast-grid {margin-top:16px}
 .favorites-bar .music-actions {justify-self:end;min-width:0;max-width:100%}
 .favorites-bar .favorite-source {min-width:0;max-width:100%}
-[data-skin=station] .content:has(> .favorites-bar + .library-empty) {
- display:grid; grid-template-rows:auto minmax(min-content,1fr); padding-bottom:0;
-}
-[data-skin=station] .favorites-bar + .library-empty {place-self:center;padding:24px}
-.favorites-bar + .library-empty p:empty {display:none}
 [data-skin=station] .collection-heart {display:inline-grid;place-items:center;vertical-align:middle;color:var(--muted);width:27px;height:26px;flex:none}
 [data-skin=station] .collection-heart svg {width:17px;height:17px}
 [data-skin=station] .collection-heart:is(:hover,[aria-pressed=true]) {color:var(--accent)}

@@ -117,5 +117,5 @@ export function homeContent(ctx:StationContext,layout:Layout,albums:Song[],song:
   }).join("");
   return content?`<div class="home-row">${content}</div>`:"";
  }).join("");
- return `<div class="library-home">${rows||ctx.compactEmpty("layout-panel-left","No visible sections","Choose sections in Interface settings.")}</div>`;
+ return `<div class="library-home">${rows||ctx.emptyPanel("library","No visible sections","Choose sections in Interface settings.")}</div>`;
 }
