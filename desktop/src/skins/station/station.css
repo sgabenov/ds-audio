@@ -1576,7 +1576,26 @@ div.catalog-open { cursor:default; }
 [data-skin=station] .favorites-bar .section-tabs button[aria-pressed] {
  font-weight:600; transition:none; display:flex; align-items:center; justify-content:center; min-width:0; padding-inline:6px; gap:4px; white-space:nowrap;
 }
-[data-skin=station] .content > .favorites-bar + :is(.album-grid,.track-tiles) {margin-top:16px;padding-top:0}
+/* Favorites uses the Tracks grid and a two-line caption, including in virtual rows. */
+#app .favorites-bar + :is(.album-grid,.track-tiles) {margin-top:16px;padding:0}
+#app .favorites-bar + .album-grid .album-card {
+ align-items:stretch; gap:0; text-align:left; border-radius:6px;
+}
+#app .favorites-bar + .album-grid .album-card > :first-child,
+#app .favorite-shows .podcast-art {
+ width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; margin-bottom:6px;
+}
+#app .favorites-bar + .album-grid .album-cover img {border-radius:inherit;object-fit:cover}
+#app .favorites-bar + .album-grid .album-card > :is(strong,span),
+#app .favorite-shows .podcast-card :is(.podcast-name,.podcast-byline p) {
+ display:block; margin:0; padding:0; height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+ font:500 13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+#app .favorites-bar + .album-grid .album-card > strong,
+#app .favorite-shows .podcast-card .podcast-name {font-weight:600}
+/* Keep the same column width when switching between short and scrolling grids.
+   WebKit can measure the first row before it allocates the scrollbar. */
+#app[data-layout=artwork] .content:has(> .favorites-bar:not(.podcast-tabs)) {overflow-y:scroll}
 [data-skin=station] .favorites-bar + .favorite-shows .podcast-grid {margin-top:16px}
 .favorites-bar .music-actions {justify-self:end;min-width:0;max-width:100%}
 .favorites-bar .favorite-source {min-width:0;max-width:100%}

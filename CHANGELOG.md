@@ -8,6 +8,7 @@
 
 - All eight Favorites tabs share the same Play, Action and List/Artwork controls. Switching tabs keeps the current view and the tabs stay in place. The source filter remains on Tracks. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Favorites opens without a slide or fade. The tab strip stays visible while artwork and empty states load. The comparison below shows the first frame after switching to Artists at 60 Hz. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- All eight Favorites tabs now use the Tracks artwork grid, with equal square covers, 16 px gaps and room for two lines of text. Album years sit next to artist names. Composers and genres show track counts. On podcast covers, the info button opens the description. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Artwork grids in Favorites start 16 px below the tabs. Selected covers use an outline and the title count. Check marks stay in lists, where playback indicators take priority. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - In Preferences → Interface → Behavior, choose whether to show check marks on selected rows and hearts when hovering over list thumbnails and artwork tiles. Both are on by default. The player heart and menu commands remain available. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - In List view, hover over a thumbnail to see the same white heart as in the player. Click to add or remove the album, artist, composer, genre or track shown in that row. The selection and playback stay in place. [#71](https://github.com/sgabenov/ds-audio/issues/71)
@@ -18,6 +19,12 @@
 
 | Before | After |
 | --- | --- |
+| ![Favorites albums grid before](design-system/skins/station/references/favorites-artwork-albums-before.png) | ![Favorites albums grid after](design-system/skins/station/references/favorites-artwork-albums-after.png) |
+| ![Favorites artists grid before](design-system/skins/station/references/favorites-artwork-artists-before.png) | ![Favorites artists grid after](design-system/skins/station/references/favorites-artwork-artists-after.png) |
+| ![Favorites composers grid before](design-system/skins/station/references/favorites-artwork-composers-before.png) | ![Favorites composers grid after](design-system/skins/station/references/favorites-artwork-composers-after.png) |
+| ![Favorites genres grid before](design-system/skins/station/references/favorites-artwork-genres-before.png) | ![Favorites genres grid after](design-system/skins/station/references/favorites-artwork-genres-after.png) |
+| ![Favorites playlists grid before](design-system/skins/station/references/favorites-artwork-playlists-before.png) | ![Favorites playlists grid after](design-system/skins/station/references/favorites-artwork-playlists-after.png) |
+| ![Favorites podcasts grid before](design-system/skins/station/references/favorites-artwork-podcasts-before.png) | ![Favorites podcasts grid after](design-system/skins/station/references/favorites-artwork-podcasts-after.png) |
 | ![Interface preferences before](design-system/skins/station/references/interface-behavior-before.png) | ![Interface preferences after](design-system/skins/station/references/interface-behavior-after.png) |
 | ![By Album list before](design-system/skins/station/references/favorite-list-albums-before.png) | ![By Album list after](design-system/skins/station/references/favorite-list-albums.png) |
 | ![By Artist list before](design-system/skins/station/references/favorite-list-artists-before.png) | ![By Artist list after](design-system/skins/station/references/favorite-list-artists.png) |

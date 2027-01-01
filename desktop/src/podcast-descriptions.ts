@@ -12,7 +12,7 @@ export function bindPodcastDescriptions(root:HTMLElement,items:Podcast[]|undefin
  if(!items?.length)return;
  const shows=new Map(items.map(p=>[p.id,p]));
  const visible=new Map<HTMLElement,Podcast>();
- const fields=new Map<HTMLElement,Podcast>();
+ const cards=new Map<HTMLElement,Podcast>();
  const events=new AbortController();
  const {signal}=events;
  const preview=document.createElement("aside");
@@ -79,56 +79,58 @@ export function bindPodcastDescriptions(root:HTMLElement,items:Podcast[]|undefin
  root.addEventListener("scroll",()=>close(),{capture:true,signal});
  window.addEventListener("resize",()=>close(),{signal});
 
- function display(field:HTMLElement,show:Podcast){
-  field.textContent=show.description||"";
-  const info=field.closest(".podcast-card")?.querySelector<HTMLButtonElement>(".podcast-info");
+ function display(row:HTMLElement,show:Podcast){
+  const description=row.querySelector<HTMLElement>(".podcast-description");
+  if(description)description.textContent=show.description||"";
+  const info=row.querySelector<HTMLButtonElement>(".podcast-info");
   if(!info)return;
   info.disabled=!show.description;
   info.onclick=()=>toggle(info,show);
  }
  function pump(){
   if(signal.aborted||!load)return;
-  for(const [field,show] of visible){
+  for(const [row,show] of visible){
    const feed=show.feedURL;
    let request=pending.get(feed);
    if(show.description!==undefined){
-    visible.delete(field);
-    display(field,show);
+    visible.delete(row);
+    display(row,show);
     continue;
    }
    if(!request&&pending.size>=3)continue;
-   visible.delete(field);
-   observer.unobserve(field);
+   visible.delete(row);
+   observer.unobserve(row);
    if(!request){
     request=load(feed).catch(()=>"").finally(()=>pending.delete(feed));
     pending.set(feed,request);
    }
    request.then(text=>{
     show.description=text;
-    if(!signal.aborted){display(field,show);pump()}
+    if(!signal.aborted){display(row,show);pump()}
    });
   }
  }
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
-   const field=entry.target as HTMLElement;
-   if(!entry.isIntersecting){visible.delete(field);continue}
-   const show=fields.get(field)!;
-   visible.set(field,show);
+   const row=entry.target as HTMLElement;
+   if(!entry.isIntersecting){visible.delete(row);continue}
+   const show=cards.get(row)!;
+   visible.set(row,show);
   }
   pump();
  });
  // Requests started in a previous view can occupy all three slots.
  for(const task of pending.values())task.then(pump);
- root.querySelectorAll<HTMLElement>(".podcast-description").forEach(field=>{
-  const row=field.closest<HTMLElement>(".podcast-card,.podcast-row")!;
+ // Favorites artwork shows the description only in the info popover.
+ root.querySelectorAll<HTMLElement>(".podcast-card,.podcast-row").forEach(row=>{
   const id=row.querySelector<HTMLElement>("[data-podcast]")?.dataset.podcast;
   const show=id&&shows.get(id);
   if(!show)return;
-  if(!load||show.description!==undefined){display(field,show);return}
-  fields.set(field,show);
-  field.textContent=t("Loading…");
-  observer.observe(field);
+  if(!load||show.description!==undefined){display(row,show);return}
+  cards.set(row,show);
+  const description=row.querySelector<HTMLElement>(".podcast-description");
+  if(description)description.textContent=t("Loading…");
+  observer.observe(row);
  });
  dispose=()=>{events.abort();observer.disconnect();visible.clear();close()};
 }
