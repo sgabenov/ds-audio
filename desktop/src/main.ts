@@ -1838,22 +1838,9 @@ function actionTracks():Song[]{
  }
  return [];
 }
-// Only Action falls back to the current track. Play all and Shuffle keep their list scope.
-function menuTarget(){
- const chosen=actionTracks();
- const inQueue=stationQueue();
- const song=queue[current];
- const trackList=globalSearch()||view!=="songs"&&!collectionKeys[view]&&!favoriteGroup(view)&&!isRadioView(view)&&!isFolder(view)&&
-  !["playlists","podcasts","favorites:playlists","favorites:radio","favorites:podcasts"].includes(view);
- const nowPlaying=!chosen.length&&!!song&&(inQueue||!selectedFolders.size&&(
-  libraryDashboard()||trackList&&shownSongs.some(item=>item.id===song.id)));
- return {items:nowPlaying?[queue[current]]:chosen,nowPlaying,
-  queueIndex:inQueue?(nowPlaying?current:queueSelection):undefined};
-}
 let resolvingFolders=false;
 async function selectionAction(name:string,folder?:Child|"all"){
- const {items,queueIndex}=menuTarget();
- let list=folder==="all"?shownSongs:folder?[]:items;
+ let list=folder==="all"?shownSongs:folder?[]:actionTracks();
  if(!stationQueue()&&isFolder(view)&&(folder||selectedFolders.size)){
   if(resolvingFolders||!["selection-play","selection-shuffle","selection-next","selection-last"].includes(name))return;
   const generation=navigationGeneration,profile=source;
@@ -1869,12 +1856,11 @@ async function selectionAction(name:string,folder?:Child|"all"){
    if(!list.length){toast(t("No matching tracks"));return;}
   }finally{resolvingFolders=false;}
  }
- if(queueIndex!==undefined){
-  if(name==="selection-play")return play(queueIndex<0?0:queueIndex);
-  if(name==="selection-playlist"&&!list.length)return playlistModal(queue,true);
-  if(["selection-remove","selection-up","selection-down"].includes(name))return editQueue(queueIndex,name.slice(10));
- }
  if(!list.length)return;
+ if(stationQueue()){
+  if(name==="selection-play")return play(queueSelection);
+  if(["selection-remove","selection-up","selection-down"].includes(name))return editQueue(queueSelection,name.slice(10));
+ }
  if(view==="favorites:radio"&&!globalSearch()&&!stationQueue()&&["selection-last","selection-next"].includes(name))return;
  if(name.startsWith("selection-go-")&&list.length===1)return goToMusic(list[0],name.slice(13));
  if(name==="selection-reveal-download"&&list.length===1){
@@ -2241,7 +2227,7 @@ function stationContext(){
   serverSongs, sourceName, needsServer, selectedPlaylist, stationSelectionState, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
   pins, sourceCounts, previewHome:backStack.at(-1)?.view==="settings"&&settingsSection==="interface", serverGenres, matches, title,
-  miniMode, miniQueue, playbackEnd, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, menuTarget,
+  miniMode, miniQueue, playbackEnd, ratings, collectionKeys, selectedPins, stationQueue, mediaURL, actionTracks, queueSelection,
   canUndoQueue:!!lastQueueEdit(),beforeCurrent:(i:number)=>i<current,
   queueTitle, queueHistoryOpen, loadingTrack, repeat, shuffle, resumePosition, isCurrentQueueRow:(index:number)=>index===current,
   isCurrentAlbum:(id:string)=>!!queue[current]&&id===albumID(queue[current]),
@@ -2433,7 +2419,7 @@ function renderPlayback(){
   playing.replaceChildren(template.content);
   bindCovers(playing);bindRowControls(playing);mountNewIcons(playing);
   observeLabels();
-  if(list)syncStationSelection();else if(station&&!selected.size)syncActionMenu();
+  if(list)syncStationSelection();
   if(lyricsOpen){
    const heading=app.querySelector(".lyrics-track")!;
    heading.innerHTML=lyricHeading();mountNewIcons(heading);
@@ -3124,8 +3110,7 @@ function updateProgress(): void {
 }
 /** 将单首或批量选择的歌曲加入用户选定的歌单。 */
 async function stationPlaylistModal(library:"personal"|"shared",entire=false){
- const selected=entire?[]:menuTarget().items;
- const items=selected.length?selected:queue;
+ const items=entire?queue:actionTracks();
  const profile=items[0]?.profileID;
  if(!profile||!items.every(s=>s.profileID===profile))return;
  const targets=demo?[]:await Service.stationPlaylistTargets(profile,library);
@@ -3709,8 +3694,8 @@ async function action(name:string):Promise<void>{
    app.querySelector<HTMLInputElement>("#podcast-directory input")?.focus();
    return;
   }
-  if(name==="favorite-station"||name==="favorite-playing"){
-   const song=name==="favorite-playing"?queue[current]:actionTracks()[0];
+  if(name==="favorite-station"){
+   const song=actionTracks()[0];
    if(song?.profileID==="radio")await toggleFavorite(song.id);
    return;
   }
@@ -3722,7 +3707,7 @@ async function action(name:string):Promise<void>{
    return;
   }
   if(name==="pin-selection"||name==="unpin-selection"){
-   const chosen=selectedPins(menuTarget().items);
+   const chosen=selectedPins(actionTracks());
    if(name==="unpin-selection")await updatePins(pins().filter(p=>chosen.some(c=>c.target===p.target)),true);
    else await updatePins(chosen);
    return;
@@ -4181,8 +4166,8 @@ function bindPlaylistTargets(root:ParentNode){
  root.querySelectorAll<HTMLButtonElement>("[data-playlist-target]").forEach(button=>button.onclick=()=>void run(async()=>{
   const playlist=state.playlists.find(p=>p.id===button.dataset.playlistTarget&&!p.smart);
   if(!playlist)return;
-  const items=menuTarget().items;
-  const added=items.length?items:stationQueue()?queue:[];
+  const added=actionTracks();
+  if(!added.length)return;
   const seen=new Set(playlist.songs.map(s=>s.id));
   const songs=[...playlist.songs,...added.filter(s=>!seen.has(s.id)&&seen.add(s.id))];
   await updatePlaylist({...playlist,songs});toast(playlist.name);

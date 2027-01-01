@@ -870,10 +870,6 @@
 #app.queue-page .queue-row.current .queue-track {font-weight:600}
 #app.queue-page .column button {cursor:grab}
 #app.queue-page .column button::after {content:none}
-.action-menu .action-current {
- padding:5px 12px; max-width:245px; white-space:nowrap; text-overflow:ellipsis;
- overflow:hidden; color:var(--muted); font-size:12px;
-}
 #app.station-queue .queue-list.queue-dragging,
 #app.station-queue .queue-dragging .queue-row { cursor:grabbing; }
 #app.station-queue .queue-row:is(.drop-before,.drop-after) { position:relative; }

@@ -6,8 +6,8 @@
 
 ### Library and queue
 
-- In All Music, Action offers Select All until you select tracks. It no longer targets the playing song automatically. [#56](https://github.com/sgabenov/ds-audio/issues/56)
-- Home actions focus on the current song or selected item. Choose visible modules in Interface → Home or the layout editor. [#56](https://github.com/sgabenov/ds-audio/issues/56)
+- Action shows track commands only for selected items across the library, radio and queue. Section commands remain available without a selection. [#56](https://github.com/sgabenov/ds-audio/issues/56)
+- Home hides Action when nothing is selected. Choose visible modules in Interface → Home or the layout editor. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Playing Queue keeps the position and total inside the queue, freeing sidebar space for the full title. Select a row for track commands. [#53](https://github.com/sgabenov/ds-audio/issues/53)
 - Action now follows the active section and selection. Playlists, Podcasts and Stations no longer show commands for an unrelated song. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Edit the current track’s lyrics with the pencil beside Info in the Lyrics panel. The pencil is also available when lyrics are missing. Removed Edit Lyrics from Action and track menus. [#56](https://github.com/sgabenov/ds-audio/issues/56)
@@ -21,6 +21,7 @@
 | ![Lyrics before](design-system/skins/station/references/lyrics-panel-before.png) | ![Lyrics after](design-system/skins/station/references/lyrics-panel-after.png) |
 | ![Action menu before](design-system/skins/station/references/lyrics-action-before.png) | ![Action menu after](design-system/skins/station/references/lyrics-action-after.png) |
 | ![Home actions before](design-system/skins/station/references/home-actions-before.png) | ![Home actions after](design-system/skins/station/references/home-actions-after.png) |
+| ![Downloads before](design-system/skins/station/references/downloads-menu-before.png) | ![Downloads after](design-system/skins/station/references/downloads-menu-after.png) |
 | ![Customize Home before](design-system/skins/station/references/home-customize-before.png) | ![Customize Home after](design-system/skins/station/references/home-customize-after.png) |
 | ![Queue in the sidebar before](design-system/skins/station/references/sidebar-queue-before.png) | ![Queue in the sidebar after](design-system/skins/station/references/sidebar-queue-after.png) |
 | ![Queue actions before](design-system/skins/station/references/menu-playing-queue-before.png) | ![Queue actions after](design-system/skins/station/references/menu-playing-queue-after.png) |
