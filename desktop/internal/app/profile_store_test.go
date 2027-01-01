@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/sgabenov/ds-audio/desktop/internal/storage"
@@ -158,5 +159,30 @@ func TestRelationalLibrary(t *testing.T) {
 	}
 	if err := s.store.DB().QueryRow("SELECT count(*) FROM pragma_foreign_key_check").Scan(&count); err != nil || count != 0 {
 		t.Fatal(count, err)
+	}
+}
+
+func TestFavoriteSelection(t *testing.T) {
+	dir := t.TempDir()
+	s := testProfile(t, dir)
+	for _, id := range []string{"a", "b", "c"} {
+		s.songs[id] = Song{ID: id, Title: id}
+	}
+	if _, err := s.ToggleFavorite("a"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ToggleFavorites([]string{"b", "missing"}); err == nil || !slices.Equal(s.state.Favorites, []string{"a"}) {
+		t.Fatalf("Invalid selection changed favorites: %v, %v", s.state.Favorites, err)
+	}
+	if added, err := s.ToggleFavorites([]string{"a", "b", "b", "c"}); err != nil || !added {
+		t.Fatalf("Mixed selection: %v, %v", added, err)
+	}
+	s.closeStore()
+	s = testProfile(t, dir)
+	if !slices.Equal(s.state.Favorites, []string{"a", "b", "c"}) || len(s.state.FavoriteSongs) != 3 {
+		t.Fatalf("Restored favorites: %v", s.state.Favorites)
+	}
+	if added, err := s.ToggleFavorites([]string{"a", "c"}); err != nil || added || !slices.Equal(s.state.Favorites, []string{"b"}) {
+		t.Fatalf("Remove selection: %v, %v", s.state.Favorites, err)
 	}
 }

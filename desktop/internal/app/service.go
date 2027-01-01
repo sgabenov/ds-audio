@@ -420,21 +420,41 @@ func (s *Service) DeletePlaylist(id string) error {
 
 // ToggleFavorite 切换喜欢状态，返回切换后的收藏状态。
 func (s *Service) ToggleFavorite(id string) (bool, error) {
+	return s.ToggleFavorites([]string{id})
+}
+
+// ToggleFavorites saves a selection in one transaction. Mixed selections only add missing tracks.
+func (s *Service) ToggleFavorites(ids []string) (bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for i, v := range s.state.Favorites {
-		if v == id {
-			s.state.Favorites = append(s.state.Favorites[:i], s.state.Favorites[i+1:]...)
-			s.state.FavoriteSongs = s.favoriteSongsLocked()
-			return false, s.saveLocked()
+	if len(ids) == 0 {
+		return false, errors.New("no songs selected")
+	}
+	saved := make(map[string]bool, len(s.state.Favorites))
+	for _, id := range s.state.Favorites {
+		saved[id] = true
+	}
+	var added []string
+	for _, id := range ids {
+		if saved[id] {
+			continue
 		}
+		if _, ok := s.songs[id]; !ok {
+			return false, errors.New("song not found")
+		}
+		saved[id] = true
+		added = append(added, id)
 	}
-	if _, ok := s.songs[id]; !ok {
-		return false, errors.New("song not found")
+	if len(added) > 0 {
+		s.state.Favorites = append(s.state.Favorites, added...)
+	} else {
+		for _, id := range ids {
+			delete(saved, id)
+		}
+		s.state.Favorites = slices.DeleteFunc(s.state.Favorites, func(id string) bool { return !saved[id] })
 	}
-	s.state.Favorites = append(s.state.Favorites, id)
 	s.state.FavoriteSongs = s.favoriteSongsLocked()
-	return true, s.saveLocked()
+	return len(added) > 0, s.saveLocked()
 }
 
 // RecordPlay 更新最近播放记录并避免重复，最多保留五百条。

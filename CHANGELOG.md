@@ -6,14 +6,21 @@
 
 ### Favorites
 
-- All six Favorites tabs share the same Play, Action and List/Artwork controls. Switching tabs keeps the current view and the tabs stay in place. The source filter remains on Tracks. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- All eight Favorites tabs share the same Play, Action and List/Artwork controls. Switching tabs keeps the current view and the tabs stay in place. The source filter remains on Tracks. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Favorites opens without a slide or fade. The tab strip stays visible while artwork and empty states load. The comparison below shows the first frame after switching to Artists at 60 Hz. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Artwork grids in Favorites start 16 px below the tabs. Selected covers use an outline and the title count. Check marks stay in lists, where playback indicators take priority. [#71](https://github.com/sgabenov/ds-audio/issues/71)
-- Outside Favorites, a saved track or album shows a solid white heart on a translucent background over the artwork. In Favorites, use the item menu to remove a favorite or unsubscribe from a show. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Hover over a cover, right-click an item or use Action to save tracks, albums, artists, composers and genres. Selecting several items adds only the missing favorites. If all are already saved, the command removes them. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Favorites now has Composers and Genres tabs. Saving a collection leaves its tracks out of the Favorites smart playlist unless you favorite those tracks individually or as a selection. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Outside Favorites, a saved item shows a solid white heart on a translucent background over the artwork. In Favorites, use the item menu to remove a favorite or unsubscribe from a show. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Play starts the selection or the visible music or saved episodes. For playlists, select a playlist first. Radio plays just the selected station or the first station in the list. Empty tabs center the icon and message below the tabs. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |
 | --- | --- |
+| ![Artist artwork before](design-system/skins/station/references/favorite-library-artists-before.png) | ![Artist artwork after](design-system/skins/station/references/favorite-library-artists.png) |
+| ![Composer artwork before](design-system/skins/station/references/favorite-library-composers-before.png) | ![Composer artwork after](design-system/skins/station/references/favorite-library-composers.png) |
+| ![Genre artwork before](design-system/skins/station/references/favorite-library-genres-before.png) | ![Genre artwork after](design-system/skins/station/references/favorite-library-genres.png) |
+| ![Artist context menu before](design-system/skins/station/references/favorite-library-action-before.png) | ![Artist context menu after](design-system/skins/station/references/favorite-library-action.png) |
+| ![Favorites tabs before](design-system/skins/station/references/favorite-library-tabs-before.png) | ![Favorites tabs after](design-system/skins/station/references/favorite-library-tabs.png) |
 | ![Artists transition before](design-system/skins/station/references/favorites-transition-before.png) | ![Artists transition after](design-system/skins/station/references/favorites-transition-after.png) |
 | ![Selected tracks in Favorites before](design-system/skins/station/references/favorites-grid-before.png) | ![Selected tracks in Favorites after](design-system/skins/station/references/favorites-grid.png) |
 | ![Album actions in Favorites before](design-system/skins/station/references/favorites-album-actions-before.png) | ![Album actions in Favorites after](design-system/skins/station/references/favorites-album-actions.png) |

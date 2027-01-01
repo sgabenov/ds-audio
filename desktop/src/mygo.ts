@@ -871,6 +871,10 @@ export const Service = {
   toggleFavorite(id: string): Promise<boolean> {
     return call("Service.ToggleFavorite", id);
   },
+  /** ToggleFavorites saves a selection in one transaction. Mixed selections only add missing tracks. */
+  toggleFavorites(ids: string[]): Promise<boolean> {
+    return call("Service.ToggleFavorites", ids);
+  },
   /** UpdateNowPlaying 同步系统媒体控制中心和媒体键状态。 */
   updateNowPlaying(song: Song, playing: boolean, position: number, rate: number): Promise<void> {
     return call("Service.UpdateNowPlaying", song, playing, position, rate);

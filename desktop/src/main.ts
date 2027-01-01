@@ -126,7 +126,7 @@ let searchScope: keyof typeof searchFields = "library";
 type LocationState={
  podcast?:Podcast; directory?:PodcastDirectory; pages?:PodcastPages;
  listeningGroup?:ListeningGroup;advanced?:SmartPlaylist;resultGroup?:string;radio?:RadioQuery;feed?:string;view:string;search:string;scope:keyof typeof searchFields;scroll:number;
- label?:string;queueTop?:number;queueOverlay?:boolean;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;folderSelection?:string[];left?:number};
+ label?:string;queueTop?:number;queueOverlay?:boolean;queueSelection?:number;sort?:typeof customSort;ratings?:number[];selection?:string[];collectionSelection?:string;groupIds?:string[];folderSelection?:string[];left?:number};
 export type QueueOrigin=Pick<LocationState,"view"|"radio"|"feed"|"sort"|"ratings"|"advanced"> & {
  source:string; search?:string; scope?:LocationState["scope"];
 };
@@ -136,12 +136,16 @@ let backStack: LocationState[] = [], forwardStack: LocationState[] = [];
 
 let selected = new Set<string>();
 const selectedFolders=new Set<string>();
+// A song can belong to both its artist and album artist. Retain the clicked groups
+// separately so removing a favorite never also removes a collaborator.
+const selectedGroups=new Set<string>();
 let folderAnchor="",collectionSelection="",selectedPlaylist="";
 let collectionAnchor:string|undefined,collectionOrder:string[]=[];
 function clearSelection(){
  selected.clear();
  selectedPlaylist="";
  selectedFolders.clear();
+ selectedGroups.clear();
  collectionSelection=folderAnchor=rangeStart="";
  collectionAnchor=undefined;
 }
@@ -627,13 +631,11 @@ function stationSongs(): Song[] {
   const filter=favoriteSource();
   result=favoriteTracks().filter(song=>filter==="all"||song.profileID===filter);
  }
- if(view==="favorites:albums"){
-  const liked=favoriteAlbumIDs();
-  result=liked.size?songs.filter(song=>liked.has(albumID(song))):[];
- }
- if(view==="favorites:artists"){
-  const liked=favoriteArtistNames();
-  result=liked.size?songs.filter(song=>liked.has(song.artist)||liked.has(song.albumArtist||"")):[];
+ const group=favoriteGroup(view);
+ if(group){
+  const liked=favoriteKeys(group);
+  result=liked.size?songs.filter(song=>liked.has(collectionKeys[group](song))||
+   group==="artists"&&!!song.albumArtist&&liked.has(song.albumArtist)):[];
  }
  if(view==="favorites:playlists")result=[];
  if(view==="favorites:podcasts")result=favoriteSongs().filter(song=>song.profileID==="podcast");
@@ -804,7 +806,7 @@ function stationLocation():LocationState {
   label:globalSearch()?t("Search results"):title(),
   scroll:inQueue?underQueueScroll:contentScroll(),left:inQueue?underQueueLeft:tableScroll()?.scrollLeft,
   queueOverlay:queueOpen,queueTop:inQueue?app.querySelector(".queue-list")?.scrollTop:undefined,queueSelection,
-  sort:{...customSort},ratings:[...ratings],selection:[...selected],collectionSelection,folderSelection:[...selectedFolders]};
+  sort:{...customSort},ratings:[...ratings],selection:[...selected],collectionSelection,groupIds:[...selectedGroups],folderSelection:[...selectedFolders]};
 }
 
 async function stationHistory(back:boolean){
@@ -821,6 +823,7 @@ async function stationHistory(back:boolean){
  for(const rating of target.ratings||[])ratings.add(rating);
  selected=new Set(target.selection);
  collectionSelection=target.collectionSelection||"";
+ target.groupIds?.forEach(id=>selectedGroups.add(id));
  target.folderSelection?.forEach(id=>selectedFolders.add(id));
  if(target.queueTop!=null){
   queueOpen=!!target.queueOverlay;
@@ -1453,6 +1456,7 @@ function stationSelectionState(){
  const scope=stationSelectionScope();
  if(!scope)return;
  const {tracks,folders}=scope;
+ if(scope.grouped&&view==="favorites:artists"&&!globalSearch())return {any,all:any&&selectedGroups.size===collectionOrder.length};
  return {any,all:any&&tracks().every(song=>selected.has(song.id))&&folders.every(folder=>selectedFolders.has(folder.id))};
 }
 function chosenFolders(){return directory.children.filter(child=>selectedFolders.has(child.id));}
@@ -1536,24 +1540,29 @@ function updatePins(targets:StationPin[],remove=false){
  return change;
 }
 let selectionGroups:Map<string,Song[]>|undefined;
-const collectionChoices=new WeakMap<HTMLElement,{selection:string;tracks:Song[]}>();
+const collectionChoices=new WeakMap<HTMLElement,{selection:string;id?:string|null;tracks:Song[]}>();
 function syncCollectionChoice(button:HTMLElement){
  const choice=collectionChoices.get(button);
- if(choice)button.setAttribute(button.matches(".catalog-open")?"aria-selected":"aria-pressed",String(choice.selection===collectionSelection&&choice.tracks.every(song=>selected.has(song.id))));
+ if(choice)button.setAttribute(button.matches(".catalog-open")?"aria-selected":"aria-pressed",String(choice.selection===collectionSelection&&(choice.id==null?choice.tracks.every(song=>selected.has(song.id)):selectedGroups.has(choice.id))));
 }
 function collectionKey(family?:GenreRoute){
  if(globalSearch()||libraryDashboard()||view.startsWith("artist:"))return "albums";
- if(view==="favorites:albums"||view==="favorites:artists")return view.slice(10);
+ const group=favoriteGroup(view);
+ if(group)return group;
  if(view==="statistics"&&listeningGroup!=="tracks")return listeningGroup;
  if(family&&family.album===undefined)return family.artist===undefined?"artists":"albums";
  return view;
+}
+function collectionGroups(key:string){
+ return selectionGroups??=view==="favorites:artists"&&!globalSearch()?favoriteArtistGroups(shownSongs):
+  groupSongs(shownSongs,view==="statistics"&&key==="artists"?listeningArtist:collectionKeys[key]);
 }
 function bindCollectionSelection(root:HTMLElement=app){
  const family=familyRoute(view);
  const scoped=!globalSearch()&&family&&family.album===undefined;
  const key=collectionKey(family);
  if(!stationActive()||!collectionKeys[key]||globalSearch()&&!collectionOrder.length)return;
- const groups=selectionGroups??=view==="favorites:artists"&&!globalSearch()?favoriteArtistGroups(shownSongs):groupSongs(shownSongs,view==="statistics"&&key==="artists"?listeningArtist:collectionKeys[key]);
+ const groups=collectionGroups(key);
  const genre=scoped||key==="genres";
  const prefix=scoped?"genre-path:":key.slice(0,-1)+":";
  root.querySelectorAll<HTMLElement>(`.content [data-view^="${prefix}"]:is(.album-card,.catalog-open)`).forEach(button=>{
@@ -1566,7 +1575,7 @@ function bindCollectionSelection(root:HTMLElement=app){
   const row=button.closest<HTMLElement>(".catalog-row");
   const openOnClick=!row&&(!genre||!!tile?.hasAttribute("data-cover-album"));
   const selection=id===null?"genre-all":key;
-  collectionChoices.set(button,{selection,tracks});
+  collectionChoices.set(button,{selection,id,tracks});
   syncCollectionChoice(button);
   if(row&&globalSearch()&&queue[current])updateSearchAlbum(button,queue[current]);
   const select=(toggle:boolean,range=false)=>{
@@ -1578,12 +1587,19 @@ function bindCollectionSelection(root:HTMLElement=app){
    if(start>=0&&end>=0){
     collectionAnchor=anchor;
     for(let i=Math.min(start,end);i<=Math.max(start,end);i++){
-     groups.get(collectionOrder[i])?.forEach(song=>selected.add(song.id));
+     selectedGroups.add(collectionOrder[i]);
     }
    }else{
     collectionAnchor=id??undefined;
-    const remove=toggle&&tracks.every(song=>selected.has(song.id));
-    for(const song of tracks)if(remove)selected.delete(song.id);else selected.add(song.id);
+    if(id==null){
+     if(toggle&&selected.size)selected.clear();
+     else for(const song of tracks)selected.add(song.id);
+    }else if(toggle&&selectedGroups.has(id))selectedGroups.delete(id);
+    else selectedGroups.add(id);
+   }
+   if(id!=null){
+    selected.clear();
+    for(const group of selectedGroups)groups.get(group)?.forEach(song=>selected.add(song.id));
    }
    syncStationSelection();
   };
@@ -1633,12 +1649,7 @@ function syncSelectionCount(){
   for(const song of shownSongs)if(selected.has(song.id))count++;
  }
  else if(collectionSelection==="genre-all"&&count)count=1;
- else if(count&&selectionGroups){
-  count=0;
-  for(const tracks of selectionGroups.values()){
-   if(tracks.length&&tracks.every(song=>selected.has(song.id)))count++;
-  }
- }
+ else if(count&&collectionSelection)count=selectedGroups.size;
  count+=selectedFolders.size;
  label.textContent=count?t("{count} selected").replace("{count}",String(count)):"";
 }
@@ -1780,7 +1791,7 @@ function bindStationRows(root:ParentNode){
 function stationQueue(){return stationActive()&&(queueOpen||view==="playing-queue"&&!globalSearch());}
 function collectionListVisible(){
  const family=familyRoute(view);
- return !globalSearch()&&!artworkMode()&&(!!collectionKeys[view]||view==="favorites:artists"||view==="favorites:albums"||!!family&&family.album===undefined||view==="statistics"&&listeningGroup!=="tracks");
+ return !globalSearch()&&!artworkMode()&&(!!collectionKeys[view]||!!favoriteGroup(view)||!!family&&family.album===undefined||view==="statistics"&&listeningGroup!=="tracks");
 }
 function orderedCollection(onlySelected:boolean):Song[]{
  const key=collectionKey(familyRoute(view));
@@ -1798,7 +1809,7 @@ function orderedCollection(onlySelected:boolean):Song[]{
 }
 function playbackSelection(){
  if(stationActive()&&!globalSearch()&&selected.size&&(view==="favorites"||view==="favorites:podcasts"))return actionTracks();
- const music=view==="songs"||view==="statistics"||view==="favorites:albums"||view==="favorites:artists"||!!collectionKeys[view]||!!familyRoute(view)||/^(album|artist|composer):/.test(view)||isFolder(view);
+ const music=view==="songs"||view==="statistics"||!!favoriteGroup(view)||!!collectionKeys[view]||!!familyRoute(view)||/^(album|artist|composer):/.test(view)||isFolder(view);
  if(stationActive()&&globalSearch()){
   if(selected.size)return actionTracks();
   if(resultGroup==="Albums")return [...groupSongs(shownSongs,albumID).values()].flatMap(albumTracks);
@@ -1885,7 +1896,13 @@ async function selectionAction(name:string,folder?:Child|"all"){
  if(name==="selection-next"||name==="selection-last")return enqueue(list,name==="selection-next");
  if(name==="selection-info"&&list.length===1)return trackInfo(list[0]);
  if(name==="selection-edit-lyrics"&&list.length===1)return editLyrics(list[0]);
- if(name==="selection-favorite"&&list.length===1)return toggleFavorite(list[0].id);
+ if(name==="selection-favorite"){
+  const group=selectedFavoriteGroup();
+  if(group)return toggleCollectionFavorite(group.kind,group.ids);
+  if(list.length===1)return toggleFavorite(list[0].id);
+  if(view==="songs"&&!stationQueue())return favoriteSelectedTracks(list);
+  return;
+ }
  if(name==="selection-playlist")return playlistModal(list,true);
  if(name==="selection-download")return downloadTracks(list);
  if(name.startsWith("selection-rate-"))await applyRating(list,Number(name.slice(-1)));
@@ -1993,10 +2010,10 @@ function trackDestination(origin:QueueOrigin,song:Song){
   const prefix=source!=="local"&&state.imports.length?[{id:root,name:sourceName(song.profileID),root} as const]:[];
   if(provider)return containingFolder(local?state.imports:serverSongs,provider,song.id,prefix)??id;
  }
- if(id==="favorites:artists")return "artist:"+(favoriteArtistNames().has(song.artist)?song.artist:song.albumArtist||song.artist);
+ if(id==="favorites:artists")return "artist:"+(favoriteKeys("artists").has(song.artist)?song.artist:song.albumArtist||song.artist);
  if(id==="artists")return "artist:"+(song.artist||song.albumArtist||"");
- if(id==="composers")return "composer:"+(song.composer||"");
- if(id==="genres")return genrePath("genre:"+(song.genre||"").trim(),null,null);
+ if(id==="composers"||id==="favorites:composers")return "composer:"+(song.composer||"");
+ if(id==="genres"||id==="favorites:genres")return genrePath("genre:"+(song.genre||"").trim(),null,null);
  const family=familyRoute(id);
  if(family&&family.album===undefined)return genrePath(family.root,family.artist??null,null);
  if(id.startsWith("playlist:")&&!state.playlists.some(p=>p.id===id.slice(9)))return;
@@ -2120,20 +2137,26 @@ function savedFavorites(key:string):unknown[]{
 function playlistFavoriteKey(route:string){
  return route.startsWith("server-playlist:")?JSON.stringify([source,route]):route;
 }
-function favoritePlaylistKeys(){
- return new Set(savedFavorites("station.favoritePlaylists").filter((id):id is string=>typeof id==="string"));
+const favoriteSettings={
+ albums:"station.favoriteAlbums",artists:"station.favoriteArtists",composers:"station.favoriteComposers",
+ genres:"station.favoriteGenres",playlists:"station.favoritePlaylists"
+};
+type FavoriteKind=keyof typeof favoriteSettings;
+function isMusicGroup(key:string){
+ return key==="albums"||key==="artists"||key==="composers"||key==="genres";
 }
-function favoriteAlbumIDs(){
- return new Set(savedFavorites("station.favoriteAlbums").filter((id):id is string=>typeof id==="string"));
+function favoriteGroup(route:string){
+ const key=route.startsWith("favorites:")?route.slice(10):"";
+ return isMusicGroup(key)?key:undefined;
 }
-function favoriteArtistNames(){
- return new Set(savedFavorites("station.favoriteArtists").filter((id):id is string=>typeof id==="string"&&!!id));
+function favoriteKeys(kind:FavoriteKind){
+ return new Set(savedFavorites(favoriteSettings[kind]).filter((id):id is string=>typeof id==="string"));
 }
 function favoriteArtistGroups(list:Song[]){
- const liked=favoriteArtistNames(),groups=new Map<string,Song[]>();
+ const liked=favoriteKeys("artists"),groups=new Map<string,Song[]>();
  for(const song of list){
-  for(const name of new Set([song.artist,song.albumArtist])){
-   if(!name||!liked.has(name))continue;
+  for(const name of new Set([song.artist||"",song.albumArtist])){
+   if(name===undefined||!liked.has(name))continue;
    if(!groups.has(name))groups.set(name,[]);
    groups.get(name)!.push(song);
   }
@@ -2151,10 +2174,18 @@ async function saveFavorites(key:string,items:unknown[]){
  if(view.startsWith("favorites:"))clearSelection();
  render();
 }
-function toggleCollectionFavorite(kind:"Albums"|"Artists"|"Playlists",id:string){
- const liked=kind==="Albums"?favoriteAlbumIDs():kind==="Playlists"?favoritePlaylistKeys():favoriteArtistNames();
- if(!liked.delete(id))liked.add(id);
- return saveFavorites("station.favorite"+kind,[...liked]);
+function toggleCollectionFavorite(kind:FavoriteKind,ids:readonly string[]){
+ const liked=favoriteKeys(kind);
+ const remove=ids.every(id=>liked.has(id));
+ for(const id of ids)if(remove)liked.delete(id);else liked.add(id);
+ return saveFavorites(favoriteSettings[kind],[...liked]);
+}
+
+// Collections use track IDs for playback, but only the group itself belongs in Favorites.
+function selectedFavoriteGroup(){
+ if(stationQueue()||!selected.size||!isMusicGroup(collectionSelection))return;
+ const kind=collectionSelection;
+ if(selectedGroups.size)return {kind,ids:[...selectedGroups]} as const;
 }
 
 // A background response must not destroy an open editor or the current drag target.
@@ -2198,7 +2229,7 @@ function homeAdded(){
 }
 
 function stationContext(){
- return {...viewContext(), favoriteSources, favoriteSource, favoritePlaylistKeys, playlistFavoriteKey, favoriteArtistNames, favoriteArtistGroups, get homeAdded(){return homeAdded();}, advanced, libraryPreference, resultGroup, listeningGroup, albumMatches, get favoriteAlbums(){return favoriteAlbumIDs();},
+ return {...viewContext(), favoriteSources, favoriteSource, favoriteKeys, favoriteGroup, selectedFavoriteGroup, playlistFavoriteKey, favoriteArtistGroups, get homeAdded(){return homeAdded();}, advanced, libraryPreference, resultGroup, listeningGroup, albumMatches,
   get previewColumns(){return Math.max(1,Math.floor(((app.querySelector(".content")?.clientWidth||innerWidth-240)-16)/184));},
   serverSongs, sourceName, needsServer, selectedPlaylist, stationSelectionState, artistAlbumOrder, customTrackOrder, artworkMode, globalSearch, genreTrail, groupSongs, collator,
   orderSongs, libraryDashboard, customSort, searchFields, layoutKey, songRating, directory, selectedFolders,
@@ -3147,7 +3178,7 @@ async function playlistCommand(route:string,command:string){
  const server=remote?visibleServerPlaylists().find(p=>p.id===id):undefined;
  if(!local&&!server)return;
  if(command==="open")return navigate(route);
- if(command==="unfavorite")return toggleCollectionFavorite("Playlists",playlistFavoriteKey(route));
+ if(command==="unfavorite")return toggleCollectionFavorite("playlists",[playlistFavoriteKey(route)]);
  if(local&&command==="edit")return editPlaylist(local);
  const profile=source;
  const generation=navigationGeneration;
@@ -3475,6 +3506,22 @@ async function manageStation(item:Song,name:string){
  if(!demo)await Service.removeRadioStation(item.id);
  state.radioStations=state.radioStations.filter(s=>s.id!==item.id);
  selected.delete(item.id);render();
+}
+async function favoriteSelectedTracks(list:Song[]){
+ const tracks=new Map(list.map(song=>[song.id,song]));
+ const ids=[...tracks.keys()];
+ const liked=new Set(state.favorites);
+ const enabled=demo?ids.some(id=>!liked.has(id)):await Service.toggleFavorites(ids);
+ if(enabled){
+  for(const [id,song] of tracks)if(!liked.has(id)){
+   state.favorites.push(id);
+   state.favoriteSongs.push(song);
+  }
+ }else{
+  state.favorites=state.favorites.filter(id=>!tracks.has(id));
+  state.favoriteSongs=state.favoriteSongs.filter(song=>!tracks.has(song.id));
+ }
+ render();
 }
 async function toggleFavorite(id:string){
  const song=[...shownSongs,...queue,...favoriteSongs()].find(song=>song.id===id);
@@ -3810,8 +3857,13 @@ async function action(name:string):Promise<void>{
    const scope=stationActive()?stationSelectionScope():{tracks:()=>shownSongs,folders:[],grouped:false};
    if(!scope)return;
    clearSelection();
-   if(scope.grouped)collectionSelection=collectionKey(familyRoute(view));
    scope.tracks().forEach(song=>selected.add(song.id));
+   if(scope.grouped){
+    collectionSelection=collectionKey(familyRoute(view));
+    for(const [id,tracks] of collectionGroups(collectionSelection)){
+     if(tracks.every(song=>selected.has(song.id)))selectedGroups.add(id);
+    }
+   }
    scope.folders.forEach(folder=>selectedFolders.add(folder.id));
   }else clearSelection();
   if(stationActive()){
@@ -3887,7 +3939,7 @@ async function action(name:string):Promise<void>{
   const playlist=state.playlists.find(p=>p.id===id);
   if(!playlist||!await confirmChange("Remove playlist?",t("Remove “{name}” from Playlists. The tracks will stay in your library.").replace("{name}",()=>playlist.name)))return;
   if(!demo)await Service.deletePlaylist(id);state.playlists=state.playlists.filter(p=>p.id!==id);
-  const liked=favoritePlaylistKeys();
+  const liked=favoriteKeys("playlists");
   if(liked.delete("playlist:"+id))await saveFavorites("station.favoritePlaylists",[...liked]);
   await navigate("playlists",false);return;}
 }
@@ -3910,7 +3962,7 @@ function openCatalogTarget(node:HTMLElement,e:MouseEvent){
 async function albumCommand(id:string,command:string){
  if(command==="favorite"){
   // An album is its own favorite. Removing it must preserve individual hearts.
-  return toggleCollectionFavorite("Albums",id);
+  return toggleCollectionFavorite("albums",[id]);
  }
  if(command==="play"&&queue[current]&&albumID(queue[current])===id)return toggle();
  // Search may only contain a subset of a compilation. Resolve the whole
@@ -4052,9 +4104,10 @@ function bindRowControls(root:ParentNode){
   if(index<0)return;
   if(unavailable(list[index])){toast(t("Server unavailable"));return;}
   await playList(list,false,index);}));
- root.querySelectorAll<HTMLElement>("[data-like-artist]").forEach(node=>node.onclick=()=>void run(()=>toggleCollectionFavorite("Artists",node.dataset.likeArtist!)));
- root.querySelectorAll<HTMLElement>("[data-like-playlist]").forEach(node=>node.onclick=()=>void run(()=>toggleCollectionFavorite("Playlists",node.dataset.likePlaylist!)));
- root.querySelectorAll<HTMLElement>("[data-like-album]").forEach(node=>node.onclick=()=>void run(()=>toggleCollectionFavorite("Albums",node.dataset.likeAlbum!)));
+ for(const kind of ["albums","artists","composers","genres","playlists"] as const){
+  const attr="data-like-"+kind.slice(0,-1);
+  root.querySelectorAll<HTMLElement>(`[${attr}]`).forEach(node=>node.onclick=()=>void run(()=>toggleCollectionFavorite(kind,[node.getAttribute(attr)!])));
+ }
  root.querySelectorAll<HTMLElement>("[data-favorite]").forEach(node=>node.onclick=()=>void run(()=>toggleFavorite(node.dataset.favorite!)));
  root.querySelectorAll<HTMLInputElement>("[data-select]").forEach(node=>node.onchange=()=>{
   const id=node.dataset.select!;

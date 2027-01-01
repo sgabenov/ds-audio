@@ -61,20 +61,35 @@ export function stationView(context:StationContext) {
   repeat, shuffle, resumePosition}=context;
 
  let collectionOrder:string[]=[];
- const favoriteAlbums=context.favoriteAlbums;
- const favoriteArtists=context.favoriteArtistNames();
+ const liked={
+  albums:context.favoriteKeys("albums"),artists:context.favoriteKeys("artists"),
+  composers:context.favoriteKeys("composers"),genres:context.favoriteKeys("genres")
+ };
+ type Group=keyof typeof liked;
+ const favoriteAlbums=liked.albums,favoriteArtists=liked.artists;
  const favoriteShows=state.podcasts;
- const favoritePlaylists=context.favoritePlaylistKeys();
+ const favoritePlaylists=context.favoriteKeys("playlists");
  const isSavedPlaylist=(route:string)=>favoritePlaylists.has(context.playlistFavoriteKey(route));
  const playlistCount=favoritePlaylists.size?
   state.playlists.filter(p=>isSavedPlaylist("playlist:"+p.id)).length+serverPlaylists.filter(p=>isSavedPlaylist("server-playlist:"+p.id)).length:0;
  const isFavorites=view==="favorites"||view.startsWith("favorites:");
  const inFavorites=(isFavorites||view==="mix:favorites")&&!globalSearch();
- function favoriteMenu(kind:"album"|"artist"|"podcast",id:string){
+ function favoriteMenu(kind:string,id:string){
   return `<div class="song-actions favorite-actions"><details class="track-menu">
    <summary aria-label="${h(t("More actions"))}">${icon("ellipsis")}</summary>
    <div><button type="button" data-like-${kind}="${h(id)}">${t(kind==="podcast"?"Unsubscribe":"Remove from favorites")}</button></div>
   </details></div>`;
+ }
+ function groupActions(group:Group,id:string){
+  const kind=group.slice(0,-1);
+  if(inFavorites)return favoriteMenu(kind,id);
+  const active=liked[group].has(id);
+  const label=h(t(active?"Remove from favorites":"Add to favorites"));
+  return `<div class="song-actions"><button type="button" class="icon-button" data-like-${kind}="${h(id)}"
+    aria-pressed="${active}" aria-label="${label}" title="${label}">${icon("heart")}</button></div>`;
+ }
+ function groupCard(group:Group,id:string,card:string){
+  return `<div class="artwork-tile">${card}<div class="tile-overlay">${groupActions(group,id)}</div></div>`;
  }
  function collectionHeart(kind:"album"|"artist"|"podcast"|"playlist",id:string,liked:boolean){
   const label=h(t(kind==="podcast"?(liked?"Unsubscribe":"Subscribe"):(liked?"Remove from favorites":"Add to favorites")));
@@ -297,6 +312,8 @@ export function stationView(context:StationContext) {
    {id:"favorites",glyph:"music-2",label:"Tracks",count:items.length-stations-episodes},
    {id:"favorites:albums",glyph:"disc-3",label:"Albums",count:favoriteAlbums.size},
    {id:"favorites:artists",glyph:"mic-2",label:"Artists",count:favoriteArtists.size},
+   {id:"favorites:composers",glyph:"pencil",label:"Composers",count:liked.composers.size},
+   {id:"favorites:genres",glyph:"tags",label:"Genres",count:liked.genres.size},
    {id:"favorites:playlists",glyph:"list-music",label:"Playlists",count:playlistCount},
    {id:"favorites:radio",glyph:"radio",label:"Radio stations",count:stations},
    {id:"favorites:podcasts",glyph:"podcast",label:"Podcasts",count:favoriteShows.length+episodes}
@@ -341,6 +358,8 @@ export function stationView(context:StationContext) {
    return bar+(artworkMode()?`<div class="album-grid">${continuous(albums,albumCard)}</div>`:albumList(albums));
   }
   if(view==="favorites:artists")return bar+artistCards(shownSongs);
+  if(view==="favorites:composers")return bar+composerCards();
+  if(view==="favorites:genres")return bar+genreContent();
   return bar+songTable(shownSongs);
  }
 
@@ -378,15 +397,7 @@ export function stationView(context:StationContext) {
     emptyPanel("copy","No duplicate candidates",description);
   }
 
-  if(view==="composers"){
-   const groups=[...groupSongs(shownSongs,collectionKeys.composers)].sort(([a],[b])=>collator.compare(a,b));
-   const rows=groups.map(([name,items])=>({
-    key:name,label:name||t("Unknown composer"),action:catalogTarget("composer:"+name),image:catalogImage(items[0]),
-    values:{composer:name||t("Unknown composer"),...collectionTotals(items)}
-   }));
-   if(artworkMode())collectionOrder=rows.map(row=>row.key);
-   return (artworkMode()?`<div class="album-grid">${continuous(rows,row=>`<button class="album-card" ${row.action}>${row.image}<strong>${h(row.label)}</strong></button>`)}</div>`:collectionList("composers",rows));
-  }
+  if(view==="composers")return composerCards();
 
   if(view==="playlists"){
    if(!search&&!state.playlists.length&&!serverPlaylists.length&&context.playlistStatus==="ready")
@@ -470,12 +481,12 @@ export function stationView(context:StationContext) {
   </div>`;
  }
 
- function artworkTile(action:string,label:string,tip:string,art:string,caption:string,style="",album?:Song){
+ function artworkTile(action:string,label:string,tip:string,art:string,caption:string,style="",album?:Song,actions=""){
   const id=album&&albumID(album);
   const active=!!id&&context.isCurrentAlbum(id);
   return `<div class="artwork-tile${active?" playing":""}" ${id?`data-cover-album="${h(id)}"`:""}>
    <button class="album-card ${style}" ${action} title="${h(tip)}"><div class="album-cover">${art}</div>${caption}</button>
-   <div class="tile-overlay">${album?albumActions(album):""}${coverPlay(label,active,album?'data-album-command="play"':"")}</div>
+   <div class="tile-overlay">${album?albumActions(album):actions}${coverPlay(label,active,album?'data-album-command="play"':"")}</div>
   </div>`;
  }
 
@@ -502,7 +513,7 @@ export function stationView(context:StationContext) {
    <img class="now-cover" src="${h(cover(song))}" data-cover="${h(song.album)}" alt="" draggable="false">${icon("heart")}
   </button>`;
   if(inFavorites&&mode==="menu")return `<button type="button" data-favorite="${h(song.id)}">${label}</button>`;
-  if(mode==="tile")return `<button type="button" class="icon-button" data-favorite="${h(song.id)}" aria-pressed="${active}" aria-label="${label}">${icon("heart")}</button>`;
+  if(mode==="tile")return `<button type="button" class="icon-button" title="${label}" data-favorite="${h(song.id)}" aria-pressed="${active}" aria-label="${label}">${icon("heart")}</button>`;
   const compact=mode==="compact";
   const classes=compact?`icon-button ${["radio","podcast"].includes(song.profileID)?"station-heart":""} ${active?"hearted":""}`:"";
   return `<button type="button" class="${classes}" data-favorite="${h(song.id)}" aria-pressed="${active}" aria-label="${label}">${icon("heart")}${compact?"":label}</button>`;
@@ -768,8 +779,7 @@ export function stationView(context:StationContext) {
   for(const row of rows){
    const active=row.key!==undefined&&row.key===currentKey;
    row.playing=active;
-   if(row.key&&inFavorites&&(kind==="artists"||kind==="albums"))
-    row.trailing=favoriteMenu(kind==="artists"?"artist":"album",row.key);
+   if(row.key!==undefined&&inFavorites)row.trailing=groupActions(key,row.key);
    row.control=()=>playbackSlot(row.label,active&&!globalSearch()?'data-action="toggle"':"data-collection-play",active);
   }
   // catalog sorts the array in place. Shift selection must follow this order
@@ -809,12 +819,24 @@ export function stationView(context:StationContext) {
   return {...totals(items),albums:new Set(items.map(albumID)).size,artists:new Set(items.map(s=>s.artist).filter(Boolean)).size};
  }
 
+ function composerCards(){
+  const groups=[...groupSongs(shownSongs,collectionKeys.composers)].sort(([a],[b])=>collator.compare(a,b));
+  const rows=groups.map(([name,items])=>({
+   key:name,label:name||t("Unknown composer"),action:catalogTarget("composer:"+name),image:catalogImage(items[0]),
+   values:{composer:name||t("Unknown composer"),...collectionTotals(items)}
+  }));
+  if(!artworkMode())return collectionList("composers",rows);
+  collectionOrder=rows.map(row=>row.key);
+  return `<div class="album-grid">${continuous(rows,row=>groupCard("composers",row.key,
+   `<button class="album-card" ${row.action}>${row.image}<strong>${h(row.label)}</strong></button>`))}</div>`;
+ }
+
  function artistCards(list:Song[]) {
   const sorted=[...(!globalSearch()&&view==="favorites:artists"?context.favoriteArtistGroups(list):groupSongs(list,collectionKeys.artists))].sort(([a],[b])=>collator.compare(a,b));
   if(view==="artists"||view==="favorites:artists")collectionOrder=sorted.map(([name])=>name);
   if(artworkMode())return `<div class="album-grid">${continuous(sorted,([name,items])=>{
    const card=`<button class="album-card" data-view="artist:${h(name)}">${context.artistImage(items[0],name)}<strong>${h(name||t("Unknown artist"))}</strong><span>${countLabel(items.length,"Tracks")}</span></button>`;
-   return inFavorites?`<div class="artwork-tile">${card}<div class="tile-overlay">${favoriteMenu("artist",name)}</div></div>`:card;
+   return groupCard("artists",name,card);
   })}</div>`;
   const rows=sorted.map(([name,items])=>{
    const label=name||t("Unknown artist");
@@ -887,7 +909,7 @@ export function stationView(context:StationContext) {
    const heading=label!=="Main"?`<div class="nav-group"><span>${t(label)}</span>${menu}</div>`:"";
    return heading+visible.map(item=>{
     const {id}=item,active=activeSection(id);
-    const count=id==="favorites"?state.favorites.length+favoriteAlbums.size+favoriteArtists.size+favoriteShows.length+playlistCount||undefined:id==="playlists"?state.playlists.length+serverPlaylists.length:counts[id];
+    const count=id==="favorites"?state.favorites.length+favoriteAlbums.size+favoriteArtists.size+liked.composers.size+liked.genres.size+favoriteShows.length+playlistCount||undefined:id==="playlists"?state.playlists.length+serverPlaylists.length:counts[id];
     return `<button class="nav-item ${active?"selected":""}" data-view="${id}" ${active?'aria-current="page"':""}>
       ${itemIcon(item,icon)}<span>${h(item.text!)}</span>${id==="playlists"?`<small data-playlist-count ${count?"":"hidden"}>${count}</small>`:count!==undefined?`<small ${count===""?"hidden":""}>${count}</small>`:""}
      </button>`;
@@ -948,7 +970,8 @@ export function stationView(context:StationContext) {
    const album=kind==="genreAlbums"?row.song:undefined;
    const active=album&&context.isCurrentAlbum(albumID(album));
    return artworkTile(row.action,row.label,tip,art,
-    `<strong>${active?playingMeter:""}${h(row.label)}</strong>${kind==="genreAlbums"?`<span>${h(subtitle)}</span>`:""}`,"",album);
+    `<strong>${active?playingMeter:""}${h(row.label)}</strong>${kind==="genreAlbums"?`<span>${h(subtitle)}</span>`:""}`,"",album,
+    row.key===undefined||album?"":groupActions(kind==="genres"?"genres":"artists",row.key));
   })}</div>`;
  }
 
@@ -1155,7 +1178,7 @@ export function stationView(context:StationContext) {
 
  const family=familyRoute(view);
  const albumPage=view.startsWith("album:")||!globalSearch()&&!!family?.album;
- const collection=!globalSearch()&&(!!collectionKeys[view]||view==="favorites:albums"||view==="favorites:artists"||!!family&&family.album===undefined||view==="statistics"&&context.listeningGroup!=="tracks");
+ const collection=!globalSearch()&&(!!collectionKeys[view]||!!context.favoriteGroup(view)||!!family&&family.album===undefined||view==="statistics"&&context.listeningGroup!=="tracks");
  const folders=!globalSearch()&&isFolder(view);
  const playlistIndex=!globalSearch()&&view==="playlists";
  const podcastsPage=!globalSearch()&&view==="podcasts";
@@ -1173,7 +1196,10 @@ export function stationView(context:StationContext) {
   const sameStation=(list:Song[])=>inQueue&&list.length>0&&state.profiles.some(p=>p.id===list[0].profileID&&p.providerType==="synologyAudioStation")
    &&list.every(s=>s.profileID===list[0].profileID);
   const stationQueueTarget=sameStation(queue);
-  return {favoriteSection:favoritesPageActive?view:"",playlistSelected:!!context.selectedPlaylist,selectionState:context.stationSelectionState(),
+  const group=context.selectedFavoriteGroup();
+  const groupLiked=group&&group.ids.every(id=>liked[group.kind].has(id));
+  const trackSelection=view==="songs"&&!inQueue&&!group&&items.length>1;
+  return {groupLiked,trackSelection,favoriteSection:favoritesPageActive?view:"",playlistSelected:!!context.selectedPlaylist,selectionState:context.stationSelectionState(),
     random100:view==="mix:random"&&!inQueue&&!globalSearch(),downloads:view==="downloads"&&!inQueue&&!globalSearch(),advanced:view==="advanced"&&!globalSearch(),items,nowPlaying,stationQueueTarget,stationTarget:items.length?sameStation(items):stationQueueTarget,total:shownSongs.length,playlists:state.playlists,editableStation,
     currentStation:queue[current]?.profileID==="radio"&&(inQueue||view==="favorites:radio"||!isFavorites&&view!=="mix:favorites")?queue[current]:undefined,
     hasSubfolders:folders&&directory.children.length>0&&!ratings.size,

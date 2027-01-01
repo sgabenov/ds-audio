@@ -1572,7 +1572,7 @@ div.catalog-open { cursor:default; }
 /* Share the Interface switch. Keep an icon, label and count together when the group wraps. */
 [data-skin=station] .favorites-bar .section-tabs { min-width:0; }
 [data-skin=station] .favorites-bar .section-tabs button[aria-pressed] {
- font-weight:600; transition:none; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
+ font-weight:600; transition:none; display:flex; align-items:center; justify-content:center; min-width:0; padding-inline:6px; gap:4px; white-space:nowrap;
 }
 [data-skin=station] .content > .favorites-bar + :is(.album-grid,.track-tiles) {margin-top:16px;padding-top:0}
 [data-skin=station] .favorites-bar + .favorite-shows .podcast-grid {margin-top:16px}
