@@ -776,7 +776,12 @@ export function stationView(context:StationContext) {
 
  function layoutPicker() {
   if(!layoutKey()||(libraryDashboard()&&!homeVisible(state.settings,"albums")))return "";
-  return `<div class="layout-picker">${["List","Artwork"].map((label,i)=>`<button data-layout="${label.toLowerCase()}" aria-pressed="${artworkMode()===Boolean(i)}" title="${h(t(label))}" aria-label="${h(t(label))}">${panelIcon(i?"grid-2x2":"list")}</button>`).join("")}</div>`;
+  const modes=[["list","List","list"],["artwork","Icons","grid-2x2"]] as const;
+  const current=artworkMode()?"artwork":"list";
+  return `<div class="layout-picker">${modes.map(([mode,label,glyph])=>{
+   const name=h(t(label));
+   return `<button data-layout="${mode}" aria-pressed="${current===mode}" title="${name}" aria-label="${name}">${panelIcon(glyph)}</button>`;
+  }).join("")}</div>`;
  }
 
  function catalogImage(song:Song,artist?:string){

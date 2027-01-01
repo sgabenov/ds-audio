@@ -6,6 +6,7 @@
 
 ### Library and queue
 
+- The view switcher now calls the grid “Icons” in tooltips and screen reader labels. Saved views stay unchanged. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - The track number column now shows “№” and defaults to 44 px, saving 34 px for other fields. The tooltip and screen reader label retain the full name. Custom widths and the separate row index are preserved. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |
