@@ -16,6 +16,7 @@
 
 ### Library and queue
 
+- Removed the Smart playlist label above Recently Added. The track list now starts directly below the toolbar in Audio Station. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Hovering the playback button fills its entire table cell, covering the current row marker at both corners. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Action shows track commands only for selected items across the library, radio and queue. Section commands remain available without a selection. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Home hides Action when nothing is selected. Choose visible modules in Interface → Home or the layout editor. [#56](https://github.com/sgabenov/ds-audio/issues/56)
@@ -27,6 +28,7 @@
 
 | Before | After |
 | --- | --- |
+| ![Recently Added before](design-system/skins/station/references/recently-added-before.png) | ![Recently Added after](design-system/skins/station/references/recently-added-after.png) |
 | ![Playback before](design-system/skins/station/references/playback-hover-before.png) | ![Playback after](design-system/skins/station/references/playback-hover-after.png) |
 | ![All Music before](design-system/skins/station/references/number-songs-before.png) | ![All Music after](design-system/skins/station/references/number-songs-after.png) |
 | ![Playing Queue before](design-system/skins/station/references/number-playing-queue-before.png) | ![Playing Queue after](design-system/skins/station/references/number-playing-queue-after.png) |

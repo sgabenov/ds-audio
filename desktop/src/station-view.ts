@@ -439,7 +439,7 @@ export function stationView(context:StationContext) {
     search?"Try another search or connect another music source.":"Connect your server or import a music folder to get started.",
     `<button class="button primary" data-action="server">${stationGlyph("plus")}${t("Connect a server")}</button><button class="button" data-action="import">${stationGlyph("folders")}${t("Import music")}</button><button class="button" data-action="import-files">${stationGlyph("music-2")}${t("Import audio files")}</button>`);
   }
-  if(view==="mix:random")return songTable(shownSongs);
+  if(view==="mix:random"||view==="mix:added")return songTable(shownSongs);
   const albums=uniqueAlbums(shownSongs);
   if(view==="albums"||view.startsWith("artist:"))collectionOrder=albums.map(albumID);
   if(view==="library"&&!search)return libraryHome(albums);
