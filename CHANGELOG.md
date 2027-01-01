@@ -16,6 +16,7 @@
 
 ### Library and queue
 
+- Stations and Podcasts keep their tabs in place while results load. Switching sections in Preferences, artist discography and the Home editor keeps button labels at a consistent weight. [#70](https://github.com/sgabenov/ds-audio/issues/70)
 - Smart mixes uses the same gray icons as the sidebar in both Icons and List views, with neutral tile backgrounds. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Removed the Smart playlist label above Recently Added. The track list now starts directly below the toolbar in Audio Station. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Hovering the playback button fills its entire table cell, covering the current row marker at both corners. [#71](https://github.com/sgabenov/ds-audio/issues/71)
@@ -29,6 +30,12 @@
 
 | Before | After |
 | --- | --- |
+| ![Stations tabs before](design-system/skins/station/references/tabs-radio-before.png) | ![Stations tabs after](design-system/skins/station/references/tabs-radio-after.png) |
+| ![Artist discography tabs before](design-system/skins/station/references/tabs-discography-before.png) | ![Artist discography tabs after](design-system/skins/station/references/tabs-discography-after.png) |
+| ![Interface tabs before](design-system/skins/station/references/tabs-interface-before.png) | ![Interface tabs after](design-system/skins/station/references/tabs-interface-after.png) |
+| ![Online services tabs before](design-system/skins/station/references/tabs-online-before.png) | ![Online services tabs after](design-system/skins/station/references/tabs-online-after.png) |
+| ![Track display preview tabs before](design-system/skins/station/references/tabs-preview-before.png) | ![Track display preview tabs after](design-system/skins/station/references/tabs-preview-after.png) |
+| ![Edit layout tabs before](design-system/skins/station/references/tabs-editor-before.png) | ![Edit layout tabs after](design-system/skins/station/references/tabs-editor-after.png) |
 | ![Smart mixes icons before](design-system/skins/station/references/mixes-icons-light-before.png) | ![Smart mixes icons after](design-system/skins/station/references/mixes-icons-light-after.png) |
 | ![Smart mixes list before](design-system/skins/station/references/mixes-list-light-before.png) | ![Smart mixes list after](design-system/skins/station/references/mixes-list-light-after.png) |
 | ![Recently Added before](design-system/skins/station/references/recently-added-before.png) | ![Recently Added after](design-system/skins/station/references/recently-added-after.png) |

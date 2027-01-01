@@ -83,7 +83,6 @@ button:where(.button,.icon-button,.station-button):where(:not(.play-button)):act
 .radio-sources button[aria-pressed=true],.radio-categories button:hover,.radio-sources button:hover {
  background:var(--soft);color:var(--accent);
 }
-.radio-sources button[aria-pressed=true] {font-weight:600}
 .radio-heading {min-height:32px;margin:0 0 10px}
 .radio-heading button {color:var(--accent);padding:0}
 .radio-heading span,.radio-categories span {color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
@@ -144,11 +143,11 @@ button:where(.button,.icon-button,.station-button):where(:not(.play-button)):act
 #discography-preferences .online-tabs {margin-bottom:15px}
 [data-skin] .section-tabs button {
  min-width:87px;padding:0 10px;min-height:25px;border:0;border-radius:4px;font-size:12px;
- font-weight:550;transform:none;color:var(--text);background:transparent;
+ font-weight:600;transform:none;transition:none;color:var(--text);background:transparent;
 }
 [data-skin] .section-tabs button:hover {color:var(--accent)}
 [data-skin] .section-tabs button[aria-pressed=true] {
- background:var(--surface);color:var(--accent);box-shadow:0 1px 3px #0b273226;font-weight:650;
+ background:var(--surface);color:var(--accent);box-shadow:0 1px 3px #0b273226;
 }
 .radio-bar.station-tools {justify-content:flex-start;gap:10px;font-size:12px;color:var(--muted)}
 .station-tools .radio-sources {margin-left:auto;gap:6px}

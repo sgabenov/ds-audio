@@ -2614,8 +2614,8 @@ function animateRender(previous:typeof rendered,closingPlayer:HTMLElement|null,c
   const animation=node.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform}],{duration:220,easing:"cubic-bezier(0.4, 0, 1, 1)",fill:"forwards"});
   void animation.finished.finally(()=>node.remove()).catch(()=>{});
  };
- // Favorites tabs share one surface. Page and card entrance animations would move the tab strip or flash its contents.
- if(previous.content!==rendered.content&&!rendered.expanded&&!app.querySelector(".favorites-toolbar")){
+ // Keep peer navigation stationary across view changes and loading renders.
+ if(previous.content!==rendered.content&&!rendered.expanded&&!app.querySelector(".favorites-toolbar, .content .section-tabs")){
   // A transformed parent moves fixed column menus while the page is entering.
   if(!stationActive()||!app.querySelector(".track-list"))enter(".content",[{opacity:.01,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],240);
   document.querySelectorAll<HTMLElement>(".album-grid>.album-card,.artist-grid>.artist-card").forEach((node,i)=>{if(i<12)node.animate([{opacity:.01,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],{duration:280,delay:Math.min(i,5)*20,easing,fill:"backwards"});});

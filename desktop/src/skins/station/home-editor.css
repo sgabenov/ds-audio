@@ -215,9 +215,9 @@
 #home-editor .hs-side,#home-editor .hs-body>.hs-info {background:var(--sidebar);border-left:1px solid var(--line)}
 #home-editor .hs-side {display:flex;flex-direction:column;min-height:0}
 #home-editor .hs-tabs {display:flex;flex:none;padding:3px;margin:13px 13px 0;gap:2px;background:var(--station-control);border-radius:7px}
-#home-editor .hs-tabs button {flex:1;min-width:0;padding:7px 4px;border-radius:5px;color:var(--station-ink);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home-editor .hs-tabs button {font-weight:600;transition:none;flex:1;min-width:0;padding:7px 4px;border-radius:5px;color:var(--station-ink);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #home-editor .hs-tabs button:hover {color:var(--accent)}
-#home-editor .hs-tabs [aria-selected=true] {background:var(--surface);box-shadow:0 1px 3px #0002;color:var(--accent);font-weight:600}
+#home-editor .hs-tabs [aria-selected=true] {background:var(--surface);box-shadow:0 1px 3px #0002;color:var(--accent)}
 #home-editor #hs-panel {display:flex;flex-direction:column;flex:1;min-height:0}
 #home-editor .hs-pool {display:flex;flex-direction:column;gap:11px;padding:12px 13px 8px;min-height:0;flex:1}
 #home-editor .hs-search {position:relative;flex:none}

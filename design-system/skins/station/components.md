@@ -9,13 +9,21 @@ This catalog describes the default desktop skin. Links to release images show th
 | Role | Where it appears | How it works today |
 | --- | --- | --- |
 | Destination | Library and Settings sidebars | `.nav-item` marks the current page with `aria-current`. The Library can display counts. [Navigation](../../../desktop/src/station-navigation.ts) supplies the groups and icons. |
-| Peer view | Interface, Stations, Podcasts, Favorites | `.section-tabs` uses buttons with `aria-pressed`. The active button has a raised surface. Buttons wrap as units when space runs out. |
+| Peer view | Stations, Podcasts, Favorites, artist discography, Interface and Online services | `.section-tabs` uses buttons with `aria-pressed`. The active button has a raised surface. Buttons wrap as units when space runs out. |
 | Presentation | All Music and other list/artwork screens | `.layout-picker` places two icon buttons together. The active button is blue with a white icon. Changing the view keeps the same collection. |
 | Filter | Favorites → Tracks | All sources opens a menu. Radio stations have their own destination within Favorites, separate from the track queue. See [Favorites](../../../docs/screenshots/0.3.4/favorites.png). |
 | Command | Library toolbar | `.music-actions` groups primary playback, secondary actions and menus. [music-actions.ts](../../../desktop/src/music-actions.ts) varies the commands by view and selection. Random 100 has Regenerate instead of the usual Shuffle and rating filter. |
 | Context menu | Track actions and playlist overflow | `.track-menu` uses a summary and popup. Ordinary menu items have 28 px rows, 12 px side insets and a 9 px icon gap. [playlistMenu](../../../desktop/src/playlist-index.ts) offers Play, Open and Edit for local playlists. |
 
 The [Playlists toolbar](../../../docs/screenshots/0.3.5/lists.png) shows Play, Create and Edit. Availability depends on selection. The [playlist detail view](../../../docs/screenshots/0.3.6/playlist-empty-after.png) has its own return and management actions. Selecting a rating applies it directly, including to a multi-track selection. Removal can require a separate confirmation.
+
+### Stable section tabs
+
+Use 12 px system type at weight 600 for every segment, including the active one. Show selection with the surface, accent text and shadow. Keep the same padding, border width and position on hover, press and selection. Edit Layout and Track display preview follow the same motion rule.
+
+Keep the strip visible while results load. Skip page entrance effects on a container that holds the strip. At a fixed window size, switching tabs must leave each button in place, even when the group wraps.
+
+To check, switch between Radio Browser and SHOUTcast with motion enabled and a delayed response. Compare button positions and dimensions frame by frame through loading and completion. Repeat in a narrow window with longer translated labels. The strip must stay fully opaque throughout.
 
 ## Multiple selection
 

@@ -38,11 +38,11 @@ Both identify the current page. The different selection treatment comes from `na
 
 | Screen | Current control | Button |
 | --- | --- | --- |
-| Podcasts | <img src="references/podcasts.png" width="190" alt="Explore selected next to My podcasts"> | 25 px, system 12/650 selected |
-| Settings → Interface | <img src="references/interface.png" width="182" alt="Sidebar selected on a raised segment next to Home"> | 25 px, system 12/650 selected |
-| Stations | <img src="references/stations.png" width="464" alt="Radio Browser and three other station sources in a segmented strip"> | 25 px, system 12/650 selected |
+| Podcasts | <img src="references/podcasts.png" width="190" alt="Explore selected next to My podcasts"> | 25 px, system 12/600 |
+| Settings → Interface | <img src="references/tabs-interface-after.png" width="293" alt="Sidebar selected next to Home and Behavior"> | 25 px, system 12/600 |
+| Stations | <img src="references/tabs-radio-after.png" width="475" alt="Radio Browser and three other station sources in a segmented strip"> | 25 px, system 12/600 |
 
-All three use `.section-tabs`. The group wraps and highlights a raised segment. [Favorites](../../../docs/screenshots/0.3.6/favorites-tabs-after.png) also keeps each icon, title and count on one button. The blue List/Artwork selector in All Music changes presentation within a section.
+These screens share [stable section tabs](components.md#stable-section-tabs) with Favorites, artist discography and Online services. The active segment stays raised without resizing its neighbors. [Favorites](../../../docs/screenshots/0.3.6/favorites-tabs-after.png) also keeps each icon, title and count on one button. The blue List/Artwork selector in All Music changes presentation within a section.
 
 **Earlier appearance.** Before 0.3.6, [Podcasts](../../../docs/screenshots/0.3.6/podcasts-tabs-before.png) and [Favorites](../../../docs/screenshots/0.3.6/favorites-tabs-before.png) used underlined 43 px buttons and horizontal scrolling.
 

@@ -6,7 +6,6 @@
 .podcast-search,.podcast-bar,.podcast-caption,.podcast-heading,.podcast-switch,.podcast-search label {display:flex;align-items:center;gap:8px}
 .podcast-tabs {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .podcast-tabs + .podcast-grid {margin-top:16px}
-.podcast-tabs .podcast-switch[aria-pressed=true] {font-weight:600}
 .podcast-rank {color:var(--accent);font-variant-numeric:tabular-nums}
 .podcast-search {width:100%;max-width:850px;min-width:0;flex-wrap:wrap}
 .podcast-search select {
@@ -21,7 +20,7 @@
 .podcast-search input[type] {flex:1;width:100%;min-width:0;border:none;padding:0;background:transparent;outline:none;box-shadow:none;font:inherit;font-size:13px;color:var(--text)}
 .podcast-search input[type]:focus-visible {outline:none}
 .workspace .content .podcast-search .button {height:32px;min-width:84px;justify-content:center}
-.podcast-switch {color:var(--accent);font-size:13px;gap:5px;padding:5px 0}
+.podcast-switch {color:var(--accent);font-size:13px;font-weight:600;transition:none;gap:5px;padding:5px 0}
 .podcast-switch:hover {text-decoration:underline}
 .podcast-bar {gap:12px 18px;flex-wrap:wrap;padding-block:16px 12px}
 .podcast-caption {width:100%;justify-content:space-between;min-height:25px}
