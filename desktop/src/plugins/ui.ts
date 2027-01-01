@@ -23,7 +23,7 @@ function info(p:Extension,h:Escape){
 export function pluginSettings(icon:Icon,h:Escape){
  const rows=installed.map(p=>`<div class="setting-row">
   ${icon(p.skin?"palette":"puzzle")}${info(p,h)}
-  <label class="online-toggle"><input type="checkbox" role="switch" aria-label="${h(p.name)}" data-plugin-toggle="${p.id}" ${p.enabled?"checked":""}></label>
+  <label class="online-toggle"><input type="checkbox" role="switch" aria-label="${h(p.name)}" data-plugin-toggle="${p.digest}" ${p.enabled?"checked":""}></label>
   <button class="button subtle" data-plugin-remove="${p.id}" aria-label="${t("Remove")} · ${h(p.name)}">${icon("trash-2")}</button>
  </div>`).join("");
  return `<section class="plugin-manager">
@@ -98,10 +98,6 @@ export function bindManager(root:HTMLElement,host:Host){
  };
  manager.querySelector<HTMLButtonElement>("[data-plugins-folder]")!.onclick=()=>void host.run(()=>Service.openPluginFolder());
  manager.querySelector<HTMLButtonElement>("[data-plugins-refresh]")!.onclick=()=>void host.run(async()=>{await refreshPlugins();await host.changed()});
- manager.querySelectorAll<HTMLInputElement>("[data-plugin-toggle]").forEach(box=>box.onchange=()=>void host.run(async()=>{
-  try{enablePlugin(box.dataset.pluginToggle!,box.checked)}catch(err){box.checked=!box.checked;throw err}
-  await host.changed();
- }));
  manager.querySelectorAll<HTMLButtonElement>("[data-plugin-remove]").forEach(button=>button.onclick=()=>{
   const p=installed.find(item=>item.id===button.dataset.pluginRemove)!;
   ask(host,t("Remove")+"?",info(p,host.h),t("Remove"),async()=>{

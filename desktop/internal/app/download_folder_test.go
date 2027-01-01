@@ -49,7 +49,13 @@ func TestDownloadFolderChange(t *testing.T) {
 	if len(reopened.Downloads()) != 2 {
 		t.Fatal("downloads did not survive restart")
 	}
-	if err := reopened.ChooseDownloadFolder(true); err != nil {
+	if _, err := reopened.ChooseDownloadFolder(true); err != nil {
+		t.Fatal(err)
+	}
+	if location, err := reopened.DownloadFolderSettings(); err != nil || location.Path != next {
+		t.Fatal("unsaved folder changed", location, err)
+	}
+	if err := reopened.SaveDownloadFolder(); err != nil {
 		t.Fatal(err)
 	}
 	if location, err := reopened.DownloadFolderSettings(); err != nil || location.Path != folder || location.Custom {

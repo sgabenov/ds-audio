@@ -1,3 +1,4 @@
+import type {PreferencesDraft} from "./preferences-draft";
 import {confirmChange} from "./dialogs";
 import {countLabel,getLanguage,t} from "./i18n";
 import {Service,type MusicFolders} from "./mygo";
@@ -53,7 +54,12 @@ export async function showLocalFolders(panel:HTMLElement,demo:boolean){
  }
 }
 
-export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:(s:string)=>string,run:(fn:()=>Promise<unknown>)=>Promise<void>,mountIcons:(node:ParentNode)=>void){
+export async function saveIndexing(options:NonNullable<PreferencesDraft["indexing"]>,demo:boolean){
+ if(demo)Object.assign(example,options);
+ else await Service.setMusicIndexing(options.interval,options.recursive);
+}
+
+export async function bindMusicFolders(app:HTMLElement,draft:PreferencesDraft,changed:()=>void,demo:boolean,icon:Icon,h:(s:string)=>string,run:(fn:()=>Promise<unknown>)=>Promise<void>,mountIcons:(node:ParentNode)=>void){
  const panel=app.querySelector<HTMLElement>("#music-folders");
  if(!panel)return;
  const request=++revision;
@@ -66,8 +72,8 @@ export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:
  const recursive=panel.querySelector<HTMLInputElement>("#scan-recursive")!;
  const list=panel.querySelector<HTMLElement>("#folder-list")!;
  const busy=!!model.running;
- interval.value=String(model.interval);
- recursive.checked=model.recursive;
+ interval.value=String(draft.indexing?.interval??model.interval);
+ recursive.checked=draft.indexing?.recursive??model.recursive;
  interval.disabled=recursive.disabled=busy;
  add.disabled=busy||demo;
  if(grant)grant.disabled=busy||demo;
@@ -84,7 +90,7 @@ export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:
  const change=(task:()=>Promise<void>)=>void run(async()=>{
   if(grant)grant.disabled=true;
   add.disabled=scan.disabled=interval.disabled=recursive.disabled=true;
-  try{await task()}finally{await bindMusicFolders(app,demo,icon,h,run,mountIcons)}
+  try{await task()}finally{await bindMusicFolders(app,draft,changed,demo,icon,h,run,mountIcons)}
  });
  add.onclick=()=>change(async()=>{await Service.chooseMusicFolders(true)});
  if(grant)grant.onclick=()=>change(async()=>{
@@ -97,10 +103,11 @@ export async function bindMusicFolders(app:HTMLElement,demo:boolean,icon:Icon,h:
   if(demo){for(const f of model.folders)f.checked=Date.now();return;}
   if(busy)await Service.stopMusicScan();else await Service.scanMusicFolders();
  });
- interval.onchange=recursive.onchange=()=>change(async()=>{
-  if(demo){model.interval=Number(interval.value);model.recursive=recursive.checked;return;}
-  await Service.setMusicIndexing(Number(interval.value),recursive.checked);
- });
+ interval.onchange=recursive.onchange=()=>{
+  const next={interval:Number(interval.value),recursive:recursive.checked};
+  draft.indexing=next.interval===model.interval&&next.recursive===model.recursive?undefined:next;
+  changed();
+ };
  for(const button of list.querySelectorAll<HTMLButtonElement>("[data-forget]")){
   button.onclick=async()=>{
    const folder=model.folders[Number(button.dataset.forget)];

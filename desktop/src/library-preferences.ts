@@ -1,9 +1,10 @@
+import type {PreferencesDraft} from "./preferences-draft";
 import {dialogHeading, dialogFooter} from "./dialogs";
 import {countLabel,getLanguage,t} from "./i18n";
 import {Service,type LibraryUsage,type Song,type State} from "./mygo";
 
 type Escape=(text:string)=>string;
-type Action="sync"|"offline"|"downloads"|"artwork"|"lyrics"|"rebuild"|"restore";
+type Action="sync"|"downloads"|"artwork"|"lyrics"|"rebuild"|"restore";
 let latestBinding=0;
 let working:Action|undefined;
 let example:LibraryUsage|undefined;
@@ -27,7 +28,7 @@ export function libraryPreferences(state:State,source:string,icon:Escape,h:Escap
  return `<div class="library-preferences" aria-busy="${!!working}">
  <section><h2>${t("Library Sync")}<small role="status" ${local?"":"data-connection-status"}>${offline?t("Offline"):local?t("Local music"):t("Checking connection…")}</small></h2>
  <div class="setting-row" data-preference="Sync now">${icon(local?"folder":"server")}<span><strong>${h(name)}</strong><small>${t("Last successful sync")} · <time id="library-date">—</time></small></span>${button("sync","Sync Now")}</div>
- <label class="setting-row" data-preference="Offline mode">${icon("wifi-off")}<span>${t("Offline mode")}<small>${t("Play only Local Music and downloads until you reconnect.")}</small></span><input type="checkbox" id="library-offline" ${offline?"checked":""} ${working?"disabled":""}></label></section>
+ <label class="setting-row" data-preference="Offline mode">${icon("wifi-off")}<span>${t("Offline mode")}<small>${t("Play only Local Music and downloads until you reconnect.")}</small></span><input type="checkbox" id="library-offline" data-setting="libraryOffline" ${offline?"checked":""} ${working?"disabled":""}></label></section>
  <section><h2>${t("Downloads")}</h2>
  <div class="setting-row" data-preference="Download folder">${icon("folder-open")}
   <span><strong>${t("Download folder")}</strong><small id="download-path" aria-live="polite">—</small></span>
@@ -45,6 +46,7 @@ export function libraryPreferences(state:State,source:string,icon:Escape,h:Escap
 }
 
 type Controls={
+ draft:PreferencesDraft;changed:()=>void;
  demo:boolean;source:string;offline:boolean;songs:Song[];h:Escape;
  modal:(html:string)=>void;close:()=>void;
  run:(fn:()=>Promise<unknown>)=>Promise<void>;
@@ -79,11 +81,11 @@ export async function bindLibraryPreferences(app:HTMLElement,c:Controls){
    }finally{working=undefined;c.refresh();}
   });
  }
- field.onchange=()=>perform("offline");
+
  const choose=root.querySelector<HTMLButtonElement>("#choose-download-folder")!;
  const reset=root.querySelector<HTMLButtonElement>("#reset-download-folder")!;
  async function location(){
-  const folder=demo?{path:"~/Music/DS Station",custom:false}:await Service.downloadFolderSettings();
+  const folder=c.draft.folder??(demo?{path:"~/Music/DS Station",custom:false}:await Service.downloadFolderSettings());
   if(!root?.isConnected||root.dataset.request!==request)return;
   root.querySelector("#download-path")!.textContent=folder.path;
   choose.disabled=!!working||demo;
@@ -91,7 +93,14 @@ export async function bindLibraryPreferences(app:HTMLElement,c:Controls){
  }
  for(const control of [choose,reset])control.onclick=()=>void c.run(async()=>{
   choose.disabled=reset.disabled=true;
-  try{await Service.chooseDownloadFolder(control===reset);}
+  try{
+   const current=await Service.downloadFolderSettings();
+   const next=await Service.chooseDownloadFolder(control===reset);
+   if(next&&root.isConnected){
+    c.draft.folder=next.path===current.path&&next.custom===current.custom?undefined:next;
+    c.changed();
+   }
+  }
   finally{await location();}
  });
  void c.run(location);

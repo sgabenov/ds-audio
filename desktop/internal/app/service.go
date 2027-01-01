@@ -43,6 +43,7 @@ type Service struct {
 	mu            sync.Mutex
 	downloadMu    sync.Mutex
 	downloads     downloadConfig
+	pendingDir    *DownloadFolder
 	plugins       *plugins.Store
 	loginLocks    sync.Map // per-profile login serialization for parallel artwork and stream requests
 	pendingOTP    map[string]bool

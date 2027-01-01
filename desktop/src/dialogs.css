@@ -25,6 +25,7 @@
 .modal.standard-dialog .button.destructive:enabled:hover {background:#9c333a}
 dialog.standard-dialog {margin:auto}
 dialog.standard-dialog::backdrop {background:#15151955;backdrop-filter:blur(5px)}
+.standard-dialog.confirm-change .dialog-footer {flex-wrap:wrap}
 .standard-dialog.confirm-change p {font-size:13px;line-height:1.5;color:var(--text);white-space:pre-line}
 .standard-dialog :is(p,.setting-note,.audio-note) {font-size:12px;line-height:18px;color:var(--muted);margin:0}
 .standard-dialog .form-error:not(:empty) {color:var(--danger,#bc4048)}

@@ -129,8 +129,9 @@ export function audioOutput(elements:HTMLAudioElement[],effects:AudioEffects,pla
  function persist(choice:Choice){
   if(!demo)localStorage.setItem(storageKey,JSON.stringify(choice));
  }
- // Playback preferences still route immediately. Only the dialog previews a device.
+ // Device changes are audible immediately but stay provisional until Save.
  function previewRoute(changed:()=>void){
+  const parent=preview;
   const session={saved:selected,changed};
   preview=session;
   const dirty=()=>selected.engine!==session.saved.engine||selected.id!==session.saved.id||selected.pair!==session.saved.pair;
@@ -139,9 +140,10 @@ export function audioOutput(elements:HTMLAudioElement[],effects:AudioEffects,pla
    save(){
     if(dirty())persist(selected);
     session.saved=selected;
+    if(parent){parent.saved=selected;parent.changed();}
    },
    close(){
-    preview=undefined;
+    preview=parent;
     if(!dirty())return;
     if(pending)void pending.then(()=>route(session.saved,false));
     else void route(session.saved,false);

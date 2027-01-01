@@ -1,3 +1,4 @@
+import type {PreferencesDraft} from "./preferences-draft";
 import {confirmChange} from "./dialogs";
 import {Service,type ServiceAccounts,type State,type OnlineReview} from "./mygo";
 import {enabledTypes,releaseTypes} from "./release-types";
@@ -67,18 +68,18 @@ export function onlineSettings(state:State,icon:(name:string)=>string,h:Escape){
   ${row("Share now playing",checkbox("lastNow"))}
   <p class="setting-note">${t("Only new plays are shared. Skips, radio and podcasts are excluded.")}</p>
  </section>
- <div class="actions" data-footer><span role="status"></span>${button("reset","Cancel")}<button type="submit" class="button primary">${t("Save")}</button></div>
+ <div class="actions" data-footer><span role="status"></span></div>
  <p role="alert"></p>
  </form>`;
 }
 
-export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,demo:boolean,save:(values:Record<string,string>)=>Promise<void>,updated:()=>void){
+export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,demo:boolean,draft:PreferencesDraft,changed:()=>void,save:(values:Record<string,string>)=>Promise<void>,updated:()=>void){
  const get=<T extends HTMLElement=HTMLElement>(s:string)=>form.querySelector<T>(s)!;
  const fields=(name:string)=>Array.from(form.querySelectorAll<HTMLInputElement>(`[name="${name}"]`));
  const input=(name:string)=>get<HTMLInputElement>(`[name="${name}"]`);
  const select=(name:string)=>get<HTMLSelectElement>(`[name="${name}"]`);
  const action=(name:string)=>get<HTMLButtonElement>(`[data-online="${name}"]`);
- const submit=get<HTMLButtonElement>("[type=submit]"),message=get("[role=status]"),error=get("[role=alert]"),auth=get("[data-auth]");
+ const message=get("[role=status]"),error=get("[role=alert]"),auth=get("[data-auth]");
  const offline=state.settings.libraryOffline==="true";
  let accounts:ServiceAccounts={last:"",fan:false,pending:false},baseline="",busy=false,ready=false,reviewing=false;
  const connected=(name:string)=>name==="Last.fm"?!!accounts.last:name==="fanart.tv"?accounts.fan:true;
@@ -91,8 +92,7 @@ export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,dem
   result.discographySource=result["first.releases"];
   return result;
  }
- function choices(reset:boolean){
-  const cfg=state.settings;
+ function choices(reset:boolean,cfg=state.settings){
   for(const [id,,,list] of kinds){
    const a=select("first."+id),b=select("fallback."+id),available=list.filter(connected);
    let first=reset?cfg["first."+id]:a.value;
@@ -112,14 +112,19 @@ export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,dem
    b.title=b.value==="any"?order.slice(1).join(" → "):"";
   }
  }
- function reset(){
-  const cfg=state.settings;
+ function populate(cfg:State["settings"]){
   select("artistPhotos").value=cfg.artistPhotos||"artist";
-  for(const el of fields("kind"))el.checked=enabledTypes(cfg).some(([id])=>id===el.value);
+  for(const el of fields("kind"))el.checked=cfg.discographyTypes!==""&&enabledTypes(cfg).some(([id])=>id===el.value);
   input("autoArtist").checked=cfg.autoArtist==="true";
   input("scrobble").checked=!!accounts.last&&cfg.scrobble==="true";
   input("lastNow").checked=input("scrobble").checked&&cfg.lastNow==="true";
-  choices(true);baseline=JSON.stringify(values());sync();
+  choices(true,cfg);
+ }
+ function reset(){
+  populate(state.settings);
+  baseline=JSON.stringify(values());
+  if(draft.online)populate(draft.online);
+  sync();
  }
  const included=()=>fields("include").filter(el=>!el.disabled&&el.checked).map(el=>el.value);
  function sync(status=""){
@@ -131,8 +136,11 @@ export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,dem
   input("lastNow").disabled=!input("scrobble").checked;
   const dirty=baseline!==JSON.stringify(values());
   message.textContent=n?status:t("Select at least one type.");
-  submit.disabled=!ready||!dirty||busy||!n;
-  action("reset").disabled=!dirty||busy;
+  if(ready&&form.isConnected){
+   draft.online=dirty?values():undefined;
+   draft.invalid=!n;
+   changed();
+  }
   get("[data-footer]").hidden=tab===2&&!dirty;
   action("check").disabled=dirty||offline||!included().length||!ready||busy;
   get("[data-check-note]").textContent=offline?t("Offline mode"):dirty?t("Save changes first"):status;
@@ -197,15 +205,10 @@ export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,dem
  function fail(e:unknown){error.textContent=t("Update failed")+" · "+String(e)}
  async function perform(name:string){
   if(busy)return;
-  if(name==="reset"){reset();return}
-  if(demo&&name!=="save"){error.textContent=t("Available in the desktop app");return}
+  if(demo){error.textContent=t("Available in the desktop app");return}
   busy=true;sync();error.textContent="";
   try{
-   if(name==="save"){
-    const current=values();
-    await save(current);
-    baseline=JSON.stringify(current);message.textContent=t("Saved in DS Audio");
-   }else if(name==="check"){
+   if(name==="check"){
     await Service.startOnlineScan(select("scope").value,select("mode").value,included());
     reviewing=true;await poll();
    }else if(name==="stop"){
@@ -256,12 +259,13 @@ export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,dem
    const p=get("#release-types");p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));
   }
  };
- form.onsubmit=e=>{e.preventDefault();if(!auth.hidden)void perform("connect");else if(!submit.disabled)void perform("save")};
+ form.onsubmit=e=>{e.preventDefault();if(!auth.hidden)void perform("connect");else form.closest(".workspace")?.querySelector<HTMLButtonElement>(".preferences-save")?.click()};
  reset();show(tab);
  if(demo){ready=true;sync();return}
+ form.inert=true;
  void Promise.all([Service.onlineAccounts(),Service.onlineProgress()]).then(([a,r])=>{
   if(!form.isConnected)return;
-  accounts=a;ready=true;reset();if(accounts.pending&&tab===3)connectForm(0);
+  form.inert=false;accounts=a;ready=true;reset();if(accounts.pending&&tab===3)connectForm(0);
   if(r.running||r.total||r.failed)display(r);
  }).catch(fail);
 }

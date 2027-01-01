@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+### Preferences
+
+- Save edits from the top of each Preferences tab with Save or ⌘S / Ctrl+S. Switching tabs, following a search result or closing Preferences with unsaved edits offers Save, Discard changes and Cancel. Playback devices can be previewed before saving. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![General settings before](design-system/skins/station/references/settings-save-before.png) | ![General settings after](design-system/skins/station/references/settings-save-after.png) |
+
+![Unsaved changes dialog](design-system/skins/station/references/settings-discard.png)
+
 ### Library and queue
 
 - Hovering the playback button fills its entire table cell, covering the current row marker at both corners. [#71](https://github.com/sgabenov/ds-audio/issues/71)

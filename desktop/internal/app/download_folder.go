@@ -70,8 +70,12 @@ func (s *Service) DownloadFolderSettings() (DownloadFolder, error) {
 	if cfg.unreadable {
 		return DownloadFolder{}, errors.New("cannot read download locations")
 	}
-	if cfg.Folder != "" {
-		return DownloadFolder{Path: cfg.Folder, Custom: true}, nil
+	return downloadLocation(cfg.Folder)
+}
+
+func downloadLocation(folder string) (DownloadFolder, error) {
+	if folder != "" {
+		return DownloadFolder{Path: folder, Custom: true}, nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -80,40 +84,62 @@ func (s *Service) DownloadFolderSettings() (DownloadFolder, error) {
 	return DownloadFolder{Path: filepath.Join(home, "Music", "DS Station")}, nil
 }
 
-func (s *Service) ChooseDownloadFolder(reset bool) error {
+func (s *Service) ChooseDownloadFolder(reset bool) (*DownloadFolder, error) {
 	folder := ""
 	if !reset {
 		current, err := s.DownloadFolderSettings()
 		if err != nil {
-			return err
+			return nil, err
 		}
 		s.mu.Lock()
 		language := s.state.Settings["language"]
 		s.mu.Unlock()
 		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{Title: nativeLanguage(language).text("Download folder"), Directory: true, DefaultPath: current.Path})
 		if err != nil || len(paths) == 0 {
-			return err
+			return nil, err
 		}
 		folder = filepath.Clean(paths[0])
 		if !filepath.IsAbs(folder) {
-			return errors.New("invalid download folder")
+			return nil, errors.New("invalid download folder")
 		}
 		if err = rememberLocalAccess(paths); err != nil {
-			return err
+			return nil, err
 		}
 		probe, err := os.CreateTemp(folder, ".ds-audio-*")
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if err = errors.Join(probe.Close(), os.Remove(probe.Name())); err != nil {
-			return err
+			return nil, err
 		}
 	}
+	choice, err := downloadLocation(folder)
+	if err != nil {
+		return nil, err
+	}
+	s.mu.Lock()
+	s.pendingDir = &choice
+	s.mu.Unlock()
+	return &choice, nil
+}
+
+// Only commit a directory approved by the native picker, never a path from web content.
+func (s *Service) SaveDownloadFolder() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	cfg := s.downloads
-	cfg.Folder = folder
-	return s.saveDownloadsLocked(cfg)
+	if s.pendingDir == nil {
+		return errors.New("no download folder selected")
+	}
+	cfg.Folder = ""
+	if s.pendingDir.Custom {
+		cfg.Folder = s.pendingDir.Path
+	}
+	if err := s.saveDownloadsLocked(cfg); err != nil {
+		return err
+	}
+	s.pendingDir = nil
+	return nil
 }
 
 func (s *Service) prepareDownloadFolder() (string, error) {

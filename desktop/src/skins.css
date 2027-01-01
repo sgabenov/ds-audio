@@ -47,9 +47,10 @@
 #app .toolbar .settings-path svg {width:15px;height:15px;margin:0}
 #app .toolbar .settings-path strong {max-width:none}
 [data-skin=classic] .toolbar .settings-path strong {font-size:16px;font-weight:600;color:var(--heading-color)}
-.settings-path+.station-close {display:grid;place-items:center;width:30px;height:30px;color:var(--muted);--app-region:no-drag}
-.settings-path+.station-close svg {width:18px;height:18px}
-.settings-path+.station-close:hover {color:var(--accent);background:var(--soft)}
+.settings-path~.station-close {display:grid;place-items:center;width:30px;height:30px;color:var(--muted);--app-region:no-drag}
+.settings-path~.station-close svg {width:18px;height:18px}
+.settings-path~.station-close:hover {color:var(--accent);background:var(--soft)}
+#app .toolbar .preferences-save {min-width:84px;height:28px;padding:0 14px;--app-region:no-drag}
 #app .settings-body {margin:0;width:100%;max-width:740px;container-type:inline-size;padding-block:6px 26px}
 .settings-body .actions {flex-wrap:wrap}
 #discography-preferences h2 {font-size:16px;font-weight:650}

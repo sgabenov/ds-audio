@@ -419,7 +419,7 @@ export const Service = {
   checkForUpdates(): Promise<UpdateInfo> {
     return call("Service.CheckForUpdates");
   },
-  chooseDownloadFolder(reset: boolean): Promise<void> {
+  chooseDownloadFolder(reset: boolean): Promise<DownloadFolder | null> {
     return call("Service.ChooseDownloadFolder", reset);
   },
   /** The native picker is the sole source of new roots, including renewed grants. */
@@ -698,6 +698,10 @@ export const Service = {
   /** RevealLocalSong 在系统文件管理器显示已经导入并获授权的音频。 */
   revealLocalSong(id: string): Promise<void> {
     return call("Service.RevealLocalSong", id);
+  },
+  /** Only commit a directory approved by the native picker, never a path from web content. */
+  saveDownloadFolder(): Promise<void> {
+    return call("Service.SaveDownloadFolder");
   },
   /** SaveLyrics 保存每首歌的自定义 LRC 或纯文本歌词。 */
   saveLyrics(id: string, text: string): Promise<void> {

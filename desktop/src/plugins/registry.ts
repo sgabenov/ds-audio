@@ -37,6 +37,10 @@ export async function refreshPlugins(){
  if(localStorage.getItem(grants))persist(next);
 }
 const failures=failureGuard();
+export function savePluginToggles(changes:Map<string,boolean>){
+ persist(installed.map(p=>changes.has(p.digest)?{...p,enabled:changes.get(p.digest)!}:p));
+ for(const digest of changes.keys())failures.reset(digest);
+}
 export function enablePlugin(id:string,enabled:boolean){
  const item=installed.find(p=>p.id===id);
  if(item)failures.reset(item.digest);

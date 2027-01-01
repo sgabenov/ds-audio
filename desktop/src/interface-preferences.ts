@@ -1,7 +1,7 @@
 import "./interface-preferences.css";
 import {t} from "./i18n";
 import {modules,moduleEnabled,setModuleEnabled,homeVisible,readHome,writeHome,setHomeVisible,moduleLabel} from "./home-layout";
-import {homeCommands,rememberHome} from "./home-editor";
+import {homeCommands} from "./home-editor";
 import {openStudio,type EditorHost} from "./home-studio";
 import type {State} from "./mygo";
 import {itemIcon,sidebarGroups,visibilityKey,type InterfaceGroup} from "./station-navigation";
@@ -144,7 +144,6 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
  }
  function studio(id=""){
   openStudio(readHome(settings),id?"module":"edit",host,layout=>{
-   rememberHome(settings);
    writeHome(settings,layout);
    syncHome();
    save();
@@ -152,7 +151,6 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
  }
  edit.onclick=()=>studio();
  for(const master of masters)master.onchange=()=>{
-  rememberHome(settings);
   for(const row of rows)if(row.group===master&&row.toggle.checked)setHomeVisible(settings,row.id,master.checked);
   syncHome();
   save();
@@ -164,7 +162,6 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
    save();
   };
   row.show.onchange=()=>{
-   rememberHome(settings);
    setHomeVisible(settings,row.id,row.show.checked);
    syncHome();
    save();

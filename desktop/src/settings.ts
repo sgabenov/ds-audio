@@ -61,7 +61,7 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
    case "radio": return setting("User-defined radio",`<button class="button" data-action="add-station">${icon("plus")}${t("Add station")}</button>`)
     +setting("M3U / PLS",`<button class="button" data-action="subscribe-radio">${icon("link")}URL</button>`)
     +setting("Playlist",`<button class="button" data-action="import-radio">${icon("folder-open")}${t("Import playlist")}</button>`);
-   case "general": return `${setting("Language",`<select id="language">${languages.map(([code,name])=>`<option value="${code}" ${getLanguage()===code?"selected":""}>${h(name)}</option>`).join("")}</select>`)}${selectedSkin(state.settings.skin).id==="station"&&state.profiles.some(p=>p.providerType==="synologyAudioStation")?setting("Save ratings to Audio Station",`<input data-setting="stationRatings" type="checkbox" ${state.settings.stationRatings!=="false"?"checked":""}>`):""}
+   case "general": return `${setting("Language",`<select id="language">${languages.map(([code,name])=>`<option value="${code}" ${(state.settings.language||getLanguage())===code?"selected":""}>${h(name)}</option>`).join("")}</select>`)}${selectedSkin(state.settings.skin).id==="station"&&state.profiles.some(p=>p.providerType==="synologyAudioStation")?setting("Save ratings to Audio Station",`<input data-setting="stationRatings" type="checkbox" ${state.settings.stationRatings!=="false"?"checked":""}>`):""}
     ${setting("Close to tray",`<input data-setting="closeToTray" type="checkbox" ${state.settings.closeToTray!=="false"?"checked":""}>`)}<p class="setting-note">${t("Keep music playing when you close the window. Reopen it from the system tray or menu bar.")}</p>
     ${setting("Check for updates at startup",`<input data-setting="checkUpdates" type="checkbox" ${state.settings.checkUpdates!=="false"?"checked":""}>`)}
     ${setting("Software updates",`<button class="button" data-action="changelog">${t("Changelog")}</button><button class="button" data-action="check-updates">${t("Check for updates")}</button>`)}
@@ -70,9 +70,9 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
    case "advanced": return `<h2>${t("Diagnostics")}</h2>
     <p class="setting-note">${t("Preview a local report without names, paths, addresses or credentials. Nothing is sent automatically.")}</p>
     <form id="diagnostics">
-     ${setting("App and system",'<input type="checkbox" name="system" checked>')}
-     ${setting("Playback and library",'<input type="checkbox" name="library" checked>')}
-     ${setting("Recent error codes",'<input type="checkbox" name="errors">')}
+     ${setting("App and system",`<input type="checkbox" name="system" data-setting="diagnostics.system" ${state.settings["diagnostics.system"]!=="false"?"checked":""}>`)}
+     ${setting("Playback and library",`<input type="checkbox" name="library" data-setting="diagnostics.library" ${state.settings["diagnostics.library"]!=="false"?"checked":""}>`)}
+     ${setting("Recent error codes",`<input type="checkbox" name="errors" data-setting="diagnostics.errors" ${state.settings["diagnostics.errors"]==="true"?"checked":""}>`)}
      <div class="actions"><button type="submit" class="button primary" data-preference="Diagnostics">${t("Preview report")}</button></div>
     </form>`;
    case "playback": return `${outputControls(platform)}
@@ -95,8 +95,8 @@ export function settingsPage(section:SettingsSection,state:State,platform:string
     ${setting("Preview",`<button class="button" data-action="test-notification">${icon("bell")}${t("Send test notification")}</button>`)}
     <p class="setting-note">${t("Allow notifications for DS Audio in your system settings.")}</p>`;
    case "lyrics": return `${setting("Follow lyrics",`<input data-setting="lyricAutoScroll" type="checkbox" ${state.settings.lyricAutoScroll!=="false"?"checked":""}>`)}
-    ${setting("Text size",`<input data-setting="lyricSize" type="number" min="14" max="42" value="${lyricSize(state.settings.lyricSize)}" required>`)}
-    ${setting("Lyric offset",`<input data-setting="lyricOffset" type="number" min="-60" max="60" step="0.1" value="${Number(state.settings.lyricOffset)||0}" required>`)}
+    ${setting("Text size",`<input data-setting="lyricSize" type="number" min="14" max="42" value="${h(state.settings.lyricSize??String(lyricSize(undefined)))}" required>`)}
+    ${setting("Lyric offset",`<input data-setting="lyricOffset" type="number" min="-60" max="60" step="0.1" value="${h(state.settings.lyricOffset??"0")}" required>`)}
     <p class="audio-note muted">${t("Positive offset shows lyrics earlier.")}</p>
     ${setting("Find online lyrics",`<input data-setting="onlineLyrics" type="checkbox" ${state.settings.onlineLyrics!=="false"?"checked":""}>`)}
     <p class="audio-note muted">${t("When lyrics are missing, send song title, artist, album and duration to LRCLIB. Server credentials are never shared.")}</p>`;

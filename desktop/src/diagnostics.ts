@@ -20,7 +20,8 @@ export function bindDiagnostics(app:HTMLElement,demo:boolean,platform:string,sna
  const form=app.querySelector<HTMLFormElement>("#diagnostics");
  if(!form)return;
  const preview=form.querySelector("button")!;
- form.onchange=()=>{preview.disabled=!form.querySelector("input:checked")};
+ const sync=()=>{preview.disabled=!form.querySelector("input:checked")};
+ form.onchange=sync;sync();
  form.onsubmit=e=>{
   e.preventDefault();
   const options=new FormData(form);

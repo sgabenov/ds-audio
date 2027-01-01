@@ -65,7 +65,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
  return results;
 }
 
-export function bindPreferencesSearch(app:HTMLElement,page:(id:SettingsSection)=>string,open:(id:SettingsSection)=>void,openAudio:()=>void){
+export function bindPreferencesSearch(app:HTMLElement,page:(id:SettingsSection)=>string,open:(id:SettingsSection,tab?:string)=>Promise<boolean>,openAudio:()=>void){
  const field=app.querySelector<HTMLInputElement>("#settings-search");
  if(!field)return;
  const input=field;
@@ -73,10 +73,14 @@ export function bindPreferencesSearch(app:HTMLElement,page:(id:SettingsSection)=
  const list=app.querySelector<HTMLElement>("#settings-results")!;
  let index:Result[]|undefined;
 
- function choose(result:Result){
-  input.value="";filter();
+ async function choose(result:Result){
+  const field=result.target?app.querySelector<HTMLElement>(`.settings-body ${result.target}`):null;
+  const tab=field?.dataset.tab??field?.closest<HTMLElement>("[data-panel]")?.dataset.panel;
+  if(!await open(result.section,tab))return;
+  const current=app.querySelector<HTMLInputElement>("#settings-search")!;
+  current.value="";
+  current.dispatchEvent(new Event("input"));
   app.querySelector(".preference-match")?.classList.remove("preference-match");
-  open(result.section);
   if(result.audio){
    openAudio();
    document.querySelector<HTMLElement>(`#audio-settings [name="${result.audio}"]`)?.focus();
