@@ -6,6 +6,7 @@
 
 ### Library and queue
 
+- In All Music, Action offers Select All until you select tracks. It no longer targets the playing song automatically. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Home actions focus on the current song or selected item. Choose visible modules in Interface → Home or the layout editor. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Playing Queue keeps the position and total inside the queue, freeing sidebar space for the full title. Select a row for track commands. [#53](https://github.com/sgabenov/ds-audio/issues/53)
 - Action now follows the active section and selection. Playlists, Podcasts and Stations no longer show commands for an unrelated song. [#56](https://github.com/sgabenov/ds-audio/issues/56)
@@ -27,6 +28,7 @@
 | ![Podcasts before](design-system/skins/station/references/menu-podcasts-before.png) | ![Podcasts after](design-system/skins/station/references/menu-podcasts-after.png) |
 | ![Stations before](design-system/skins/station/references/menu-radio-before.png) | ![Stations after](design-system/skins/station/references/menu-radio-after.png) |
 | ![Folders before](design-system/skins/station/references/menu-folders-before.png) | ![Folders after](design-system/skins/station/references/menu-folders-after.png) |
+| ![All Music actions before](design-system/skins/station/references/all-music-actions-before.png) | ![All Music actions after](design-system/skins/station/references/all-music-actions-after.png) |
 
 ## 0.3.10
 

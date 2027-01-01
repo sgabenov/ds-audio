@@ -1843,7 +1843,7 @@ function menuTarget(){
  const chosen=actionTracks();
  const inQueue=stationQueue();
  const song=queue[current];
- const trackList=globalSearch()||!collectionKeys[view]&&!favoriteGroup(view)&&!isRadioView(view)&&!isFolder(view)&&
+ const trackList=globalSearch()||view!=="songs"&&!collectionKeys[view]&&!favoriteGroup(view)&&!isRadioView(view)&&!isFolder(view)&&
   !["playlists","podcasts","favorites:playlists","favorites:radio","favorites:podcasts"].includes(view);
  const nowPlaying=!chosen.length&&!!song&&(inQueue||!selectedFolders.size&&(
   libraryDashboard()||trackList&&shownSongs.some(item=>item.id===song.id)));
