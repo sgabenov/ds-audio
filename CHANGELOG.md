@@ -16,6 +16,7 @@
 
 ### Library and queue
 
+- Smart mixes uses the same gray icons as the sidebar in both Icons and List views, with neutral tile backgrounds. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Removed the Smart playlist label above Recently Added. The track list now starts directly below the toolbar in Audio Station. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Hovering the playback button fills its entire table cell, covering the current row marker at both corners. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Action shows track commands only for selected items across the library, radio and queue. Section commands remain available without a selection. [#56](https://github.com/sgabenov/ds-audio/issues/56)
@@ -28,6 +29,8 @@
 
 | Before | After |
 | --- | --- |
+| ![Smart mixes icons before](design-system/skins/station/references/mixes-icons-light-before.png) | ![Smart mixes icons after](design-system/skins/station/references/mixes-icons-light-after.png) |
+| ![Smart mixes list before](design-system/skins/station/references/mixes-list-light-before.png) | ![Smart mixes list after](design-system/skins/station/references/mixes-list-light-after.png) |
 | ![Recently Added before](design-system/skins/station/references/recently-added-before.png) | ![Recently Added after](design-system/skins/station/references/recently-added-after.png) |
 | ![Playback before](design-system/skins/station/references/playback-hover-before.png) | ![Playback after](design-system/skins/station/references/playback-hover-after.png) |
 | ![All Music before](design-system/skins/station/references/number-songs-before.png) | ![All Music after](design-system/skins/station/references/number-songs-after.png) |
