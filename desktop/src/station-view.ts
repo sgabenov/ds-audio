@@ -68,7 +68,7 @@ export function stationView(context:StationContext) {
  const playlistCount=favoritePlaylists.size?
   state.playlists.filter(p=>isSavedPlaylist("playlist:"+p.id)).length+serverPlaylists.filter(p=>isSavedPlaylist("server-playlist:"+p.id)).length:0;
  const isFavorites=view==="favorites"||view.startsWith("favorites:");
- const inFavorites=(isFavorites||view==="mix:favorites")&&!globalSearch();
+ const inFavorites=(isFavorites||view==="mix:favorites"||view==="favorite-radio")&&!globalSearch();
  const showCoverHearts=!inFavorites&&state.settings["station.coverHearts"]!=="false";
  const showSelectionMarks=state.settings["station.selectionMarks"]!=="false";
  function favoriteMenu(kind:string,id:string,extra=""){

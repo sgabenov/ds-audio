@@ -51,6 +51,7 @@
 
 </details>
 
+- My Favorite Radio hides hearts in both List and Icons. Use the station menu to remove a favorite. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Stations and Podcasts keep their tabs in place while results load. Switching sections in Preferences, artist discography and the Home editor keeps button labels at a consistent weight. [#70](https://github.com/sgabenov/ds-audio/issues/70)
 - Smart mixes uses the same gray icons as the sidebar in both Icons and List views, with neutral tile backgrounds. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Removed the Smart playlist label above Recently Added. The track list now starts directly below the toolbar in Audio Station. [#71](https://github.com/sgabenov/ds-audio/issues/71)
@@ -65,6 +66,8 @@
 
 | Before | After |
 | --- | --- |
+| ![My Favorite Radio in List before](design-system/skins/station/references/radio-heart-list-before.png) | ![My Favorite Radio in List after](design-system/skins/station/references/radio-heart-list-after.png) |
+| ![My Favorite Radio in Icons before](design-system/skins/station/references/radio-heart-artwork-before.png) | ![My Favorite Radio in Icons after](design-system/skins/station/references/radio-heart-artwork-after.png) |
 | ![Stations tabs before](design-system/skins/station/references/tabs-radio-before.png) | ![Stations tabs after](design-system/skins/station/references/tabs-radio-after.png) |
 | ![Artist discography tabs before](design-system/skins/station/references/tabs-discography-before.png) | ![Artist discography tabs after](design-system/skins/station/references/tabs-discography-after.png) |
 | ![Interface tabs before](design-system/skins/station/references/tabs-interface-before.png) | ![Interface tabs after](design-system/skins/station/references/tabs-interface-after.png) |
