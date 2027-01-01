@@ -31,7 +31,7 @@ const tables={
 };
 type Kind=keyof typeof tables;
 export type Entry={
- control?:()=>string; playing?:boolean; first?:boolean; label:string; action:string; image:string; trailing?:string;
+ control?:()=>string; playing?:boolean; first?:boolean; label:string; action:string; image:string|(()=>string); trailing?:string;
  values:Partial<Record<Key,string|number>>;
 };
 const sorting:Partial<Record<Kind,{key:Key;descending:boolean}>>={};
@@ -75,7 +75,7 @@ export function catalog(kind:Kind,rows:Entry[],escape:(v:unknown)=>string,start=
  const rowHTML=(row:Entry,index:number)=>`<div class="song-row catalog-row${row.playing?" playing":""}">
     ${flags.playback?row.control?.()||"":""}${flags.index?`<span class="station-index">${start+index+1}</span>`:""}
     <${tag} class="catalog-open" ${scope?`style="grid-area:1 / ${offset+1} / 2 / -1"`:""} ${row.action} ${tag==="div"?`role="row" tabindex="${visible.includes(primary)?-1:0}"`:""} aria-label="${escape(row.label)}" title="${escape(row.label)}">
-     <span class="catalog-art">${row.image}</span>
+     <span class="catalog-art">${typeof row.image==="function"?row.image():row.image}</span>
      ${visible.map(k=>cell(row,k)).join("")}
     </${tag}>${row.trailing||""}
    </div>`;

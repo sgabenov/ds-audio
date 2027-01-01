@@ -9,6 +9,7 @@
 - All eight Favorites tabs share the same Play, Action and List/Artwork controls. Switching tabs keeps the current view and the tabs stay in place. The source filter remains on Tracks. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Favorites opens without a slide or fade. The tab strip stays visible while artwork and empty states load. The comparison below shows the first frame after switching to Artists at 60 Hz. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Artwork grids in Favorites start 16 px below the tabs. Selected covers use an outline and the title count. Check marks stay in lists, where playback indicators take priority. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- In List view, hover over a thumbnail to see the same white heart as in the player. Click to add or remove the album, artist, composer, genre or track shown in that row. The selection and playback stay in place. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Hover over a cover, right-click an item or use Action to save tracks, albums, artists, composers and genres. Selecting several items adds only the missing favorites. If all are already saved, the command removes them. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Favorites now has Composers and Genres tabs. Saving a collection leaves its tracks out of the Favorites smart playlist unless you favorite those tracks individually or as a selection. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Outside Favorites, a saved item shows a solid white heart on a translucent background over the artwork. In Favorites, use the item menu to remove a favorite or unsubscribe from a show. [#71](https://github.com/sgabenov/ds-audio/issues/71)
@@ -16,6 +17,12 @@
 
 | Before | After |
 | --- | --- |
+| ![By Album list before](design-system/skins/station/references/favorite-list-albums-before.png) | ![By Album list after](design-system/skins/station/references/favorite-list-albums.png) |
+| ![By Artist list before](design-system/skins/station/references/favorite-list-artists-before.png) | ![By Artist list after](design-system/skins/station/references/favorite-list-artists.png) |
+| ![All Music list before](design-system/skins/station/references/favorite-list-songs-before.png) | ![All Music list after](design-system/skins/station/references/favorite-list-songs.png) |
+| ![By Composer list before](design-system/skins/station/references/favorite-list-composers-before.png) | ![By Composer list after](design-system/skins/station/references/favorite-list-composers.png) |
+| ![By Genre list before](design-system/skins/station/references/favorite-list-genres-before.png) | ![By Genre list after](design-system/skins/station/references/favorite-list-genres.png) |
+| ![Playing Queue list before](design-system/skins/station/references/favorite-list-playing-queue-before.png) | ![Playing Queue list after](design-system/skins/station/references/favorite-list-playing-queue.png) |
 | ![Artist artwork before](design-system/skins/station/references/favorite-library-artists-before.png) | ![Artist artwork after](design-system/skins/station/references/favorite-library-artists.png) |
 | ![Composer artwork before](design-system/skins/station/references/favorite-library-composers-before.png) | ![Composer artwork after](design-system/skins/station/references/favorite-library-composers.png) |
 | ![Genre artwork before](design-system/skins/station/references/favorite-library-genres-before.png) | ![Genre artwork after](design-system/skins/station/references/favorite-library-genres.png) |

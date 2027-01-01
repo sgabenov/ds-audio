@@ -1744,6 +1744,7 @@ function bindStationRows(root:ParentNode){
   const select=(e:MouseEvent)=>{
    const target=e.target as HTMLElement;
    if(target.closest(".station-control-slot,.song-actions,.cover-play"))return;
+   if(e.type==="click"&&target.closest(".cover-favorite"))return;
    const context=e.type==="contextmenu"&&!e.ctrlKey;
    const toggle=e.metaKey||e.ctrlKey;
    const star=target.closest<HTMLButtonElement>("[data-star]");
@@ -4106,7 +4107,10 @@ function bindRowControls(root:ParentNode){
   await playList(list,false,index);}));
  for(const kind of ["albums","artists","composers","genres","playlists"] as const){
   const attr="data-like-"+kind.slice(0,-1);
-  root.querySelectorAll<HTMLElement>(`[${attr}]`).forEach(node=>node.onclick=()=>void run(()=>toggleCollectionFavorite(kind,[node.getAttribute(attr)!])));
+  root.querySelectorAll<HTMLElement>(`[${attr}]`).forEach(node=>node.onclick=e=>{
+   if(node.matches(".cover-favorite"))e.stopPropagation();
+   void run(()=>toggleCollectionFavorite(kind,[node.getAttribute(attr)!]));
+  });
  }
  root.querySelectorAll<HTMLElement>("[data-favorite]").forEach(node=>node.onclick=()=>void run(()=>toggleFavorite(node.dataset.favorite!)));
  root.querySelectorAll<HTMLInputElement>("[data-select]").forEach(node=>node.onchange=()=>{
