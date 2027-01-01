@@ -6,6 +6,7 @@
 
 ### Library and queue
 
+- Hovering the playback button fills its entire table cell, covering the current row marker at both corners. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Action shows track commands only for selected items across the library, radio and queue. Section commands remain available without a selection. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Home hides Action when nothing is selected. Choose visible modules in Interface → Home or the layout editor. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Playing Queue keeps the position and total inside the queue, freeing sidebar space for the full title. Select a row for track commands. [#53](https://github.com/sgabenov/ds-audio/issues/53)
@@ -16,6 +17,7 @@
 
 | Before | After |
 | --- | --- |
+| ![Playback before](design-system/skins/station/references/playback-hover-before.png) | ![Playback after](design-system/skins/station/references/playback-hover-after.png) |
 | ![All Music before](design-system/skins/station/references/number-songs-before.png) | ![All Music after](design-system/skins/station/references/number-songs-after.png) |
 | ![Playing Queue before](design-system/skins/station/references/number-playing-queue-before.png) | ![Playing Queue after](design-system/skins/station/references/number-playing-queue-after.png) |
 | ![Lyrics before](design-system/skins/station/references/lyrics-panel-before.png) | ![Lyrics after](design-system/skins/station/references/lyrics-panel-after.png) |

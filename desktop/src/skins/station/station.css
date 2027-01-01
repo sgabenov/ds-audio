@@ -907,9 +907,10 @@
   height:100%;
   padding:0;
   color:inherit;
-  border-radius:5px;
+  border-radius:0;
   opacity:0;
 }
+.queue-cover > .station-track-play { border-radius:5px; }
 .station-track-play svg { width:17px; height:17px; }
 .queue-cover > .station-track-play svg { width:18px; height:18px; }
 .station-track-play:is(:hover,:focus-visible),
