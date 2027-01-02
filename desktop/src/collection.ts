@@ -66,6 +66,8 @@ export function smartSongs(songs:Song[],smart:SmartPlaylist,stats:Record<string,
  return smart.limit>0?result.slice(0,smart.limit):result;
 }
 
+export const duplicateHint="Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.";
+
 /** 按标题、艺人和相近时长列出可能重复项，不自动合并或删除任何文件。 */
 export function possibleDuplicates(songs:Song[]):Song[] {
  const groups=new Map<string,Song[]>();

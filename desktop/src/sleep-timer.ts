@@ -1,3 +1,4 @@
+import {infoNote} from "./info-note";
 import {dialogHeading, dialogFooter} from "./dialogs";
 import {Service,events} from "./mygo";
 import {countLabel, t} from "./i18n";
@@ -122,7 +123,7 @@ export function playbackTimer(demo:boolean,pause:()=>void,notify:(message:string
     <option value="queue" ${canCount?"":"disabled"}>${t("End of queue")}</option>
    </select></label>
    <div class="timer-amount"><div></div><input name="amount" type="number" step="1" min="1" required></div>
-   <p class="timer-hint"></p>
+   ${infoNote("")}
    <label>${t("When finished")}<select name="action">${Object.entries(actions).map(([key,label])=>`<option value="${key}">${t(label)}</option>`).join("")}</select></label>
    <p class="timer-risk">${t("A 30-second countdown lets you cancel. Save your work first.")}</p>
    ${dialogFooter('<button type="submit" class="button primary"></button>')}
@@ -132,7 +133,7 @@ export function playbackTimer(demo:boolean,pause:()=>void,notify:(message:string
   const [mode,action]=form.querySelectorAll("select");
   const amount=form.querySelector("input")!;
   const submit=form.querySelector<HTMLButtonElement>('[type="submit"]')!;
-  const hint=form.querySelector<HTMLElement>(".timer-hint")!;
+  const hint=form.querySelector<HTMLElement>(".info-note span")!;
   const presets=form.querySelector<HTMLElement>(".timer-amount div")!;
   function refreshAction(){
    form.querySelector<HTMLElement>(".timer-risk")!.hidden=action.value==="pause";

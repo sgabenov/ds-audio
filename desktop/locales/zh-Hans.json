@@ -555,7 +555,7 @@
     "Manage connections…": "管理连接…",
     "Mark tracks with a heart to find them here.": "点击歌曲旁的爱心，就能在这里找到它。",
     "Match rules": "匹配方式",
-    "Matches use title, artist and similar duration. Original files are preserved.": "按标题、艺人和相近时长查找候选，不自动修改原始文件。",
+    "Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.": "显示标题和艺人相同、时长相差不超过 2 秒的曲目。原始文件不会被修改。",
     "Matching tracks": "首匹配曲目",
     "Menu": "菜单",
     "Mini player": "迷你播放器",

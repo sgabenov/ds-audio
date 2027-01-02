@@ -555,7 +555,7 @@
     "Manage connections…": "연결 관리…",
     "Mark tracks with a heart to find them here.": "곡 옆의 하트를 누르면 여기에 표시됩니다.",
     "Match rules": "규칙 일치",
-    "Matches use title, artist and similar duration. Original files are preserved.": "제목, 아티스트와 비슷한 재생 시간으로 찾으며 원본은 변경하지 않습니다.",
+    "Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.": "제목과 아티스트가 같고 재생 시간 차이가 2초 이내인 곡을 표시합니다. 원본 파일은 변경되지 않습니다.",
     "Matching tracks": "곡 일치",
     "Menu": "메뉴",
     "Mini player": "미니 플레이어",

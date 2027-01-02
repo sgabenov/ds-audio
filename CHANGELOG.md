@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+### Explanatory notes
+
+- Possible duplicates now explains the two-second tolerance and confirms that original files stay unchanged. Smart mixes, preferences and dialogs use the same neutral information row. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Previous duplicate explanation](design-system/skins/station/references/duplicates-note-before.png) | ![Duplicate matching criteria](design-system/skins/station/references/duplicates-note-after.png) |
+| ![Previous Smart mixes description](design-system/skins/station/references/mixes-note-before.png) | ![Smart mixes note beside New smart playlist](design-system/skins/station/references/mixes-note-after.png) |
+| ![Previous Lyrics preferences](design-system/skins/station/references/lyrics-note-before.png) | ![Notes below the relevant settings](design-system/skins/station/references/lyrics-note-after.png) |
+
 ### Table selection
 
 - Click empty space or press Escape to clear the current selection in library tables, playlists and the playing queue. Escape closes an open menu first. [#56](https://github.com/sgabenov/ds-audio/issues/56)

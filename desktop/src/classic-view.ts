@@ -1,3 +1,4 @@
+import {infoNote} from "./info-note";
 import {podcastDescription,podcastDirectory,podcastHeading,podcastInfo,subscriptionButton} from "./podcasts";
 import {compactMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
 import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
@@ -7,7 +8,7 @@ import {userMenu} from "./account-menu";
 import type { Song } from "./mygo";
 import {countLabel, getLanguage, t } from "./i18n";
 import { listeningSummary, playMeter } from "./listening-view";
-import { mostPlayed, smartSongs, possibleDuplicates } from "./collection";
+import { duplicateHint, mostPlayed, smartSongs, possibleDuplicates } from "./collection";
 import { artwork } from "./artwork";
 import type { ViewContext } from "./main";
 
@@ -72,11 +73,11 @@ export function classicView(context:ViewContext) {
   const recentSupported=["local","synologyAudioStation","jellyfin","emby","plex"].includes(source==="local"?"local":state.profiles.find(profile=>profile.id===source)?.providerType||"");
   const needle=search.trim().toLocaleLowerCase();
   const mixes=builtInMixes.filter(([id,label,description])=>(id!=="added"||recentSupported)&&(!needle||`${t(label)} ${t(description)}`.toLocaleLowerCase().includes(needle)));
-  return `<div class="page-heading"><p class="eyebrow">${t("A mix for every moment")}</p><h1>${t("Smart mixes")}</h1><p>${t("Built from your music, listening and ratings.")}</p><div class="actions"><button class="button" data-action="new-smart-playlist">${icon("plus")}${t("New smart playlist")}</button></div></div><div class="mix-grid">${mixes.map(([id,label,description,name])=>`<button class="mix-card" data-view="mix:${id}">${icon(name)}<strong>${t(label)}</strong><p>${t(description)}</p><small>${t("View tracks")}${icon("arrow-up-right")}</small></button>`).join("")}</div>${mixes.length?"":compactEmpty("search-x","No results","Try another search or connect another music source.")}`;
+  return `<div class="page-heading"><p class="eyebrow">${t("A mix for every moment")}</p><h1>${t("Smart mixes")}</h1>${infoNote("Built from your music, listening and ratings.")}<div class="actions"><button class="button" data-action="new-smart-playlist">${icon("plus")}${t("New smart playlist")}</button></div></div><div class="mix-grid">${mixes.map(([id,label,description,name])=>`<button class="mix-card" data-view="mix:${id}">${icon(name)}<strong>${t(label)}</strong><p>${t(description)}</p><small>${t("View tracks")}${icon("arrow-up-right")}</small></button>`).join("")}</div>${mixes.length?"":compactEmpty("search-x","No results","Try another search or connect another music source.")}`;
  }
 
  function historyContent():string {
-  return `<div class="page-heading"><p class="eyebrow">${t("Recently played")}</p><h1>${t("History")}</h1><div class="actions"><button class="button" data-action="clear-history" ${state.history.length||state.queueHistory.length?"":"disabled"}>${t("Clear history")}</button></div></div><div class="section-title"><h2>${t("Queue history")}</h2></div><p class="audio-note muted">${t("Restore a queue to continue from its saved track and position.")}</p><div class="history-queues">${state.queueHistory.map(snapshot=>`<div class="history-queue"><button class="history-restore" data-restore-queue="${h(snapshot.id)}" aria-label="${h(`${t("Restore queue")} · ${snapshot.title}`)}">${icon("list-music")}<span><strong>${h(snapshot.title)}</strong><small>${countLabel(snapshot.trackCount??snapshot.songs.length,"Tracks")} · ${h(new Date(snapshot.createdAt).toLocaleString(getLanguage()))}</small></span>${icon("play")}</button><button class="icon-button" data-delete-queue="${h(snapshot.id)}" aria-label="${h(t("Remove queue history"))}">${icon("x")}</button></div>`).join("")}</div>${state.queueHistory.length?"":`<p class="muted audio-note">${t("Previous queues appear here when you start a different collection.")}</p>`}<div class="section-title"><h2>${t("Recently played")}</h2></div>${shownSongs.length?`${libraryControls()}${songTable(shownSongs)}`:compactEmpty("history",search?"No results":"No listening history yet",search?"Try another search or connect another music source.":"Play some music to build this mix.")}`;
+  return `<div class="page-heading"><p class="eyebrow">${t("Recently played")}</p><h1>${t("History")}</h1><div class="actions"><button class="button" data-action="clear-history" ${state.history.length||state.queueHistory.length?"":"disabled"}>${t("Clear history")}</button></div></div><div class="section-title"><h2>${t("Queue history")}</h2></div>${infoNote("Restore a queue to continue from its saved track and position.")}<div class="history-queues">${state.queueHistory.map(snapshot=>`<div class="history-queue"><button class="history-restore" data-restore-queue="${h(snapshot.id)}" aria-label="${h(`${t("Restore queue")} · ${snapshot.title}`)}">${icon("list-music")}<span><strong>${h(snapshot.title)}</strong><small>${countLabel(snapshot.trackCount??snapshot.songs.length,"Tracks")} · ${h(new Date(snapshot.createdAt).toLocaleString(getLanguage()))}</small></span>${icon("play")}</button><button class="icon-button" data-delete-queue="${h(snapshot.id)}" aria-label="${h(t("Remove queue history"))}">${icon("x")}</button></div>`).join("")}</div>${state.queueHistory.length?"":`<p class="muted audio-note">${t("Previous queues appear here when you start a different collection.")}</p>`}<div class="section-title"><h2>${t("Recently played")}</h2></div>${shownSongs.length?`${libraryControls()}${songTable(shownSongs)}`:compactEmpty("history",search?"No results":"No listening history yet",search?"Try another search or connect another music source.":"Play some music to build this mix.")}`;
  }
 
  function searchResults(): string {
@@ -106,7 +107,7 @@ export function classicView(context:ViewContext) {
   if(view==="history")return historyContent();
   if(view==="favorites")return favoritesContent(libraryControls,songTable);
   if(view==="statistics")return statisticsContent();
-  if(view==="duplicates")return `<div class="page-heading"><h1>${t("Possible duplicates")}</h1><p>${t("Matches use title, artist and similar duration. Original files are preserved.")}</p></div>${shownSongs.length?`${libraryControls()}${songTable(shownSongs)}`:`<p class="muted">${t("No duplicate candidates")}</p>`}`;
+  if(view==="duplicates")return `<div class="page-heading"><h1>${t("Possible duplicates")}</h1>${infoNote(duplicateHint)}</div>${shownSongs.length?`${libraryControls()}${songTable(shownSongs)}`:`<p class="muted">${t("No duplicate candidates")}</p>`}`;
 
 
 

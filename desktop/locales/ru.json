@@ -609,7 +609,7 @@
     "Manage connections…": "Управление подключениями…",
     "Mark tracks with a heart to find them here.": "Отмечайте треки сердечком, чтобы они появились здесь.",
     "Match rules": "Условия отбора",
-    "Matches use title, artist and similar duration. Original files are preserved.": "Сравниваются название, исполнитель и длительность. Исходные файлы сохраняются.",
+    "Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.": "У треков совпадают название и исполнитель, а длительность отличается не более чем на 2 секунды. Исходные файлы не изменяются.",
     "Matching tracks": "Подходящие треки",
     "Menu": "Меню",
     "Mini player": "Мини-плеер",

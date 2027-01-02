@@ -1,3 +1,4 @@
+import {infoNote} from "./info-note";
 import type {PreferencesDraft} from "./preferences-draft";
 import {dialogHeading, dialogFooter} from "./dialogs";
 import {countLabel,getLanguage,t} from "./i18n";
@@ -35,7 +36,7 @@ export function libraryPreferences(state:State,source:string,icon:Escape,h:Escap
   <button type="button" class="button" id="reset-download-folder" disabled>${t("Reset")}</button>
   <button type="button" class="button" id="choose-download-folder" disabled>${t("Choose folder…")}</button>
  </div>
- <p class="setting-note">${t("Changing the folder only affects new downloads.")}</p></section>
+ ${infoNote("Changing the folder only affects new downloads.")}</section>
  <section><h2>${t("Local Storage Usage")}<small id="library-used">—</small></h2>
  <div class="usage-bar" aria-hidden="true"><i class="downloads"></i><i class="artwork"></i><i class="lyrics"></i></div>
  ${storage("downloads","Downloaded music")}${storage("artwork","Artwork cache")}${storage("lyrics","Lyrics cache")}</section>

@@ -88,6 +88,27 @@ Check with Tab and Shift+Tab in light and dark modes. The ring must remain fully
 
 Compare [Downloads](references/empty-downloads-after.png) and [Playlists](references/empty-playlists-after.png) with Shared songs at the same viewport. Check [Favorites](references/empty-favorites-after.png) with wrapped tabs and [My podcasts](references/empty-mine-after.png) in both themes. The icon stays below the controls, even in a short window. Loading or adding items must replace the message with content.
 
+## Explanatory notes
+
+Use one of two patterns, depending on when people need the explanation. Keep field labels, item descriptions, counts, loading states, warnings, errors and [empty pages](#empty-pages) in their own styles.
+
+### Inline note
+
+Use [infoNote](../../../desktop/src/info-note.ts) when the explanation affects how someone reads a result or uses a setting. Place it above the relevant results or directly below the related setting. Use one or two short sentences with the actual rule or consequence. In Possible duplicates, name the matching fields and the two-second tolerance. In Smart mixes, keep New smart playlist outside the note on the right.
+
+- Use a noninteractive paragraph with `role="note"` and a decorative 17 px information glyph in `--station-nav-icon`. Align the icon with the first line and leave 9 px before the text.
+- Use regular system text at 12.5 px with 18 px line height and `--station-secondary`. Allow wrapping. Keep the icon at its original size.
+- Use a flat background mixing 40% `--line` with 60% `--surface`, a 4 px radius and 9 px vertical by 12 px horizontal padding. A single line is 36 px tall. Omit extra dividers. Follow the surrounding content inset and leave 10 px before a table.
+- Check a narrow dark window with longer translations. The text must wrap without hiding actions or changing row height. Conditional notes such as ReplayGain take no space while hidden.
+
+[Possible duplicates](references/duplicates-note-after.png) · [Smart mixes](references/mixes-note-after.png) · [Lyrics preferences](references/lyrics-note-after.png)
+
+### Help popover
+
+For optional background information, place a neutral information button immediately after the section heading. Use a 17 px glyph with a hit target of at least 28 × 28 px. Give it a localized accessible name, a visible focus ring, `aria-expanded` and `aria-controls`. Open on click, Enter or Space. Hover alone leaves it closed.
+
+Anchor the popover below the button without shifting content. Use a surface background, a thin line border, a short semibold heading and concise secondary text. Keep it inside the viewport. Close on a second activation, outside click or Escape. Escape returns focus to the button. Show the explanation in one place only.
+
 ## Dialogs and feedback
 
 [dialogs.ts](../../../desktop/src/dialogs.ts) renders a heading with a close button, a footer with Close or Cancel and an optional primary action, and a confirmation dialog. `submitFooter` puts the submit button last. `confirmChange` focuses Cancel and accepts only the explicit action. [features.css](../../../desktop/src/features.css) supplies the heading and footer rules. [dialogs.css](../../../desktop/src/dialogs.css) adds the standard form layout.

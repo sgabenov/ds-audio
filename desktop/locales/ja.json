@@ -555,7 +555,7 @@
     "Manage connections…": "接続を管理…",
     "Mark tracks with a heart to find them here.": "曲のハートを押すとここに表示されます。",
     "Match rules": "条件の一致",
-    "Matches use title, artist and similar duration. Original files are preserved.": "曲名、アーティスト、近い再生時間で検索します。元のファイルは変更しません。",
+    "Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.": "曲名とアーティストが同じで、再生時間の差が2秒以内の曲を表示します。元のファイルは変更されません。",
     "Matching tracks": "曲が一致",
     "Menu": "メニュー",
     "Mini player": "ミニプレーヤー",

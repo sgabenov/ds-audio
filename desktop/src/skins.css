@@ -118,7 +118,6 @@
 .connection-actions {display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin-top:5px}
 .connection-actions button {min-height:28px;font-weight:600}
 #grant-folder {margin-left:auto;color:var(--muted);font-weight:500}
-#music-folders .setting-note {font-size:12px;margin:2px 0 12px}
 #music-folders #scan-interval {max-width:60%;padding:4px 6px}
 @container (max-width:510px) {
  .connections .actions>span,.connections .setting-row>svg {display:none}
@@ -156,3 +155,17 @@
  .library-preferences .setting-row>svg,.library-preferences .setting-row .button svg {display:none}
  .library-preferences h2 {flex-wrap:wrap}
 }
+
+/* Explanatory copy. Keep status messages and empty-state guidance separate. */
+[data-skin] p.info-note {
+ display:flex;align-items:flex-start;gap:9px;padding:9px 12px;margin:0 0 10px;
+ border-radius:var(--skin-radius);background:color-mix(in srgb,var(--line) 40%,var(--surface));
+ color:var(--station-secondary,var(--muted));font-size:12.5px;line-height:18px;text-align:start;
+}
+[data-skin] p.info-note > svg {
+ flex:none;width:17px;height:17px;margin-top:.5px;color:var(--station-nav-icon,currentColor);
+}
+.info-note > span {min-width:0;overflow-wrap:anywhere}
+[data-skin] .settings-body p.info-note {margin:8px 0 12px}
+[data-skin] .standard-dialog p.info-note {margin:0}
+[data-skin=classic] .page-heading p.info-note {margin-top:10px}

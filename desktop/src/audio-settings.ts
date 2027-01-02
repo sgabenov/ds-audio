@@ -1,3 +1,4 @@
+import {infoNote} from "./info-note";
 import {equalizerBands, eqFrequencies, eqPresets} from "./audio-effects";
 import {outputControls} from "./audio-output";
 import {t} from "./i18n";
@@ -37,7 +38,7 @@ export function soundPanel(settings:Settings,platform:string,icon:(name:string)=
       ${toggle("visualizer","Audio visualizer",false)}
      </div>
     </div>
-    <p class="audio-note muted" hidden>${t("ReplayGain uses existing tags; tracks without tags keep their original level.")}</p>
+    ${infoNote("ReplayGain uses existing tags; tracks without tags keep their original level.",true)}
     <footer class="dialog-footer">
      <button type="reset" class="button">${t("Reset audio")}</button>
      <button type="submit" class="button primary" disabled>${t("Save")}</button>
@@ -80,7 +81,7 @@ export function bindSoundPanel(settings:Settings,update:(values:Settings)=>void,
    }
    else input.nextElementSibling!.textContent=text;
   }
-  form.querySelector<HTMLElement>(".audio-note")!.hidden=field("replayGain").value==="off";
+  form.querySelector<HTMLElement>(".info-note")!.hidden=field("replayGain").value==="off";
  }
  function preview(){paint();refreshSave();update(read())}
  paint();

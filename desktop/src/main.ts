@@ -1,3 +1,4 @@
+import {infoNote} from "./info-note";
 import {PodcastPages} from "./podcast-pages";
 import {bindPodcastDescriptions} from "./podcast-descriptions";
 import {bindPodcastHeading,sameShow, podcastMarket, type PodcastDirectory} from "./podcasts";
@@ -3648,7 +3649,7 @@ function shortcutsModal():void {
  const defaults=defaultShortcuts(platform),saved=shortcuts(state.settings,platform),labels:Record<string,string>={toggle:"Play / pause",stop:"Stop",next:"Next track",previous:"Previous track",mute:"Mute","volume-up":"Volume up","volume-down":"Volume down","seek-forward":"Seek forward","seek-backward":"Seek backward","mini-player":"Mini player","now-playing":stationActive()?"Show current track":"Now playing",queue:stationActive()?"Now playing":"Queue",lyrics:"Lyrics"};
  const fixed=[[t("Search"),searchKey],[t("Settings"),settingsKey],[t("Back"),platform==="darwin"?"Primary+BracketLeft":"Alt+ArrowLeft"],[t("Forward"),platform==="darwin"?"Primary+BracketRight":"Alt+ArrowRight"]];
  if(stationActive())fixed.push([t("Show sidebar")+" / "+t("Hide sidebar"),"Primary+KeyB"]);
- modal(`${dialogHeading(t("Keyboard shortcuts"))}<form id="shortcuts-form"><p class="audio-note muted">${t("Click a field and press a key combination. Shortcuts work in the active app window.")}</p><div class="shortcut-list">
+ modal(`${dialogHeading(t("Keyboard shortcuts"))}<form id="shortcuts-form">${infoNote("Click a field and press a key combination. Shortcuts work in the active app window.")}<div class="shortcut-list">
   ${fixed.map(([label,chord])=>`<div class="fixed-shortcut"><span>${h(label)}</span><kbd>${h(shortcutLabel(chord,platform))}</kbd></div>`).join("")}
   ${Object.keys(defaults).map(action=>`<label><span>${t(labels[action])}</span><input readonly data-shortcut="${action}" data-chord="${h(saved[action]||"")}" value="${h(shortcutLabel(saved[action]||"",platform))}" aria-label="${h(t(labels[action]))}"></label>`).join("")}</div><p class="form-error" role="alert"></p>${submitFooter("Save",`<button class="button" type="button" id="reset-shortcuts">${t("Restore defaults")}</button>`)}</form>`);
  const form=document.querySelector<HTMLFormElement>("#shortcuts-form")!;

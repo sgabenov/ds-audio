@@ -600,7 +600,7 @@
     "Manage connections…": "Gerenciar conexões…",
     "Mark tracks with a heart to find them here.": "Marque as faixas com um coração para encontrá-las aqui.",
     "Match rules": "Combinar regras",
-    "Matches use title, artist and similar duration. Original files are preserved.": "A comparação usa título, artista e duração aproximada. Os arquivos originais são preservados.",
+    "Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.": "O título e o artista coincidem e a duração difere em no máximo 2 segundos. Os arquivos originais permanecem inalterados.",
     "Matching tracks": "Faixas correspondentes",
     "Menu": "Menu",
     "Mini player": "Miniplayer",

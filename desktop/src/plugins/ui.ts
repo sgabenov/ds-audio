@@ -1,3 +1,4 @@
+import {infoNote} from "../info-note";
 import {stationGlyph} from "../station-icons";
 import {dialogHeading, dialogFooter} from "../dialogs";
 import {t} from "../i18n";
@@ -38,7 +39,7 @@ export function pluginSettings(icon:Icon,h:Escape){
   </div>
   ${rows}
   ${broken.map(id=>`<p role="alert">${t("Invalid plugin package")} · ${h(id)}.dsplugin</p>`).join("")}
-  <p class="setting-note">${t("New plugins are off by default. Choose enabled skins in Appearance.")}</p>
+  ${infoNote("New plugins are off by default. Choose enabled skins in Appearance.")}
  </section>`;
 }
 function ask(host:Host,title:string,body:string,action:string,commit:()=>Promise<void>){

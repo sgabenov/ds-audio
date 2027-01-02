@@ -1,3 +1,4 @@
+import {infoNote} from "./info-note";
 import type {PreferencesDraft} from "./preferences-draft";
 import {confirmChange} from "./dialogs";
 import {Service,type ServiceAccounts,type State,type OnlineReview} from "./mygo";
@@ -34,7 +35,7 @@ export function onlineSettings(state:State,icon:(name:string)=>string,h:Escape){
    <select name="first.${id}" aria-label="${h(t(label)+" · "+t("First choice"))}"></select>
    <select name="fallback.${id}" aria-label="${h(t(label)+" · "+t("Fallback"))}"></select></div>`).join("")}
   </div>
-  <p class="setting-note">${t("Any tries the other connected sources in order. Local and server data always come first.")}</p>
+  ${infoNote("Any tries the other connected sources in order. Local and server data always come first.")}
  </section>
  <section data-panel="1" hidden>
   ${row("Load artist details and discography automatically",checkbox("autoArtist"))}
@@ -53,7 +54,7 @@ export function onlineSettings(state:State,icon:(name:string)=>string,h:Escape){
    ${row("Update mode",`<select name="mode">${option("missing","Missing data only")}${option("stale","Missing and outdated data")}${option("all","All online data")}</select>`)}
    <h2>${t("What to update")}</h2>
    ${kinds.map(([id,label])=>`<label class="setting-row"><span>${t(label)}<small data-order="${id}"></small></span><input type="checkbox" name="include" value="${id}" ${id==="lyrics"?"":"checked"}></label>`).join("")}
-   <p class="setting-note">${t("Selected services receive artist, album or track names. Only the DS Audio cache is updated after review.")}</p>
+   ${infoNote("Selected services receive artist, album or track names. Only the DS Audio cache is updated after review.")}
    <div class="actions"><span data-check-note></span>${button("check","Check library",true)}</div>
   </div>
   <div data-review hidden></div>
@@ -66,7 +67,7 @@ export function onlineSettings(state:State,icon:(name:string)=>string,h:Escape){
   <div data-auth hidden></div>
   ${row("Scrobble to Last.fm",checkbox("scrobble"))}
   ${row("Share now playing",checkbox("lastNow"))}
-  <p class="setting-note">${t("Only new plays are shared. Skips, radio and podcasts are excluded.")}</p>
+  ${infoNote("Only new plays are shared. Skips, radio and podcasts are excluded.")}
  </section>
  <div class="actions" data-footer><span role="status"></span></div>
  <p role="alert"></p>
@@ -163,7 +164,7 @@ export function bindOnlineSettings(form:HTMLFormElement,state:State,h:Escape,dem
   auth.hidden=false;
   action("account"+i).closest(".setting-row")!.after(auth);
   auth.innerHTML=`<strong>${extra[i]}</strong>
-  ${pending?`<p class="setting-note">${t("Approve access in your browser, then finish connecting.")}</p>`:`
+  ${pending?infoNote("Approve access in your browser, then finish connecting."):`
    ${row("API key",'<input type="password" name="apiKey" autocomplete="new-password" maxlength="256">')}
    ${row(last?"Shared secret":"Personal key (optional)",'<input type="password" name="secret" autocomplete="new-password" maxlength="256">')}`}
   <div class="actions">${pending?"":button("keys","Get API key")}${button("cancel","Cancel")}${button("connect",pending?"Finish connecting":"Connect",true)}</div>`;

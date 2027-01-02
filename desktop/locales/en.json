@@ -609,7 +609,7 @@
     "Manage connections…": "Manage connections…",
     "Mark tracks with a heart to find them here.": "Mark tracks with a heart to find them here.",
     "Match rules": "Match rules",
-    "Matches use title, artist and similar duration. Original files are preserved.": "Matches use title, artist and similar duration. Original files are preserved.",
+    "Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.": "Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.",
     "Matching tracks": "Matching tracks",
     "Menu": "Menu",
     "Mini player": "Mini player",

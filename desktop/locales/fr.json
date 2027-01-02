@@ -555,7 +555,7 @@
     "Manage connections…": "Gérer les connexions…",
     "Mark tracks with a heart to find them here.": "Marquez un titre d’un cœur pour le retrouver ici.",
     "Match rules": "Correspondance des règles",
-    "Matches use title, artist and similar duration. Original files are preserved.": "Recherche par titre, artiste et durée proche. Les fichiers originaux sont conservés.",
+    "Tracks match if the title and artist are the same and durations differ by up to 2 seconds. Original files stay unchanged.": "Les titres et les artistes sont identiques et les durées diffèrent de 2 secondes au maximum. Les fichiers originaux restent inchangés.",
     "Matching tracks": "titres correspondants",
     "Menu": "Menu",
     "Mini player": "Mini-lecteur",

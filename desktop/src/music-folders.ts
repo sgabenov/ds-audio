@@ -1,3 +1,4 @@
+import {infoNote} from "./info-note";
 import type {PreferencesDraft} from "./preferences-draft";
 import {confirmChange} from "./dialogs";
 import {countLabel,getLanguage,t} from "./i18n";
@@ -9,7 +10,7 @@ const access="Adding a folder grants access and scans it immediately. Later scan
 
 export function musicFolderPanel(icon:Icon,platform:string){
  return `<div id="folder-list" aria-live="polite"></div>
-  <p class="setting-note" hidden>${t(access)}</p>
+  ${infoNote(access,true)}
   <label class="setting-row" data-preference="Background indexing"><span>${t("Background indexing")}</span>
    <select id="scan-interval">${intervals.map(([n,key])=>`<option value="${n}">${t(key)}</option>`).join("")}</select>
   </label>
@@ -79,7 +80,7 @@ export async function bindMusicFolders(app:HTMLElement,draft:PreferencesDraft,ch
  if(grant)grant.disabled=busy||demo;
  scan.disabled=!model.folders.length;
  panel.querySelector("#folder-count")!.textContent=countLabel(model.folders.length,"Folders");
- panel.querySelector<HTMLElement>(".setting-note")!.hidden=!!model.folders.length;
+ panel.querySelector<HTMLElement>(".info-note")!.hidden=!!model.folders.length;
  scan.querySelector("span")!.textContent=t(busy?"Stop":"Scan now");
  list.innerHTML=(model.failed?`<p>${t("Could not save or load folder settings.")}</p>`:"")+model.folders.map((f,i)=>{
   const status=folderStatus(f,busy);

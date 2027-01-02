@@ -1,3 +1,4 @@
+import {infoNote} from "./info-note";
 import {sameShow,podcastDescription,podcastDirectory,podcastHeading,podcastInfo,podcastMetadata} from "./podcasts";
 import {itemIcon,sidebarGroups,visibilityKey} from "./station-navigation";
 import {visualizationControls} from "./now-playing-visuals";
@@ -16,7 +17,7 @@ import {isRadioView,radioContent,stationRowMenu} from "./radio";
 import type { Song, Playlist, RemotePlaylist } from "./mygo";
 import {countLabel, getLanguage, t } from "./i18n";
 import { listeningSummary, listeningArtist, lastPlayCell, playMeter } from "./listening-view";
-import { smartSongs } from "./collection";
+import { duplicateHint, smartSongs } from "./collection";
 import appIcon from "./icon.svg";
 import {continuous} from "./continuous";
 import {familyRoute,genrePath,type GenreRoute} from "./genres";
@@ -219,7 +220,7 @@ export function stationView(context:StationContext) {
   const recentSupported=["local","synologyAudioStation","jellyfin","emby","plex"].includes(source==="local"?"local":state.profiles.find(profile=>profile.id===source)?.providerType||"");
   const needle=search.trim().toLocaleLowerCase();
   const mixes=builtInMixes.filter(([id,label,description])=>(id!=="added"||recentSupported)&&(!needle||`${t(label)} ${t(description)}`.toLocaleLowerCase().includes(needle)));
-  const tools=`<div class="section-tools"><span>${t("Built from your music, listening and ratings.")}</span>
+  const tools=`<div class="section-tools">${infoNote("Built from your music, listening and ratings.")}
    <button class="button" data-action="new-smart-playlist">${stationGlyph("plus")}${t("New smart playlist")}</button></div>`;
   if(!mixes.length)return tools+emptyPanel("search","No results","Try another search or connect another music source.");
   if(!artworkMode())return tools+catalog("mixes",mixes.map(([id,label,description,name])=>({
@@ -421,9 +422,8 @@ export function stationView(context:StationContext) {
   if(view==="mixes")return mixesContent();
   if(view==="statistics")return statisticsContent();
   if(view==="duplicates"){
-   const description="Matches use title, artist and similar duration. Original files are preserved.";
-   return shownSongs.length?`<div class="section-tools"><span>${t(description)}</span></div>${libraryControls()}${songTable(shownSongs)}`:
-    emptyPanel("copy","No duplicate candidates",description);
+   return shownSongs.length?`${infoNote(duplicateHint)}${libraryControls()}${songTable(shownSongs)}`:
+    emptyPanel("copy","No duplicate candidates",duplicateHint);
   }
 
   if(view==="composers")return shownSongs.length?composerCards():emptyPanel("pencil","No matching tracks");

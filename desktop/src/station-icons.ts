@@ -33,6 +33,7 @@ export function trackControlIcon(control:{glyph:string;loading:boolean}) {
 export const trackSpeaker = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M2 7h3l5-4v14l-5-4H2z"/><path d="M12.5 7q3 3 0 6M15 4.5q5.5 5.5 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 
 const menu:Record<string,string> = {
+ info:"M12 0.8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 1 0 0-22.4m0 2.1a9.1 9.1 0 1 0 0 18.2 9.1 9.1 0 1 0 0-18.2M12 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M10.8 11.4a1.2 1.2 0 0 1 2.4 0v5.5a1.2 1.2 0 0 1-2.4 0z",
  nas:"M4 2h16v19h-2v1h-3v-1H9v1H6v-1H4zm2 2v15h12V4zm1.5 1.5h3v12h-3zm4.5 0h3v12h-3zm4.2 0h1v2h-1zm0 3.5h1v2h-1z",
  account:"M12 2.5a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 1 1 0-9.4zM3 21v-2.2c0-3.4 4.6-5.4 9-5.4s9 2 9 5.4V21z",
  lock:"M6 10V8a6 6 0 0 1 12 0v2h1a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 22H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 10zm2.5 0h7V8a3.5 3.5 0 0 0-7 0zM11 16.3v2.2h2v-2.2a1.8 1.8 0 1 0-2 0",
