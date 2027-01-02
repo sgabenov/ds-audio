@@ -3070,7 +3070,7 @@ function bindPreferences(body:HTMLElement){
    updatePreferencesSave();
    if(key==="appearance"||field.name==="scheme")redraw();
   };
-  if(field.type==="number")field.oninput=edit;
+  if(field.type==="number"||field.type==="range")field.oninput=edit;
   else field.onchange=edit;
  }
  bindManager(app,pluginHost());

@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+### Library icons
+
+- Resizing the window changes the number of columns while library covers keep their size. In Interface → Behavior, drag Icon size to preview covers from 112 to 224 px. Save applies the size to library and Favorites grids. Default returns the slider to 144 px. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Flexible track covers](design-system/skins/station/references/grid-size-tracks-before.png) | ![Fixed track covers](design-system/skins/station/references/grid-size-tracks-after.png) |
+| ![Behavior settings](design-system/skins/station/references/grid-size-prefs-before.png) | ![Icon size with live preview](design-system/skins/station/references/grid-size-prefs-after.png) |
+
 ### Desktop window
 
 - The main player now keeps a minimum width of 1,100 logical pixels so Preferences can show its full form alongside the sidebar. The form, labels and toolbar keep their spacing at the minimum width. Returning from the mini player restores the same minimum. The mini player keeps its compact dimensions. [#71](https://github.com/sgabenov/ds-audio/issues/71)

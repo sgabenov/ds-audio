@@ -1,5 +1,8 @@
 import "./interface-preferences.css";
 import {t} from "./i18n";
+import {artwork} from "./artwork";
+import {selectedSkin} from "./skins";
+import {iconSizes,libraryIconSize} from "./skins/station/icon-size";
 import {modules,moduleEnabled,setModuleEnabled,homeVisible,readHome,writeHome,setHomeVisible,moduleLabel} from "./home-layout";
 import {openStudio,type EditorHost} from "./home-studio";
 import type {State} from "./mygo";
@@ -12,6 +15,23 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
  function behavior(key:string,label:string){
   return `<label class="setting-row" data-preference="${label}"><span>${t(label)}</span>
    <input type="checkbox" role="switch" data-setting="${key}" ${state.settings[key]!=="false"?"checked":""}></label>`;
+ }
+ function iconSizeControl(){
+  if(selectedSkin(state.settings.skin).id!=="station")return "";
+  const size=libraryIconSize(state.settings);
+  return `<div class="library-icon-size" data-preference="Icon size">
+   <div class="setting-row preference-row">
+    <label for="library-icon-size">${t("Icon size")}</label>
+    <div class="actions">
+     <input id="library-icon-size" type="range" min="${iconSizes.min}" max="${iconSizes.max}" step="${iconSizes.step}" value="${size}" data-setting="station.iconSize">
+     <output for="library-icon-size">${size} px</output>
+     <button type="button" class="button" data-default-icons>${t("Default")}</button>
+    </div>
+   </div>
+   <div class="library-icon-sample" aria-hidden="true" style="--station-icon-size:${size}px">
+    ${["Quiet Architecture","The Blue Hour","Soft Focus"].map(title=>`<img alt="" src="${artwork(title)}">`).join("")}
+   </div>
+  </div>`;
  }
  const catalog=Object.values(modules);
  function moduleList(custom:boolean){
@@ -64,6 +84,7 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
   <div data-panel="behavior" ${tab==="behavior"?"":"hidden"}>
    ${behavior("station.selectionMarks","Show check marks on selected rows")}
    ${behavior("station.coverHearts","Show favorite hearts when hovering over covers")}
+   ${iconSizeControl()}
   </div>
   <div data-panel="home" ${tab==="home"?"":"hidden"}>
    ${moduleList(false)}${moduleList(true)}
@@ -77,6 +98,23 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
 
 export function bindInterface(app:HTMLElement,settings:State["settings"],save:()=>void,host:EditorHost){
  const root=app.querySelector<HTMLElement>("#interface-preferences")!;
+ const size=root.querySelector<HTMLInputElement>("#library-icon-size");
+ if(size){
+  const sample=root.querySelector<HTMLElement>(".library-icon-sample")!;
+  const output=root.querySelector<HTMLOutputElement>(".library-icon-size output")!;
+  const updateSize=()=>{
+   const percent=(size.valueAsNumber-iconSizes.min)*100/(iconSizes.max-iconSizes.min);
+   size.style.setProperty("--level",percent+"%");
+   sample.style.setProperty("--station-icon-size",size.value+"px");
+   output.value=size.value+" px";
+  };
+  updateSize();
+  size.addEventListener("input",updateSize);
+  root.querySelector<HTMLButtonElement>("[data-default-icons]")!.onclick=()=>{
+   size.value=String(iconSizes.standard);
+   size.dispatchEvent(new Event("input",{bubbles:true}));
+  };
+ }
  const tabs=root.querySelectorAll<HTMLButtonElement>("[data-tab]");
  const edit=root.querySelector<HTMLButtonElement>("[data-edit-layout]")!;
  const preview=root.querySelector<HTMLButtonElement>('[data-action="preview-home"]')!;

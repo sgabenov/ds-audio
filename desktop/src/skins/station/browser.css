@@ -64,7 +64,7 @@
 .folder-image svg { width:21px; height:21px; color:#e7a12d; fill:#ffc458; stroke-width:1; }
 #app[data-layout=artwork] .folders,.track-tiles,
 #app .favorites-bar + .album-grid,#app .favorite-shows .podcast-grid {
- display:grid; grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:16px;
+ display:grid; grid-template-columns:var(--station-icon-columns); gap:16px;
 }
 #app[data-layout=artwork] .folder-row { flex-direction:column; padding:0; height:auto; gap:4px; border:0; }
 #app[data-layout=artwork] .folder-row small { margin:0; }

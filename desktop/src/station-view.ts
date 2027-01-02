@@ -1,3 +1,4 @@
+import {libraryIconSize} from "./skins/station/icon-size";
 import {infoNote} from "./info-note";
 import {sameShow,podcastDescription,podcastDirectory,podcastHeading,podcastInfo,podcastMetadata} from "./podcasts";
 import {itemIcon,sidebarGroups,visibilityKey} from "./station-navigation";
@@ -1292,6 +1293,7 @@ export function stationView(context:StationContext) {
   });
  }
  function mount(app:HTMLElement,mode:"full"|"search"|"rules"="full"){
+  app.style.setProperty("--station-icon-size",libraryIconSize(state.settings)+"px");
   app.dataset.layout=layoutKey()?(artworkMode()?"artwork":"list"):"";
   if(mode==="full")app.innerHTML=html();
   else refreshResults(app,mode==="rules");

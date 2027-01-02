@@ -23,6 +23,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
    const label=item.dataset.preference!;
    const aliases=[label];
    if(section==="interface"&&label==="Home")aliases.push("Modules",t("Modules"),t("Home sections"),t("Show on Home"),t("Edit layout"));
+   if(label==="Icon size")aliases.push("Icons",t("Icons"),"Artwork",t("Artwork"));
    if(label==="Sleep timer")aliases.push("Stop playback",t("Stop playback"));
    if(label==="Track display")aliases.push(t("Track information"),...["Year","Artist","Album","Track title","Icon","Preset","Mini player","Queue"].flatMap(key=>[key,t(key)]));
    if(label==="Audio settings"){
