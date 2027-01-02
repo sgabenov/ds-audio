@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+### Smart mixes
+
+- Hovering a mix highlights its icon in List and Icons. Point directly at the icon for a solid accent background. The row stays in place and keeps its normal background. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Card hover](design-system/skins/station/references/mix-icons-hover-before.png) | ![Icon hover in Icons](design-system/skins/station/references/mix-icons-hover-after.png) |
+| ![Row hover](design-system/skins/station/references/mix-list-hover-before.png) | ![Icon hover in List](design-system/skins/station/references/mix-list-hover-after.png) |
+
 ### Explanatory notes
 
 - Possible duplicates now explains the two-second tolerance and confirms that original files stay unchanged. Smart mixes, preferences and dialogs use the same neutral information row. [#71](https://github.com/sgabenov/ds-audio/issues/71)

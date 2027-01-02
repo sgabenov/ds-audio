@@ -143,12 +143,29 @@
 .workspace .content .mix-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(285px,45%)),1fr));gap:0 32px;margin:0 24px}
 .workspace .content .mix-card {
  display:grid;align-items:center;grid-template-columns:38px 1fr 18px;grid-template-rows:auto auto;gap:4px 12px;
- border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;min-height:0;padding:15px 0;
+ border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;min-height:0;padding:15px 0;transition:none;
  text-align:left;background:none;transform:none;
 }
-.workspace .content .mix-card:hover {background:var(--station-hover)}
-.mix-card>svg:first-child,[data-columns=mixes] .catalog-art>svg {color:var(--station-nav-icon)}
-.mix-card>svg:first-child {grid-row:span 2;background:var(--station-control);border-radius:4px;width:38px;height:38px;padding:8px}
+/* Smart mixes use the leading icon for feedback in both layouts. */
+[data-skin=station] .track-list[data-columns=mixes] .catalog-row:is(:hover,:focus-within) {background:transparent}
+.mix-card>svg:first-child,[data-columns=mixes] .catalog-art>svg {
+ color:var(--station-nav-icon);border-radius:4px;
+}
+.mix-card>svg:first-child {grid-row:span 2;background:var(--station-control);width:38px;height:38px;padding:8px}
+[data-columns=mixes] .catalog-art>svg {width:24px;height:24px;padding:3px}
+.mix-card:is(:hover,:focus-visible)>svg:first-child,
+[data-columns=mixes] .catalog-row:is(:hover,:focus-within) .catalog-art>svg {
+ color:var(--accent);background:var(--soft);
+}
+.mix-card:is(:hover,:focus-visible)>svg:last-child {color:var(--accent)}
+.mix-card>svg:first-child:hover,.mix-card:active>svg:first-child,
+[data-columns=mixes] .catalog-row .catalog-art>svg:hover,
+[data-columns=mixes] .catalog-open:focus .catalog-art>svg {
+ color:var(--on-accent);background:var(--accent);
+}
+@media (prefers-reduced-motion:no-preference) {
+ .mix-card>svg,[data-columns=mixes] .catalog-art>svg {transition:color 120ms,background-color 120ms}
+}
 .mix-card>strong {font-size:14px}
 .mix-card>p {font-size:12px;grid-column:2;line-height:17px;margin:0;color:var(--muted)}
 .mix-card>svg:last-child {grid-row:1/3;grid-column:3;width:18px;height:18px;color:var(--muted)}
