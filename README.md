@@ -1,12 +1,21 @@
-# DS Audio
+<h1 align="center">
+  <img src="site/assets/icon.png" width="48" height="48" align="center" alt="">
+  DS Audio
+</h1>
 
-DS Audio is an independent desktop client for Synology Audio Station on macOS, Windows and Linux.
+<p align="center">An independent desktop client for Synology Audio Station on macOS, Windows and Linux.</p>
+
+<p align="center">
+  <a href="https://github.com/sgabenov/ds-audio/releases/latest">Latest release</a> ·
+  <a href="https://sgabenov.github.io/ds-audio/">Screenshots and player tour</a> ·
+  <a href="https://github.com/sgabenov/ds-audio/wiki">Documentation on the Wiki</a>
+</p>
+
+![DS Audio in Albums view with two rows of covers, the library sidebar and playback controls](site/assets/library.png)
 
 For more than ten years, I waited for Synology to release an Audio Station desktop client. The app I wanted never arrived, so I started DS Audio to fill that gap. I wanted to open my music library on my computer and find the same albums, playlists and playback controls I knew from Audio Station.
 
 The goal is to **connect directly to Audio Station and keep its familiar look and behavior**. When we add desktop features, we use the closest Audio Station screen as a reference for navigation, layout, typography, icons and controls.
-
-[Documentation on the Wiki](https://github.com/sgabenov/ds-audio/wiki) · [Screenshots and player tour](https://sgabenov.github.io/ds-audio/) · [Latest release](https://github.com/sgabenov/ds-audio/releases/latest)
 
 ## Run a Development Build
 

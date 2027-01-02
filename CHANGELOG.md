@@ -2,6 +2,12 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## Unreleased
+
+### Repository
+
+- The README opens with the DS Audio logo and the same Albums screenshot as the project website. [#42](https://github.com/sgabenov/ds-audio/issues/42)
+
 ## 0.3.12
 
 ### Library icons
