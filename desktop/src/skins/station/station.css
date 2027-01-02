@@ -545,7 +545,7 @@
   --station-ink:#414b55;
   --station-secondary:#505a64;
   --station-nav-icon:#606a74;
-  --station-stat-text:#000;
+  --station-stat-text:var(--station-secondary);
   --station-control:rgba(198,212,224,.4);
   --station-border:rgba(198,212,224,.7);
   --station-hover:rgba(5,127,235,.10);

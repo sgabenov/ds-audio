@@ -47,7 +47,7 @@
 
 ### Library and queue
 
-- Listening stats now uses black labels and values with anthracite bars in light mode. In dark mode, bars match the sidebar icons and values use the main text color. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- In Listening stats, summary labels and values, play counts and the active column heading now match the sidebar text. In light mode they share the bars’ anthracite color. In dark mode, bars match the sidebar icons and values use the main text color. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |
 | --- | --- |
