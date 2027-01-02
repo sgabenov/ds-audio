@@ -6,6 +6,7 @@
 
 ### Distribution
 
+- Debian and Ubuntu users with APT 2.4 or later can install the [SynoApps repository file](https://synoapps.github.io/ds-audio/apt/synoapps-dsaudio.sources) under `/etc/apt/sources.list.d/` and install `dsaudio` on amd64 or arm64. The signing key is scoped to this source. [#80](https://github.com/synoapps/ds-audio/issues/80)
 - Future GitHub releases will include build attestations, immutable downloads and standalone Flatpak bundles. CI also prepares separate MSIX packages and supports optional SignPath signing for Windows. Managed installations leave updates to their package manager. [#80](https://github.com/synoapps/ds-audio/issues/80) · [#23](https://github.com/synoapps/ds-audio/issues/23)
 
 ### Repository

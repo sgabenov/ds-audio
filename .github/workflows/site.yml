@@ -45,7 +45,9 @@ jobs:
         shell: bash
         run: |
           for attempt in 1 2 3 4 5; do
-            if gh api "repos/$GITHUB_REPOSITORY/releases/latest" | python3 .github/prepare_downloads.py; then
+            if gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/stable.json" &&
+               python3 .github/prepare_downloads.py < "$RUNNER_TEMP/stable.json"; then
+              echo "version=$(jq -r .tag_name "$RUNNER_TEMP/stable.json")" >> "$GITHUB_OUTPUT"
               echo "index_digest=$(sha256sum site/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -56,6 +58,27 @@ jobs:
         run: |
           node --check site/gallery.js
           python3 .github/check_site.py
+      - name: Prepare APT indexes from verified Linux downloads
+        if: steps.downloads.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.downloads.outputs.version }}
+        run: |
+          if ! command -v apt-ftparchive >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y apt-utils
+          fi
+          bash .github/prepare-apt.sh "$VERSION"
+      - name: Sign the repository with the dedicated APT key
+        if: steps.downloads.outcome == 'success'
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: bash .github/sign-apt.sh
+      - name: Test both architectures with isolated APT
+        if: steps.downloads.outcome == 'success'
+        env:
+          VERSION: ${{ steps.downloads.outputs.version }}
+        run: bash .github/check-apt.sh "$VERSION"
       - name: Package the site
         if: steps.downloads.outcome == 'success'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
