@@ -100,7 +100,7 @@ func openWindow() {
 		mainWindow.Focus()
 		return
 	}
-	options := mygo.WindowOptions{Title: "DS Audio", Width: 1420, Height: 920, MinWidth: 980, MinHeight: 680,
+	options := mygo.WindowOptions{Title: "DS Audio", Width: 1420, Height: 920, MinWidth: fullPlayerMinWidth, MinHeight: fullPlayerMinHeight,
 		BackgroundColor: "light-dark(#f7f6f3, #1a1c1b)", URL: "/"}
 	configureTitleBar(&options)
 	mainWindow = mygo.NewWindow(options)

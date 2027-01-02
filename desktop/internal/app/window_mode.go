@@ -7,6 +7,12 @@ var miniPlayerActive bool
 var fullPlayerFullscreen bool
 var fullPlayerMaximized bool
 
+// Keep the full Preferences form visible beside the sidebar, including insets and scrollbar.
+const (
+	fullPlayerMinWidth  = 1100
+	fullPlayerMinHeight = 680
+)
+
 // Match .mini-panel in station.css: insets, cover, gap and uncompressed controls.
 const stationMiniMinWidth = 2*12 + 108 + 14 + (7*30 + 38 + 7*4)
 
@@ -81,7 +87,7 @@ func (s *Service) SetMiniPlayer(enabled, station bool, queueRows, miniWidth, exp
 		} else {
 			mainWindow.SetAlwaysOnTop(false)
 			mainWindow.SetMaximumSize(0, 0)
-			mainWindow.SetMinimumSize(980, 680)
+			mainWindow.SetMinimumSize(fullPlayerMinWidth, fullPlayerMinHeight)
 			mainWindow.SetBounds(fullPlayerBounds)
 			if fullPlayerFullscreen {
 				mainWindow.SetFullScreen(true)

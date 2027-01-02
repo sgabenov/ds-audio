@@ -2,6 +2,16 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## Unreleased
+
+### Desktop window
+
+- The main player now keeps a minimum width of 1,100 logical pixels so Preferences can show its full form alongside the sidebar. The form, labels and toolbar keep their spacing at the minimum width. Returning from the mini player restores the same minimum. The mini player keeps its compact dimensions. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before at 1,100 px | After at 1,100 px |
+| --- | --- |
+| ![General with reduced insets](design-system/skins/station/references/prefs-insets-before.png) | ![General with stable insets](design-system/skins/station/references/prefs-insets-after.png) |
+
 ## 0.3.11
 
 ### Smart mixes
