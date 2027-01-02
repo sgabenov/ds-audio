@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.synoapps.ds_audio</id>
+  <name>DS Audio</name>
+  <summary>Play music from local folders and Synology Audio Station</summary>
+  <developer id="io.github.synoapps"><name>SynoApps</name></developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Browse albums, build playlists and stream music from your NAS. DS Audio also plays local tracks, internet radio and podcasts.</p>
+    <p>This independent desktop client is maintained by SynoApps and is not affiliated with Synology.</p>
+  </description>
+  <launchable type="desktop-id">io.github.synoapps.ds_audio.desktop</launchable>
+  <url type="homepage">https://synoapps.github.io/ds-audio/</url>
+  <url type="bugtracker">https://github.com/synoapps/ds-audio/issues</url>
+  <url type="vcs-browser">https://github.com/synoapps/ds-audio</url>
+  <screenshots>
+    <screenshot type="default"><image>https://synoapps.github.io/ds-audio/assets/library.png</image><caption>Album library</caption></screenshot>
+    <screenshot><image>https://synoapps.github.io/ds-audio/assets/queue.png</image><caption>Playback queue</caption></screenshot>
+  </screenshots>
+</component>

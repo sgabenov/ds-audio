@@ -359,6 +359,7 @@ export interface Status {
 }
 
 export interface UpdateInfo {
+  managedBy: string;
   version: string;
   inPlace: boolean;
 }

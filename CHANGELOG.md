@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Distribution
+
+- Future GitHub releases will include build attestations, immutable downloads and standalone Flatpak bundles. CI also prepares separate MSIX packages and supports optional SignPath signing for Windows. Managed installations leave updates to their package manager. [#80](https://github.com/synoapps/ds-audio/issues/80) · [#23](https://github.com/synoapps/ds-audio/issues/23)
+
 ### Repository
 
 - The SynoApps website now points to DS Audio and publishes a sitemap index. The landing page uses the SynoApps favicon and identifies the publisher in search metadata. [#79](https://github.com/synoapps/ds-audio/issues/79)

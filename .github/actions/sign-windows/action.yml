@@ -1,0 +1,58 @@
+name: Sign Windows executables
+description: Submit both CPU architectures together and require valid Authenticode signatures
+inputs:
+  kind:
+    required: true
+    description: application or installer
+  token:
+    required: true
+    description: SignPath API token
+  configuration:
+    required: true
+    description: SignPath artifact configuration slug
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      env:
+        KIND: ${{ inputs.kind }}
+      run: |
+        $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
+        foreach ($arch in 'amd64','arm64') {
+          $file = if ($env:KIND -eq 'application') { 'DS Audio.exe' } else { "dsaudio-setup-$version-$arch.exe" }
+          $dir = New-Item -ItemType Directory "unsigned-$env:KIND/$arch"
+          Copy-Item "desktop/build/windows-$arch/$file" $dir
+        }
+    - id: upload
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: unsigned-${{ inputs.kind }}-${{ github.run_attempt }}
+        path: unsigned-${{ inputs.kind }}/
+        if-no-files-found: error
+        retention-days: 1
+    - uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+      with:
+        api-token: ${{ inputs.token }}
+        organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+        project-slug: ${{ env.SIGNPATH_PROJECT }}
+        signing-policy-slug: ${{ env.SIGNPATH_POLICY }}
+        artifact-configuration-slug: ${{ inputs.configuration }}
+        github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+        wait-for-completion: true
+        wait-for-completion-timeout-in-seconds: 2400
+        output-artifact-directory: signed-${{ inputs.kind }}
+    - shell: pwsh
+      env:
+        KIND: ${{ inputs.kind }}
+      run: |
+        foreach ($arch in 'amd64','arm64') {
+          $files = @(Get-ChildItem "unsigned-$env:KIND/$arch/*.exe")
+          if ($files.Count -ne 1) { throw "Missing $arch input" }
+          $signed = "signed-$env:KIND/$arch/$($files[0].Name)"
+          $signature = Get-AuthenticodeSignature -LiteralPath $signed
+          if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate -or
+              $signature.SignerCertificate.Subject -notmatch '(^|, )CN=SignPath Foundation(,|$)') {
+            throw "Unexpected or invalid Authenticode signature on $signed"
+          }
+          Copy-Item -LiteralPath $signed -Destination "desktop/build/windows-$arch/" -Force
+        }

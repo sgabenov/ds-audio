@@ -32,8 +32,9 @@ const (
 )
 
 type UpdateInfo struct {
-	Version string `json:"version"`
-	InPlace bool   `json:"inPlace"`
+	ManagedBy string `json:"managedBy"`
+	Version   string `json:"version"`
+	InPlace   bool   `json:"inPlace"`
 }
 
 type Manager struct {
@@ -156,6 +157,10 @@ func releaseDownload(ctx context.Context, address string) (io.ReadCloser, error)
 func (u *Manager) CheckForUpdates(updateKey string) (UpdateInfo, error) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
+	if provider := packageManager(); provider != "" {
+		u.pending = nil
+		return UpdateInfo{ManagedBy: provider}, nil
+	}
 	if u.installed {
 		return UpdateInfo{}, errors.New("restart pending")
 	}
@@ -204,7 +209,7 @@ func (u *Manager) InstallUpdate(version string, notify func(int)) error {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	m := u.pending
-	if u.installed || m == nil || m.Version != version {
+	if packageManager() != "" || u.installed || m == nil || m.Version != version {
 		return errors.New("check for updates again")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)

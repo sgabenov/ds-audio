@@ -45,7 +45,7 @@ export function desktopUpdates(root:HTMLElement, demo:boolean, refreshMenu:()=>v
   draw();
   try{
    offer=await Service.checkForUpdates();
-   status=offer.version?"":"DS Audio is up to date";
+   status=offer.managedBy ? t("Software updates")+" · "+offer.managedBy : offer.version?"":"DS Audio is up to date";
   }catch{
    status=automatic?"":"Could not check for updates";
   }finally{
