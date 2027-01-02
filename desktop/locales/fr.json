@@ -131,6 +131,8 @@
     "Summary": "Résumé",
     "Interface": "Interface",
     "Behavior": "Comportement",
+    "Always use compact sidebar": "Toujours utiliser la barre latérale compacte",
+    "When off, the sidebar collapses to icons below 1100 px.": "Si cette option est désactivée, la barre se réduit à des icônes quand la largeur de la fenêtre passe sous 1100 px.",
     "Icon size": "Taille des icônes",
     "Show check marks on selected rows": "Afficher une coche sur les lignes sélectionnées",
     "Show favorite hearts when hovering over covers": "Afficher les cœurs au survol des pochettes",

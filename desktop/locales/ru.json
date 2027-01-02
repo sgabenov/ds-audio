@@ -130,6 +130,8 @@
     "Summary": "Сводка",
     "Interface": "Интерфейс",
     "Behavior": "Поведение",
+    "Always use compact sidebar": "Всегда использовать компактную боковую панель",
+    "When off, the sidebar collapses to icons below 1100 px.": "Если выключено, при ширине окна меньше 1100 пикселей на панели остаются только значки.",
     "Icon size": "Размер значков",
     "Show check marks on selected rows": "Показывать галочки у выделенных строк",
     "Show favorite hearts when hovering over covers": "Показывать сердечки при наведении на обложки",

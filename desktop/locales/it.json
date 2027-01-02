@@ -130,6 +130,8 @@
     "Summary": "Riepilogo",
     "Interface": "Interfaccia",
     "Behavior": "Comportamento",
+    "Always use compact sidebar": "Usa sempre la barra laterale compatta",
+    "When off, the sidebar collapses to icons below 1100 px.": "Se disattivato, la barra laterale mostra solo le icone quando la finestra è più stretta di 1100 px.",
     "Icon size": "Dimensione delle icone",
     "Show check marks on selected rows": "Mostra un segno di spunta sulle righe selezionate",
     "Show favorite hearts when hovering over covers": "Mostra i cuori al passaggio del puntatore sulle copertine",

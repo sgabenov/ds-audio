@@ -435,6 +435,10 @@ function libraryPreference(key:"librarySort"|"sortDescending"|"favoritesScope"){
 }
 let activeInterface:boolean|undefined;
 let stationEvents:AbortController|undefined;
+const widePlayer=window.matchMedia("(min-width: 1100px)");
+function syncSidebarWidth(){
+ app.classList.toggle("station-compact",!widePlayer.matches||state.settings["station.compactSidebar"]==="true");
+}
 let refreshToolbar=()=>{};
 const downloadIndex=new WeakMap<Song[],Set<string>>();
 function offlineMode(){return state.settings.libraryOffline==="true";}
@@ -477,7 +481,7 @@ function syncInterface(){
  }
  stationEvents?.abort();
  stationEvents=undefined;
- app.classList.remove("station-sidebar-hidden");
+ app.classList.remove("station-sidebar-hidden","station-compact");
  setStationStyles(station);
  if(switching){
   rebuildLibrary();
@@ -505,6 +509,7 @@ function syncInterface(){
  }
  stationEvents=new AbortController();
  const {signal}=stationEvents;
+ widePlayer.addEventListener("change",syncSidebarWidth,{signal});
  document.addEventListener("pointerdown",event=>{
   for(const popup of app.querySelectorAll<HTMLDetailsElement>(".station-output[open],details.station-volume[open]")){
    if(!popup.contains(event.target as Node))popup.open=false;
@@ -2535,6 +2540,7 @@ function renderView(mode:RenderMode,preserveScroll=false){
  if(stationQueue()){underQueueScroll=scroll;underQueueLeft=trackScroll;}
  rendered={content:JSON.stringify(station?[source,view,busy,search,searchScope]:[source,view,page,busy,Boolean(search),searchScope]),queueOpen,lyricsOpen,expanded:nowPlaying&&!!queue[current],song:queue[current]?.id||"",playing:!transport().paused};
  if(station){
+  if(!partial)syncSidebarWidth();
   collectionOrder=stationView(stationContext()).mount(app,mode);
   if(app.querySelector(".discography"))collectionOrder=[...app.querySelectorAll<HTMLButtonElement>(".discography .album-card[data-view]")].map(b=>b.dataset.view!.slice(6));
  }else{

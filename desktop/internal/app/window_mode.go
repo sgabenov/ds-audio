@@ -7,9 +7,9 @@ var miniPlayerActive bool
 var fullPlayerFullscreen bool
 var fullPlayerMaximized bool
 
-// Keep the full Preferences form visible beside the sidebar, including insets and scrollbar.
+// Below 1100 the compact sidebar leaves room for the full Preferences form.
 const (
-	fullPlayerMinWidth  = 1100
+	fullPlayerMinWidth  = 980
 	fullPlayerMinHeight = 680
 )
 

@@ -130,6 +130,8 @@
     "Summary": "Summary",
     "Interface": "Interface",
     "Behavior": "Behavior",
+    "Always use compact sidebar": "Always use compact sidebar",
+    "When off, the sidebar collapses to icons below 1100 px.": "When off, the sidebar collapses to icons below 1100 px.",
     "Icon size": "Icon size",
     "Show check marks on selected rows": "Show check marks on selected rows",
     "Show favorite hearts when hovering over covers": "Show favorite hearts when hovering over covers",

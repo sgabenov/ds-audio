@@ -80,7 +80,13 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
     <button class="button" data-edit-layout ${tab==="home"?"":"hidden"}>${icon("layout-grid")}${t("Edit layout")}</button>
    </div>
   </div>
-  <div data-panel="sidebar" ${tab==="sidebar"?"":"hidden"}>${column([0,1,3])}${column([2,4,5])}</div>
+  <div data-panel="sidebar" ${tab==="sidebar"?"":"hidden"}>
+   <label class="setting-row preference-row" data-preference="Always use compact sidebar">
+    <span>${t("Always use compact sidebar")}<small>${t("When off, the sidebar collapses to icons below 1100 px.")}</small></span>
+    <input type="checkbox" role="switch" data-setting="station.compactSidebar" ${state.settings["station.compactSidebar"]==="true"?"checked":""}>
+   </label>
+   ${column([0,1,3])}${column([2,4,5])}
+  </div>
   <div data-panel="behavior" ${tab==="behavior"?"":"hidden"}>
    ${behavior("station.selectionMarks","Show check marks on selected rows")}
    ${behavior("station.coverHearts","Show favorite hearts when hovering over covers")}

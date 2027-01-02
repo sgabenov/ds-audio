@@ -131,6 +131,8 @@
     "Summary": "Übersicht",
     "Interface": "Benutzeroberfläche",
     "Behavior": "Verhalten",
+    "Always use compact sidebar": "Immer die kompakte Seitenleiste verwenden",
+    "When off, the sidebar collapses to icons below 1100 px.": "Wenn ausgeschaltet, zeigt die Seitenleiste nur bei einer Fensterbreite unter 1100 px ausschließlich Symbole an.",
     "Icon size": "Symbolgröße",
     "Show check marks on selected rows": "Häkchen in ausgewählten Zeilen anzeigen",
     "Show favorite hearts when hovering over covers": "Herzen anzeigen, wenn der Mauszeiger über einem Cover steht",

@@ -131,6 +131,8 @@
     "Summary": "요약",
     "Interface": "인터페이스",
     "Behavior": "동작",
+    "Always use compact sidebar": "항상 간소화된 사이드바 사용",
+    "When off, the sidebar collapses to icons below 1100 px.": "끄면 창 너비가 1100px 미만일 때만 사이드바에 아이콘만 표시됩니다.",
     "Icon size": "아이콘 크기",
     "Show check marks on selected rows": "선택한 행에 체크 표시",
     "Show favorite hearts when hovering over covers": "표지에 마우스를 올리면 하트 표시",

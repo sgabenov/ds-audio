@@ -12,7 +12,7 @@
  --preference-form-width:790px;
  max-width:var(--preference-form-width);
 }
-@media (min-width:1100px) {
+@media (min-width:980px) {
  #app .settings-body {min-width:var(--preference-form-width)}
 }
 #app .settings-body :is(.preference-heading,.td-head h2,.td-head h3,.library-preferences h2) {

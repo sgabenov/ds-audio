@@ -131,6 +131,8 @@
     "Summary": "概要",
     "Interface": "インターフェイス",
     "Behavior": "操作",
+    "Always use compact sidebar": "常にコンパクトなサイドバーを使用",
+    "When off, the sidebar collapses to icons below 1100 px.": "オフの場合、ウインドウの幅が 1100 px 未満になるとアイコンのみが表示されます。",
     "Icon size": "アイコンのサイズ",
     "Show check marks on selected rows": "選択した行にチェックマークを表示",
     "Show favorite hearts when hovering over covers": "カバーにポインターを合わせたときにハートを表示",

@@ -15,7 +15,17 @@
 
 ### Desktop window
 
-- The main player now keeps a minimum width of 1,100 logical pixels so Preferences can show its full form alongside the sidebar. The form, labels and toolbar keep their spacing at the minimum width. Returning from the mini player restores the same minimum. The mini player keeps its compact dimensions. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- The main player can shrink to 980 logical pixels. Below 1,100 px the sidebar becomes a 56 px strip of icons. Hover or use keyboard navigation to see labels without moving the library. Thin dividers keep groups distinct. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Enable **Always use compact sidebar** in Interface → Sidebar to keep the strip at any width. The toolbar button still hides the entire sidebar and restores the appropriate view.
+- Preferences keeps its full form and insets at the minimum width. The mini player keeps its own dimensions.
+
+| Standard sidebar | Compact sidebar | On hover |
+| --- | --- | --- |
+| ![Standard sidebar](design-system/skins/station/references/sidebar-menu-before.png) | ![Compact sidebar](design-system/skins/station/references/sidebar-menu-after.png) | ![Expanded overlay](design-system/skins/station/references/sidebar-hover-after.png) |
+
+| Before | After |
+| --- | --- |
+| ![Sidebar preferences](design-system/skins/station/references/sidebar-prefs-before.png) | ![Compact mode switch](design-system/skins/station/references/sidebar-prefs-after.png) |
 
 | Before at 1,100 px | After at 1,100 px |
 | --- | --- |

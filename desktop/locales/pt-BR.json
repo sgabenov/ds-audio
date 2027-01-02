@@ -130,6 +130,8 @@
     "Summary": "Resumo",
     "Interface": "Interface",
     "Behavior": "Comportamento",
+    "Always use compact sidebar": "Sempre usar a barra lateral compacta",
+    "When off, the sidebar collapses to icons below 1100 px.": "Quando desativado, a barra lateral exibe apenas ícones se a janela tiver menos de 1100 px de largura.",
     "Icon size": "Tamanho dos ícones",
     "Show check marks on selected rows": "Mostrar marcas de seleção nas linhas selecionadas",
     "Show favorite hearts when hovering over covers": "Mostrar corações ao passar o cursor sobre as capas",

@@ -131,6 +131,8 @@
     "Summary": "摘要",
     "Interface": "界面",
     "Behavior": "交互",
+    "Always use compact sidebar": "始终使用紧凑侧边栏",
+    "When off, the sidebar collapses to icons below 1100 px.": "关闭后，窗口宽度小于 1100 像素时，侧边栏将只显示图标。",
     "Icon size": "图标大小",
     "Show check marks on selected rows": "在选中的行中显示勾选标记",
     "Show favorite hearts when hovering over covers": "鼠标悬停在封面上时显示收藏爱心",
