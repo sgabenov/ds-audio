@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+### Current track
+
+- Track tables and Playing Queue show the entire row of the track in the bottom player in bold. The emphasis stays on pause, follows the next track and clears when the player has no current track. Selecting other rows does not change the emphasis. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Playback indicator](design-system/skins/station/references/current-track-before.png) | ![Current track with bold text across all columns](design-system/skins/station/references/current-track-after.png) |
+
 ### Repository
 
 - The README opens with the DS Audio logo and the same Albums screenshot as the project website. [#42](https://github.com/sgabenov/ds-audio/issues/42)

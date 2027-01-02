@@ -789,6 +789,9 @@
 [data-skin=station] .track-list .song-row[data-song-id] .song-actions { background:inherit; }
 [data-skin=station] .track-list .song-row[data-song-id] :is(.song-info,.album-text,.track-value) { padding-inline:8px; }
 [data-skin=station] .track-list .song-row.playing .song-info strong { color:var(--station-ink); }
+/* Follow the track shown in the player, including while paused. */
+#app .track-list .song-row.playing:is([data-song-id],[data-queue-row])
+  :is(.song-info,.song-info strong,.track-value,.station-index,.play-meter b) { font-weight:700; }
 [data-skin=station] .track-list .album-text { cursor:default; text-decoration:none; }
 .track-list:is([data-columns=track],[data-columns=episodes],[data-columns=favorite-episodes],[data-columns^=statistics]) { --song-actions-width:32px; }
 .track-list[data-columns=track].editable-playlist { --song-actions-width:66px; }
@@ -919,7 +922,6 @@
 #app.queue-page .queue-row :is(.track-value,.song-info) {padding-inline:8px}
 #app.queue-page .queue-row .queue-track {font-weight:400;overflow:hidden;text-overflow:ellipsis}
 #app.queue-page .queue-row.current {background:var(--row-selection)}
-#app.queue-page .queue-row.current .queue-track {font-weight:600}
 #app.queue-page .column button {cursor:grab}
 #app.queue-page .column button::after {content:none}
 #app.station-queue .queue-list.queue-dragging,
