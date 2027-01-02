@@ -82,6 +82,7 @@ func openProfile(dir string) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
+	s.endTemporaryLoginsLocked()
 	if err := s.migratePodcastFavorites(); err != nil {
 		s.closeStore()
 		return nil, err
@@ -141,9 +142,21 @@ func (s *Service) Snapshot() (State, error) {
 	return state, err
 }
 
-// SaveProfile 验证连接并将密码写入系统钥匙串，支持任意数量的服务器。
-func (s *Service) SaveProfile(p Profile, password string, otp string, remember bool) (Profile, error) {
-	if p.ID == "" {
+// Only the preference lives in settings. The password stays in the active client.
+const sessionLogin = "sessionLogin."
+
+func (s *Service) endTemporaryLoginsLocked() {
+	for _, p := range s.state.Profiles {
+		if s.state.Settings[sessionLogin+p.ID] == "true" && !slices.Contains(s.state.SignedOut, p.ID) {
+			s.state.SignedOut = append(s.state.SignedOut, p.ID)
+		}
+	}
+}
+
+// SaveProfile authenticates before changing the local credential or device preference.
+func (s *Service) SaveProfile(p Profile, password string, otp string, remember bool, savePassword bool) (Profile, error) {
+	creating := p.ID == ""
+	if creating {
 		p.ID = newID()
 	}
 	if p.Name == "" {
@@ -154,7 +167,10 @@ func (s *Service) SaveProfile(p Profile, password string, otp string, remember b
 	}
 	unlock := s.lockLogin(p.ID)
 	defer unlock()
-	if password == "" {
+	s.mu.Lock()
+	temporary := s.state.Settings[sessionLogin+p.ID] == "true"
+	s.mu.Unlock()
+	if password == "" && !temporary && !creating {
 		password = credential(p.ID)
 	}
 	client, err := providers.Connect(p, password, otp, remember)
@@ -162,13 +178,23 @@ func (s *Service) SaveProfile(p Profile, password string, otp string, remember b
 		return p, err
 	}
 	p = client.Profile()
-	if password != "" {
+	if !savePassword && !temporary && !creating {
+		if err = forgetPassword(p.ID); err != nil {
+			client.CloseSession()
+			return p, fmt.Errorf("remove saved password: %w", err)
+		}
+	} else if savePassword && password != "" {
 		if err = keyring.Set("me.stanito.DSAudio.desktop", p.ID, password); err != nil {
 			return p, fmt.Errorf("save credential: %w", err)
 		}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if savePassword {
+		delete(s.state.Settings, sessionLogin+p.ID)
+	} else {
+		s.state.Settings[sessionLogin+p.ID] = "true"
+	}
 	delete(s.pendingOTP, p.ID)
 	s.stopCoversLocked(p.ID)
 	s.clients[p.ID] = client
@@ -199,6 +225,7 @@ func (s *Service) RemoveProfile(id string) error {
 		}
 	}
 	s.state.Profiles = result
+	delete(s.state.Settings, sessionLogin+id)
 	s.clearSignOutLocked(id)
 	if err := s.saveLocked(); err != nil {
 		return err
@@ -207,9 +234,19 @@ func (s *Service) RemoveProfile(id string) error {
 	delete(s.clients, id)
 	delete(s.pendingOTP, id)
 	synology.ForgetDevice(id)
-	_ = keyring.Delete("me.stanito.DSAudio.desktop", id)
+	_ = forgetPassword(id)
+	return nil
+}
+
+func forgetPassword(id string) error {
+	services := []string{"me.stanito.DSAudio.desktop"}
 	if runtime.GOOS == "darwin" {
-		_ = keyring.Delete("me.stanito.DSAudio.mac", id)
+		services = append(services, "me.stanito.DSAudio.mac")
+	}
+	for _, service := range services {
+		if err := keyring.Delete(service, id); err != nil && !errors.Is(err, keyring.ErrNotFound) {
+			return err
+		}
 	}
 	return nil
 }
@@ -277,6 +314,10 @@ func (s *Service) client(id string) (*providers.Client, error) {
 		return nil, errors.New("Music source is unavailable. Reconnect it in Settings.")
 	}
 	client := s.clients[id]
+	if client == nil && s.state.Settings[sessionLogin+id] == "true" {
+		s.mu.Unlock()
+		return nil, errors.New("Music source is unavailable. Reconnect it in Settings.")
+	}
 	var profile Profile
 	for _, p := range s.state.Profiles {
 		if p.ID == id {
@@ -481,12 +522,30 @@ func (s *Service) RecordPlay(song Song) error {
 	return s.saveLocked()
 }
 
+// General settings and cloud snapshots cannot override local sign-in choices.
+func preserveLoginSettings(next, previous map[string]string) {
+	for k := range next {
+		if strings.HasPrefix(k, sessionLogin) && previous[k] == "" {
+			delete(next, k)
+		}
+	}
+	for k, v := range previous {
+		if strings.HasPrefix(k, sessionLogin) {
+			next[k] = v
+		}
+	}
+}
+
 // SaveSettings 保存用户偏好，不因购买状态改变任何设置。
 func (s *Service) SaveSettings(settings map[string]string) error {
 	s.mu.Lock()
 	previous := s.state.Settings
 	appearance := settings["appearance"]
 	appearanceChanged := previous["appearance"] != appearance
+	if settings == nil {
+		settings = map[string]string{}
+	}
+	preserveLoginSettings(settings, previous)
 	s.state.Settings = settings
 	err := s.saveLocked()
 	if err != nil {

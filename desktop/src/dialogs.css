@@ -72,7 +72,49 @@ dialog.standard-dialog::backdrop {background:#15151955;backdrop-filter:blur(5px)
 .standard-dialog .pin-results .pin-copy small {font-size:12px}
 .standard-dialog:has(#rename-playlist,#add-to-playlist:not(:has(select))),.sleep-panel.standard-dialog {--dialog-width:402px}
 .standard-dialog:has(#signal-details) {--dialog-width:512px}
-.standard-dialog:has(#shortcuts-form,#server-form,#lyric-form,#smart-playlist-form,.pin-results,.download-picker,.support-preview) {--dialog-width:550px}
+.standard-dialog:has(#shortcuts-form,#lyric-form,#smart-playlist-form,.pin-results,.download-picker,.support-preview) {--dialog-width:550px}
 @media(max-width:480px) {
  .standard-dialog :is(.form-grid,.service-picker) {grid-template-columns:minmax(0,1fr)}
 }
+
+.modal.standard-dialog:has(#server-form,#dsm-otp) {
+ --dialog-width:412px;
+ position:relative;padding:28px clamp(16px,5vw,32px);border-radius:10px;
+ background:color-mix(in srgb,var(--sidebar,var(--soft)) 62%,var(--surface));gap:6px;
+}
+.standard-dialog:has(#server-form,#dsm-otp) .dialog-heading {
+ position:absolute;top:8px;right:8px;padding:0;margin:0;border:0;min-height:28px;height:28px;background:transparent;
+}
+.standard-dialog:has(#server-form,#dsm-otp) h2 {
+ position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+}
+.signin-brand {display:flex;align-items:center;justify-content:center;gap:9px;font-size:28px;letter-spacing:-.04em;color:var(--heading-color,var(--text))}
+.signin-brand span {font-weight:400}
+.modal.standard-dialog :is(#server-form,#dsm-otp) {gap:10px}
+#server-form [hidden] {display:none}
+#server-form .server-source {display:flex;justify-content:center;margin-bottom:6px}
+#server-form .server-source select {width:auto;max-width:100%;background:transparent;color:var(--muted);text-align:center;cursor:pointer}
+.modal.standard-dialog .signin-field {
+ display:flex;flex-direction:row;align-items:center;gap:10px;height:40px;padding:0 11px;
+ border:1px solid var(--line);border-radius:5px;background:var(--surface);
+}
+.signin-field>svg {width:19px;height:19px;flex:none;color:var(--station-nav-icon,var(--muted))}
+.modal.standard-dialog .signin-field:focus-within {outline:2px solid var(--accent);outline-offset:-2px}
+:is(#server-form,#dsm-otp) .signin-field input {
+ flex:1;width:0;height:100%;padding:0;border:0;outline:none;background:transparent;box-shadow:none;font-size:14px;
+}
+#server-form .signin-field select {width:auto;max-width:48%;font-size:12px;padding-inline:4px;margin-right:-5px}
+#server-form .signin-options {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:4px 0}
+#server-form summary {cursor:pointer;color:var(--muted);font-weight:600;line-height:20px}
+#server-form details label {margin-top:10px}
+#server-form :is(input,select):focus-visible {outline-offset:-2px}
+#dsm-otp .signin-account {text-align:center;margin:3px 0 9px;font-size:13px}
+#dsm-otp .signin-field input:not(:placeholder-shown) {font-size:18px;letter-spacing:.4em;font-variant-numeric:tabular-nums}
+#dsm-otp .checkbox-label {margin-top:4px}
+:is(#server-form,#dsm-otp) .dialog-footer {
+ display:flex;flex-direction:column;position:static;border:0;background:transparent;margin:4px 0 0;padding:0;gap:6px;
+}
+:is(#server-form,#dsm-otp) .dialog-footer [data-action=close-modal] {display:none}
+:is(#server-form,#dsm-otp) .dialog-footer .primary {order:-1;width:100%;height:38px;font-size:14px}
+#dsm-otp #otp-back {background:transparent;color:var(--muted)}
+#dsm-otp #otp-back:hover {color:var(--text);text-decoration:underline}

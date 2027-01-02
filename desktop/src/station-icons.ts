@@ -33,6 +33,11 @@ export function trackControlIcon(control:{glyph:string;loading:boolean}) {
 export const trackSpeaker = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M2 7h3l5-4v14l-5-4H2z"/><path d="M12.5 7q3 3 0 6M15 4.5q5.5 5.5 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 
 const menu:Record<string,string> = {
+ nas:"M4 2h16v19h-2v1h-3v-1H9v1H6v-1H4zm2 2v15h12V4zm1.5 1.5h3v12h-3zm4.5 0h3v12h-3zm4.2 0h1v2h-1zm0 3.5h1v2h-1z",
+ account:"M12 2.5a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 1 1 0-9.4zM3 21v-2.2c0-3.4 4.6-5.4 9-5.4s9 2 9 5.4V21z",
+ lock:"M6 10V8a6 6 0 0 1 12 0v2h1a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 22H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 10zm2.5 0h7V8a3.5 3.5 0 0 0-7 0zM11 16.3v2.2h2v-2.2a1.8 1.8 0 1 0-2 0",
+ phone:"M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm.3 3v14h9.4V4zm4.7 15.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4",
+
  sortAscending:"M1 9l5-6 5 6H7.25v12h-2.5V9zM13 4h5v2.5h-5zM13 10.75h7v2.5h-7zM13 17.5h10V20H13z",
  sortDescending:"M1 15l5 6 5-6H7.25V3h-2.5v12zM13 4h10v2.5H13zM13 10.75h7v2.5h-7zM13 17.5h5V20h-5z",
  close:"M4 5.6 5.6 4 12 10.4 18.4 4 20 5.6 13.6 12 20 18.4 18.4 20 12 13.6 5.6 20 4 18.4 10.4 12z",

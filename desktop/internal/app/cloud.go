@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/sgabenov/ds-audio/desktop/internal/providers"
@@ -24,7 +25,7 @@ func (s *Service) SyncCloud() (bool, error) {
 	snapshot.QueueHistory = nil
 	snapshot.Settings = map[string]string{}
 	for key, value := range s.state.Settings {
-		if key != "stationRatings" && key != "libraryOffline" && key != "scrobble" && key != "lastNow" {
+		if !strings.HasPrefix(key, sessionLogin) && key != "stationRatings" && key != "libraryOffline" && key != "scrobble" && key != "lastNow" {
 			snapshot.Settings[key] = value
 		}
 	}
@@ -58,6 +59,7 @@ func (s *Service) SyncCloud() (bool, error) {
 		if incoming.Settings == nil {
 			incoming.Settings = map[string]string{}
 		}
+		preserveLoginSettings(incoming.Settings, s.state.Settings)
 		incoming.Settings["libraryOffline"] = s.state.Settings["libraryOffline"]
 		incoming.Settings["scrobble"] = s.state.Settings["scrobble"]
 		incoming.Settings["lastNow"] = s.state.Settings["lastNow"]
@@ -74,6 +76,7 @@ func (s *Service) SyncCloud() (bool, error) {
 		}
 		s.state = incoming
 		s.clients = map[string]*providers.Client{}
+		s.endTemporaryLoginsLocked()
 		for _, list := range s.state.Playlists {
 			for _, song := range list.Songs {
 				s.songs[song.ID] = song

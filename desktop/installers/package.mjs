@@ -27,7 +27,10 @@ function mac() {
   run(join(bin, "python"), "-m", "pip", "install", "--disable-pip-version-check", "--only-binary=:all:",
     "-q", "-r", "installers/requirements.txt");
 
-  const arrow = '<path d="M245 102H305M293 87L305 102 293 117" stroke="#07475a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/>';
+  // The cover stretches independently on both axes. Draw in Finder points at the icon midpoint.
+  const arrow = `<path transform="scale(${550 / 920} ${233 / 312}) translate(460 136)"
+    d="M-45 -21H-10V-54L45 0 -10 54V21H-45Z"
+    stroke="#5e6062" stroke-width="2.7" stroke-dasharray="5 6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
   const background = join(assets, "background.png");
   writeFileSync(background, render(920, 312, arrow).asPng());
   writeFileSync(join(assets, "background@2x.png"), render(1840, 624, arrow).asPng());

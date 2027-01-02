@@ -64,7 +64,8 @@ import defaultAlbum from "./audio_default_music_album.png";
 import {type Child,isFolder,folderLocation,sourceRoots,stationFolderView,trail,folderView,folderTracks,containingFolder,localDirectory,remoteDirectory} from "./folders";
 import type {FolderEntry} from "./mygo";
 import {ratings,bindRatingFilter,bindFlyouts} from "./music-actions";
-import {bindAccountMenu,dismissAccountMenu,musicServices} from "./account-menu";
+import {bindServerForm,serverForm,signInHeading} from "./server-form";
+import {bindAccountMenu,dismissAccountMenu} from "./account-menu";
 import {playerIcon,stationGlyph,trackControlIcon} from "./station-icons";
 import { AudioEffects } from "./audio-effects";
 import {soundPanel,bindSoundPanel} from "./audio-settings";
@@ -3457,45 +3458,61 @@ function showAbout(){
   link.onclick=event=>{event.preventDefault();void run(()=>Service.openLink(link.href));};
  }
 }
-function rememberDeviceOption(): string {
- return `<label class="checkbox-label"><input type="checkbox" name="rememberDevice">${t("Remember this device for DSM sign-in")}</label>`;
-}
-
-function promptDSMCode(id: string): void {
- const profile=state.profiles.find(p=>p.id===id && p.providerType==="synologyAudioStation");
- if(!profile || document.querySelector(".modal-backdrop"))return;
- modal(`${dialogHeading("Synology Secure SignIn")}
+const dsmChallenge="Synology verification code required";
+function showDSMCode(profile:Profile,verify:(otp:string,remember:boolean)=>Promise<void>,previous?:HTMLFormElement){
+ const address=profile.quickConnectID||profile.host;
+ const remember=profile.scheme==="https"&&!profile.ignoreInvalidCertificate;
+ modal(`${signInHeading("Synology Secure SignIn")}
   <form id="dsm-otp">
-   <p>${h(profile.username)} @ ${h(profile.host)}</p>
-   <label>${t("Verification code (OTP)")}<input name="otp" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
-   ${profile.scheme==="https"&&!profile.ignoreInvalidCertificate?rememberDeviceOption():""}
+   <p class="signin-account">${h(profile.username)} @ ${h(address)}</p>
+   <label class="signin-field">${stationGlyph("phone")}<input name="otp" aria-label="${t("Verification code (OTP)")}" placeholder="${t("Enter the 6-digit code")}" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+   ${remember?`<label class="checkbox-label"><input type="checkbox" name="rememberDevice">${t("Trust this device")}</label>`:""}
    <p class="form-error" role="alert"></p>
-   ${submitFooter("Connect")}
+   ${submitFooter("Sign in",previous?`<button type="button" class="button" id="otp-back">${t("Back")}</button>`:"")}
   </form>`);
  const form=document.querySelector<HTMLFormElement>("#dsm-otp")!;
  const input=form.querySelector("input")!;
  const submit=form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+ const back=form.querySelector<HTMLButtonElement>("#otp-back");
+ if(previous&&back)back.onclick=()=>{
+  form.closest(".modal-backdrop")!.replaceWith(previous.closest(".modal-backdrop")!);
+  previous.querySelector<HTMLInputElement>("[name=host]")!.focus();
+ };
  form.onsubmit=async event=>{
   event.preventDefault();
   if(submit.disabled)return;
   submit.disabled=true;
+  if(back)back.disabled=true;
   const otp=input.value;
   input.value="";
+  const error=form.querySelector(".form-error")!;
+  error.textContent="";
   try{
-   await Service.saveProfile(profile,"",otp,new FormData(form).has("rememberDevice"));
-   if(form.isConnected)closeModal();
-   if(source===id)await loadSource(id);
-   else toast(t("Connected"));
+   await verify(otp,new FormData(form).has("rememberDevice"));
   }catch(e){
-   form.querySelector(".form-error")!.textContent=errorText(e);
+   error.textContent=String(e).includes(dsmChallenge)?t("Invalid verification code. Enter a fresh code from your authenticator."):errorText(e);
    submit.disabled=false;
+   if(back)back.disabled=false;
    input.focus();
   }
  };
 }
 
+function promptDSMCode(id:string){
+ const profile=state.profiles.find(p=>p.id===id&&p.providerType==="synologyAudioStation");
+ if(!profile||document.querySelector(".modal-backdrop"))return;
+ if(state.settings["sessionLogin."+id]==="true"){void serverModal(profile);return;}
+ showDSMCode(profile,async(otp,remember)=>{
+  const dialog=document.querySelector("#dsm-otp")!;
+  await Service.saveProfile(profile,"",otp,remember,true);
+  if(dialog.isConnected)closeModal();
+  if(source===id)await loadSource(id);
+  else toast(t("Connected"));
+ });
+}
+
 function requiresDSMCode(id:string, error:unknown): boolean {
- if(!String(error).includes("Synology verification code required"))return false;
+ if(!String(error).includes(dsmChallenge))return false;
  promptDSMCode(id);
  return true;
 }
@@ -3506,20 +3523,32 @@ function bindProviderButtons(root:ParentNode){
  }
 }
 
-/** 显示服务器配置表单，敏感凭证不预填或保存到网页。 */
-async function serverModal(profile?: Profile,providerType="synologyAudioStation"): Promise<void> {
+async function serverModal(profile?:Profile,providerType="synologyAudioStation"){
  if(preferencesDraft?.dirty()){
   if(!await leavePreferences())return;
   render();
  }
- const p=profile||{id:"",providerType,name:"",host:"",port:0,scheme:"https",username:"",ignoreInvalidCertificate:false,isQuickConnect:false};
- modal(`${dialogHeading(t(p.id?"Edit server":"Add server"))}<form id="server-form"><label>${t("Music source")}<select name="providerType">${[...musicServices].map(([id,name])=>`<option value="${id}" ${p.providerType===id?"selected":""}>${name}</option>`).join("")}</select></label><div class="form-grid"><label>${t("Name")}<input name="name" value="${h(p.name)}" required></label><label>${t("Server address")}<input name="host" value="${h(profile&&p.providerType!=="smb"?`${p.scheme}://${p.host.includes(":")?`[${p.host}]`:p.host}${p.port?`:${p.port}`:""}${profile.basePath||""}`:p.host)}" placeholder="https://nas.example.com:5001" required></label><label>${t("Username")}<input name="username" value="${h(p.username)}" autocomplete="username"></label><label>${t("Password / token")}<input name="password" type="password" autocomplete="current-password"></label><label>QuickConnect ID<input name="quickConnectID" value="${h(p.quickConnectID||"")}"></label><label>OTP<input name="otp" type="password" autocomplete="one-time-code" inputmode="numeric"></label><label>${t("Library ID (optional)")}<input name="musicLibraryID" value="${h(p.musicLibraryID||"")}"></label><label>${t("Share / folder")}<input name="folder" value="${h(p.folder||"")}" placeholder="Music"></label></div><div id="dsm-remember">${rememberDeviceOption()}</div><label class="checkbox-label"><input name="trust" type="checkbox" ${p.ignoreInvalidCertificate?"checked":""}>${t("Trust self-signed certificate")}</label><p class="form-error" role="alert"></p>${submitFooter("Connect")}</form>`);
- const provider=document.querySelector<HTMLSelectElement>('#server-form select[name="providerType"]')!;
- const remember=document.querySelector<HTMLElement>("#dsm-remember")!;
- const showRemember=()=>{remember.hidden=provider.value!=="synologyAudioStation";};
- provider.onchange=showRemember;
- showRemember();
- document.querySelector<HTMLFormElement>("#server-form")!.onsubmit=event=>{event.preventDefault();const form=event.currentTarget as HTMLFormElement;const data=new FormData(form);const button=form.querySelector<HTMLButtonElement>('[type="submit"]')!;button.disabled=true;button.textContent=t("Fetching your music…");void(async()=>{try{const qc=String(data.get("quickConnectID")||"").trim();const saved:Profile={...p,name:String(data.get("name")),host:String(data.get("host")),basePath:"",providerType:String(data.get("providerType")),username:String(data.get("username")),port:profile?.port||0,quickConnectID:qc,isQuickConnect:!!qc,musicLibraryID:String(data.get("musicLibraryID")||""),folder:String(data.get("folder")||""),ignoreInvalidCertificate:data.has("trust")};const result=demo?{...saved,id:saved.id||crypto.randomUUID()}:await Service.saveProfile(saved,String(data.get("password")||""),String(data.get("otp")||""),data.has("rememberDevice"));if(demo){state.signedOut=state.signedOut?.filter(id=>id!==result.id);state.profiles=state.profiles.filter(item=>item.id!==result.id);state.profiles.push(result);}else await refreshState();closeModal();finishPreferences();view="library";await loadSource(result.id);}catch(e){form.querySelector(".form-error")!.textContent=errorText(e);button.disabled=false;button.textContent=t("Connect");}})();};
+ modal(serverForm(profile?.providerType||providerType,profile));
+ const form=document.querySelector<HTMLFormElement>("#server-form")!;
+ bindServerForm(form,profile,!!profile&&state.settings["sessionLogin."+profile.id]==="true",async(saved,password,savePassword)=>{
+  async function connect(otp="",remember=false){
+   const result=demo?{...saved,id:saved.id||crypto.randomUUID()}:await Service.saveProfile(saved,password,otp,remember,savePassword);
+   if(demo){
+    state.signedOut=state.signedOut?.filter(id=>id!==result.id);
+    state.profiles=state.profiles.filter(item=>item.id!==result.id);
+    state.profiles.push(result);
+   }else await refreshState();
+   closeModal();
+   finishPreferences();
+   view="library";
+   await loadSource(result.id);
+  }
+  try{await connect();}
+  catch(e){
+   if(saved.providerType!=="synologyAudioStation"||!String(e).includes(dsmChallenge))throw e;
+   if(form.isConnected&&!form.closest("[inert]"))showDSMCode(saved,connect,form);
+  }
+ },errorText);
 }
 /** 按顺序执行下载任务，并显示每个任务完成或失败的结果。 */
 async function processDownloads(): Promise<void> {

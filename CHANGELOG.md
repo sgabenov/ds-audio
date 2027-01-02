@@ -4,6 +4,20 @@
 
 ## Unreleased
 
+### Server sign-in and macOS installer
+
+- Enter a NAS address or QuickConnect ID in one field. Choose the connection type for short names, keep optional settings under Advanced and decide whether to save the password in the system keyring. DSM prompts for a verification code only when needed. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Follow the new dashed arrow from DS Audio to Applications on the original Mac installer background. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Add server before](design-system/skins/station/references/server-signin-before.png) | ![Server sign-in](design-system/skins/station/references/server-signin-after.png) |
+| ![Installer arrow before](design-system/skins/station/references/dmg-arrow-before.png) | ![Installer arrow after](design-system/skins/station/references/dmg-arrow-after.png) |
+
+| Advanced settings | Two-step verification |
+| --- | --- |
+| ![Advanced settings](design-system/skins/station/references/server-signin-advanced.png) | ![DSM verification](design-system/skins/station/references/server-signin-otp.png) |
+
 ### Preferences
 
 - Save edits from the top of each Preferences tab with Save or ⌘S / Ctrl+S. Switching tabs, following a search result or closing Preferences with unsaved edits offers Save, Discard changes and Cancel. Playback devices can be previewed before saving. [#71](https://github.com/sgabenov/ds-audio/issues/71)

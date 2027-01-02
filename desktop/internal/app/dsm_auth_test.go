@@ -69,3 +69,37 @@ func TestDSMDeviceLogin(t *testing.T) {
 		t.Fatal("device sent over unverified TLS")
 	}
 }
+
+func TestSessionOnlyPassword(t *testing.T) {
+	keyring.MockInit()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"success":true,"data":{"sid":"demo"}}`)
+	}))
+	defer server.Close()
+	dir := t.TempDir()
+	s, err := openProfile(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := s.SaveProfile(Profile{Host: server.URL, Username: "demo"}, "test", "", false, true)
+	if err != nil || credential(p.ID) != "test" {
+		t.Fatal("remember password", err)
+	}
+	if _, err = s.SaveProfile(p, "", "", false, false); err != nil {
+		t.Fatal(err)
+	}
+	if credential(p.ID) != "" {
+		t.Fatal("password retained in keyring")
+	}
+	if _, err = s.client(p.ID); err != nil {
+		t.Fatal("current session", err)
+	}
+	if err = s.SaveSettings(map[string]string{"source": p.ID}); err != nil {
+		t.Fatal(err)
+	}
+	s.closeStore()
+	restored := testProfile(t, dir)
+	if _, err := restored.client(p.ID); err == nil || len(restored.state.SignedOut) != 1 {
+		t.Fatal("session-only login restored after restart")
+	}
+}

@@ -718,9 +718,9 @@ export const Service = {
   savePlaylist(p: Playlist): Promise<void> {
     return call("Service.SavePlaylist", p);
   },
-  /** SaveProfile 验证连接并将密码写入系统钥匙串，支持任意数量的服务器。 */
-  saveProfile(p: Profile, password: string, otp: string, remember: boolean): Promise<Profile> {
-    return call("Service.SaveProfile", p, password, otp, remember);
+  /** SaveProfile authenticates before changing the local credential or device preference. */
+  saveProfile(p: Profile, password: string, otp: string, remember: boolean, savePassword: boolean): Promise<Profile> {
+    return call("Service.SaveProfile", p, password, otp, remember, savePassword);
   },
   /** SaveRadioEntry keeps favorite-only streams independent from the manual list. */
   saveRadioEntry(name: string, address: string, replaceID: string, description: string, favorite: boolean): Promise<Song> {
