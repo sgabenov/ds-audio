@@ -6,6 +6,7 @@
 
 ### Repository
 
+- The SynoApps website now points to DS Audio and publishes a sitemap index. The landing page uses the SynoApps favicon and identifies the publisher in search metadata. [#79](https://github.com/synoapps/ds-audio/issues/79)
 - DS Audio now lives at [SynoApps](https://github.com/synoapps/ds-audio). The [website](https://synoapps.github.io/ds-audio/), release tooling and Go module use the new address. The old GitHub download paths remain in signed updates for existing installations. [#78](https://github.com/synoapps/ds-audio/issues/78)
 
 ## 0.3.13
