@@ -114,25 +114,24 @@ export function musicActionMenu({platform,manualStations,localOnly,episodes,home
   </details>`;
 }
 
+export function supportsFavoritePlayback(section:string){
+ return ["favorites","favorites:albums","favorites:artists","favorites:composers","favorites:genres"].includes(section);
+}
+
 export function musicActions(options:Options):string {
- const {random100,total,queueIndex,playlistsPage,folder,radio,collection,escape}=options;
- if(options.favoriteSection){
-  const playlist=options.favoriteSection==="favorites:playlists";
-  return `<div class="music-actions">
-   <button class="button primary" data-action="${playlist?"playlist-play":"play-all"}" ${total?"":"disabled"}>${playerIcon("play")}<span>${t("Play")}</span></button>
-   ${musicActionMenu(options)}</div>`;
- }
+ const {random100,total,queueIndex,playlistsPage,folder,radio,collection,escape,favoriteSection}=options;
  const queue=queueIndex!==undefined, folderIndex=folder&&!total&&!ratings.size;
- const canPlay=total||options.hasSubfolders;
+ const canPlay=favoriteSection?total>0&&supportsFavoritePlayback(favoriteSection):total>0||options.hasSubfolders;
+ const showPlayback=!!favoriteSection||!(queue||radio||playlistsPage||options.podcastsPage||folderIndex&&!canPlay);
  const filterTitle=escape(t("Filter by rating"));
  return `<div class="music-actions">
   ${playlistsPage?`<button class="button primary" data-action="playlist-play" disabled>${playerIcon("play")}<span>${t("Play")}</span></button>
    <button class="button" data-action="new-playlist">${stationGlyph("plus")}<span>${t("Create")}</span></button>
    <button class="button" data-action="playlist-edit" disabled>${stationGlyph("pencil")}<span>${t("Edit")}</span></button>`:""}
-  ${queue||radio||playlistsPage||options.podcastsPage||folderIndex&&!canPlay?"":`<button class="button primary" data-action="play-all" ${canPlay?"":"disabled"}>${playerIcon("play")}<span>${t("Play all")}</span></button>
+  ${!showPlayback?"":`<button class="button primary" data-action="play-all" ${canPlay?"":"disabled"}>${playerIcon("play")}<span>${t("Play all")}</span></button>
   ${options.episodes?"":random100?`<button class="button" data-action="regenerate-random" title="${escape(t("Regenerate"))}">${stationGlyph("regenerate")}<span>${t("Regenerate")}</span></button>`:
    `<button class="button" data-action="shuffle-all" ${canPlay?"":"disabled"}>${playerIcon("shuffle")}<span>${t("Shuffle")}</span></button>`}`}
-  ${random100||options.episodes||queue||radio||options.advanced||collection||playlistsPage||options.podcastsPage||folderIndex?"":`<details class="track-menu rating-filter ${ratings.size?"filtered":""}">
+  ${favoriteSection||random100||options.episodes||queue||radio||options.advanced||collection||playlistsPage||options.podcastsPage||folderIndex?"":`<details class="track-menu rating-filter ${ratings.size?"filtered":""}">
    <summary title="${filterTitle}" aria-label="${filterTitle}">${filterIcon}</summary>
    <div>${ratingChoices(true)}</div>
   </details>`}

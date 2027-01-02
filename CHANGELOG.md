@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+### Favorites
+
+- Play All and Shuffle work in Tracks, Albums, Artists, Composers and Genres when music is available. Both buttons stay visible and disabled in Playlists, Radio stations and Podcasts. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+
+| Before | After |
+| --- | --- |
+| ![Favorite tracks before](design-system/skins/station/references/favorites-playback-tracks-before.png) | ![Favorite tracks after](design-system/skins/station/references/favorites-playback-tracks-after.png) |
+| ![Favorite stations before](design-system/skins/station/references/favorites-playback-radio-before.png) | ![Favorite stations after](design-system/skins/station/references/favorites-playback-radio-after.png) |
+
 ### Server sign-in and macOS installer
 
 - Enter a NAS address or QuickConnect ID in one field. Choose the connection type for short names. Remember password and HTTPS appear on separate lines above Advanced. Clear Remember password to keep the password out of the system keyring. DSM prompts for a verification code only when needed. [#71](https://github.com/sgabenov/ds-audio/issues/71)

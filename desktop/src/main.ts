@@ -63,7 +63,7 @@ import {bindCatalog} from "./catalog";
 import defaultAlbum from "./audio_default_music_album.png";
 import {type Child,isFolder,folderLocation,sourceRoots,stationFolderView,trail,folderView,folderTracks,containingFolder,localDirectory,remoteDirectory} from "./folders";
 import type {FolderEntry} from "./mygo";
-import {ratings,bindRatingFilter,bindFlyouts} from "./music-actions";
+import {ratings,bindRatingFilter,bindFlyouts,supportsFavoritePlayback} from "./music-actions";
 import {bindServerForm,serverForm,signInHeading} from "./server-form";
 import {bindAccountMenu,dismissAccountMenu} from "./account-menu";
 import {playerIcon,stationGlyph,trackControlIcon} from "./station-icons";
@@ -4111,11 +4111,7 @@ async function action(name:string):Promise<void>{
  if(name==="toggle"){await toggle();return;}if(name==="next"){await next();return;}if(name==="previous"){await previousTrack();return;}
  if(name==="shuffle"){shuffle=!shuffle;if(shuffle)queue=randomizedSongs(queue,current+1);savePlayback();render();return;}if(name==="repeat"){repeat=repeat==="off"?"all":repeat==="all"?"one":"off";savePlayback();render();return;}
  if(name==="play-all"||name==="shuffle-all"){
-  if(view==="favorites:radio"&&!globalSearch()){
-   const station=shownSongs.find(song=>selected.has(song.id))??shownSongs[0];
-   if(station&&name==="play-all")await playList([station],false);
-   return;
-  }
+  if(!globalSearch()&&view.startsWith("favorites:")&&!supportsFavoritePlayback(view))return;
   const random=name==="shuffle-all";
   const wholeFolder=!selected.size&&!selectedFolders.size&&directory.children.length>0&&!ratings.size;
   if(stationActive()&&!globalSearch()&&isFolder(view)&&(selectedFolders.size||wholeFolder)){
