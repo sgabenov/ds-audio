@@ -16,7 +16,9 @@ type ReleaseNote struct {
 func ReleaseNotes() ([]ReleaseNote, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	body, err := updateDownload(ctx, "https://api.github.com/repos/sgabenov/ds-audio/releases?per_page=30")
+	const api = "https://api.github.com/repos/"
+	const path = "/releases?per_page=30"
+	body, err := repositoryDownload(ctx, api+repository+path, api+legacyRepository+path)
 	if err != nil {
 		return nil, err
 	}

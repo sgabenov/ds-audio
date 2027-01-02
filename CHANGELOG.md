@@ -2,7 +2,11 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
-## Unreleased
+## 0.3.13
+
+### Automatic updates
+
+- DS Audio is moving to [SynoApps](https://github.com/synoapps). This release checks the new repository first and can still download from the original location. Signed updates keep the original download paths for earlier versions that skip this release. No reinstall or settings changes are needed. [#78](https://github.com/sgabenov/ds-audio/issues/78)
 
 ### Current track
 

@@ -21,7 +21,7 @@ export default defineConfig(() => ({
   name: "DS Audio", slug: "dsaudio", identifier, version, publisher,
   copyright: "© DS Audio contributors · "+publisher,
   updates: {
-    url: "https://github.com/sgabenov/ds-audio/releases/latest/download",
+    url: "https://github.com/synoapps/ds-audio/releases/latest/download",
     publicKey: readFileSync("update.pub", "utf8").trim(), deltas: 0,
   },
   devUrl: "http://localhost:5173", devCommand: "npm run dev:web", buildCommand: "npm run build:web",

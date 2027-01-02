@@ -24,6 +24,8 @@ function file(name) {
   const bytes = readFileSync("packages/"+name);
   if (!bytes.length) throw new Error("Empty package: "+name);
   return {
+    // Clients through 0.3.12 require this exact prefix, even if they skip
+    // the bridge. GitHub redirects it to SynoApps. Never reuse the old slug.
     url:"https://github.com/sgabenov/ds-audio/releases/download/"+version+"/"+name,
     size:bytes.length,
     hash:createHash("sha256").update(bytes).digest(),

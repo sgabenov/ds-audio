@@ -24,7 +24,12 @@ import (
 	"github.com/sgabenov/ds-audio/desktop/internal/buildinfo"
 )
 
-const releaseRoot = "https://github.com/sgabenov/ds-audio/releases/"
+const (
+	repository        = "synoapps/ds-audio"
+	legacyRepository  = "sgabenov/ds-audio"
+	releaseRoot       = "https://github.com/" + repository + "/releases/"
+	legacyReleaseRoot = "https://github.com/" + legacyRepository + "/releases/"
+)
 
 type UpdateInfo struct {
 	Version string `json:"version"`
@@ -95,7 +100,12 @@ func verifyRelease(data []byte, key ed25519.PublicKey, target, current string) (
 	if err != nil {
 		return nil, err
 	}
-	root := releaseRoot + "download/" + m.Version + "/"
+	// Both URLs must belong to the same trusted repository and release.
+	root := releaseRoot
+	if strings.HasPrefix(m.URL, legacyReleaseRoot) {
+		root = legacyReleaseRoot
+	}
+	root += "download/" + m.Version + "/"
 	if m.Target != target || m.URL != root+"dsaudio-"+m.Version+"-"+target+".tar.gz" || m.Size <= 0 || m.Size > 1<<30 || m.Signature == "" ||
 		!strings.HasPrefix(m.Installer, root+"dsaudio") || filepath.Base(m.Installer) != strings.TrimPrefix(m.Installer, root) || m.InstallerSize <= 0 || m.InstallerSize > 1<<30 || len(m.InstallerHash) != 64 {
 		return nil, errors.New("invalid update for this platform")
@@ -124,6 +134,25 @@ func updateDownload(ctx context.Context, address string) (io.ReadCloser, error) 
 	return res.Body, nil
 }
 
+// During the transfer the new endpoint may not exist yet. Retry only a
+// failed request, never a failed signature or a malformed manifest.
+func repositoryDownload(ctx context.Context, current, legacy string) (io.ReadCloser, error) {
+	body, err := updateDownload(ctx, current)
+	if err != nil && ctx.Err() == nil {
+		return updateDownload(ctx, legacy)
+	}
+	return body, err
+}
+
+// Old builds require the original URLs in signed manifests. Fetch the same
+// verified asset directly from SynoApps, preserving the signed metadata.
+func releaseDownload(ctx context.Context, address string) (io.ReadCloser, error) {
+	if path, ok := strings.CutPrefix(address, legacyReleaseRoot); ok {
+		return repositoryDownload(ctx, releaseRoot+path, address)
+	}
+	return updateDownload(ctx, address)
+}
+
 func (u *Manager) CheckForUpdates(updateKey string) (UpdateInfo, error) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
@@ -133,7 +162,7 @@ func (u *Manager) CheckForUpdates(updateKey string) (UpdateInfo, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	target := updateTarget()
-	body, err := updateDownload(ctx, releaseRoot+"latest/download/update-"+target+".json")
+	body, err := releaseDownload(ctx, legacyReleaseRoot+"latest/download/update-"+target+".json")
 	if err != nil {
 		return UpdateInfo{}, err
 	}
@@ -168,7 +197,7 @@ func (m *releaseManifest) Open(ctx context.Context, address string) (io.ReadClos
 	if address != m.URL {
 		return nil, errors.New("unexpected update URL")
 	}
-	return updateDownload(ctx, address)
+	return releaseDownload(ctx, address)
 }
 
 func (u *Manager) InstallUpdate(version string, notify func(int)) error {
@@ -220,7 +249,7 @@ func (u *Manager) RestartAfterUpdate() error {
 
 // Package-managed installations (e.g. /opt on Debian) require the OS installer.
 func (m *releaseManifest) openInstaller(ctx context.Context, progress func(int64, int64)) error {
-	body, err := updateDownload(ctx, m.Installer)
+	body, err := releaseDownload(ctx, m.Installer)
 	if err != nil {
 		return err
 	}

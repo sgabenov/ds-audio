@@ -3473,7 +3473,7 @@ function closeModal(): void {
  backdrop.querySelector(".modal")?.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"translateY(8px) scale(.98)"}],{duration:160,fill:"forwards"});
  void backdrop.animate([{opacity:1},{opacity:0}],{duration:180,fill:"forwards"}).finished.finally(()=>{backdrop.remove();modalFocus?.focus();}).catch(()=>{});
 }
-const projectURL="https://github.com/sgabenov/ds-audio";
+const projectURL="https://github.com/synoapps/ds-audio";
 const wikiURL=projectURL+"/wiki";
 function showAbout(){
  const system=platform==="darwin"?"macOS":platform==="windows"?"Windows":"Linux";
@@ -3488,7 +3488,7 @@ function showAbout(){
    </div>
   </div>
   <nav class="about-links" aria-label="DS Audio">
-   <a href="https://sgabenov.github.io/ds-audio/" target="_blank" rel="noopener noreferrer">${h(t("Website"))}</a>
+   <a href="https://synoapps.github.io/ds-audio/" target="_blank" rel="noopener noreferrer">${h(t("Website"))}</a>
    <a href="${projectURL}" target="_blank" rel="noopener noreferrer">GitHub</a>
    <a href="${wikiURL}" target="_blank" rel="noopener noreferrer">Wiki</a>
   </nav>`);
