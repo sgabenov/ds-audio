@@ -83,7 +83,7 @@ import {refreshPlugins,filterQueue,savePluginToggles} from "./plugins/registry";
 import {audioOutput} from "./audio-output";
 import {bindDiagnostics,recordFailure} from "./diagnostics";
 import {bindPreferencesSearch} from "./preferences-search";
-import { settingsPage, settingsNavigation, type SettingsSection } from "./settings";
+import { bindPlaybackTabs, settingsPage, settingsNavigation, type SettingsSection } from "./settings";
 
 const parameters = new URLSearchParams(location.search);
 const demo = parameters.has("demo");
@@ -3007,7 +3007,9 @@ async function leavePreferences(){
 }
 
 async function openPreferencesSection(section:SettingsSection,tab?:string){
- const switching=section!==settingsSection||tab!==undefined&&tab!==app.querySelector<HTMLElement>('.settings-body [data-tab][aria-pressed=true]')?.dataset.tab;
+ const switching=section!==settingsSection||(
+  section!=="playback"&&tab!==undefined&&tab!==app.querySelector<HTMLElement>('.settings-body [data-tab][aria-pressed=true]')?.dataset.tab
+ );
  if(switching){
   if(!await leavePreferences())return false;
   settingsSection=section;
@@ -3046,7 +3048,8 @@ function bindPreferences(body:HTMLElement){
  }
  body.addEventListener("click",event=>{
   const tab=(event.target as Element).closest<HTMLElement>('[data-tab][aria-pressed=false]')?.dataset.tab;
-  if(!tab||!draft.dirty())return;
+  // The sound and display controls share one Playback draft and Save action.
+  if(settingsSection==="playback"||!tab||!draft.dirty())return;
   event.preventDefault();event.stopPropagation();
   void run(async()=>{
    if(await openPreferencesSection(settingsSection,tab))
@@ -3093,6 +3096,7 @@ function bindPreferences(body:HTMLElement){
  if(settingsSection==="interface")bindInterface(app,values,updatePreferencesSave,homeEditorHost());
  if(settingsSection==="library")bindLibrary();
  if(settingsSection==="playback"){
+  bindPlaybackTabs(body);
   bindTrackDisplay(app,values,redraw,updatePreferencesSave);
   draft.route??=output.previewRoute(updatePreferencesSave);
   void output.refresh();

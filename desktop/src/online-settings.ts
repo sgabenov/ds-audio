@@ -22,7 +22,7 @@ type Escape=(s:string)=>string;
 const button=(action:string,label:string,primary=false)=>`<button type="button" class="button ${primary?"primary":""}" data-online="${action}">${t(label)}</button>`;
 const option=(key:string,label:string)=>`<option value="${key}">${t(label)}</option>`;
 const row=(name:string,html:string)=>`<label class="setting-row" data-preference="${name}"><span>${t(name)}</span>${html}</label>`;
-const checkbox=(name:string)=>`<input type="checkbox" name="${name}">`;
+const checkbox=(name:string)=>`<input type="checkbox" ${name==="all"?"":'role="switch"'} name="${name}">`;
 const photos=[["artist","With online discography"],["visible","Visible artists"],["local","Local photos only"]];
 function uses(service:string){return kinds.filter(k=>k[3].some(v=>v===service)).map(k=>t(k[1])).join(" · ")}
 export function onlineSettings(state:State,icon:(name:string)=>string,h:Escape){
@@ -45,7 +45,7 @@ export function onlineSettings(state:State,icon:(name:string)=>string,h:Escape){
   </div>
   <div id="release-types" role="group" aria-label="${t("Default release types")}">
    <label>${checkbox("all")}${t("All release types")}<small aria-live="polite"></small></label>
-   <div>${releaseTypes.map(([id,label,glyph])=>`<label><input type="checkbox" name="kind" value="${id}">${icon(glyph)}${t(label)}</label>`).join("")}</div>
+   <div>${releaseTypes.map(([id,label,glyph])=>`<label><input type="checkbox" role="switch" name="kind" value="${id}">${icon(glyph)}${t(label)}</label>`).join("")}</div>
   </div>
  </section>
  <section data-panel="2" hidden>
@@ -53,7 +53,7 @@ export function onlineSettings(state:State,icon:(name:string)=>string,h:Escape){
    ${row("Library",`<select name="scope">${option("all","Entire library")}${option("local","Local music")}${state.profiles.map(p=>`<option value="${h(p.id)}">${h(p.name||p.providerType)}</option>`).join("")}</select>`)}
    ${row("Update mode",`<select name="mode">${option("missing","Missing data only")}${option("stale","Missing and outdated data")}${option("all","All online data")}</select>`)}
    <h2>${t("What to update")}</h2>
-   ${kinds.map(([id,label])=>`<label class="setting-row"><span>${t(label)}<small data-order="${id}"></small></span><input type="checkbox" name="include" value="${id}" ${id==="lyrics"?"":"checked"}></label>`).join("")}
+   ${kinds.map(([id,label])=>`<label class="setting-row"><span>${t(label)}<small data-order="${id}"></small></span><input type="checkbox" role="switch" name="include" value="${id}" ${id==="lyrics"?"":"checked"}></label>`).join("")}
    ${infoNote("Selected services receive artist, album or track names. Only the DS Audio cache is updated after review.")}
    <div class="actions"><span data-check-note></span>${button("check","Check library",true)}</div>
   </div>

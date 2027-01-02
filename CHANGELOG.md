@@ -64,7 +64,15 @@
 
 ### Preferences
 
-- Save edits from the top of each Preferences tab with Save or ⌘S / Ctrl+S. Switching tabs, following a search result or closing Preferences with unsaved edits offers Save, Discard changes and Cancel. Playback devices can be previewed before saving. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Preferences now groups sections by task and uses switches for on/off settings. Playback has compact Sound and Track display tabs. Move between them without losing edits and save both together. [#71](https://github.com/sgabenov/ds-audio/issues/71) [#70](https://github.com/sgabenov/ds-audio/issues/70)
+
+| Before | After |
+| --- | --- |
+| ![General before](design-system/skins/station/references/prefs-general-before.png) | ![General with grouped navigation](design-system/skins/station/references/prefs-general-after.png) |
+| ![Interface before](design-system/skins/station/references/prefs-interface-before.png) | ![Interface with switches](design-system/skins/station/references/prefs-interface-after.png) |
+| ![Playback before](design-system/skins/station/references/prefs-playback-before.png) | ![Sound](design-system/skins/station/references/prefs-playback-after.png) ![Track display](design-system/skins/station/references/prefs-track-after.png) |
+
+- Save edits from the top of each Preferences tab with Save or ⌘S / Ctrl+S. Leaving a section or closing Preferences with unsaved edits offers Save, Discard changes and Cancel. Playback devices can be previewed before saving. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |
 | --- | --- |

@@ -250,7 +250,7 @@ export function outputControls(platform:string,dialog=false){
    <label hidden>${t("Channels")}<select class="output-pair"></select></label>
    <select aria-label="${t("Audio system")}" class="output-engine" hidden></select>
    ${platform==="darwin"&&dialog?'<span class="sound-engine-name">Core Audio</span>':""}
-   ${platform==="darwin"&&!dialog?`<button class="button" id="system-sound" data-action="system-sound" hidden>${t("Sound settings")}</button>`:""}
+   ${platform==="darwin"&&!dialog?`<button class="button" id="system-sound" data-action="system-sound" hidden>${t("macOS Sound…")}</button>`:""}
   </div>
   <div class="output-status" role="status" hidden><span></span><button type="button" class="button output-retry">${t("Retry")}</button>
   <button type="button" class="button output-default">${t("System default")}</button></div>

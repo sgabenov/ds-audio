@@ -23,7 +23,8 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
    const label=item.dataset.preference!;
    const aliases=[label];
    if(section==="interface"&&label==="Home")aliases.push("Modules",t("Modules"),t("Home sections"),t("Show on Home"),t("Edit layout"));
-   if(label==="Track display")aliases.push(...["Year","Artist","Album","Track title","Icon","Preset","Mini player","Queue"].flatMap(key=>[key,t(key)]));
+   if(label==="Sleep timer")aliases.push("Stop playback",t("Stop playback"));
+   if(label==="Track display")aliases.push(t("Track information"),...["Year","Artist","Album","Track title","Icon","Preset","Mini player","Queue"].flatMap(key=>[key,t(key)]));
    if(label==="Audio settings"){
     aliases.push(t("Customize audio"));
     for(const [audio,key] of Object.entries(audioOptions)){
@@ -43,7 +44,7 @@ function buildIndex(nav:HTMLElement,page:(id:SettingsSection)=>string){
     if(label==="Downloaded music"||label.endsWith("cache"))aliases.push("Local Storage Usage",t("Local Storage Usage"));
    }
    if(label==="Diagnostics")aliases.push(t("Preview report"),t("Export report"));
-   if(label==="Output device")aliases.push(t("Sound settings"),t("System default"));
+   if(label==="Output device")aliases.push(t("Sound settings"),t("macOS Sound…"),t("System default"),t("Audio output"));
    const area=section==="interface"&&item.closest<HTMLElement>("[data-panel]")?.dataset.panel;
    if(area){
     const caption=area==="home"?"Home":area==="behavior"?"Behavior":"Sidebar";

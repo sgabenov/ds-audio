@@ -29,7 +29,7 @@ export function libraryPreferences(state:State,source:string,icon:Escape,h:Escap
  return `<div class="library-preferences" aria-busy="${!!working}">
  <section><h2>${t("Library Sync")}<small role="status" ${local?"":"data-connection-status"}>${offline?t("Offline"):local?t("Local music"):t("Checking connection…")}</small></h2>
  <div class="setting-row" data-preference="Sync now">${icon(local?"folder":"server")}<span><strong>${h(name)}</strong><small>${t("Last successful sync")} · <time id="library-date">—</time></small></span>${button("sync","Sync Now")}</div>
- <label class="setting-row" data-preference="Offline mode">${icon("wifi-off")}<span>${t("Offline mode")}<small>${t("Play only Local Music and downloads until you reconnect.")}</small></span><input type="checkbox" id="library-offline" data-setting="libraryOffline" ${offline?"checked":""} ${working?"disabled":""}></label></section>
+ <label class="setting-row" data-preference="Offline mode">${icon("wifi-off")}<span>${t("Offline mode")}<small>${t("Play only Local Music and downloads until you reconnect.")}</small></span><input type="checkbox" role="switch" id="library-offline" data-setting="libraryOffline" ${offline?"checked":""} ${working?"disabled":""}></label></section>
  <section><h2>${t("Downloads")}</h2>
  <div class="setting-row" data-preference="Download folder">${icon("folder-open")}
   <span><strong>${t("Download folder")}</strong><small id="download-path" aria-live="polite">—</small></span>

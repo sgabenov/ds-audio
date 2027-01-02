@@ -45,7 +45,7 @@ export function trackDisplay(settings:Record<string,string>,icon:(name:string)=>
   </div></div>`;
  }
  return `<section class="track-display" data-preference="Track display">
-  <div class="td-head"><h2>${t("Track display")}</h2><label>${t("Preset")}<select data-preset>${options({...presets,custom:"Custom"},type)}</select></label></div>
+  <div class="td-head"><h2>${t("Track information")}</h2><label>${t("Preset")}<select data-preset>${options({...presets,custom:"Custom"},type)}</select></label></div>
   ${line(layout[0],0)}${line(layout[1],1)}
   <div class="td-tools" role="group" aria-label="${h(t(trackFields[selected.field]))}">
    <div class="td-icons"><span>${t("Icon")}</span>${keys(trackIcons).map(key=>`<button type="button" data-glyph="${key}" ${label(trackIcons[key])} aria-pressed="${key===selected.icon}">${icon(key==="none"?"ban":key)}</button>`).join("")}</div>
@@ -53,7 +53,7 @@ export function trackDisplay(settings:Record<string,string>,icon:(name:string)=>
    <label>${t("Wrap")}<select data-format="frame">${options(frames,selected.frame)}</select></label>
    <div class="td-actions">${action("left","chevron-left","Move left",i===0)}${action("right","chevron-right","Move right",i===layout[n].length-1)}${action("remove","trash-2","Remove",n===0&&layout[0].length===1)}</div>
   </div>
-  <div class="td-head td-preview-head"><h3>${t("Track display preview")}</h3><div>${["mini","queue"].map(key=>`<button type="button" data-preview="${key}" aria-pressed="${key===preview}">${t(key==="mini"?"Mini player":"Queue")}</button>`).join("")}</div></div>
+  <div class="td-head td-preview-head"><h3>${t("Track display preview")}</h3><div class="section-tabs" role="group" aria-label="${t("Track display preview")}">${["mini","queue"].map(key=>`<button type="button" data-preview="${key}" aria-pressed="${key===preview}">${t(key==="mini"?"Mini player":"Queue")}</button>`).join("")}</div></div>
   ${sample()}
  </section>`;
 }

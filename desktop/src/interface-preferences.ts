@@ -11,7 +11,7 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
  const groups=sidebarGroups(state,source);
  function behavior(key:string,label:string){
   return `<label class="setting-row" data-preference="${label}"><span>${t(label)}</span>
-   <input type="checkbox" data-setting="${key}" ${state.settings[key]!=="false"?"checked":""}></label>`;
+   <input type="checkbox" role="switch" data-setting="${key}" ${state.settings[key]!=="false"?"checked":""}></label>`;
  }
  const catalog=Object.values(modules);
  function moduleList(custom:boolean){
@@ -31,7 +31,7 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
     return `<div class="module-columns module-row" data-preference="${h(item.label)}" data-module-id="${item.id}">
      <label class="module-name" for="enable-${item.id}">${itemIcon(item,icon)}<span>${label}${custom?`<small>${item.id}.json</small>`:""}</span></label>
      <label class="online-toggle"><input type="checkbox" role="switch" id="enable-${item.id}" aria-label="${t("Enabled")} · ${label}" data-module="${item.id}" ${moduleEnabled(state.settings,item.id)?"checked":""}></label>
-     <label class="module-visible"><input type="checkbox" data-show-home aria-label="${t("Show on Home")} · ${label}"></label>
+     <label class="module-visible"><input type="checkbox" role="switch" data-show-home aria-label="${t("Show on Home")} · ${label}"></label>
      <button class="home-settings" data-edit-module aria-label="${name}" title="${name}">${icon("ellipsis")}</button>
     </div>`;
    }).join("")||`<p class="setting-note">${t("No custom modules found")}</p>`}
@@ -43,7 +43,7 @@ export function interfacePreferences(state:State,source:string,icon:(name:string
    ${items.map(item=>{
     const key=visibilityKey("sidebar",item.id);
     return `<label data-preference="${h(item.label)}">${itemIcon(item,icon)}<span>${h(item.text??t(item.label))}</span>
-     <input type="checkbox" data-visibility="${key}" ${state.settings[key]!=="false"?"checked":""}></label>`;
+     <input type="checkbox" role="switch" data-visibility="${key}" ${state.settings[key]!=="false"?"checked":""}></label>`;
    }).join("")}
   </section>`;
  }

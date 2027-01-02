@@ -15,7 +15,7 @@ export function musicFolderPanel(icon:Icon,platform:string){
    <select id="scan-interval">${intervals.map(([n,key])=>`<option value="${n}">${t(key)}</option>`).join("")}</select>
   </label>
   <label class="setting-row" data-preference="Include subfolders"><span>${t("Include subfolders")}</span>
-   <input type="checkbox" id="scan-recursive">
+   <input type="checkbox" role="switch" id="scan-recursive">
   </label>
   <div class="connection-actions">
    <button class="connection-link" id="scan-folders" data-preference="Scan now" disabled>${icon("refresh-cw")}<span>${t("Scan now")}</span></button>
