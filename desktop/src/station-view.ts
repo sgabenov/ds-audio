@@ -6,7 +6,7 @@ import {signalRows} from "./now-playing";
 import {queueTime,queueLength} from "./queue-order";
 import {part,preset,compactMetadata,playerMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
 import {searchPanel} from "./advanced-search";
-import {playlistIndex as playlistResults,playlistPage,playlistMenu} from "./playlist-index";
+import {playlistIndex as playlistResults,smartPlaylistSection,playlistPage,playlistMenu} from "./playlist-index";
 import {includesSource} from "./library-sources";
 import {tableLink} from "./table-link";
 import {homeContent} from "./home-content";
@@ -217,17 +217,19 @@ export function stationView(context:StationContext) {
  }
 
  function mixesContent():string {
-  const recentSupported=["local","synologyAudioStation","jellyfin","emby","plex"].includes(source==="local"?"local":state.profiles.find(profile=>profile.id===source)?.providerType||"");
   const needle=search.trim().toLocaleLowerCase();
-  const mixes=builtInMixes.filter(([id,label,description])=>(id!=="added"||recentSupported)&&(!needle||`${t(label)} ${t(description)}`.toLocaleLowerCase().includes(needle)));
+  const mixes=builtInMixes.filter(([,label,description])=>!needle||`${t(label)} ${t(description)}`.toLocaleLowerCase().includes(needle));
   const tools=`<div class="section-tools">${infoNote("Built from your music, listening and ratings.")}
    <button class="button" data-action="new-smart-playlist">${stationGlyph("plus")}${t("New smart playlist")}</button></div>`;
-  if(!mixes.length)return tools+emptyPanel("search","No results","Try another search or connect another music source.");
-  if(!artworkMode())return tools+catalog("mixes",mixes.map(([id,label,description,name])=>({
-   label:t(label),action:catalogTarget("mix:"+id),image:stationGlyph(name),values:{name:t(label),description:t(description)}
-  })),h);
-  return tools+`<div class="mix-grid">${mixes.map(([id,label,description,name])=>`<button class="mix-card" data-view="mix:${id}">
-   ${stationGlyph(name)}<strong>${t(label)}</strong><p>${t(description)}</p>${stationGlyph("nextPage")}</button>`).join("")}</div>`;
+  const icons=artworkMode();
+  const saved=smartPlaylistSection(context,icons?undefined:playlistList);
+  if(!mixes.length)return tools+(saved||emptyPanel("search","No results","Try another search or connect another music source."));
+  const builtIn=icons?`<div class="mix-grid">${mixes.map(([id,label,description,name])=>`<button class="mix-card" data-view="mix:${id}">
+   ${stationGlyph(name)}<strong>${t(label)}</strong><p>${t(description)}</p>${stationGlyph("nextPage")}</button>`).join("")}</div>`:
+   catalog("mixes",mixes.map(([id,label,description,name])=>({
+    label:t(label),action:catalogTarget("mix:"+id),image:stationGlyph(name),values:{name:t(label),description:t(description)}
+   })),h);
+  return tools+builtIn+saved;
  }
 
  function historyContent():string {
@@ -446,7 +448,7 @@ export function stationView(context:StationContext) {
    const glyph=view==="mix:added"?"added":mix?.[3]||"list-music";
    const hint=view==="mix:rated"?"Rate tracks four stars or higher to build this mix.":
     view==="mix:recent"||view==="mix:frequent"?"Play some music to build this mix.":
-    view==="mix:downloaded"?"No downloads yet":view==="mix:random"?"Add tracks from your library.":"No recent additions with a known date.";
+    view==="mix:releases"?"Tracks released this year and last year.":view==="mix:downloaded"?"No downloads yet":view==="mix:random"?"Add tracks from your library.":"No recent additions with a known date.";
    return emptyPanel(glyph,"No matching tracks",hint,`<button class="button" data-view="mixes">${t("Back to mixes")}</button>`);
   }
   if(!shownSongs.length){
@@ -457,7 +459,7 @@ export function stationView(context:StationContext) {
     search?"Try another search or connect another music source.":"Connect your server or import a music folder to get started.",
     `<button class="button primary" data-action="server">${stationGlyph("plus")}${t("Connect a server")}</button><button class="button" data-action="import">${stationGlyph("folders")}${t("Import music")}</button><button class="button" data-action="import-files">${stationGlyph("music-2")}${t("Import audio files")}</button>`);
   }
-  if(view==="mix:random"||view==="mix:added")return songTable(shownSongs);
+  if(view==="mix:random"||view==="mix:added"||view==="mix:releases")return songTable(shownSongs);
   const albums=uniqueAlbums(shownSongs);
   if(view==="albums"||view.startsWith("artist:"))collectionOrder=albums.map(albumID);
   if(view==="library"&&!search)return libraryHome(albums);
@@ -934,7 +936,7 @@ export function stationView(context:StationContext) {
  }
 
  function activeSection(id:string){
-  const section=isFavorites?"favorites":view==="history:queues"?"history":isRadioView(view)?"radio":view.startsWith("server-playlist:")?"playlists":isFolder(view)?"folders":family?"genres":
+  const section=fromMixes?"mixes":isFavorites?"favorites":view==="history:queues"?"history":isRadioView(view)?"radio":view.startsWith("server-playlist:")?"playlists":isFolder(view)?"folders":family?"genres":
    view.startsWith("mix:")&&!["mix:random","mix:added"].includes(view)?"mixes":view;
   return !globalSearch()&&(section===id||id.endsWith("s")&&section.startsWith(id.slice(0,-1)+":"));
  }
@@ -1226,6 +1228,7 @@ export function stationView(context:StationContext) {
  const albumPage=view.startsWith("album:")||!globalSearch()&&!!family?.album;
  const collection=!globalSearch()&&(!!collectionKeys[view]||!!context.favoriteGroup(view)||!!family&&family.album===undefined||view==="statistics"&&context.listeningGroup!=="tracks");
  const folders=!globalSearch()&&isFolder(view);
+ const fromMixes=view.startsWith("playlist:")&&backStack.at(-1)?.view==="mixes"&&!!state.playlists.find(p=>p.id===view.slice(9))?.smart;
  const playlistIndex=!globalSearch()&&view==="playlists";
  const podcastsPage=!globalSearch()&&view==="podcasts";
  const podcastView=podcastsPage||(!globalSearch()&&view.startsWith("podcast:"));
@@ -1321,10 +1324,10 @@ export function stationView(context:StationContext) {
    app.querySelectorAll(".content .actions:empty").forEach(group=>group.remove());
   }
   if(!inQueue&&!globalSearch()&&(view.startsWith("playlist:")||view.startsWith("server-playlist:"))){
-   const label=h(t("Back to playlists"));
+   const label=h(t(fromMixes?"Back to mixes":"Back to playlists"));
    const controls=app.querySelector(".content > .page-heading > .actions")??app.querySelector(".toolbar")!;
    controls.insertAdjacentHTML("beforeend",
-    `<button class="station-close" data-view="playlists" title="${label}" aria-label="${label}">${icon("x")}</button>`);
+    `<button class="station-close" ${fromMixes?'data-action="back"':'data-view="playlists"'} title="${label}" aria-label="${label}">${icon("x")}</button>`);
   }
   if(queueOpen||(!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length)){
    const parent=backStack.at(-1);

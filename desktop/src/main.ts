@@ -70,7 +70,7 @@ import {bindAccountMenu,dismissAccountMenu} from "./account-menu";
 import {playerIcon,stationGlyph,trackControlIcon} from "./station-icons";
 import { AudioEffects } from "./audio-effects";
 import {soundPanel,bindSoundPanel} from "./audio-settings";
-import { smartSongs, possibleDuplicates, mostPlayed } from "./collection";
+import { smartSongs, possibleDuplicates, mostPlayed, newReleases } from "./collection";
 import { defaultShortcuts, reservedShortcut, searchKey, selectAllKey, settingsKey, shortcutChord, shortcutLabel, shortcuts, undoKey } from "./shortcuts";
 import { artistAlbums,bindDiscography,onlineArtist,releaseFallback,resetDiscography } from "./discography";
 import "./discography.css";
@@ -266,7 +266,16 @@ const registeredSongs=new Set<string>();
 let modalFocus:HTMLElement|null=null;
 let randomMix:{source:string;ids:string[];library:Song[];tracks:Song[]}|undefined;
 let classicRandom:Song[]=[],recentMix:Song[]=[],queueTitle="";
-const builtInMixes=[["favorites","Favorites","Tracks you marked as favorites.","heart"],["recent","Recently played","Continue from your listening history.","history"],["frequent","Most played","Your most played tracks, based on recorded listening.","chart-no-axes-combined"],["random","Random discovery","Rediscover your library in a new order.","shuffle"],["rated","Highly rated","Tracks you rated four stars or higher.","star"],["added","Recently added","Explore the latest additions to your music source.","sparkles"],["downloaded","Downloaded","Music available from your offline cache.","download"]];
+const builtInMixes=[
+ ["favorites","Favorites","Tracks you marked as favorites.","heart"],
+ ["recent","Recently played","Continue from your listening history.","history"],
+ ["frequent","Most played","Your most played tracks, based on recorded listening.","chart-no-axes-combined"],
+ ["random","Random discovery","Rediscover your library in a new order.","shuffle"],
+ ["rated","Highly rated","Tracks you rated four stars or higher.","star"],
+ ["added","Recently added","Explore the latest additions to your music source.","sparkles"],
+ ["downloaded","Downloaded","Music available from your offline cache.","download"],
+ ["releases","New releases","Tracks released this year and last year.","disc-3"]
+];
 let queueHistoryOpen=false;
 let queueFind:ReturnType<typeof bindQueueFind>|undefined;
 let mountedQueue:{items:Song[];index:number;upcoming:ReturnType<typeof queueTime>}|undefined;
@@ -911,11 +920,14 @@ async function navigate(destination: string, history=true, query?:RadioQuery, fe
   }
   if(!station&&destination==="mix:random")classicRandom=randomizedSongs(songs).slice(0,80);
   if(destination==="mix:added"){
+   const provider=state.profiles.find(p=>p.id===profile)?.providerType;
    const combined=station&&profile!=="local";
    recentMix=combined?recentTracks([],state.imports):[];
    busy=!recentMix.length;render();
    try{
-    const result=demo?[...serverSongs].reverse().slice(0,120):await Service.recentSongs(profile);
+    // File shares have no added dates. Local imports still contribute to the mix.
+    const result=provider==="smb"||provider==="webDAV"?[]:
+     demo?[...serverSongs].reverse().slice(0,120):await Service.recentSongs(profile);
     if(generation===navigationGeneration){recentMix=combined?recentTracks(result,state.imports):result;registerSongs(result);}
    }catch(e){if(!combined||!recentMix.length)throw e;}
   }
@@ -1198,6 +1210,7 @@ function builtInMixSongs(id:string):Song[] {
  if(id==="frequent")return mostPlayed(songs,state.stats).slice(0,30);
  if(id==="random")return stationActive()?random100():classicRandom;
  if(id==="rated")return songs.filter(song=>(state.stats[song.id]?.rating||0)>=4).sort((a,b)=>(state.stats[b.id]?.rating||0)-(state.stats[a.id]?.rating||0)||a.title.localeCompare(b.title));
+ if(id==="releases")return newReleases(songs);
  if(id==="added")return recentMix;
  if(id==="downloaded")return cachedSongs;
  return [];
@@ -4168,7 +4181,7 @@ async function action(name:string):Promise<void>{
   if(!demo)await Service.deletePlaylist(id);state.playlists=state.playlists.filter(p=>p.id!==id);
   const liked=favoriteKeys("playlists");
   if(liked.delete("playlist:"+id))await saveFavorites("station.favoritePlaylists",[...liked]);
-  await navigate("playlists",false);return;}
+  await navigate(playlist.smart&&backStack.at(-1)?.view==="mixes"?"mixes":"playlists",false);return;}
 }
 
 /** 为曲目信息弹层绑定评分按钮，更新后立即显示新的评分。 */

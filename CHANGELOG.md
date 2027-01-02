@@ -6,6 +6,14 @@
 
 ### Smart mixes
 
+- New releases shows tracks from this calendar year and the previous one, newest year first. All eight mixes stay visible even when a file share lacks import dates. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Saved smart playlists appear below the built-in mixes in both Icons and List, including playlists with no matches. Closing a playlist opened here returns to Smart mixes. [#61](https://github.com/sgabenov/ds-audio/issues/61)
+
+| Before | After |
+| --- | --- |
+| ![Built-in mixes](design-system/skins/station/references/smart-sections-icons-before.png) | ![Eight mixes and saved smart playlists](design-system/skins/station/references/smart-sections-icons-after.png) |
+| ![Mix list](design-system/skins/station/references/smart-sections-list-before.png) | ![Mix and smart playlist lists](design-system/skins/station/references/smart-sections-list-after.png) |
+
 - Hovering a mix highlights its icon in List and Icons. Point directly at the icon for a solid accent background. The row stays in place and keeps its normal background. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |

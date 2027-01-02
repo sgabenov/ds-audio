@@ -17,6 +17,15 @@ const operators:Record<string,string>={
  startsWith:"Starts with",endsWith:"Ends with",between:"Is between",atLeast:"At least",atMost:"At most",
  greater:"Greater than",less:"Less than",withinDays:"Within days",olderDays:"Older than days"
 };
+export function smartRuleSummary({rules}:SmartPlaylist){
+ const [rule]=rules;
+ if(!rule)return t("All Music");
+ const {field,operator,value,upper}=rule;
+ const label=flags.includes(field)?t(value==="true"?"Yes":"No"):operator==="between"?[value,upper].join("–"):value;
+ const first=[t(fields[field]||field),t(operators[operator]||operator),label].join(" · ");
+ return rules.length>1?first+"  +"+(rules.length-1):first;
+}
+
 function allowed(field:string){
  if(field==="lastPlayed")return ["withinDays","olderDays"];
  if(flags.includes(field))return ["equals","notEquals"];

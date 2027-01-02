@@ -1,7 +1,7 @@
 import {infoNote} from "./info-note";
 import {podcastDescription,podcastDirectory,podcastHeading,podcastInfo,subscriptionButton} from "./podcasts";
 import {compactMetadata,trackCaption,trackLayout,trackLines} from "./track-caption";
-import {playlistIndex as playlistResults,playlistPage} from "./playlist-index";
+import {playlistIndex as playlistResults,smartPlaylistSection,playlistPage} from "./playlist-index";
 import {tableLink} from "./table-link";
 import {isRadioView,radioContent,stationRowMenu} from "./radio";
 import {userMenu} from "./account-menu";
@@ -70,10 +70,10 @@ export function classicView(context:ViewContext) {
  }
 
  function mixesContent():string {
-  const recentSupported=["local","synologyAudioStation","jellyfin","emby","plex"].includes(source==="local"?"local":state.profiles.find(profile=>profile.id===source)?.providerType||"");
   const needle=search.trim().toLocaleLowerCase();
-  const mixes=builtInMixes.filter(([id,label,description])=>(id!=="added"||recentSupported)&&(!needle||`${t(label)} ${t(description)}`.toLocaleLowerCase().includes(needle)));
-  return `<div class="page-heading"><p class="eyebrow">${t("A mix for every moment")}</p><h1>${t("Smart mixes")}</h1>${infoNote("Built from your music, listening and ratings.")}<div class="actions"><button class="button" data-action="new-smart-playlist">${icon("plus")}${t("New smart playlist")}</button></div></div><div class="mix-grid">${mixes.map(([id,label,description,name])=>`<button class="mix-card" data-view="mix:${id}">${icon(name)}<strong>${t(label)}</strong><p>${t(description)}</p><small>${t("View tracks")}${icon("arrow-up-right")}</small></button>`).join("")}</div>${mixes.length?"":compactEmpty("search-x","No results","Try another search or connect another music source.")}`;
+  const mixes=builtInMixes.filter(([,label,description])=>!needle||`${t(label)} ${t(description)}`.toLocaleLowerCase().includes(needle));
+  const saved=smartPlaylistSection(context);
+  return `<div class="page-heading"><p class="eyebrow">${t("A mix for every moment")}</p><h1>${t("Smart mixes")}</h1>${infoNote("Built from your music, listening and ratings.")}<div class="actions"><button class="button" data-action="new-smart-playlist">${icon("plus")}${t("New smart playlist")}</button></div></div><div class="mix-grid">${mixes.map(([id,label,description,name])=>`<button class="mix-card" data-view="mix:${id}">${icon(name)}<strong>${t(label)}</strong><p>${t(description)}</p><small>${t("View tracks")}${icon("arrow-up-right")}</small></button>`).join("")}</div>${saved}${mixes.length||saved?"":compactEmpty("search-x","No results","Try another search or connect another music source.")}`;
  }
 
  function historyContent():string {
@@ -117,7 +117,7 @@ export function classicView(context:ViewContext) {
   if(!shownSongs.length&&!search&&["downloads","favorites","history"].includes(view))return `<div class="empty-state">${icon(view==="downloads"?"download":view==="favorites"?"heart":"history")}<h1>${h(title())}</h1><p>${t(view==="downloads"?"No downloads yet":view==="favorites"?"No favorites yet":"No listening history yet")}</p>${view==="downloads"?`<button class="button" data-action="open-download-folder">${icon("folder-open")}${t("Open folder")}</button>`:""}<button class="button" data-view="songs">${t("Browse your own collection")}</button></div>`;
   if(!shownSongs.length&&view.startsWith("server-playlist:"))return `<div class="page-heading"><h1>${h(title())}</h1><p class="muted">${t("This playlist is empty")}</p></div>`;
   if(!shownSongs.length&&view.startsWith("playlist:")&&state.playlists.find(item=>item.id===view.slice(9))?.smart)return `<div class="page-heading"><h1>${h(title())}</h1><p>${t("No matching tracks")}</p><div class="actions"><button class="button primary" data-action="edit-smart-playlist">${t("Edit smart playlist")}</button><button class="button" data-action="export-playlist">${t("Export playlist")}</button><button class="button" data-action="delete-playlist">${t("Remove")}</button></div></div>`;
-  if(!shownSongs.length&&view.startsWith("mix:"))return `<div class="page-heading"><p class="eyebrow">${t("Smart mixes")}</p><h1>${h(title())}</h1></div>${compactEmpty("list-music","No matching tracks",view==="mix:favorites"?"No favorites yet":view==="mix:rated"?"Rate tracks four stars or higher to build this mix.":view==="mix:recent"||view==="mix:frequent"?"Play some music to build this mix.":view==="mix:downloaded"?"No downloads yet":"No recent additions with a known date.")}<button class="button" data-view="mixes">${t("Back to mixes")}</button>`;
+  if(!shownSongs.length&&view.startsWith("mix:"))return `<div class="page-heading"><p class="eyebrow">${t("Smart mixes")}</p><h1>${h(title())}</h1></div>${compactEmpty("list-music","No matching tracks",view==="mix:favorites"?"No favorites yet":view==="mix:rated"?"Rate tracks four stars or higher to build this mix.":view==="mix:recent"||view==="mix:frequent"?"Play some music to build this mix.":view==="mix:releases"?"Tracks released this year and last year.":view==="mix:downloaded"?"No downloads yet":"No recent additions with a known date.")}<button class="button" data-view="mixes">${t("Back to mixes")}</button>`;
   if(!shownSongs.length)return `<div class="empty-state">${icon(search?"search-x":"disc-3")}<p class="eyebrow">YOUR OWN MUSIC, EVERYWHERE</p><h1>${t(search?"No results":"No music yet")}</h1><p>${t(search?"Try another search or connect another music source.":"Connect your server or import a music folder to get started.")}</p><div class="actions"><button class="button primary" data-action="server">${icon("plus")}${t("Connect a server")}</button><button class="button" data-action="import">${icon("folder-open")}${t("Import music")}</button><button class="button" data-action="import-files">${icon("file-audio")}${t("Import audio files")}</button></div></div>`;
   const albums=uniqueAlbums(shownSongs);
   if(view==="library"&&!search)return libraryHome(albums);

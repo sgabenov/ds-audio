@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { initialSource, librarySongs, combinedSource } from "../src/library-sources.ts";
 import { folderLocation, folderView } from "../src/folders.ts";
-import { smartSongs } from "../src/collection.ts";
+import { smartSongs, newReleases } from "../src/collection.ts";
 
 const remote = { id: "nas-a", profileID: "nas", title: "First Light" };
 const local = { id: "local-a", profileID: "local", title: "First Light" };
@@ -42,4 +42,10 @@ test("advanced ranges include both endpoints and saved sort keeps unknown years 
   assert.deepEqual(years(query), [2024,2001,1990]);
   assert.deepEqual(years({...query,descending:false}), [1990,2001,2024]);
   assert.deepEqual(years({...query,rules:[]}), [2024,2001,1990,1989,undefined]);
+});
+
+test("New releases follows calendar years across sources, regardless of import time", () => {
+  const songs = [{...remote,year:2025}, {...local,year:2024,addedAt:Date.now()}, local, {...local,year:2026}, {...remote,year:2027}];
+  assert.deepEqual(newReleases(songs,2026).map(s=>s.year), [2026,2025]);
+  assert.deepEqual(newReleases(songs,2027).map(s=>s.year), [2027,2026]);
 });

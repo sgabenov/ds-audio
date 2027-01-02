@@ -79,6 +79,11 @@ export function possibleDuplicates(songs:Song[]):Song[] {
  return [...groups.values()].flatMap(group=>group.filter(song=>group.some(other=>other.id!==song.id&&song.duration>0&&other.duration>0&&Math.abs(song.duration-other.duration)<=2)));
 }
 
+export function newReleases(songs:Song[],year=new Date().getFullYear()):Song[] {
+ return songs.filter(song=>song.year===year||song.year===year-1)
+  .sort((a,b)=>(b.year??0)-(a.year??0));
+}
+
 export function mostPlayed(songs:Song[],stats:Record<string,SongStats>):Song[] {
  return songs.filter(song=>stats[song.id]?.playCount>0).sort((a,b)=>
   stats[b.id].playCount-stats[a.id].playCount || stats[b.id].lastPlayed-stats[a.id].lastPlayed);

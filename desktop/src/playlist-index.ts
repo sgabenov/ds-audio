@@ -1,3 +1,4 @@
+import {smartRuleSummary} from "./advanced-search";
 import type {ViewContext} from "./main";
 import type {Playlist,RemotePlaylist} from "./mygo";
 import {playerIcon,stationGlyph} from "./station-icons";
@@ -48,4 +49,23 @@ export function playlistPage(context:ViewContext,cover:(name:string)=>string,tab
   <button class="button" data-action="new-smart-playlist">${icon("sparkles")}${t("New smart playlist")}</button>
   <button class="button" data-action="import-playlist">${icon("import")}${t("Import playlist")}</button>
  </div></div>${status}${playlistIndex(context,cover,table)}`;
+}
+
+// Smart playlists remain accessible even when none of their rules match a track.
+export function smartPlaylistSection(context:ViewContext,table?:PlaylistTable){
+ const {state,search,stationActive,h,icon,emptyPanel}=context;
+ const needle=search.trim().toLocaleLowerCase();
+ const lists=state.playlists.filter(p=>p.smart&&p.name.toLocaleLowerCase().includes(needle));
+ if(needle&&!lists.length)return "";
+ const heading=`<div class="section-title"><h2>${t("Smart playlists")} <small>${lists.length}</small></h2></div>`;
+ const cards=()=>`<div class="mix-grid">${lists.map(p=>{
+  const summary=h(smartRuleSummary(p.smart!));
+  const image=p.artwork?`<img src="${h(p.artwork)}" alt="">`:stationActive()?stationGlyph("sparkles"):icon("sparkles");
+  const card=`<button class="mix-card" data-view="playlist:${h(p.id)}">
+   ${image}<strong title="${h(p.name)}">${h(p.name)}</strong><p title="${summary}">${summary}</p>
+   ${stationActive()?stationGlyph("nextPage"):`<small>${t("View tracks")}${icon("arrow-up-right")}</small>`}</button>`;
+  return stationActive()?`<div class="playlist-card-wrap">${card}${playlistMenu()}</div>`:card;
+ }).join("")}</div>`;
+ const content=!lists.length?emptyPanel("sparkles","No smart playlists yet"):table?table(lists,[]):cards();
+ return `<section class="smart-playlists">${heading}${content}</section>`;
 }

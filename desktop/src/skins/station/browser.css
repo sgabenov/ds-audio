@@ -174,3 +174,12 @@
 .library-empty p {margin:0;font-size:13px;line-height:19px;color:var(--muted)}
 .library-empty .actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:9px auto 0}
 [data-skin=station] :is(.song-actions,.connections) .track-menu > div button svg {width:17px;height:17px;flex-shrink:0}
+
+.smart-playlists > .section-title {margin:24px 24px 0}
+.smart-playlists .section-title small {font-size:12px;font-weight:400;color:var(--muted);margin-left:4px}
+.smart-playlists > .catalog-list {margin-top:12px}
+.smart-playlists .playlist-card-wrap > .mix-card {width:100%;grid-template-columns:38px minmax(0,1fr) 18px}
+.smart-playlists .mix-card > img {grid-row:span 2;width:38px;height:38px;object-fit:cover;border-radius:4px}
+.smart-playlists .mix-card > :is(strong,p) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smart-playlists .playlist-card-wrap > .playlist-actions {right:-5px;top:calc(50% - 14px)}
+.smart-playlists .playlist-card-wrap:is(:hover,:focus-within,:has([open])) .mix-card > svg:last-child {visibility:hidden}
