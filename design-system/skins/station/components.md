@@ -9,7 +9,7 @@ This catalog describes the default desktop skin. Links to release images show th
 | Role | Where it appears | How it works today |
 | --- | --- | --- |
 | Destination | Library and Settings sidebars | `.nav-item` marks the current page with `aria-current`. The Library can display counts. [Navigation](../../../desktop/src/station-navigation.ts) supplies the groups and icons. |
-| Peer view | Stations, Podcasts, Favorites, artist discography, Interface and Online services | `.section-tabs` uses buttons with `aria-pressed`. The active button has a raised surface. Buttons wrap as units when space runs out. |
+| Peer view | Stations, Podcasts, Favorites, artist discography, Interface, Playback and Online services | `.section-tabs` uses buttons with `aria-pressed`. The active button has a raised surface. Buttons wrap as units when space runs out. |
 | Presentation | All Music and other list/artwork screens | `.layout-picker` places two icon buttons together. The active button is blue with a white icon. Changing the view keeps the same collection. |
 | Filter | Favorites → Tracks | All sources opens a menu. Radio stations have their own destination within Favorites, separate from the track queue. See [Favorites](../../../docs/screenshots/0.3.4/favorites.png). |
 | Command | Library toolbar | `.music-actions` groups primary playback, secondary actions and menus. [music-actions.ts](../../../desktop/src/music-actions.ts) varies the commands by view and selection. Random 100 has Regenerate instead of the usual Shuffle and rating filter. |
@@ -24,6 +24,31 @@ Use 12 px system type at weight 600 for every segment, including the active one.
 Keep the strip visible while results load. Skip page entrance effects on a container that holds the strip. At a fixed window size, switching tabs must leave each button in place, even when the group wraps.
 
 To check, switch between Radio Browser and SHOUTcast with motion enabled and a delayed response. Compare button positions and dimensions frame by frame through loading and completion. Repeat in a narrow window with longer translated labels. The strip must stay fully opaque throughout.
+
+## Preferences
+
+Use the [General](references/prefs-general-after.png) layout for forms and [Interface](references/prefs-interface-after.png) for dense lists of options. Keep these rules in the [Audio Station stylesheet](../../../desktop/src/skins/station/preferences.css). [Settings](../../../desktop/src/settings.ts) supplies the structure and [search](../../../desktop/src/preferences-search.ts) targets individual controls.
+
+### Layout and controls
+
+- Keep search at the top of the sidebar. Group destinations under Application, Music, Sources & sync and System. Use the library navigation icons and a minimum item height of 30 px. Keep the current section and Save in the toolbar.
+- Align the form to the left with the page inset. Limit the content to 790 px. Separate flat groups with 22 px of space. Use neutral 15 px headings at weight 600 with a 20 px line height.
+- In a standard row, put the label on the left and align the control to the right. Allow at least 50 px for the row, with 9 px vertical padding and a 14 px gap. Keep short hints below their label in muted 12 px text with a 17 px line height. Use an [inline note](#inline-note) for a rule that applies to multiple settings.
+- Standard selectors measure 192 × 29 px. At container widths up to 560 px, reduce row selectors to 165 px and the gap to 7 px. Let rows wrap before translated text collides with a control. Keep the focus outline against the field edge.
+- Use a labeled 32 × 19 px switch with a 15 px thumb for a binary setting. Keep native keyboard interaction and expose the switch role. Off places the thumb on the left. On moves it right on an accent background. Dim disabled controls to 45% opacity. Preserve native controls in forced colors.
+- For a group with only some children enabled, retain checkbox semantics and show a centered thumb with a dash. Keep the group and its children in sync. Dialogs outside Preferences keep their own controls.
+
+### Playback
+
+Use the same [compact tabs](#stable-section-tabs) as Interface. **Sound** groups output, equalizer, transitions and sleep timer. **Track display** groups presets, line editing and the Mini player / Queue preview. The preview selector changes the example only.
+
+| Sound | Track display |
+| --- | --- |
+| [![Sound settings](references/prefs-playback-after.png)](references/prefs-playback-after.png) | [![Track information editor and preview](references/prefs-track-after.png)](references/prefs-track-after.png) |
+
+Keep one pending set of edits across both Playback tabs. Search opens the matching tab without clearing edits. Enable Save when changes are pending. Save or ⌘S / Ctrl+S applies both tabs. When leaving Playback with unsaved edits, offer Save, Discard changes and Cancel.
+
+**Check the pattern.** Change the equalizer, find Track display through search, edit a preset and return to Sound. The tabs stay still and the equalizer retains its value. Save once and reopen both tabs. Repeat with a narrow window, long translated labels and a dark appearance. In Interface, turn off one child and check the mixed group indicator.
 
 ## Multiple selection
 

@@ -2,7 +2,7 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
-## Unreleased
+## 0.3.11
 
 ### Smart mixes
 
@@ -64,7 +64,7 @@
 
 ### Preferences
 
-- Preferences now groups sections by task and uses switches for on/off settings. Playback has compact Sound and Track display tabs. Move between them without losing edits and save both together. [#71](https://github.com/sgabenov/ds-audio/issues/71) [#70](https://github.com/sgabenov/ds-audio/issues/70)
+- Preferences now groups sections by task and uses switches for on/off settings. Playback has compact Sound and Track display tabs. Move between them without losing edits and save both together. The [Preferences design standard](design-system/skins/station/components.md#preferences) covers layout, switch states and saving. [#71](https://github.com/sgabenov/ds-audio/issues/71) [#70](https://github.com/sgabenov/ds-audio/issues/70)
 
 | Before | After |
 | --- | --- |

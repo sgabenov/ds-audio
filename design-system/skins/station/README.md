@@ -6,6 +6,7 @@ The default skin uses neutral headings. The examples below cover the approved he
 
 - [Foundations](foundations.md) maps colors, typography, spacing, icon sources and motion to the code that supplies them.
 - [Components and screen patterns](components.md) covers controls, lists, menus, dialogs, empty states, Home and playback.
+- [Preferences](components.md#preferences) defines grouped navigation, form rows, switches and the shared Save action for Sound and Track display.
 - [Desktop UI guide](../../../docs/ui-standards.md) contains the existing implementation guidance. The comparisons below explain where the running app differs from that guidance.
 - [Design review #71](https://github.com/sgabenov/ds-audio/issues/71) tracks decisions and future alignment. [#70](https://github.com/sgabenov/ds-audio/issues/70) covers subsection navigation. [#56](https://github.com/sgabenov/ds-audio/issues/56) covers the earlier UI audit.
 
@@ -42,7 +43,7 @@ Both identify the current page. The different selection treatment comes from `na
 | Settings → Interface | <img src="references/tabs-interface-after.png" width="293" alt="Sidebar selected next to Home and Behavior"> | 25 px, system 12/600 |
 | Stations | <img src="references/tabs-radio-after.png" width="475" alt="Radio Browser and three other station sources in a segmented strip"> | 25 px, system 12/600 |
 
-These screens share [stable section tabs](components.md#stable-section-tabs) with Favorites, artist discography and Online services. The active segment stays raised without resizing its neighbors. [Favorites](../../../docs/screenshots/0.3.6/favorites-tabs-after.png) also keeps each icon, title and count on one button. The blue List/Artwork selector in All Music changes presentation within a section.
+These screens share [stable section tabs](components.md#stable-section-tabs) with Favorites, artist discography, Playback and Online services. The active segment stays raised without resizing its neighbors. [Favorites](../../../docs/screenshots/0.3.6/favorites-tabs-after.png) also keeps each icon, title and count on one button. The blue List/Artwork selector in All Music changes presentation within a section.
 
 **Earlier appearance.** Before 0.3.6, [Podcasts](../../../docs/screenshots/0.3.6/podcasts-tabs-before.png) and [Favorites](../../../docs/screenshots/0.3.6/favorites-tabs-before.png) used underlined 43 px buttons and horizontal scrolling.
 
