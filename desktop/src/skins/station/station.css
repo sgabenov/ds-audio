@@ -605,7 +605,7 @@
 .music-actions .rating-filter.filtered summary { color:#057feb; background:var(--station-hover); }
 .music-actions .button svg { width:20px; height:20px; }
 .music-actions .action-menu summary { min-width:82px; gap:4px; }
-.music-actions :is(.action-menu,.customize-home,.favorite-source) summary::after, .station-search summary::after,
+.music-actions :is(.action-menu,.favorite-source) summary::after, .station-search summary::after,
 .local-import summary::after, .local-sort label span::after {
   content:""; border:3px solid transparent; border-bottom:0; border-top:3px solid currentColor;
 }
@@ -659,7 +659,7 @@
 [data-skin=station] :is(.music-actions,.catalog-search,.nav-group,.song-actions,.connections) .track-menu button:is(:hover:enabled,:focus-visible,[aria-expanded=true]),
 [data-skin=station] .rating-filter label:hover, [data-skin=station] .column-option:hover,
 [data-skin=station] #preferences-menu button:is(:hover,:focus-visible) { background:var(--station-hover); }
-[data-skin=station] :is(.action-menu,.customize-home) hr, [data-skin=station] #preferences-menu hr {
+[data-skin=station] .action-menu hr, [data-skin=station] #preferences-menu hr {
   height:1px; border:0; background:var(--station-control); margin:4px 0;
 }
 [data-skin=station] .action-menu .station-branch > button { padding-right:8px; }

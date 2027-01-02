@@ -1,5 +1,5 @@
 import {t} from "./i18n";
-import {moduleLabel as label,moveBlock,defaultHome,readHome,writeHome,available,type Block,type Layout} from "./home-layout";
+import {moduleLabel as label,moveBlock,readHome,writeHome,type Block,type Layout} from "./home-layout";
 import {bindHomeDrag} from "./home-drag";
 import {openStudio,type EditorHost} from "./home-studio";
 
@@ -10,12 +10,6 @@ const homeKeys=(settings:Settings)=>Object.keys(settings).filter(key=>key.starts
 export function rememberHome(settings:Settings){
  undo.push(Object.fromEntries(homeKeys(settings).map(key=>[key,settings[key]])));
  if(undo.length>20)undo.shift();
-}
-export function homeCommands(){
- return `<button data-home-command="edit">${t("Edit layout")}…</button>
-  <button data-home-command="add">${t("Add block")}…</button>
-  ${undo.length?`<button data-home-command="undo">${t("Undo")}</button>`:""}
-  <button data-home-command="reset">${t("Restore defaults")}…</button><hr>`;
 }
 
 export function homeTitle(b:Block,title:string,icon:EditorHost["icon"],preview:boolean,action=""){
@@ -28,30 +22,20 @@ export function homeTitle(b:Block,title:string,icon:EditorHost["icon"],preview:b
 }
 
 export function bindHomeEditor(app:HTMLElement,settings:Settings,refresh:()=>void,host:EditorHost){
- const menu=app.querySelector(".customize-home");
- if(!menu)return;
+ const customize=app.querySelector<HTMLButtonElement>("button.customize-home");
+ if(!customize)return;
  function save(layout:Layout){
   rememberHome(settings);
   writeHome(settings,layout);
   refresh();
  }
  const layout=readHome(settings);
- for(const btn of menu.querySelectorAll<HTMLButtonElement>("[data-home-command]")){
-  const mode=btn.dataset.homeCommand!;
-  if(mode==="add"&&!available(layout).length){btn.remove();continue;}
-  if(mode==="reset"&&JSON.stringify(layout)===JSON.stringify(defaultHome(layout.disabled))){btn.remove();continue;}
-  btn.onclick=()=>{
-   menu.removeAttribute("open");
-   if(mode==="undo"){
-    const previous=undo.pop();
-    if(previous){
-     for(const key of homeKeys(settings))delete settings[key];
-     Object.assign(settings,previous);
-     refresh();
-    }
-   }else openStudio(readHome(settings),mode,host,save);
-  };
- }
+ customize.onclick=()=>{
+  // Reuse the editor's Undo button. Cancel must leave saved history intact.
+  const draft=readHome(settings);
+  const history=undo.map(snapshot=>readHome(snapshot,draft.disabled));
+  openStudio(draft,host,save,{history});
+ };
  const root=app.querySelector<HTMLElement>(".workspace .library-home");
  if(!root||!root.querySelector(".home-grip"))return;
  bindHomeDrag(root,root.closest<HTMLElement>(".content")!,(from,to)=>{
@@ -61,6 +45,6 @@ export function bindHomeEditor(app:HTMLElement,settings:Settings,refresh:()=>voi
  });
  for(const btn of root.querySelectorAll<HTMLButtonElement>(".home-settings")){
   const id=btn.closest<HTMLElement>("[data-home-id]")!.dataset.homeId!;
-  btn.onclick=()=>openStudio(readHome(settings),"module",host,save,id);
+  btn.onclick=()=>openStudio(readHome(settings),host,save,{id});
  }
 }

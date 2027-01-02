@@ -58,7 +58,6 @@
 .home-options label span {display:block;border-radius:4px;min-width:31px;text-align:center;padding:4px 7px}
 .home-options input:checked+span {background:var(--surface);box-shadow:0 1px 3px #0002;color:var(--accent);font-weight:600}
 .home-options input:focus-visible+span {outline:2px solid var(--accent)}
-#app .customize-home>div {max-height:calc(100dvh - 20px);overflow-y:auto}
 #app .home-block .home-heading:last-child {margin-bottom:0}
 #app .home-block .home-heading button:not(.home-grip,.home-settings) {white-space:nowrap}
 /* Adapt the content to each module, independent of the window and sidebar. */

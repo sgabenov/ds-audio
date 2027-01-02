@@ -71,7 +71,7 @@
 - Removed the Smart playlist label above Recently Added. The track list now starts directly below the toolbar in Audio Station. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Hovering the playback button fills its entire table cell, covering the current row marker at both corners. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Action keeps the commands for each section visible and dims those that are unavailable. Keyboard shortcuts appear on the right for Select All, Clear Selection, Find in queue and Undo. [#56](https://github.com/sgabenov/ds-audio/issues/56)
-- Home hides Action when nothing is selected. Choose visible modules in Interface → Home or the layout editor. [#56](https://github.com/sgabenov/ds-audio/issues/56)
+- Home hides Action when nothing is selected. **Customize Home** opens the layout editor directly. Add modules, undo changes or restore defaults there. Only **Save** applies the new layout. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Playing Queue keeps the position and total inside the queue, freeing sidebar space for the full title. Select a row for track commands. [#53](https://github.com/sgabenov/ds-audio/issues/53)
 - Action now follows the active section and selection. Playlists, Podcasts and Stations no longer show commands for an unrelated song. [#56](https://github.com/sgabenov/ds-audio/issues/56)
 - Edit the current track’s lyrics with the pencil beside Info in the Lyrics panel. The pencil is also available when lyrics are missing. Removed Edit Lyrics from Action and track menus. [#56](https://github.com/sgabenov/ds-audio/issues/56)

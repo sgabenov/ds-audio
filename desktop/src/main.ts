@@ -10,7 +10,7 @@ import type {EditorHost} from "./home-studio";
 import {bindHomeGrids} from "./home-fit";
 import {bindHomeRadio,lastStation} from "./home-radio";
 import {itemCount,defaultHome,readHome,writeHome,registerModules} from "./home-layout";
-import {bindInterface,selectHomeTab} from "./interface-preferences";
+import {bindInterface} from "./interface-preferences";
 import {bindVisualizationControls,mountVisualization} from "./now-playing-visuals";
 import {colorCard,signalRows,updateSignal,updateTimeline} from "./now-playing";
 import {CastPlayer,chooseCastDevice} from "./cast";
@@ -2199,7 +2199,7 @@ function refreshHomeContent(id:string){
  if(!board?.querySelector(`[data-home-id="${id}"]`)||stationQueue())return;
  function refresh(){
   if(!board?.isConnected)return;
-  const menu=app.querySelector(".customize-home[open],.library-home details[open]");
+  const menu=app.querySelector(".library-home details[open]");
   if(menu)menu.addEventListener("toggle",refresh,{once:true});
   else if(board.querySelector(".home-dragging"))window.setTimeout(refresh,150);
   else refreshLibraryView();
@@ -3765,7 +3765,7 @@ async function changeOutput(device?:CastDevice){
 async function action(name:string):Promise<void>{
  if(view==="settings"&&preferencesDraft&&(
    name==="back"&&backStack.length||name==="forward"&&forwardStack.length||
-   ["manage-folders","manage-servers","home-settings"].includes(name)||
+   ["manage-folders","manage-servers"].includes(name)||
    name==="show-settings"&&settingsSection!=="general"
  )&&!await leavePreferences())return;
  if(name==="test-notification")return showTrackNotification(queue[current],true);
@@ -3874,11 +3874,6 @@ async function action(name:string):Promise<void>{
    if(source===profile.id)void run(signOut);
   };
   return;
- }
- if(name==="home-settings"){
-  settingsSection="interface";
-  selectHomeTab();
-  return navigate("settings");
  }
  if(name==="preview-home")return navigate("library");
  if(name==="leave-settings"){

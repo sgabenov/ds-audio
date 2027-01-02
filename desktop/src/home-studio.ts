@@ -1,7 +1,7 @@
 import {t} from "./i18n";
 import {itemIcon} from "./station-navigation";
 import {fitPreview} from "./home-fit";
-import {addModule,assign,fits,hide,limits,maxRows,maxWidth,minCellWidth,minWidth,moduleLabel,modules,defaultHome,rowCount,sizes,type Block,type Cell,type Layout} from "./home-layout";
+import {assign,fits,hide,limits,maxRows,maxWidth,minCellWidth,minWidth,moduleLabel,modules,defaultHome,rowCount,sizes,type Block,type Cell,type Layout} from "./home-layout";
 import {bindStudioDrag} from "./home-studio-drag";
 
 export type EditorHost={
@@ -47,11 +47,12 @@ function sketch(b:Block){
 }
 
 // All entry points edit an isolated draft. Only Save publishes it to Home.
-export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layout:Layout)=>void,id=""){
+export function openStudio(layout:Layout,host:EditorHost,save:(layout:Layout)=>void,
+ {id="",history=[]}:{id?:string;history?:Layout[]}={}){
  const {icon}=host;
  const initial=JSON.stringify(layout);
- let selected="0-0",detail=mode==="module",armed="",shelf=0;
- const past:string[]=[],future:string[]=[];
+ let selected="0-0",detail=!!id,armed="",shelf=0;
+ const past=history.map(entry=>JSON.stringify(entry)),future:string[]=[];
  // A hidden module has no grid coordinates. Preview it without claiming a slot.
  const placed=id?layout.rows.flat().find(c=>c.id===id):undefined;
  const previous=id&&!placed?layout.rows.flat().find(c=>c.previous===id&&fits(id,c.width)):undefined;
@@ -67,12 +68,7 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   if(i>=0)selected=i+"-"+layout.rows[i].indexOf(target);
  }
  find(placed);
- if(mode==="reset")layout=defaultHome(layout.disabled);
- if(mode==="add"){
-  const empty=layout.rows.flat().find(c=>!c.id);
-  if(empty)find(empty);
- }
- let catalog=mode==="add"||!active().id,query="";
+ let catalog=!active().id,query="";
  host.modal('<div id="home-editor" tabindex="-1"></div>');
  const root=document.querySelector<HTMLElement>("#home-editor")!;
  const symbol=(id:string)=>id?itemIcon(modules[id],icon):icon("layout-grid");
@@ -318,7 +314,6 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
     if(btn.dataset.origin){selected=btn.dataset.origin;catalog=false;break;}
     const id=btn.dataset.key!;
     if(!c.id&&fits(id,c.width))place(id,selected);
-    else if(mode==="add"){find(addModule(layout,id));catalog=false;}
     else{armed=armed===id?"":id;draw(`[data-key="${id}"]`);return;}
     break;
    }
@@ -411,5 +406,5 @@ export function openStudio(layout:Layout,mode:string,host:EditorHost,save:(layou
   restore:before=>{layout=JSON.parse(before);draw();},
   resize:(key,axis,d,before)=>{layout=JSON.parse(before);resize(key,axis,d);draw();}
  });
- draw(mode==="add"?".hs-search input":"",true);
+ draw("",true);
 }

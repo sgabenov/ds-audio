@@ -1,23 +1,11 @@
 import "./interface-preferences.css";
 import {t} from "./i18n";
 import {modules,moduleEnabled,setModuleEnabled,homeVisible,readHome,writeHome,setHomeVisible,moduleLabel} from "./home-layout";
-import {homeCommands} from "./home-editor";
 import {openStudio,type EditorHost} from "./home-studio";
 import type {State} from "./mygo";
 import {itemIcon,sidebarGroups,visibilityKey,type InterfaceGroup} from "./station-navigation";
 
 let tab:"sidebar"|"home"|"behavior"="sidebar";
-export function selectHomeTab(){tab="home";}
-
-export function homeMenu(){
- return `<details class="track-menu customize-home">
-  <summary>${t("Customize Home")}</summary>
-  <div role="group" aria-label="${t("Customize Home")}">
-   ${homeCommands()}
-   <button data-action="home-settings">${t("Interface")}…</button>
-  </div>
- </details>`;
-}
 
 export function interfacePreferences(state:State,source:string,icon:(name:string)=>string,h:(s:string)=>string){
  const groups=sidebarGroups(state,source);
@@ -143,11 +131,11 @@ export function bindInterface(app:HTMLElement,settings:State["settings"],save:()
   }
  }
  function studio(id=""){
-  openStudio(readHome(settings),id?"module":"edit",host,layout=>{
+  openStudio(readHome(settings),host,layout=>{
    writeHome(settings,layout);
    syncHome();
    save();
-  },id);
+  },{id});
  }
  edit.onclick=()=>studio();
  for(const master of masters)master.onchange=()=>{

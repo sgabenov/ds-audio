@@ -1,5 +1,4 @@
 import {sameShow,podcastDescription,podcastDirectory,podcastHeading,podcastInfo,podcastMetadata} from "./podcasts";
-import {homeMenu} from "./interface-preferences";
 import {itemIcon,sidebarGroups,visibilityKey} from "./station-navigation";
 import {visualizationControls} from "./now-playing-visuals";
 import {signalRows} from "./now-playing";
@@ -1314,7 +1313,7 @@ export function stationView(context:StationContext) {
      ${icon("chevron-left")}<span>${t("Back to Interface")}</span>
     </button>`:""}
     ${musicActionMenu(options)}
-    ${context.previewHome?"":homeMenu()}</div>`:musicActions(options);
+    ${context.previewHome?"":`<button type="button" class="button customize-home" aria-haspopup="dialog">${t("Customize Home")}</button>`}</div>`:musicActions(options);
    const anchor=app.querySelector(".toolbar .catalog-search")||app.querySelector(".toolbar .breadcrumbs")!;
    anchor.insertAdjacentHTML("afterend",tools);
    if(playlistIndex)app.querySelector(".content > .page-heading")?.remove();
