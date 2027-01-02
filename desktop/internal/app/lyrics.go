@@ -19,9 +19,9 @@ import (
 
 	"github.com/dhowden/tag"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/buildinfo"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/buildinfo"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 type LyricsResult struct {

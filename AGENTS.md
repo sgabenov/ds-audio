@@ -2,7 +2,7 @@
 
 ## Scope
 
-- Work in `sgabenov/ds-audio` on GitHub. The default branch is `main`. Keep application code under `desktop/` and GitHub Pages files under `site/`.
+- Work in `synoapps/ds-audio` on GitHub. The default branch is `main`. Keep application code under `desktop/` and GitHub Pages files under `site/`.
 - Keep shared changes separate from branding and packaging changes when practical. Preserve unrelated work and use signed commits.
 
 ## Product direction
@@ -16,7 +16,7 @@ DS Audio is a cross-platform desktop client that connects directly to Synology A
 
 ## Default desktop UI
 
-- Before generating a screen, mockup, screenshot or UI code, read [the Audio Station UI standard](docs/ui-standards.md). Use its component examples and check the live default skin. Home, the sidebar, Audio settings and Interface are the visual references. The [desktop design inventory](design-system/README.md) shows how the current screens differ. It records observations and open questions, with alignment tracked in [#71](https://github.com/sgabenov/ds-audio/issues/71).
+- Before generating a screen, mockup, screenshot or UI code, read [the Audio Station UI standard](docs/ui-standards.md). Use its component examples and check the live default skin. Home, the sidebar, Audio settings and Interface are the visual references. The [desktop design inventory](design-system/README.md) shows how the current screens differ. It records observations and open questions, with alignment tracked in [#71](https://github.com/synoapps/ds-audio/issues/71).
 - Prefer the app's own SVG icons. Reuse a matching drawing from `desktop/src/station-icons.ts`. If a drawing is missing, propose a custom SVG matching the main menu first. Lucide SVGs are acceptable when their shape, weight and optical size fit. Never use text characters, emoji or an icon font as controls. Keep the existing sidebar and playback icons intact unless the user explicitly requests a change.
 - For new dialogs use `dialogHeading` and `submitFooter` or `dialogFooter`. For equivalent navigation use `.section-tabs`. Preserve immediate rating changes, including multiple selected tracks.
 - Capture only the panels affected by a UI change, using demo data. Apply the additional landing page rules below to public website assets.
@@ -40,7 +40,7 @@ DS Audio is a cross-platform desktop client that connects directly to Synology A
 
 ## Changes reaching main
 
-- Every commit and change that reaches `main` must be covered by a GitHub issue in `sgabenov/ds-audio` and an entry in the root `CHANGELOG.md`. This includes fixes, features, CI, maintenance, documentation and releases, whether pushed directly or merged.
+- Every commit and change that reaches `main` must be covered by a GitHub issue in `synoapps/ds-audio` and an entry in the root `CHANGELOG.md`. This includes fixes, features, CI, maintenance, documentation and releases, whether pushed directly or merged.
 - Before pushing or merging, find or create the relevant issue, reference it in the changelog under the target version or Unreleased, and check coverage for the entire range being published. Related commits may share one issue and entry. Record the outcome, verification and commit or pull request links in the issue. Include before and after screenshots only for panels with visible UI changes.
 - If publication or issue updates require permission, obtain it before publishing. These requirements do not grant permission to push or release.
 

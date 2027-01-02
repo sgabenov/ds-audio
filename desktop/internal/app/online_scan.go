@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/dhowden/tag"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/metadata"
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/metadata"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 type OnlineMatch struct {

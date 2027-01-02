@@ -6,7 +6,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 // One restore point per server, including Local Music as it appeared in the

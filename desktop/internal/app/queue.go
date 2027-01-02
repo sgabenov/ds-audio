@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/queue"
+	"github.com/synoapps/ds-audio/desktop/internal/queue"
 )
 
 // ArchiveQueue 只保留最近十次不同队列，不把每次播放进度保存成新历史。

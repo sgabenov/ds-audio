@@ -11,8 +11,8 @@ import (
 	"unicode"
 
 	"github.com/egoist/mygo"
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 // These paths are local capabilities. Never accept them via SaveSettings or cloud sync.

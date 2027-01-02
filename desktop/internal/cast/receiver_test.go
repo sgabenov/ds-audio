@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 func TestReceiverPlayback(t *testing.T) {

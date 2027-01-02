@@ -13,7 +13,7 @@ import (
 
 	"github.com/hirochachacha/go-smb2"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 // WithSMB 打开短生命周期 SMB 会话，确保关闭目录、会话与网络连接。

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
 )
 
 // ResolveQuickConnect 解析用户明确填写的 QuickConnect ID，优先使用 HTTPS。

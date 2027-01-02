@@ -2,6 +2,12 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
+## Unreleased
+
+### Repository
+
+- DS Audio now lives at [SynoApps](https://github.com/synoapps/ds-audio). The [website](https://synoapps.github.io/ds-audio/), release tooling and Go module use the new address. The old GitHub download paths remain in signed updates for existing installations. [#78](https://github.com/synoapps/ds-audio/issues/78)
+
 ## 0.3.13
 
 ### Automatic updates

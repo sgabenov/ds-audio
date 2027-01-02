@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo"
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 type SourceFormat struct {

@@ -8,8 +8,8 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/metadata"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/metadata"
 )
 
 // publicJSON 拉取无凭证的公开 API，使用超时及响应大小限制。

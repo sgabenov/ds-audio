@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 // webDAVEntry 保留 WebDAV 资源路径和目录标记。

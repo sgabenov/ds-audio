@@ -11,8 +11,8 @@ import (
 
 	"github.com/zalando/go-keyring"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/synology"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/synology"
 )
 
 func TestDSMDeviceLogin(t *testing.T) {

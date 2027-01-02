@@ -17,10 +17,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/buildinfo"
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/synology"
+	"github.com/synoapps/ds-audio/desktop/internal/buildinfo"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/synology"
 )
 
 // Client 封装音乐源会话；所有凭证仅存在 Go 层。

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
 )
 
 func TestSupersededScanKeepsLastGoodCache(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 var Sources = map[string][]string{

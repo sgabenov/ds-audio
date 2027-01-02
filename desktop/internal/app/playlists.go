@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
 )
 
 // RemotePlaylist 表示音乐服务器上的只读歌单，不修改用户的远端收藏。

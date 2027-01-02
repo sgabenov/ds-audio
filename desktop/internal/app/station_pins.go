@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
 )
 
 type AudioPin struct {

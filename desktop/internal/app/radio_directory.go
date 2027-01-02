@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/metadata"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/metadata"
 )
 
 type RadioCategory struct {

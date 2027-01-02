@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 var musicFoldersChanged = mygo.NewEvent[bool]("musicFoldersChanged")

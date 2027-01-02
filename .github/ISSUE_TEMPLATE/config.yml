@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Ask a question
-    url: https://github.com/sgabenov/ds-audio/discussions/categories/q-a
+    url: https://github.com/synoapps/ds-audio/discussions/categories/q-a
     about: Get help with installation, connections, your library or playback.
   - name: Discuss an idea
-    url: https://github.com/sgabenov/ds-audio/discussions/categories/ideas
+    url: https://github.com/synoapps/ds-audio/discussions/categories/ideas
     about: Explore a proposal with other listeners before filing a feature request.

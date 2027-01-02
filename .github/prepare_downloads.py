@@ -27,7 +27,7 @@ section = section.replace(previous, version)
 if section.count(f"Version {version} ·") != 3:
     sys.exit("Each platform must show the release version")
 
-prefix = f"https://github.com/sgabenov/ds-audio/releases/download/{version}/"
+prefix = f"https://github.com/synoapps/ds-audio/releases/download/{version}/"
 platforms = {
     "macOS": [f"dsaudio-{version}.dmg"],
     "Windows": [f"dsaudio-setup-{version}-amd64.exe", f"dsaudio-setup-{version}-arm64.exe"],

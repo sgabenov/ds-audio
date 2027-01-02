@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 func validPodcastURL(address string) bool {

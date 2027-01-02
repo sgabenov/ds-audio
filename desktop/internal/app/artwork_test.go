@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
 )
 
 // Simulate a full DSM sync, a restart with no session, and a second sync.

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/buildinfo"
+	"github.com/synoapps/ds-audio/desktop/internal/buildinfo"
 )
 
 // Credentials stay in the native process. Never return request URLs or response bodies in errors.

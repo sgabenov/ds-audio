@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
 )
 
 // RecentSongs 使用服务端添加顺序，本地只使用真实导入时间，不推测旧条目的日期。

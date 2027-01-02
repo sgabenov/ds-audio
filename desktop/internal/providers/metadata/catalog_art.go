@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/buildinfo"
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/buildinfo"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 func readPicture(r io.Reader) ([]byte, error) {

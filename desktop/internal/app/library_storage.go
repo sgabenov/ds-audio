@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 type LibraryUsage struct {

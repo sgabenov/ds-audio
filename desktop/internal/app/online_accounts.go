@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/metadata"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/metadata"
 	"github.com/zalando/go-keyring"
 )
 

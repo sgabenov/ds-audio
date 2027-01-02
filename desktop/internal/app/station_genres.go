@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
 )
 
 // Audio Station's home categories are distinct from literal Genre.list tags.

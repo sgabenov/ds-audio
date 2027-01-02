@@ -21,11 +21,11 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/hirochachacha/go-smb2"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
-	"github.com/sgabenov/ds-audio/desktop/internal/playback"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/metadata"
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/playback"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/metadata"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 // ImportMusic 通过原生文件选择器导入音频目录，并保留原文件位置。

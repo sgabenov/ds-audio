@@ -2,7 +2,7 @@
 
 Use this guide for screens, prototypes and screenshots. Start in the default Audio Station skin with the Turquoise scheme. Open the closest existing screen at the target window size before drawing anything. Compare the result with that screen at normal scale.
 
-See the [current desktop design inventory](../design-system/skins/station/README.md) for measured examples and exceptions, including the subsection buttons in Favorites and Podcasts. The [design review](https://github.com/sgabenov/ds-audio/issues/71) tracks unresolved differences.
+See the [current desktop design inventory](../design-system/skins/station/README.md) for measured examples and exceptions, including the subsection buttons in Favorites and Podcasts. The [design review](https://github.com/synoapps/ds-audio/issues/71) tracks unresolved differences.
 
 ## Source of truth
 

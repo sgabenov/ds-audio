@@ -5,7 +5,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/plugins"
+	"github.com/synoapps/ds-audio/desktop/internal/plugins"
 )
 
 func (s *Service) OpenPluginFolder() error {

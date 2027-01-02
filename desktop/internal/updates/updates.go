@@ -21,7 +21,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/buildinfo"
+	"github.com/synoapps/ds-audio/desktop/internal/buildinfo"
 )
 
 const (

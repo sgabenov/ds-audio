@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/jsonvalue"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/jsonvalue"
 )
 
 // Pin v1 is served by DSM's JSON entry point, not the legacy AudioStation CGIs.

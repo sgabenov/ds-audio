@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
 )
 
 // SyncCloud 将 Mac 配置同步到用户私有 iCloud 数据库，保留本机文件路径与缓存。

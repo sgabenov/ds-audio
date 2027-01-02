@@ -3,7 +3,7 @@ package app
 import (
 	"github.com/egoist/mygo"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/updates"
+	"github.com/synoapps/ds-audio/desktop/internal/updates"
 )
 
 var updateProgress = mygo.NewEvent[int]("updateProgress")

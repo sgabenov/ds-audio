@@ -13,10 +13,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/metadata"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/synology"
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/metadata"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/synology"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 type coverCache struct {

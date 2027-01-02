@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/grandcat/zeroconf"
-	"github.com/sgabenov/ds-audio/desktop/internal/cast"
+	"github.com/synoapps/ds-audio/desktop/internal/cast"
 )
 
 type CastDevice struct {

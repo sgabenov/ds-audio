@@ -3,7 +3,7 @@ package app
 import (
 	"embed"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/buildinfo"
+	"github.com/synoapps/ds-audio/desktop/internal/buildinfo"
 )
 
 var (

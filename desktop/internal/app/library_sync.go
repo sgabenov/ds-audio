@@ -6,7 +6,7 @@ import (
 	"net"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 func (s *Service) RefreshLibrary(profileID string, reuseRecent bool) ([]Song, error) {

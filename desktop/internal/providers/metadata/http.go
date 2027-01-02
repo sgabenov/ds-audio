@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/buildinfo"
+	"github.com/synoapps/ds-audio/desktop/internal/buildinfo"
 )
 
 func FetchJSON(address string, target any, timeout time.Duration) error {

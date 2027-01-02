@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 // Preserve the bridge vocabulary while sharing one model with providers and storage.

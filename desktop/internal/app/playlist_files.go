@@ -13,7 +13,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 // PlaylistImportResult 明确报告无法匹配的条目，不悄悄替换成其他歌曲。

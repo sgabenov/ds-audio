@@ -6,9 +6,9 @@
 <p align="center">An independent desktop client for Synology Audio Station on macOS, Windows and Linux.</p>
 
 <p align="center">
-  <a href="https://github.com/sgabenov/ds-audio/releases/latest">Latest release</a> ·
-  <a href="https://sgabenov.github.io/ds-audio/">Screenshots and player tour</a> ·
-  <a href="https://github.com/sgabenov/ds-audio/wiki">Documentation on the Wiki</a>
+  <a href="https://github.com/synoapps/ds-audio/releases/latest">Latest release</a> ·
+  <a href="https://synoapps.github.io/ds-audio/">Screenshots and player tour</a> ·
+  <a href="https://github.com/synoapps/ds-audio/wiki">Documentation on the Wiki</a>
 </p>
 
 ![DS Audio in Albums view with two rows of covers, the library sidebar and playback controls](site/assets/library.png)
@@ -53,7 +53,7 @@ npm --prefix desktop run dev
 | Area | Where to start |
 | --- | --- |
 | Desktop lifecycle, native menus and service methods | [run.go](desktop/internal/app/run.go) and [service.go](desktop/internal/app/service.go) |
-| Synology authentication, QuickConnect and library requests | [Synology provider](desktop/internal/providers/synology/) and [Audio Station API notes](https://github.com/sgabenov/ds-audio/wiki/Synology-Audio-Station-API) |
+| Synology authentication, QuickConnect and library requests | [Synology provider](desktop/internal/providers/synology/) and [Audio Station API notes](https://github.com/synoapps/ds-audio/wiki/Synology-Audio-Station-API) |
 | Library synchronization and persistence | [Library](desktop/internal/library/), [SQLite storage](desktop/internal/storage/) and [schema](desktop/internal/storage/schema.sql) |
 | Playback and queue state | [Player](desktop/src/playback.ts), [playback services](desktop/internal/playback/) and [queue](desktop/internal/queue/) |
 | Interface and translations | [Application logic](desktop/src/main.ts), [Audio Station view](desktop/src/station-view.ts) and [locale files](desktop/locales/) |
@@ -75,7 +75,7 @@ Build the Mac app on macOS. Creating a DMG also requires Python 3 with `venv`. F
 
 ## Submit a Pull Request
 
-1. Find or open an [issue](https://github.com/sgabenov/ds-audio/issues) describing the behavior you want to change. Use [private reporting](SECURITY.md) for security findings.
+1. Find or open an [issue](https://github.com/synoapps/ds-audio/issues) describing the behavior you want to change. Use [private reporting](SECURITY.md) for security findings.
 2. Start a branch from the latest `main` in your fork. Keep each pull request focused on one behavior and [sign your commits](CONTRIBUTING.md).
 3. Run `npm --prefix desktop run check` for TypeScript, Node and Go tests. Follow the relevant [smoke checks](tests/smoke.md) on the platforms you can test.
 4. For interface changes, identify the corresponding Audio Station screen. Compare the default skin with it and capture before and after screenshots using demo data. Remove private paths, server addresses and account details from logs and screenshots.

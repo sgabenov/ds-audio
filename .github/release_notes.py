@@ -46,13 +46,13 @@ for tag in sorted(builds, key=version):
         # blank lines intact, and point screenshots at this release's tag.
         changes.append(sections[tag].replace(
             "](docs/screenshots/",
-            f"](https://raw.githubusercontent.com/sgabenov/ds-audio/{current}/docs/screenshots/",
+            f"](https://raw.githubusercontent.com/synoapps/ds-audio/{current}/docs/screenshots/",
         ).replace(
             "](design-system/skins/station/references/",
-            f"](https://raw.githubusercontent.com/sgabenov/ds-audio/{current}/design-system/skins/station/references/",
+            f"](https://raw.githubusercontent.com/synoapps/ds-audio/{current}/design-system/skins/station/references/",
         ).replace(
             "](design-system/",
-            f"](https://github.com/sgabenov/ds-audio/blob/{current}/design-system/",
+            f"](https://github.com/synoapps/ds-audio/blob/{current}/design-system/",
         ))
     else:
         target = "HEAD" if tag == current else tag

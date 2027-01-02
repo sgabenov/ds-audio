@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 func TestCatalogAcrossRedraws(t *testing.T) {

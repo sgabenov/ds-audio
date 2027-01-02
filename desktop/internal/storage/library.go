@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 func (s *Store) ReadLibrary(id string, since int64) ([]library.Song, error) {

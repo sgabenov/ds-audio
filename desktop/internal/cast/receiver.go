@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/gogo/protobuf/proto"
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 	pb "github.com/vishen/go-chromecast/cast/proto"
 )
 

@@ -7,7 +7,7 @@ import (
 	"maps"
 	"reflect"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
 )
 
 // The bridge needs isolated copies of nested slices and optional fields.

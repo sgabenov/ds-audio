@@ -1,4 +1,4 @@
-module github.com/sgabenov/ds-audio/desktop
+module github.com/synoapps/ds-audio/desktop
 
 go 1.27.3
 

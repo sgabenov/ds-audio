@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
 )
 
 const (

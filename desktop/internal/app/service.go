@@ -17,14 +17,14 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/zalando/go-keyring"
 
-	"github.com/sgabenov/ds-audio/desktop/internal/library"
-	"github.com/sgabenov/ds-audio/desktop/internal/playback"
-	"github.com/sgabenov/ds-audio/desktop/internal/plugins"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/metadata"
-	"github.com/sgabenov/ds-audio/desktop/internal/providers/synology"
-	"github.com/sgabenov/ds-audio/desktop/internal/storage"
-	"github.com/sgabenov/ds-audio/desktop/internal/updates"
+	"github.com/synoapps/ds-audio/desktop/internal/library"
+	"github.com/synoapps/ds-audio/desktop/internal/playback"
+	"github.com/synoapps/ds-audio/desktop/internal/plugins"
+	"github.com/synoapps/ds-audio/desktop/internal/providers"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/metadata"
+	"github.com/synoapps/ds-audio/desktop/internal/providers/synology"
+	"github.com/synoapps/ds-audio/desktop/internal/storage"
+	"github.com/synoapps/ds-audio/desktop/internal/updates"
 )
 
 // Service 向桌面前端提供类型安全的音乐能力。
