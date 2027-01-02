@@ -6,7 +6,7 @@
 
 ### Server sign-in and macOS installer
 
-- Enter a NAS address or QuickConnect ID in one field. Choose the connection type for short names, keep optional settings under Advanced and decide whether to save the password in the system keyring. DSM prompts for a verification code only when needed. [#71](https://github.com/sgabenov/ds-audio/issues/71)
+- Enter a NAS address or QuickConnect ID in one field. Choose the connection type for short names. Remember password and HTTPS appear on separate lines above Advanced. Clear Remember password to keep the password out of the system keyring. DSM prompts for a verification code only when needed. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Follow the new dashed arrow from DS Audio to Applications on the original Mac installer background. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Before | After |

@@ -104,7 +104,7 @@ dialog.standard-dialog::backdrop {background:#15151955;backdrop-filter:blur(5px)
  flex:1;width:0;height:100%;padding:0;border:0;outline:none;background:transparent;box-shadow:none;font-size:14px;
 }
 #server-form .signin-field select {width:auto;max-width:48%;font-size:12px;padding-inline:4px;margin-right:-5px}
-#server-form .signin-options {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:4px 0}
+#server-form .signin-options {display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:4px 0}
 #server-form summary {cursor:pointer;color:var(--muted);font-weight:600;line-height:20px}
 #server-form details label {margin-top:10px}
 #server-form :is(input,select):focus-visible {outline-offset:-2px}
