@@ -1685,6 +1685,20 @@ function syncStationSelection(){
  }
  syncActionMenu();
 }
+// Only clear the visible list. The queue can cover a library selection.
+function dismissTableSelection(){
+ if(stationQueue()){
+  if(queueSelection<0)return false;
+  queueSelection=-1;
+  lastRowClick.key="";
+  syncStationSelection();
+ }else if(selectedPlaylist){
+  selectPlaylist("");
+ }else if(selected.size||selectedFolders.size){
+  void action("clear-selection");
+ }else return false;
+ return true;
+}
 function syncActionMenu(){
  const old=app.querySelector(".music-actions .action-menu");
  if(!old)return;
@@ -5063,6 +5077,15 @@ async function start(): Promise<void> {
    if(!popup.contains(event.target as Node))popup.open=false;
   }
  });
+ // A completed click avoids clearing the drag source on pointerdown.
+ app.addEventListener("click",event=>{
+  if(event.defaultPrevented||event.button!==0||miniMode||nowPlaying)return;
+  const target=event.target;
+  if(!(target instanceof Element)||!target.closest(".content,.toolbar,.queue-panel"))return;
+  if(target.closest(".song-row,[data-queue-row],[data-folder-id],.artwork-tile,.album-card,.playlist-card-wrap"))return;
+  if(target.closest(".table-head,.track-menu,button,a,input,select,textarea,label,summary,[role=button],[contenteditable]"))return;
+  dismissTableSelection();
+ });
  let saveMiniSize=0;
  window.addEventListener("resize",()=>{
   closeTrackMenus();updateLyrics();
@@ -5124,9 +5147,8 @@ async function start(): Promise<void> {
     return;
    }
   }
-  if(e.key==="Escape"&&!editing&&stationActive()&&!stationQueue()&&!nowPlaying&&!miniMode&&!e.defaultPrevented&&
-   (selectedFolders.size||selected.size)&&!app.querySelector("details[open]")){
-   e.preventDefault();if(!e.repeat)void action("clear-selection");return;
+  if(e.key==="Escape"&&!nowPlaying&&!miniMode&&!e.repeat&&(!editing||target.matches("[data-select]"))&&dismissTableSelection()){
+   e.preventDefault();return;
   }
   if(e.key==="Escape"&&stationActive()&&!nowPlaying&&!miniMode&&!e.defaultPrevented&&!app.querySelector("details[open]")&&
    (queueOpen||(!editing&&!queueOpen&&!globalSearch()&&(view==="advanced"||view.startsWith("album:")||view.startsWith("artist:"))&&backStack.length))){

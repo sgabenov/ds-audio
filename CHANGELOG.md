@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+### Table selection
+
+- Click empty space or press Escape to clear the current selection in library tables, playlists and the playing queue. Escape closes an open menu first. [#56](https://github.com/sgabenov/ds-audio/issues/56)
+
+| Before | After |
+| --- | --- |
+| ![Tracks stay selected after clicking blank space](design-system/skins/station/references/clear-selection-before.png) | ![Selection clears after clicking blank space](design-system/skins/station/references/clear-selection-after.png) |
+
 ### Favorites
 
 - Play All and Shuffle work in Tracks, Albums, Artists, Composers and Genres when music is available. Both buttons stay visible and disabled in Playlists, Radio stations and Podcasts. [#71](https://github.com/sgabenov/ds-audio/issues/71)
