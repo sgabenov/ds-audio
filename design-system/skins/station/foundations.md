@@ -54,9 +54,11 @@ Home combines compact labels, section titles and larger item names in the same g
 
 | Area | Current measurements in CSS pixels |
 | --- | --- |
-| Sidebar | 214 wide by default, 240 on macOS and Windows. A hidden sidebar occupies zero width. |
+| Main window | Minimum 980 × 680. The mini player has independent limits. |
+| [Sidebar](components.md#compact-sidebar) | Full width 214, or 240 on macOS and Windows. Compact width 56, including while labels overlay the workspace. Hidden width 0. |
+| Compact group divider | Center a 1 px `--line` rule in a 12 px gap. Use a 20 px line among icons and an 8 px inset at each end within the expanded list. |
 | Toolbar | 46 high, 16 side insets, 6 between actions |
-| Standard content | 24 side insets, reduced to 16 at 1100 viewport width and below. Full-width track tables have their own layout. |
+| Standard content | 24 side insets down to the 980 px window minimum. Below 980 the fallback layout uses 16. Full-width track tables have their own layout. |
 | Main player | 74 high including the 4 px seek strip |
 | Corners | Station starts at 4. Shared skin rules scale secondary buttons to 2.8 and dialogs to 4.8. Play All measured 5. |
 

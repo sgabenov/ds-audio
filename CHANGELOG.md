@@ -2,7 +2,7 @@
 
 <!-- Include screenshots of changed main panels in each release entry. Use demo data and pair existing panels with their previous versions. -->
 
-## Unreleased
+## 0.3.12
 
 ### Library icons
 
@@ -18,6 +18,7 @@
 - The main player can shrink to 980 logical pixels. Below 1,100 px the sidebar becomes a 56 px strip of icons. Hover or use keyboard navigation to see labels without moving the library. Thin dividers keep groups distinct. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 - Enable **Always use compact sidebar** in Interface → Sidebar to keep the strip at any width. The toolbar button still hides the entire sidebar and restores the appropriate view.
 - Preferences keeps its full form and insets at the minimum width. The mini player keeps its own dimensions.
+- The [Audio Station design system](design-system/skins/station/components.md#compact-sidebar) now defines the thin dividers, overlay and sidebar visibility rules. [#71](https://github.com/sgabenov/ds-audio/issues/71)
 
 | Standard sidebar | Compact sidebar | On hover |
 | --- | --- | --- |

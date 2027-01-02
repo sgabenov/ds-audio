@@ -6,6 +6,7 @@ The default skin uses neutral headings. The examples below cover the approved he
 
 - [Foundations](foundations.md) maps colors, typography, spacing, icon sources and motion to the code that supplies them.
 - [Components and screen patterns](components.md) covers controls, lists, menus, dialogs, empty states, Home and playback.
+- [Compact sidebar](components.md#compact-sidebar) shows the approved dividers, hover overlay and visibility rules for the library and Settings.
 - [Preferences](components.md#preferences) defines grouped navigation, form rows, switches and the shared Save action for Sound and Track display.
 - [Desktop UI guide](../../../docs/ui-standards.md) contains the existing implementation guidance. The comparisons below explain where the running app differs from that guidance.
 - [Design review #71](https://github.com/sgabenov/ds-audio/issues/71) tracks decisions and future alignment. [#70](https://github.com/sgabenov/ds-audio/issues/70) covers subsection navigation. [#56](https://github.com/sgabenov/ds-audio/issues/56) covers the earlier UI audit.

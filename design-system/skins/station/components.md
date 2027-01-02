@@ -17,6 +17,26 @@ This catalog describes the default desktop skin. Links to release images show th
 
 The [Playlists toolbar](../../../docs/screenshots/0.3.5/lists.png) shows Play, Create and Edit. Availability depends on selection. The [playlist detail view](../../../docs/screenshots/0.3.6/playlist-empty-after.png) has its own return and management actions. Selecting a rating applies it directly, including to a multi-track selection. Removal can require a separate confirmation.
 
+### Compact sidebar
+
+Use the same destinations, order, icons and current-page highlight in the library and Settings. The [standard sidebar](references/sidebar-menu-before.png) shows group titles. In compact mode, **thin dividers replace the group titles** both at rest and while the panel is open.
+
+| Standard | Compact | Pointer over the panel |
+| --- | --- | --- |
+| ![All Music and the named groups](references/sidebar-menu-before.png) | ![Icon strip with short dividers](references/sidebar-menu-after.png) | ![Labels above the same grid of covers](references/sidebar-hover-after.png) |
+
+- **Automatic** is the default. Show the full sidebar at 1,100 px and above. Below 1,100 px reserve 56 px for the icon strip. Keep search at the top and preserve the vertical position of each icon when labels appear.
+- **Always compact** uses the same strip at every width. Set [Interface → Sidebar → Always use compact sidebar](references/sidebar-prefs-after.png) and save. Keep the preference independent of which destinations are enabled.
+- **Hidden** takes priority over both modes. Hide Sidebar removes the strip and moves search to the toolbar. Show Sidebar restores the mode for the current width and saved preference. Opening Settings makes its navigation available even if the library sidebar was hidden.
+
+Center a 20 × 1 px line in a 12 px gap between groups. Use `--line` in both themes. When expanded, extend the divider to within 8 px of each end of the list. Keep the add controls on the Playlists and Stations rows.
+
+Hover or keyboard focus reveals labels and counts over the workspace. Keep the panel open while using a menu or searching Settings. On pointer exit, collapse it once keyboard focus and open controls no longer need it. The workspace keeps its 56 px offset throughout.
+
+**Acceptance check.** Resize All Music from 1,100 to 1,099 px and then to 980 px. Hover over an icon and move across its label. The same item must stay under the pointer and the covers must stay in place. Check the add menus, then hide the strip, resize above 1,100 px and show it again with the preference both off and on. At the minimum window width, the [Preferences form](references/prefs-insets-after.png) keeps its 790 px width and 24 px inset.
+
+[Sidebar layout](../../../desktop/src/skins/station/station.css) · [Width selection](../../../desktop/src/main.ts) · [Visibility and search](../../../desktop/src/station-window.ts)
+
 ### Stable section tabs
 
 Use 12 px system type at weight 600 for every segment, including the active one. Show selection with the surface, accent text and shadow. Keep the same padding, border width and position on hover, press and selection. Edit Layout and Track display preview follow the same motion rule.
